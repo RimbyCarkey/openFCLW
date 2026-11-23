@@ -7,6 +7,7 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Milestone | Status and acceptance |
 | --- | --- |
 | Standalone virtual boot | Passed. Two fresh Blackwall runs reached the startup marker and handled one SysTick interrupt with zero faults. |
+| Recovery bootloader handoff | Passed in Blackwall. The pinned patched bootloader handed off to the standalone image, which handled SysTick without faults. |
 | Display and wake | Next. Draw a deterministic test pattern, compare the captured pixels, blank, idle, and redraw on modeled input. |
 | Transport and input parity | Open. Verify Q25 connection, display acknowledgments, and the pinned Faceclaw input matrix. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
@@ -14,5 +15,6 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 
 [Build and rerun the Blackwall test](firmware/standalone/README.md) · [Verified boot receipt](evidence/standalone-main-reset.json)
 [Set up the pinned emulator and toolchain](TOOLCHAIN.md)
+[Milestone runbook](RUNBOOK.md)
 
 The initial source was imported from Faceclaw commit `8daa61dc`. This milestone starts at main reset in Blackwall. Physical bootloader handoff and hardware operation are future milestones.

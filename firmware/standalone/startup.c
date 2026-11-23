@@ -3,6 +3,7 @@
 extern uint32_t data_load, data_start, data_end, bss_start, bss_end, stack_top;
 
 void reset_handler(void);
+static void start_application(void);
 static void fault_handler(void);
 static void systick_handler(void);
 
@@ -32,7 +33,11 @@ _Static_assert(sizeof(struct BootReport) == 16, "Unexpected boot report layout")
 #define SYSTICK_CONTROL MMIO32(0xe000e010)
 #define SYSTICK_RELOAD MMIO32(0xe000e014)
 #define SYSTICK_CURRENT MMIO32(0xe000e018)
+#define INTERRUPT_CONTROLLER_TYPE MMIO32(0xe000e004)
+#define INTERRUPT_CONTROL_STATE MMIO32(0xe000ed04)
 #define VECTOR_TABLE MMIO32(0xe000ed08)
+#define NVIC_DISABLE(bank) MMIO32(0xe000e180 + 4u * (bank))
+#define NVIC_CLEAR_PENDING(bank) MMIO32(0xe000e280 + 4u * (bank))
 
 static uint32_t exception_number(void)
 {
@@ -48,9 +53,32 @@ static void halt(void)
     }
 }
 
+__attribute__((naked))
 void reset_handler(void)
 {
-    __asm volatile("cpsid i" ::: "memory");
+    /* The Even bootloader can enter with Thread mode using PSP. Switch
+     * stacks before any C prologue and keep interrupts masked. */
+    __asm volatile(
+        "cpsid i\n"
+        "ldr r0, =stack_top\n"
+        "msr msp, r0\n"
+        "movs r0, #0\n"
+        "msr control, r0\n"
+        "msr basepri, r0\n"
+        "isb\n"
+        "b start_application");
+}
+
+__attribute__((used))
+static void start_application(void)
+{
+    SYSTICK_CONTROL = 0;
+    unsigned banks = (INTERRUPT_CONTROLLER_TYPE & 0xfu) + 1u;
+    for (unsigned bank = 0; bank < banks; ++bank) {
+        NVIC_DISABLE(bank) = UINT32_MAX;
+        NVIC_CLEAR_PENDING(bank) = UINT32_MAX;
+    }
+    INTERRUPT_CONTROL_STATE = (1u << 25) | (1u << 27); /* Clear SysTick and PendSV. */
     VECTOR_TABLE = (uintptr_t)vectors;
     __asm volatile("dsb\n\tisb" ::: "memory");
 
@@ -63,7 +91,6 @@ void reset_handler(void)
     }
 
     report.started = UINT32_C(0x46434c57);
-    SYSTICK_CONTROL = 0;
     SYSTICK_RELOAD = 999;
     SYSTICK_CURRENT = 0;
     SYSTICK_CONTROL = 7; /* Core clock, interrupt enabled, counter enabled. */

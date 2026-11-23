@@ -1,0 +1,41 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "board": "synthetic B0 trim1",
+  "bootloader_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "application_sha256": "7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31",
+  "report": [
+    1178815575,
+    1,
+    15,
+    0
+  ],
+  "faults": [
+    0,
+    0
+  ],
+  "violations": 0,
+  "points": [
+    [
+      "boot-reset",
+      1
+    ],
+    [
+      "boot-manager",
+      1
+    ],
+    [
+      "patched-manager",
+      1
+    ],
+    [
+      "handoff",
+      1
+    ],
+    [
+      "main-reset",
+      1
+    ]
+  ]
+}

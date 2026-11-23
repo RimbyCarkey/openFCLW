@@ -1,0 +1,40 @@
+# Standalone G2 firmware runbook
+
+Record completed milestones here after their acceptance checks pass. Each entry should identify the source revision, the repeat command, the inputs, the result, and the evidence. Keep exploratory results in working notes until a milestone passes.
+
+## 1. Standalone main reset in Blackwall
+
+**Passed November 23, 2026.** Source imported in commit `a8e7acd`. The application supplies its own Cortex-M55 reset vectors, startup code, RAM initialization, SysTick handler, and fault handler. Each of two clean Blackwall boots reported its startup marker, exactly one SysTick interrupt, and zero faults. A second build reproduced the image hash. Disabling the interrupt made the test fail.
+
+From the repository root with the pinned tools installed:
+
+```bash
+python3 firmware/standalone/smoke.py --output "$(mktemp -d)/evidence"
+```
+
+The 1,192-byte image used 16 bytes of static RAM and reserved 1,024 bytes for the stack. Those values describe the startup image. This test begins at main reset in one virtual temple. [Toolchain setup](TOOLCHAIN.md) · [Boot evidence](evidence/standalone-main-reset.json)
+
+## Acceptance checks for future entries
+
+- **Recovery and boot handoff.** Verify the exact bootloader and application images. In Blackwall, observe reset-to-application handoff and independently exercise recovery to a known-good image. Record physical verification on a development pair as a separate milestone.
+- **Display and wake.** Draw a deterministic pattern, compare the pixels, then blank the display, idle, and redraw after modeled input.
+- **Input and daily use.** Preserve the [base input matrix](firmware/standalone/README.md#input-parity-baseline). Validate the Neural Band first on hardware and record other accessory results as devices become available.
+
+## 2. Recovery bootloader handoff in Blackwall
+
+**Passed November 23, 2026.** The reviewed 2.3.2.14-based recovery bootloader reached its patched manager, handed off to the standalone application, and the application handled SysTick with zero faults or memory-policy violations. The synthetic B0 trim1 model starts execution at the bootloader vector. The original standalone image reached the application but recorded exception 48 from inherited interrupt state. The revised startup selects its own stack and clears inherited external interrupt enables and pending state before enabling SysTick. [Handoff evidence](evidence/recovery-bootloader-handoff.json)
+
+Build the [pinned recovery patch](https://github.com/drdaeman/g2-bootloader-patch/tree/42e27e9c999a340e8b7af406b83a52dc56fcf926) from the official 2.3.2.14 bundle in a separate local directory. Clang and llvm-objcopy 21.1.8 with LLD 23.1.5 reproduced the reviewed image on this workstation. The upstream build validates its output hash. Keep the resulting bootloader binary local. Use a new output directory for each verification run.
+
+```bash
+scratch=$(mktemp -d)
+python3 firmware/standalone/smoke.py --output "$scratch/main-reset"
+python3 firmware/standalone/recovery-handoff.py \
+  --blackwall ../blackwall \
+  --renode ../blackwall/.git/local/runtime/renode \
+  --bootloader /path/to/bootloader.bin \
+  --application "$scratch/main-reset/faceclaw.bin" \
+  --output "$scratch/handoff"
+```
+
+This verifies the normal application boot path in Blackwall. Case communication, recovery writes, full restore, and power-loss behavior remain separate acceptance checks.
