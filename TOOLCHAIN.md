@@ -1,0 +1,29 @@
+# Emulator and build inputs
+
+Keep scripts, test fixtures, dependency pins, notes, and small verification receipts in this repository. Before adding third-party files, check their redistribution terms. Keep device backups and credentials local. Keep Even firmware bundles, extracted stock binaries, and generated memory dumps in local storage.
+
+| Dependency | Pin |
+| --- | --- |
+| LLVM tools on PATH | Clang, LLD, llvm-objcopy, and llvm-nm `23.1.5` |
+| [Blackwall](https://github.com/hmmhmmhm/blackwall) | `0f6c94fbbb7681b48faecfa8566e692f874e8dd4` |
+| [Renode Linux x86-64 portable](https://github.com/renode/renode/releases/tag/v1.17.0) | `1.17.0`. Archive SHA-256 `4ba7c68b59e2447f188ef4b4b112fcccd2802582c460beedceb63b84e5605a5f`. |
+| [AmbiqSuite](https://contentportal.ambiq.com/en/apollo510b) | `5.2.0` selected for future Apollo510B peripheral work. The current startup image has no SDK dependency. |
+
+The boot milestone needs only the Blackwall board model and Renode. From a clone of this repo with LLVM and Python on PATH, the following prepares local dependencies and runs the smoke test:
+
+```bash
+set -e
+mkdir -p build/tools
+git clone https://github.com/hmmhmmhm/blackwall.git build/tools/blackwall
+git -C build/tools/blackwall checkout --detach 0f6c94fbbb7681b48faecfa8566e692f874e8dd4
+curl -fL https://github.com/renode/renode/releases/download/v1.17.0/renode-1.17.0.linux-portable.tar.gz -o build/tools/renode.tar.gz
+printf '%s\n' '4ba7c68b59e2447f188ef4b4b112fcccd2802582c460beedceb63b84e5605a5f  build/tools/renode.tar.gz' | sha256sum -c -
+mkdir -p build/tools/renode
+tar -xzf build/tools/renode.tar.gz -C build/tools/renode --strip-components=1
+python3 firmware/standalone/smoke.py \
+  --blackwall build/tools/blackwall \
+  --renode build/tools/renode/renode \
+  --output "$(mktemp -d build/boot.XXXXXX)/evidence"
+```
+
+For an existing setup, pass the paths to your installed Blackwall and Renode. Keep the checked-in receipt as the initial known-good reference. [Smoke test and input parity matrix](firmware/standalone/README.md)

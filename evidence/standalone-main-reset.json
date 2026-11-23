@@ -1,0 +1,14 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "llvm": "23.1.5",
+  "renode": "1.17.0",
+  "image_sha256": "ff2ed2fe08b1b050b74ba5190ebf337164a8b9ea674203b8d40fcb1ad3256753",
+  "image_bytes": 1192,
+  "static_ram_bytes": 16,
+  "stack_reserved_bytes": 1024,
+  "startup_marker": "0x46434c57",
+  "timer_interrupts_per_boot": 1,
+  "timer_exception": 15,
+  "faults": 0,
+  "clean_boots": 2
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.bin
+*.elf
+*.o
+*.map
+*.log
+*.apk
+*.idsig
+/build/
+/out/
