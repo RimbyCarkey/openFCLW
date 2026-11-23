@@ -38,3 +38,23 @@ python3 firmware/standalone/recovery-handoff.py \
 ```
 
 This verifies the normal application boot path in Blackwall. Case communication, recovery writes, full restore, and power-loss behavior remain separate acceptance checks.
+
+## 3. Restore a broken standalone application in Blackwall
+
+**Passed November 23, 2026.** The test zeroed the first 16 bytes of the standalone application, including its initial stack pointer and reset vector. The silent control reached the recovery worker but never entered Faceclaw and left the application bytes unchanged. In the restore run, the original patched bootloader authenticated the virtual UART peer and ran the upstream recovery writer. The writer restored the 16-byte block, verified it, and returned success. Readback matched the SHA-256 of the complete known-good application and the bootloader bytes matched the original. A fresh Renode process booted from the recovered bytes and recorded one SysTick interrupt with zero faults. [Restore evidence](evidence/recovery-vector-restore.json)
+
+Reuse the pinned bootloader and application builds from milestone 2. In the same pinned bootloader checkout, build `build/recover.bin` with the same tools using `make build/recover.bin CC=clang`. The runner independently pins the writer hash. Run from the firmware repository root:
+
+```bash
+scratch=$(mktemp -d)
+python3 firmware/standalone/smoke.py --output "$scratch/main-reset"
+python3 firmware/standalone/recovery-restore.py \
+  --blackwall ../blackwall \
+  --renode ../blackwall/.git/local/runtime/renode \
+  --bootloader /path/to/bootloader.bin \
+  --writer /path/to/recover.bin \
+  --application "$scratch/main-reset/faceclaw.bin" \
+  --output "$scratch/restore"
+```
+
+The three virtual runs check silent failure, UART repair, and a fresh boot. Blackwall uses a bounded model for the silicon MRAM programming call. The pass covers this 16-byte corruption fixture and byte-for-byte readback of the resulting application. Physical case transport, actual MRAM behavior, and interrupted writes require separate validation before persistent development flashes.
