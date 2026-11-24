@@ -19,6 +19,12 @@ bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
 bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic);
 #ifdef FACECLAW_INPUT_FIXTURE
+bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled);
+bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms);
+bool ble_is_shutdown(const uint8_t *tpl, size_t length);
+uint8_t ble_touch_source(void);
+bool ble_notify_wake_word(uint16_t connection);
+bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11]);
 bool ble_notify_wear(uint16_t connection, uint8_t wearing);

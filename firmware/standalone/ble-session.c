@@ -1,4 +1,9 @@
 #include "ble-session.h"
+#ifdef FACECLAW_INPUT_FIXTURE
+#include "mic-stream.h"
+static struct MicStream mic_stream;
+static bool render_subscribed;
+#endif
 #ifdef FACECLAW_CORDIO_SESSION
 #include "cordio-session.h"
 #endif
@@ -264,6 +269,9 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
         )) {
             static const uint8_t written[] = {0x13};
             if (first == CCCD_HANDLE) ble_notifications_enabled = last == 1;
+#ifdef FACECLAW_INPUT_FIXTURE
+            else render_subscribed = last == 1;
+#endif
             return reply(connection, written, sizeof(written));
         }
         break;
@@ -287,6 +295,10 @@ bool ble_restart_advertising(void)
     peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;
+#ifdef FACECLAW_INPUT_FIXTURE
+    render_subscribed = false;
+    mic_stream.active = false;
+#endif
     ble_startup_step = COMMAND_COUNT;
     return transport_send(adv_enable, sizeof(adv_enable));
 }
@@ -339,6 +351,82 @@ static bool input_link_ready(uint16_t connection, size_t body_length)
 {
     return connection && ble_notifications_enabled && board_identity.role == 'R'
         && peer_mtu >= 13 + body_length;
+}
+
+bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
+{
+    *handled = false;
+    if (length < 21 || length > 30 || tpl[0] != 0xaa || tpl[1] != 0x21
+        || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1 || tpl[6] != 9 || tpl[7] != 0x20) return true;
+
+    const uint8_t *body = tpl + 8;
+    size_t size = length - 10;
+    if (body[0] != 8 || body[1] != 1 || body[2] != 0x10 || body[3]
+        || body[4] != 0xba || body[5] != 6 || body[6] != size - 7
+        || u16(body + size) != faceclaw_crc(body, size)) return true;
+    if (!mic_control(&mic_stream, body + 7, size - 7, now_ms)) return true;
+
+    *handled = true;
+    uint8_t status[7 + MIC_STATUS_BYTES];
+    status[0] = 8;
+    status[1] = 3;
+    status[2] = 16;
+    status[3] = 0;
+    status[4] = 0xc2;
+    status[5] = 6;
+    status[6] = MIC_STATUS_BYTES;
+    mic_status(&mic_stream, board_identity.role == 'R' ? 1 : 2, status + 7);
+    return peer_mtu < 13 + sizeof(status) || send_tpl(connection, 0, 9, 1, status, sizeof(status));
+}
+
+bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms)
+{
+    if (!connection || !render_subscribed || peer_mtu < 3 + MIC_HEADER_BYTES + length) return true;
+    uint8_t att[3 + MIC_HEADER_BYTES + MIC_MAX_PCM_BYTES];
+    att[0] = 0x1b;
+    att[1] = 0x4a;
+    att[2] = 0;
+    size_t bytes = mic_frame(&mic_stream, now_ms, pcm, length, att + 3);
+    return !bytes || reply(connection, att, 3 + bytes);
+}
+
+bool ble_is_shutdown(const uint8_t *tpl, size_t length)
+{
+    if (length < 18 || length > 19 || tpl[0] != 0xaa || tpl[1] != 0x21
+        || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1
+        || tpl[6] != 0xe0 || tpl[7] != 0x20) return false;
+    const uint8_t *body = tpl + 8;
+    size_t size = length - 10;
+    if (u16(body + size) != faceclaw_crc(body, size)
+        || body[0] != 8 || body[1] != 9 || body[2] != 0x10) return false;
+    size_t end_magic = (body[3] & 0x80) ? 5 : 4;
+    return size == end_magic + 4 && body[end_magic] == 0x5a
+        && body[end_magic + 1] == 2 && body[end_magic + 2] == 8 && body[end_magic + 3] == 0;
+}
+
+uint8_t ble_touch_source(void)
+{
+    return board_identity.role == 'L' ? 0 : 1;
+}
+
+static bool notify_field102(uint16_t connection, uint8_t code, uint16_t data)
+{
+    const uint8_t body[] = {8, 3, 16, 0, 0xb2, 6, 6, 'F', 'C', 1, code, (uint8_t)data, (uint8_t)(data >> 8)};
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 9, 1, body, sizeof(body));
+}
+
+bool ble_notify_wake_word(uint16_t connection)
+{
+    /* Even AI control notification, status WAKE_UP. */
+    const uint8_t body[] = {8, 1, 0x1a, 2, 8, 1};
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 7, 1, body, sizeof(body));
+}
+
+bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce)
+{
+    return !nonce || (event != 1 && event != 5) || notify_field102(connection, event, nonce);
 }
 
 bool ble_notify_wear(uint16_t connection, uint8_t wearing)
@@ -403,11 +491,8 @@ bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype)
     case 14: code = 4; break;
     default: return true;
     }
-    const uint8_t body[] = {8, 3, 16, 0, 0xb2, 6, 6, 'F', 'C', 1, code, source, 0};
-    if (!input_link_ready(connection, sizeof(body)) || (source != 0 && source != 1 && source != 4)) {
-        return true;
-    }
-    return send_tpl(connection, 0, 9, 1, body, sizeof(body));
+    if (source != 0 && source != 1 && source != 4) return true;
+    return notify_field102(connection, code, source);
 }
 #endif
 

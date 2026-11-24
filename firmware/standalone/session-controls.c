@@ -2,6 +2,44 @@
 
 /* Live transport's clock advances once per modeled second. */
 #define LEASE_TICKS 90u
+#define WAKE_FALLBACK_MS 400u
+#define WAKE_CLAIMED_MS 5000u
+
+static void finish_wake(struct SessionControls *state, bool fallback)
+{
+    state->wake_nonce = 0;
+    state->wake_fallback = fallback;
+}
+
+static void expire_wake(struct SessionControls *state, uint32_t now_ms)
+{
+    if (state->wake_nonce && now_ms - state->wake_started_ms >= state->wake_delay_ms) {
+        finish_wake(state, true);
+    }
+}
+
+uint16_t session_offer_wake(struct SessionControls *state, uint32_t now_ms, bool double_tap)
+{
+    expire_wake(state, now_ms);
+    if (state->wake_fallback) return 0;
+    if (!state->wake_active || (state->wake_nonce && double_tap)) {
+        finish_wake(state, true);
+        return 0;
+    }
+    if (state->wake_nonce) return 0;
+    if (++state->wake_sequence == 0) ++state->wake_sequence;
+    state->wake_started_ms = now_ms;
+    state->wake_delay_ms = WAKE_FALLBACK_MS;
+    return state->wake_nonce = state->wake_sequence;
+}
+
+bool session_take_fallback(struct SessionControls *state, uint32_t now_ms)
+{
+    expire_wake(state, now_ms);
+    bool fallback = state->wake_fallback;
+    state->wake_fallback = false;
+    return fallback;
+}
 
 uint16_t faceclaw_crc(const uint8_t *bytes, size_t length)
 {
@@ -16,7 +54,7 @@ uint16_t faceclaw_crc(const uint8_t *bytes, size_t length)
 }
 
 enum SettingsResult session_settings(struct SessionControls *state, const uint8_t *tpl,
-                                     size_t length, uint32_t tick, uint8_t *magic)
+                                     size_t length, uint32_t tick, uint32_t now_ms, uint8_t *magic)
 {
     /* The phone sends these commands as single, CRC-checked settings records. */
     if (length < 14 || length > 23 || tpl[0] != 0xaa || tpl[1] != 0x21
@@ -47,14 +85,17 @@ enum SettingsResult session_settings(struct SessionControls *state, const uint8_
         return SETTINGS_READ;
     }
 
-    /* Field 101, version 1, zero magic and zero nonce for the four leases.
-     * Wake claim and ready have distinct behavior and are unsupported here. */
+    /* Field 101 lease controls use nonce zero. CLAIM and READY carry the
+     * right-side wake nonce, which may differ from the left side's nonce. */
     if (payload != 13 || pb[1] != 1 || pb[3] != 0 || pb[4] != 0xaa || pb[5] != 6
-        || pb[6] != 6 || pb[7] != 'F' || pb[8] != 'C' || pb[9] != 1
-        || pb[11] != 0 || pb[12] != 0) {
+        || pb[6] != 6 || pb[7] != 'F' || pb[8] != 'C' || pb[9] != 1) {
         return SETTINGS_IGNORED;
     }
-    switch (pb[10]) {
+    uint8_t operation = pb[10];
+    uint16_t nonce = (uint16_t)(pb[11] | pb[12] << 8);
+    if ((operation == 3 || operation == 4) != (nonce != 0)) return SETTINGS_IGNORED;
+
+    switch (operation) {
     case 1:
         ++state->wake_acquires;
         state->wake_active = true;
@@ -63,6 +104,21 @@ enum SettingsResult session_settings(struct SessionControls *state, const uint8_
     case 2:
         ++state->wake_releases;
         state->wake_active = false;
+        if (state->wake_nonce) finish_wake(state, true);
+        break;
+    case 3:
+    case 4:
+        expire_wake(state, now_ms);
+        if (!state->wake_active || !state->wake_nonce) return SETTINGS_IGNORED;
+        if (operation == 3) {
+            state->wake_nonce = nonce;
+            state->wake_started_ms = now_ms;
+            state->wake_delay_ms = WAKE_CLAIMED_MS;
+        } else if (state->wake_nonce == nonce) {
+            finish_wake(state, false);
+        } else {
+            return SETTINGS_IGNORED;
+        }
         break;
     case 5:
         ++state->framebuffer_acquires;
@@ -82,11 +138,15 @@ enum SettingsResult session_settings(struct SessionControls *state, const uint8_
 void session_expire(struct SessionControls *state, uint32_t tick)
 {
     if (tick - state->framebuffer_renewed >= LEASE_TICKS) state->framebuffer_active = false;
-    if (tick - state->wake_renewed >= LEASE_TICKS) state->wake_active = false;
+    if (tick - state->wake_renewed >= LEASE_TICKS) {
+        state->wake_active = false;
+        if (state->wake_nonce) finish_wake(state, true);
+    }
 }
 
 void session_disconnect(struct SessionControls *state)
 {
     state->framebuffer_active = false;
     state->wake_active = false;
+    if (state->wake_nonce) finish_wake(state, true);
 }

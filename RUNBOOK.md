@@ -453,13 +453,33 @@ The pinned Apple Watch native Swift fixture passed on macOS using `node tests/ap
 
 The standalone guest accepts classified fixture events and raw R1 records. Touch GPIO27/IOM5 production, genuine left-to-right R1 transport, and deferred wake fallback remain separate from this transport proof. Blackwall's pinned source documents the GPIO27/IOM5 contract by stock version and supplies a starting point for the touch event producer. [Blackwall touch ingress](https://github.com/hmmhmmhm/blackwall/blob/0f6c94fbbb7681b48faecfa8566e692f874e8dd4/docs/hardware/sensors-input/touch-runtime-irq-ingress.md)
 
+## 18.3. GPIO, peer, wake, and microphone fixtures
+
+**Fixture checkpoint passed November 24, 2026.** The touch guest configures GPIO27 falling-edge IRQ56 and reads register 3 from the touch controller at IOM5 address 0x0c. Blackwall delivered four 16-byte reports across four distinct edges. The guest suppressed duplicate wear state, discarded invalid proximity, and preserved double-tap, release and tap-then-hold classifications. Separate Android checks delivered right- and left-origin GPIO touch on the right BLE link. The left-side events and raw R1 reports crossed the two guests' UART0 adapters. The R1 report preserved all 11 bytes across the link and reached the Android callback again after reconnect. [Pinned IOM5 frame contract](https://github.com/hmmhmmhm/blackwall/blob/0f6c94fbbb7681b48faecfa8566e692f874e8dd4/docs/hardware/sensors-input/touch-event-frame-contract.md) · [Pinned R1 routing source](https://github.com/jimrandomh/g2flash/blob/e42c34b9505c73f06498ebf8fb451cf649a775b5/patches/gesture_fwd.c)
+
+The guest handles the reference's 400 ms unclaimed wake and 5 s CLAIM fallback intervals. The host test covers timer wrap, nonce mismatch, READY cancellation, duplicate wake, and disconnect. The Android fixture checks the deferred head-up notification and reconstructs CLAIM and READY writes for both temples across HCI fragments. The lab app resumes its standalone flat-display profile directly after the prelude. The local fallback frame uses the standalone display fixture. [Pinned wake-control source](https://github.com/jimrandomh/g2flash/blob/e42c34b9505c73f06498ebf8fb451cf649a775b5/patches/settings_ext.c)
+
+The microphone fixture processes field-103 configure and stop commands, sends field-104 status and delivers modeled stereo S16 PCM over the render characteristic. The phone test compares the exact sample bytes and originating arm, then checks that both streams suppress samples after STOP. The host test covers the 90 s microphone lease across clock wrap. The modeled wake-word detector output reaches the existing Android Even AI SID 7 callback. [Pinned microphone contract](https://github.com/jimrandomh/g2flash/blob/e42c34b9505c73f06498ebf8fb451cf649a775b5/patches/mic_control.c)
+
+Run the standalone GPIO check with the pinned Blackwall checkout and Renode. To reproduce the Android checks, apply the Android patches from milestone 18.2 and then [the input-stream lab patch](firmware/standalone/android-input-stream-lab.patch) to the disposable phone checkout. Rebuild the Kotlin AAR and the debug APK as described in [the toolchain notes](TOOLCHAIN.md#android-input-lab).
+
+```bash
+scratch=$(mktemp -d)
+python3 firmware/standalone/transport-smoke.py --touch-gpio --output "$scratch/gpio"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --input-check --input-stream-check \
+  --output "$scratch/input"
+```
+
+The [input matrix](firmware/standalone/README.md#input-parity-baseline) records remaining accessory transport, board drivers and phone-side checks. The virtual lab injects R1 reports at the guest's accessory boundary and PCM at the guest's capture boundary. The original cold-start test and 91 focused phone tests also passed. [Fixture receipt](evidence/android-standalone-input-peripherals.json)
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
 
 The bootloader authenticated the virtual UART peer and executed the pinned recovery writer. The harness follows the upstream install order. It streams the body in up-to-256-byte blocks, checks the writer's verified progress, compares the complete body readback, and then writes the first 16 vector bytes. The interruption model stopped inside a programming call after 260 body bytes on the left and 524 on the right. Readback showed exactly the written prefix, an untouched corrupted suffix, and zeroed startup vectors. A new recovery session rewrote the application from the start in each case. The modeled word boundary and the UART peer exercise virtual recovery. Hardware case communication, MRAM behavior under power loss, and physical role provisioning belong to later milestones. [Pinned upstream installer](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/tools/g2patch/recovery.py)
 
-Build the pinned bootloader and writer as in milestones 2 and 3. Use the pinned zlib checkout and Cordio archive from milestones 9 and 17.5. The transport build uses the same features as the Milestone 17 retained-bond image. The build-only mode skips the emulator and opens no radio port.
+Use firmware commit `8366bb0` to reproduce the recorded Milestone 19 application hash. Build the pinned bootloader and writer as in milestones 2 and 3. Use the pinned zlib checkout and Cordio archive from milestones 9 and 17.5. The transport build uses the same features as the Milestone 17 retained-bond image. The build-only mode skips the emulator and opens no radio port.
 
 ```bash
 scratch=$(mktemp -d)

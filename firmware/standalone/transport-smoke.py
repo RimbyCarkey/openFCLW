@@ -160,6 +160,7 @@ def main():
     parser.add_argument("--cordio-session", action="store_true", help="exercise a volatile Cordio Secure Connections session")
     parser.add_argument("--cordio-bond-fixture", action="store_true", help="retain a Cordio bond in emulated storage")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
+    parser.add_argument("--touch-gpio", action="store_true", help="exercise GPIO27 and IOM5 touch ingress")
     parser.add_argument("--input-fixture", action="store_true", help="inject modeled idle gestures")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
@@ -204,6 +205,9 @@ def main():
     (destination / "nema-prologue.h").write_text(display.model_prologue(strict_source))
     sources = [HERE / "display.c", HERE / "transport.c"]
     flags = ["-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)]
+    if args.touch_gpio:
+        sources.append(HERE / "touch-input.c")
+        flags.append("-DFACECLAW_TOUCH_GPIO")
     if args.cold_start:
         sources.append(HERE / "ble-session.c")
         flags.append("-DFACECLAW_COLD_START")
@@ -218,6 +222,7 @@ def main():
                 flags.append("-DFACECLAW_BATTERY_FIXTURE")
             if args.input_fixture:
                 flags.append("-DFACECLAW_INPUT_FIXTURE")
+                sources.extend((HERE / "input-peer.c", HERE / "mic-stream.c"))
             sources.append(HERE / "session-controls.c")
     if args.zlib_source:
         zlib = args.zlib_source.resolve()
@@ -275,11 +280,26 @@ def main():
                 board += "    failedOpcode: 0x200a\n"
         if args.cordio_bond_fixture:
             board += "\nbondstore: Memory.MappedMemory @ sysbus 0x27000000\n    size: 0x1000\n"
+        if args.touch_gpio:
+            anchor = "    eventPointerProbe: true\n"
+            if board.count(anchor) != 1:
+                raise ValueError("Expected the pinned IOM5 touch peer")
+            board = board.replace(anchor, anchor + "    reusableEventFrames: true\n")
+            peer_class = strict_source.index("class BlackwallIomRegisterProbe")
+            start = strict_source.rindex("namespace ", 0, peer_class)
+            end = strict_source.index("\nnamespace ", peer_class)
+            strict_source = (strict_source[:start]
+                             + (blackwall / "tools/renode-iom-register-probe.cs").read_text()
+                             + strict_source[end:])
         (scratch / "board.repl").write_text(board)
         (scratch / "strict.cs").write_text(strict_source + "\n" + (HERE / "transport-peer.cs").read_text())
         (scratch / "image.bin").symlink_to(flat)
         (scratch / "output").symlink_to(destination, target_is_directory=True)
         elf = destination / "faceclaw.elf"
+        touch_symbols = (
+            {name: display.symbol(elf, name) for name in ("touch_frames_read", "touch_invalid_frames", "touch_last_result")}
+            if args.touch_gpio else {}
+        )
         cold_symbols = ""
         if args.cold_start:
             cold_symbols = (
@@ -296,9 +316,11 @@ def main():
         battery_symbol = display.symbol(elf, "battery_fixture") if args.battery_fixture else 0
         input_sample_symbol = display.symbol(elf, "input_sample") if args.input_fixture else 0
         ring_input_symbol = display.symbol(elf, "ring_input_fixture") if args.input_fixture else 0
+        mic_input_symbol = display.symbol(elf, "mic_input_fixture") if args.input_fixture else 0
         cordio_symbol = display.symbol(elf, "cordio_observation") if args.cordio_archive else 0
         crypto_symbol = display.symbol(elf, "cordio_crypto_observation") if args.cordio_crypto_probe else 0
         (scratch / "observe.py").write_text(
+            f"TOUCH_SYMBOLS = {touch_symbols!r}\n"
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
             f"BOOT_REPORT = {display.symbol(elf, 'report')}\n"
@@ -310,6 +332,7 @@ def main():
             f"BATTERY_SAMPLE = {battery_symbol}\n"
             f"INPUT_SAMPLE = {input_sample_symbol}\n"
             f"RING_INPUT = {ring_input_symbol}\n"
+            f"MIC_INPUT = {mic_input_symbol}\n"
             f"CORDIO_REPORT = {cordio_symbol}\n"
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"
@@ -379,6 +402,20 @@ quit
         image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram,
         frame_sha256=frame_hash, inputs=dict(wire_inputs), phases=records,
     )
+    if args.touch_gpio:
+        matches = re.findall(r"^FACECLAW_TOUCH (.+)$", log.read_text(), re.M)
+        if len(matches) != 1:
+            raise ValueError(f"Missing GPIO27/IOM5 observation. See {log}")
+        touch_cases = json.loads(matches[0])
+        expected_touch = [
+            [1, 0, 0x20101, 1, 4, 0, False],
+            [2, 0, 0x0010e, 2, 8, 1, False],
+            [3, 1, 0, 3, 12, 2, False],
+            [4, 1, 0x10111, 4, 16, 3, False],
+        ]
+        if touch_cases != expected_touch:
+            raise ValueError(f"Unexpected GPIO27/IOM5 readback: {touch_cases!r}")
+        receipt["touch_gpio"] = touch_cases
     if args.zlib_source:
         receipt["zlib_commit"] = compressed.REVISION
         receipt["fixture_zlib_version"] = compressed.zlib.ZLIB_RUNTIME_VERSION

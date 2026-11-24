@@ -27,3 +27,18 @@ python3 firmware/standalone/smoke.py \
 ```
 
 For an existing setup, pass the paths to your installed Blackwall and Renode. Keep the checked-in receipt as the initial known-good reference. [Smoke test and input parity matrix](firmware/standalone/README.md)
+
+
+## Android input lab
+
+Use the private phone pin and the read-only Android API 37 AVD from [the runbook](RUNBOOK.md#7-real-android-app-prelude-and-reconnect-against-both-virtual-temples). Apply the lab patches in runbook order. Platform source changes require the normal NativeScript prepare step. Changes under the shared Kotlin tree require a fresh AAR and APK. On the build workstation, use a JDK that includes javac and can build both Gradle projects. The JDK 17 under the PrismLauncher Java runtime directory passed on this workstation.
+
+From the disposable phone checkout, run the following with Android SDK tools on PATH. The existing prepared Android platform, SSH AAR and llama libraries can be reused.
+
+```bash
+node scripts/kotlin-build.cjs android debug
+cd platforms/android
+./gradlew assembleDebug -x prepareFaceclawLlama --max-workers=2 --offline
+```
+
+For the GPIO fixture, the transport runner uses the reusable IOM5 report peer from the pinned Blackwall tools alongside its stock board model. The live dual-temple run also needs pinned zlib and the Android AVD's localhost Netsim HCI port. Keep APKs, image binaries and full logs in local output directories.

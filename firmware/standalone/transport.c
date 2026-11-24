@@ -3,6 +3,13 @@
 #include <stdint.h>
 
 #include "ble-session.h"
+#ifdef FACECLAW_INPUT_FIXTURE
+#include "input-peer.h"
+#include "mic-stream.h"
+#endif
+#ifdef FACECLAW_TOUCH_GPIO
+#include "touch-input.h"
+#endif
 #ifdef FACECLAW_PAIRING_PROBE
 #include "ble-pairing-probe.h"
 #endif
@@ -183,7 +190,13 @@ struct SessionControls control_state;
 static volatile uint32_t lease_tick;
 #ifdef FACECLAW_CORDIO_PAIRING
 static volatile uint32_t cordio_tick;
+#endif
+#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE)
 static uint8_t lease_subticks;
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
+static volatile uint32_t wake_clock_ms;
+static bool app_suspended;
 #endif
 static volatile bool clock_running;
 volatile uint32_t transport_accepting_ingress;
@@ -191,6 +204,7 @@ volatile uint32_t transport_accepting_ingress;
 /* The lab writes one modeled idle record and waits for the guest to consume it. */
 static volatile uint32_t input_sample;
 static volatile uint32_t ring_input_fixture[3];
+static volatile uint32_t mic_input_fixture[1 + MIC_MAX_PCM_BYTES / 4];
 #endif
 
 int transport_tick_irq(void)
@@ -198,6 +212,11 @@ int transport_tick_irq(void)
     if (!clock_running) return 0;
 #ifdef FACECLAW_CORDIO_PAIRING
     ++cordio_tick;
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
+    wake_clock_ms += 10;
+#endif
+#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE)
     if (++lease_subticks == 100) {
         lease_subticks = 0;
         ++lease_tick;
@@ -225,6 +244,97 @@ static bool blank_released_frame(uint32_t *frame_id)
     }
     return true;
 }
+
+#ifdef FACECLAW_INPUT_FIXTURE
+static bool offer_wake(uint16_t connection, bool double_tap)
+{
+    uint16_t nonce = session_offer_wake(&control_state, wake_clock_ms, double_tap);
+    return ble_notify_wake(connection, double_tap ? 1 : 5, nonce);
+}
+
+static bool show_wake_fallback(uint32_t *frame_id)
+{
+    if (!session_take_fallback(&control_state, wake_clock_ms)) return true;
+    if (!display_submit(true, ++*frame_id)) {
+        transport_report.error = 9;
+        return false;
+    }
+    return true;
+}
+
+#ifdef FACECLAW_TOUCH_GPIO
+static bool notify_touch(uint16_t connection, const struct TouchInput *input, uint8_t source)
+{
+    if (input->proximity && !ble_notify_wear(connection, input->proximity == 2)) return false;
+    for (unsigned index = 0; index < input->count; ++index) {
+        uint8_t subtype = input->subtype[index];
+        if (!control_state.framebuffer_active || app_suspended) {
+            if (subtype == TOUCH_DOUBLE_TAP) {
+                if (!offer_wake(connection, true)) return false;
+            } else if (control_state.wake_active && !ble_notify_idle_input(connection, source, subtype)) {
+                return false;
+            }
+            continue;
+        }
+        uint8_t event;
+        switch (subtype) {
+        case TOUCH_TAP: event = 0; break;
+        case TOUCH_DOUBLE_TAP: event = 3; break;
+        case TOUCH_SCROLL_TOP: event = 1; break;
+        case TOUCH_SCROLL_BOTTOM: event = 2; break;
+        case TOUCH_PRESS: case TOUCH_HOLD: event = 9; break;
+        case TOUCH_RELEASE: event = 10; break;
+        case TOUCH_TAP_HOLD: event = 11; break;
+        default: continue;
+        }
+        if (!ble_notify_foreground_touch(connection, source, event)) return false;
+    }
+    return true;
+}
+static bool local_touch(uint16_t connection, const struct TouchInput *input)
+{
+    uint8_t source = ble_touch_source();
+    if (source == 1) return notify_touch(connection, input, source);
+    uint8_t data[9] = {input->proximity, input->count};
+    for (unsigned index = 0; index < input->count; ++index) {
+        data[2 + index] = input->subtype[index];
+        if (input->subtype[index] == TOUCH_DOUBLE_TAP && app_suspended) {
+            (void)offer_wake(connection, true);
+        }
+    }
+    return input_peer_send(INPUT_PEER_TOUCH, data);
+}
+#endif
+
+static bool service_input_peer(uint16_t connection)
+{
+    struct InputPeerRecord record;
+    for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
+        if (record.kind == INPUT_PEER_RING && ble_touch_source() == 1 && control_state.framebuffer_active) {
+            if (!ble_notify_ring_report(connection, record.data)) return false;
+        }
+#ifdef FACECLAW_TOUCH_GPIO
+        if (record.kind == INPUT_PEER_TOUCH && ble_touch_source() == 1
+            && record.data[0] <= 2 && record.data[1] <= 7) {
+            struct TouchInput touch = {.proximity = record.data[0], .count = record.data[1]};
+            for (unsigned item = 0; item < touch.count; ++item) touch.subtype[item] = record.data[item + 2];
+            if (!notify_touch(connection, &touch, 0)) return false;
+        }
+#endif
+        if (record.kind == INPUT_PEER_WAKE && ble_touch_source() == 0 && app_suspended) {
+            (void)offer_wake(connection, record.data[0] == 1);
+        }
+    }
+    return true;
+}
+
+static bool route_ring(uint16_t connection, const uint8_t report[11])
+{
+    if (report[0] || report[1] != 9 || report[2] != 0x61 || report[3]) return true;
+    return ble_touch_source() == 0 ? input_peer_send(INPUT_PEER_RING, report)
+                                   : ble_notify_ring_report(connection, report);
+}
+#endif
 
 static size_t reassemble_acl(const uint8_t *packet, size_t length)
 {
@@ -316,6 +426,18 @@ void transport_run(void)
         transport_report.error = 1;
         return;
     }
+#ifdef FACECLAW_TOUCH_GPIO
+    if (!touch_start()) {
+        transport_report.error = 16;
+        return;
+    }
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
+    if (!input_peer_start()) {
+        transport_report.error = 17;
+        return;
+    }
+#endif
     POWER_ENABLE |= IOM6_POWER;
     if (!(POWER_STATUS & IOM6_POWER)) {
         transport_report.error = 2;
@@ -352,6 +474,8 @@ void transport_run(void)
     cordio_crypto_init();
 #endif
     MMIO(0xe000e014) = 9999;
+#elif defined(FACECLAW_INPUT_FIXTURE)
+    MMIO(0xe000e014) = 9999;
 #else
     MMIO(0xe000e014) = 999999;
 #endif
@@ -369,6 +493,19 @@ void transport_run(void)
         transport_accepting_ingress = 1;
 #endif
         while (received == transport_report.interrupts) {
+#ifdef FACECLAW_INPUT_FIXTURE
+            // One input may send multiple HCI packets. Do not advertise an
+            // ingress window between writes of the same input transaction.
+            transport_accepting_ingress = 0;
+            if (received != transport_report.interrupts) break;
+#endif
+#ifdef FACECLAW_TOUCH_GPIO
+            struct TouchInput touch;
+            bool touch_ready = touch_read_pending(&touch);
+#ifndef FACECLAW_INPUT_FIXTURE
+            (void)touch_ready;
+#endif
+#endif
 #ifdef FACECLAW_CORDIO_PAIRING
             if (!cordio_pairing_poll(cordio_tick)) {
                 transport_report.error = 12;
@@ -391,6 +528,31 @@ void transport_run(void)
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
 #ifdef FACECLAW_INPUT_FIXTURE
+            if (!show_wake_fallback(&frame_id)) return;
+#ifdef FACECLAW_TOUCH_GPIO
+            if (touch_ready && !local_touch((uint16_t)transport_report.handle, &touch)) {
+                transport_report.error = 15;
+                return;
+            }
+#endif
+            if (!service_input_peer((uint16_t)transport_report.handle)) {
+                transport_report.error = 15;
+                return;
+            }
+            uint32_t mic_bytes = mic_input_fixture[0];
+            if (mic_bytes) {
+                uint8_t pcm[MIC_MAX_PCM_BYTES];
+                if (mic_bytes <= sizeof(pcm)) {
+                    for (unsigned byte = 0; byte < mic_bytes; ++byte) {
+                        pcm[byte] = (uint8_t)(mic_input_fixture[1 + byte / 4] >> (8 * (byte % 4)));
+                    }
+                    if (!ble_mic_sample((uint16_t)transport_report.handle, pcm, mic_bytes, wake_clock_ms)) {
+                        transport_report.error = 18;
+                        return;
+                    }
+                }
+                mic_input_fixture[0] = 0;
+            }
             uint32_t header = ring_input_fixture[0];
             if (header) {
                 const uint32_t tail = ring_input_fixture[1], tick = ring_input_fixture[2];
@@ -401,7 +563,7 @@ void transport_run(void)
                     (uint8_t)tick, (uint8_t)(tick >> 8), (uint8_t)(tick >> 16), (uint8_t)(tick >> 24),
                 };
                 if (control_state.framebuffer_active
-                    && !ble_notify_ring_report((uint16_t)transport_report.handle, report)) {
+                    && !route_ring((uint16_t)transport_report.handle, report)) {
                     transport_report.error = 15;
                     return;
                 }
@@ -430,6 +592,16 @@ void transport_run(void)
                         sent = ble_notify_foreground_touch(connection, (uint8_t)(input >> 8), (uint8_t)input);
                     }
                     break;
+                case 5:
+                    if (app_suspended && ((uint8_t)input == 1 || (uint8_t)input == 6)) {
+                        uint8_t event = (uint8_t)input;
+                        sent = offer_wake(connection, event == 1);
+                        if (sent && ble_touch_source() == 1) sent = input_peer_send(INPUT_PEER_WAKE, &event);
+                    }
+                    break;
+                case 6:
+                    if ((uint8_t)input == 1) sent = ble_notify_wake_word(connection);
+                    break;
                 }
                 if (!sent) {
                     transport_report.error = 15;
@@ -437,6 +609,9 @@ void transport_run(void)
                 }
             }
 #endif
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
+            transport_accepting_ingress = 1;
 #endif
             __asm volatile("wfe" ::: "memory");
         }
@@ -482,6 +657,10 @@ void transport_run(void)
             transport_report.handle = 0;
             acl_size = acl_target = 0;
             session_disconnect(&control_state);
+#ifdef FACECLAW_INPUT_FIXTURE
+            app_suspended = false;
+            input_peer_clear();
+#endif
 #ifdef FACECLAW_APP_DISPLAY
             scene_next_row = 0;
             cfw_record_reset();
@@ -530,12 +709,32 @@ void transport_run(void)
                 continue;
             }
 #endif
-            enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
+#ifdef FACECLAW_INPUT_FIXTURE
+            uint32_t now_ms = wake_clock_ms;
+#else
+            uint32_t now_ms = lease_tick * 1000u;
+#endif
+            enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, now_ms, &magic);
             if (settings == SETTINGS_LEASE) {
                 if (!blank_released_frame(&frame_id)) return;
                 continue;
             }
+#ifdef FACECLAW_INPUT_FIXTURE
+            bool mic_handled;
+            if (!ble_mic_command((uint16_t)transport_report.handle, tpl, tpl_length, now_ms, &mic_handled)) {
+                transport_report.error = 18;
+                return;
+            }
+            if (mic_handled) continue;
+#endif
             bool prelude = settings == SETTINGS_IGNORED && ble_is_prelude(tpl, tpl_length);
+#ifdef FACECLAW_INPUT_FIXTURE
+            if (prelude) app_suspended = false;
+            if (settings == SETTINGS_IGNORED && !prelude && ble_is_shutdown(tpl, tpl_length)) {
+                app_suspended = true;
+                continue;
+            }
+#endif
 #ifdef FACECLAW_BATTERY_FIXTURE
             if (settings == SETTINGS_IGNORED && !prelude && ble_case_info(tpl, tpl_length, &magic)) {
                 if (!ble_reply_case_info((uint16_t)transport_report.handle, tpl[2], magic)) {

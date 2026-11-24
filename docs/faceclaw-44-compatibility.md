@@ -19,9 +19,9 @@ The source column is relative to the pinned g2flash `patches/` directory. The im
 | `0x15f0ff` | ANCS link up | `ancs_relay.c / cfw_ancs_open` | Open. Bind the relay to the phone's GATT connection. |
 | `0x15f111` | ANCS link down | `ancs_relay.c / cfw_ancs_close` | Open. Tear down relay state and restore subscriptions. |
 | `0x152f63` | ANCS companion service write callback | `ancs_relay.c / cfw_ancs_write` | Open. Implement the connection-bound EUS adapter. |
-| `0xed2e9` | Early private transport / R1 bridge entry 1 | `gesture_fwd.c / faceclaw_input_bridge_received` | Partial. Ordered Android records run in the virtual lab. Peer forwarding and raw R1 ingress are open. |
+| `0xed2e9` | Early private transport / R1 bridge entry 1 | `gesture_fwd.c / faceclaw_input_bridge_received` | Partial. The lab forwards raw R1 reports from left to right over modeled UART0. The R1 accessory BLE ingress is open. |
 | `0xed445` | Early private transport / R1 bridge entry 2 | `gesture_fwd.c / faceclaw_input_bridge_received` | Partial. Reuse the same ordered ingress path for each role. |
-| `0xef27b` | Early private transport / R1 bridge entry 3 | `gesture_fwd.c / faceclaw_input_bridge_received` | Partial. Preserve ordering before dispatch; BLE peer routing is open. |
+| `0xef27b` | Early private transport / R1 bridge entry 3 | `gesture_fwd.c / faceclaw_input_bridge_received` | Partial. The standalone lab verifies ordering on its UART0 input link. The stock display bridge and R1 accessory connection are separate paths. |
 | `0x15cd9f` | Private SID interception before reassembly | `message_transport.c / cfw_receive_packet` | Partial. Standalone BLE and cfw-record.c handle the bounded Android subset. |
 | `0x14ff47` | Enable LE 2M controller feature | `patch_compress.py / BLE_2M_SITE` | Open. Configure controller capability and verify the negotiated PHY on hardware. |
 | `0x442fab` | Fast connection interval table | `patch_compress.py / BLE_FAST_INTERVAL_SITE` | Open. Measure intervals and throughput against the patched baseline. |
@@ -35,18 +35,18 @@ The source column is relative to the pinned g2flash `patches/` directory. The im
 | `0x224463` | Adjust stock EvenHub heap accounting | `patch_compress.py / ram_layout.h` | Stock-specific. Measure standalone memory instead of inheriting the stock log. |
 | `0x430dff` | Shorten stock LVGL non-cacheable MPU region | `patch_compress.py / ram_layout.h` | Open on physical hardware. Verify DMA cache coherency and MPU policy. |
 | `0x130ce7` | Advertise the patched settings revision | `settings_ext.c / settings_send_wrapper` | Separate identities. Lab field 132 selects flat frames while field 100 continues to identify patched firmware. |
-| `0x1303e7` | Framebuffer and wake lease settings | `settings_ext.c / settings_decode_wrapper` | Partial. session-controls.c handles acquire, release and expiry. Preserve stock-compatible behavior as features are ported. |
-| `0xee173` | Display start on wake | `settings_ext.c / faceclaw_display_start` | Open on hardware. Supply wake ownership and a panel power policy. |
-| `0xee233` | Display start on head-up | `settings_ext.c / faceclaw_display_start_headup` | Open. Feed head-angle events to the native wake and display controller. |
-| `0xee0ff` | Forward idle tap, hold and release | `gesture_fwd.c / headup_gate` | Open. Reuse event encoding after touch and sleep event producers exist. |
+| `0x1303e7` | Framebuffer and wake lease settings | `settings_ext.c / settings_decode_wrapper` | Partial. session-controls.c handles leases, deferred CLAIM/READY, and bounded local fallback timing. |
+| `0xee173` | Display start on wake | `settings_ext.c / faceclaw_display_start` | The guest implements an opt-in local fallback frame and the deferred wake contract. The production idle display and panel power policy are open. |
+| `0xee233` | Display start on head-up | `settings_ext.c / faceclaw_display_start_headup` | The modeled head-up input reaches the Android callback, which sends CLAIM and READY to both temples. IMU-backed sensing is open. |
+| `0xee0ff` | Forward idle tap, hold and release | `gesture_fwd.c / headup_gate` | The lab emits field 102 idle gestures and preserves the originating side. |
 | `0xcac55` | Ring touch-down and tilt event routing | `gesture_fwd.c / gesture_ring_press_mode` | Open. Match source, timing and lease semantics against the baseline. |
-| `0xcad4b` | Foreground press event | `gesture_fwd.c / gesture_press` | Open. Attach the event producer to standalone touch and ring input. |
+| `0xcad4b` | Foreground press event | `gesture_fwd.c / gesture_press` | The GPIO27/IOM5 fixture now feeds the standalone touch producer and the Android event path. The complete raw gesture set remains open. |
 | `0xcada7` | Long press and stock menu gate | `gesture_fwd.c / gesture_short_long` | Open. Keep Faceclaw action routing and source labels. |
 | `0xcb113` | Foreground release event | `gesture_fwd.c / gesture_release` | Open. Preserve release and reconnect semantics. |
 | `0x17f5a1` | Prevent stock UI writing the owned framebuffer | `settings_ext.c / faceclaw_evenai_display_entry` | Replaced in the lab by framebuffer ownership. Verify physical blank and wake. |
 | `0x100b99` | Direct framebuffer copy, entry 1 | `zlib_glue.c / display_copy_hook` | Partial. display.c stages L8, and panel.c transfers A4 in Blackwall. The app still flattens scenes. |
 | `0x100cd5` | Direct framebuffer copy, entry 2 | `zlib_glue.c / display_copy_hook` | Partial. Share the same publish path. Hardware DMA remains open. |
-| `0x13429d` | Wear event on headset put on | `settings_ext.c / faceclaw_send_wear_event` | Open. Reuse packet shape with standalone sensor events. |
+| `0x13429d` | Wear event on headset put on | `settings_ext.c / faceclaw_send_wear_event` | Modeled IOM5 proximity changes and the standalone packet shape are connected. |
 | `0x134301` | Wear event on headset removed | `settings_ext.c / faceclaw_send_wear_event` | Open. Verify event while idle and across a phone reconnect. |
 | `0x13fadd` | Sample-matched compass decode | `compass.c / compass_decode_capture` | Open. GAF input and standalone IMU calibration adapter needed. |
 | `0x13f4d9` | Compass heading and diagnostics | `compass.c / compass_report_event` | Open. Match heading and sample metadata used by the app. |
@@ -66,13 +66,13 @@ The extension is one patch operation but contains multiple features. Migrate sou
 | Capability | Reuse candidate | Standalone coverage or dependency |
 | --- | --- | --- |
 | Ordered BLE transport, per-eye ACKs, recovery and compression | `message_transport.c`, `transport_compression.c`, phone `CfwTransport.kt` | `ble-session.c` and `cfw-record.c` cover the lab's Android settings and compressed records. Stock's 65,535-byte limit, repeat ACKs, full NACK recovery and peer forwarding remain open. |
-| Session start, wake, and framebuffer ownership | `evenhub_enter.c`, `settings_ext.c`, protobuf field 101/102 formats | The lab has a prelude and bounded leases. Mode 34, resource retention across lease lapse, wear and idle-input producers, and independent power policy are open. |
+| Session start, wake, and framebuffer ownership | `evenhub_enter.c`, `settings_ext.c`, protobuf field 101/102 formats | The lab has a prelude and bounded leases. The lab has modeled GPIO touch and wear ingress and field-101/102 wake control. Mode 34, resource retention across lease lapse, and independent power policy are open. |
 | Raster drawing, display lists, and expressions | `draw.c`, `draw_expression.c`, `display_list.c`, `rle.c`, `texture_draw.c` | The phone currently composes each eye. Standalone accepts full-width RLE DRAW bands (26) and PRESENT (28). Retained lists, animations, general draw operators and surface lifetime are open. |
 | Resources, glyphs, and cache allocation | `resource_cache.c`, `resource_cache.h`, `texture_draw.c`, phone cache state and resource encoding | Verify upload, eviction, compaction, stock-font alternatives, and reconnect behavior. The patched 320 KiB cache is a baseline measurement and has no dedicated counterpart in this lab. |
 | Panel, brightness, and ambient light | `panel.c`, `brightness.c`, `als_sensor.c` and OpenCFW panel references | Standalone has GPU publication and both logical MSPI0 transfers. Panel read/write/pattern modes 23–25, mode 30 brightness, ALS telemetry, physical timing and power are open. |
 | Diagnostics and maintenance | `debug.c`, mode 7 dispatch in `zlib_glue.c`, mode 11 cleanup | Lab rejects unsupported records or acknowledges its bounded probe as documented in the relevant test. Port the expected diagnostics snapshot, resource cleanup, transport counters and RAM telemetry. |
-| Touch, R1 and wearable context | `gesture_fwd.c`, `ring_battery.c`, `settings_ext.c` | Keep the app's event parser and input routing. Supply hardware event producers, timestamps and battery telemetry. Phone-owned inputs, including the Neural Band, retain the phone's existing routes. |
-| Microphone, heading, and beeper | `mic_control.c`, `compass.c`, command dispatch in `zlib_glue.c` | Supply codec, IMU, and beeper drivers and preserve the phone's audio, compass, and hardware-event protocol. Test wake-word standby separately from streaming. |
+| Touch, R1 and wearable context | `gesture_fwd.c`, `ring_battery.c`, `settings_ext.c` | Blackwall exercises GPIO27/IOM5 touch, wear and UART0 relay of R1 input to the existing Android parser. R1 accessory BLE and hardware input qualification are open. Phone-owned inputs, including the Neural Band, retain the phone's existing routes. |
+| Microphone, heading, and beeper | `mic_control.c`, `compass.c`, command dispatch in `zlib_glue.c` | The opt-in microphone fixture passed field-103/104 controls and raw PCM receipt in Android. A modeled wake-word event reached the existing Even AI callback. Codec capture, on-glasses keyword detection, IMU and beeper drivers are open. Test wake-word standby separately from streaming. |
 | iOS ANCS and glasses-hosted keyboard | `ancs_relay.c`, `keyboard_core.h`, `keyboard.c` | Reuse protocol and state handling where practical. Connection ownership, BLE host callbacks, GATT, pairing/bonding, and queue lifecycle need standalone adapters. |
 | RAM layout, allocation, and persistent state | `ram_layout.h`, `cfw_context.c`, `malloc.c`, `memory.c` | The ELF owns startup RAM, frame buffers and the inflater arena. Standalone resource-budget, physical MPU/cache, persistent settings, and battery/RAM comparison remain open. |
 

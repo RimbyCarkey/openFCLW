@@ -49,9 +49,13 @@ def main():
     mode.add_argument("--reboot-check", action="store_true", help="verify recovery after independent virtual temple resets")
     mode.add_argument("--battery-check", action="store_true", help="verify charging pause and undock with modeled telemetry")
     mode.add_argument("--input-check", action="store_true", help="verify modeled idle gestures through Android BLE")
+    parser.add_argument("--input-stream-check", action="store_true",
+                        help="include microphone and deferred-wake resume using the input-stream lab APK")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.input_stream_check and not args.input_check:
+        parser.error("--input-stream-check requires --input-check")
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check or args.input_check) and not args.zlib_source:
@@ -120,7 +124,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             "0" if args.keep_running or args.long_run else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
-            *(("--input-fixture", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
+            *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
               if args.input_check else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
@@ -154,6 +158,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
                 xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
                 xml.SubElement(settings, "string", name="notifications.newNotificationDisplay").text = "off"
+                if args.input_stream_check:
+                    xml.SubElement(settings, "string", name="voice.wakeWordAction").text = "turn-screen-on"
                 adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/faceclaw_settings.xml'",
                     data=xml.tostring(settings, encoding="utf-8", xml_declaration=True))
                 android_long_display_check.set_command(adb, "idle")
@@ -206,7 +212,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)
                 elif args.input_check:
                     proof = android_input_check.exercise(
-                        adb, radio, get_log, current_app_log, wait_for, latest_states, process)
+                        adb, radio, get_log, current_app_log, wait_for, latest_states, process,
+                        stream_check=args.input_stream_check)
                     (radio / "disconnect").touch()
 
                     def leases_cleared():

@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 24, 2026 after application-scale virtual recovery passed on both temple roles.
+Snapshot updated November 24, 2026 after the virtual GPIO27/IOM5, inter-temple input, deferred wake and microphone checks.
 
 ## Start here
 
@@ -38,6 +38,7 @@ Snapshot updated November 24, 2026 after application-scale virtual recovery pass
 | Guest-side P-256 and Cordio CMAC | Both guests passed public-point and shared-secret comparisons and rejected an invalid point. The upstream CMAC callback matched the known answer. |
 | Encrypted Android pairing | Both virtual temples completed fresh Secure Connections with Android. Faceclaw received authentication acknowledgments after encryption and Android created both OS bonds. |
 | Encrypted bond restoration | Both virtual temples restored Android's peer identity and LTK after reset and reconnected with encryption without fresh pairing. This uses test-only retained memory. |
+| Input parity progress | GPIO27/IOM5 reports from each temple reach Android through the right BLE link. The firmware relays left R1 reports through UART0 and preserves metadata after Android reconnect. Android sent deferred CLAIM and READY to both temples, received modeled PCM, and accepted the wake-word event. |
 | Application-scale virtual recovery | Both temple roles restored, read back, and booted the complete 37,068-byte standalone transport image after corruption and a modeled interruption. All 159,744 bootloader bytes matched in every phase. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
@@ -81,7 +82,7 @@ The [milestone 19 runbook](RUNBOOK.md#19-virtual-recovery-at-application-scale) 
 
 Use the single-process Android runner from milestone 11. A successful run with `--keep-running` retains the workstation lock until the bridge exits. To shut down that session, create `radio/stop` under its output directory and close the read-only Android emulator. The earlier multi-process runs contributed to a workstation memory shortage. The capped reproduction failed inside Renode's redirected console input queue. Holding its input pipe open fixed that failure during the successful run. Use one process for both Android lab temples. If the lab is still running, check memory before starting a separate capped regression and run the regressions sequentially. Keep build artifacts and emulator preferences out of Git. The fresh APK used by the milestone is in the workspace `outputs` directory.
 
-Milestone 18 has a [phone fixture baseline](RUNBOOK.md#181-phone-input-fixture-baseline). [Modeled temple, R1, and context inputs](RUNBOOK.md#182-modeled-temple-r1-and-context-input-through-android-ble) now pass through the normal Android BLE receiver. The remaining integration work is listed in the input matrix. The pinned Blackwall touch contract and the g2flash keyboard and microphone sources are the starting points for the guest adapters. Keep Neural Band paired to the Q25 for first hardware validation. Preserve the existing phone-side routes for touch controls, watches, and text input. Temple touch, R1, the glasses microphone and wake behavior, and the glasses-hosted keyboard bridge need transport or peripheral compatibility. Cover each baseline input with fixtures where physical hardware is unavailable and mark its physical status separately.
+Milestone 18 is in progress. The [phone fixture baseline](RUNBOOK.md#181-phone-input-fixture-baseline), [modeled BLE inputs](RUNBOOK.md#182-modeled-temple-r1-and-context-input-through-android-ble), and [GPIO, peer, wake, and microphone checks](RUNBOOK.md#183-gpio-peer-wake-and-microphone-fixtures) record the current evidence. The remaining work is in the [input matrix](firmware/standalone/README.md#input-parity-baseline). Use the existing phone routes for watch controls, text, and Neural Band. The pinned Blackwall IOM5 report peer and Faceclaw/44 input and microphone formats have been reused. For hardware qualification, start with the Q25 and Neural Band.
 
 ## Physical gates and open questions
 

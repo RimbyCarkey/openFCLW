@@ -11,7 +11,7 @@ static enum SettingsResult command(struct SessionControls *state, const uint8_t 
     uint16_t crc = faceclaw_crc(body, size);
     tpl[8 + size] = (uint8_t)crc ^ corrupt;
     tpl[9 + size] = (uint8_t)(crc >> 8);
-    return session_settings(state, tpl, size + 10, tick, magic);
+    return session_settings(state, tpl, size + 10, tick, tick, magic);
 }
 
 int main(void)
@@ -58,4 +58,30 @@ int main(void)
     lease[11] = 1;
     assert(command(&state, lease, sizeof(lease), 101, &magic, false) == SETTINGS_IGNORED);
     assert(!state.framebuffer_active);
+
+    state = (struct SessionControls){.wake_active = true};
+    uint32_t start = UINT32_MAX - 199;
+    uint16_t nonce = session_offer_wake(&state, start, true);
+    assert(nonce == 1 && !session_take_fallback(&state, start + 399));
+    assert(session_take_fallback(&state, start + 400));
+    assert(!session_take_fallback(&state, start + 401));
+
+    nonce = session_offer_wake(&state, 1000, false);
+    assert(nonce == 2 && !session_offer_wake(&state, 1100, false));
+    lease[10] = 3;
+    lease[11] = 34;
+    assert(command(&state, lease, sizeof(lease), 1200, &magic, false) == SETTINGS_LEASE);
+    assert(state.wake_nonce == 34 && !session_take_fallback(&state, 6199));
+    lease[10] = 4;
+    lease[11] = 33;
+    assert(command(&state, lease, sizeof(lease), 6199, &magic, false) == SETTINGS_IGNORED);
+    lease[11] = 34;
+    assert(command(&state, lease, sizeof(lease), 6199, &magic, false) == SETTINGS_LEASE);
+    assert(!session_take_fallback(&state, 6200));
+
+    nonce = session_offer_wake(&state, 7000, true);
+    assert(nonce == 3 && !session_offer_wake(&state, 7001, true));
+    assert(session_take_fallback(&state, 7001));
+    session_disconnect(&state);
+    assert(!session_offer_wake(&state, 8000, true) && session_take_fallback(&state, 8000));
 }

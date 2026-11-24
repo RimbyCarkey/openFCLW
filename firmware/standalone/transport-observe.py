@@ -81,3 +81,31 @@ def run():
 
 if not LIVE_HCI_PORT:
     print("FACECLAW_TRANSPORT " + json.dumps(run()))
+
+if TOUCH_SYMBOLS and not LIVE_HCI_PORT:
+    from System import Array, Byte
+
+    machine = monitor.Machine
+    touch_bus = machine.SystemBus
+    touch_gpio = machine["sysbus.guard"].GpioInterrupts
+    touch_peer = machine["sysbus.iom5.iom5_register_probe"]
+
+    def frame_bytes(hex_text):
+        return Array[Byte]([int(hex_text[i:i + 2], 16) for i in range(0, len(hex_text), 2)])
+
+    cases = []
+    for sample in (None, "020200003412cdab0180ffff5ac317e9",
+                   "030800003412cdab0180ffff5ac317e9", "011002003412cdab0180ffff5ac317e9"):
+        if sample is not None and not touch_peer.TryLoadEventFrame(frame_bytes(sample)):
+            raise ValueError("IOM5 touch peer is still busy")
+        configured = touch_bus.ReadDoubleWord(0x4001006c) == 0x53
+        if not touch_gpio.TrySetPin27(False, configured):
+            raise ValueError("GPIO27 falling edge rejected")
+        emulation.RunFor(TimeInterval.FromMilliseconds(1))
+        if not touch_gpio.TrySetPin27(True, configured):
+            raise ValueError("GPIO27 release rejected")
+        cases.append([int(touch_bus.ReadDoubleWord(TOUCH_SYMBOLS[name])) for name in
+                      ("touch_frames_read", "touch_invalid_frames", "touch_last_result")]
+                     + [int(touch_gpio.FallingEdges), int(touch_peer.EventReadChunks),
+                        int(touch_peer.EventFrameReloads), bool(touch_gpio.Pending27)])
+    print("FACECLAW_TOUCH " + json.dumps(cases))

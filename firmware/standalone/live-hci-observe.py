@@ -32,6 +32,7 @@ def packet_length(data):
 class HciLink(object):
     def __init__(self, name, machine):
         self.machine = machine
+        self.machine = machine
         self.observer = Observation(machine)
         self.name = name
         self.controller = TcpClient("127.0.0.1", LIVE_HCI_PORT)
@@ -112,11 +113,48 @@ class HciLink(object):
         if not File.Exists(path) or self.observer.bus.ReadDoubleWord(INPUT_SAMPLE):
             return
         record = int(File.ReadAllText(path).strip(), 16)
-        if not 0x10000 <= record <= 0x4ffff:
+        if not 0x10000 <= record <= 0x6ffff:
             raise ValueError("Input fixture requires a kind and sample")
         File.Delete(path)
         self.observer.bus.WriteDoubleWord(INPUT_SAMPLE, record)
         self.trace("INPUT_SAMPLE", "%05x" % record)
+
+    def update_microphone(self):
+        path = OUTPUT + "/mic-input-" + self.name
+        if not File.Exists(path) or self.observer.bus.ReadDoubleWord(MIC_INPUT):
+            return
+        wire = File.ReadAllText(path).strip()
+        pcm = from_hex(wire)
+        if not pcm or len(pcm) > 40 or len(pcm) % 2:
+            raise ValueError("Expected an aligned microphone PCM fixture")
+        for offset in range(0, len(pcm), 4):
+            word = sum(byte << (8 * index) for index, byte in enumerate(pcm[offset:offset + 4]))
+            self.observer.bus.WriteDoubleWord(MIC_INPUT + 4 + offset, word)
+        self.observer.bus.WriteDoubleWord(MIC_INPUT, len(pcm))
+        File.Delete(path)
+        self.trace("MIC_PCM", wire)
+
+    def update_touch_gpio(self):
+        path = OUTPUT + "/touch-gpio-" + self.name
+        if not File.Exists(path):
+            return
+        peer = self.machine["sysbus.iom5.iom5_register_probe"]
+        gpio = self.observer.gpio
+        configured = self.observer.bus.ReadDoubleWord(0x4001006c) == 0x53
+        wire = File.ReadAllText(path).strip()
+        if wire == "initial":
+            if peer.EventFramesCompleted:
+                raise ValueError("Initial IOM5 frame was already read")
+        else:
+            raw = from_hex(wire)
+            if len(raw) != 16:
+                raise ValueError("Expected a 16-byte IOM5 frame")
+            if not peer.TryLoadEventFrame(Array[Byte](raw)):
+                return
+        if not gpio.TrySetPin27(False, configured) or not gpio.TrySetPin27(True, configured):
+            raise ValueError("GPIO27 fixture edge rejected")
+        File.Delete(path)
+        self.trace("TOUCH_GPIO", wire)
 
     def update_ring_input(self):
         path = OUTPUT + "/ring-input-" + self.name
@@ -132,6 +170,19 @@ class HciLink(object):
             self.observer.bus.WriteDoubleWord(RING_INPUT + 4 * index, word)
         File.Delete(path)
         self.trace("RING_INPUT", wire)
+
+    def forward_input_uart(self, peer):
+        tx = self.observer.owner.Uarts[0].TxBytes
+        if not tx.Count:
+            return
+        receiver = peer.observer.owner
+        count = min(int(tx.Count), 32 - int(receiver.Uarts[0].RxPending))
+        if not count:
+            return
+        data = [int(tx[index]) for index in range(count)]
+        if receiver.Uarts[0].TryReceive(Array[Byte](data), receiver.UartPowers[0].Phase == "on"):
+            tx.RemoveRange(0, count)
+            self.trace("INPUT_UART", "".join("%02x" % byte for byte in data))
 
     def transmit(self):
         while True:
@@ -205,6 +256,12 @@ def run_live():
                         and link.observer.peer.CanQueueExternal):
                     link.update_input_sample()
                     link.update_ring_input()
+                    link.update_microphone()
+                    if TOUCH_SYMBOLS:
+                        link.update_touch_gpio()
+            if INPUT_SAMPLE:
+                links[0].forward_input_uart(links[1])
+                links[1].forward_input_uart(links[0])
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
             for link in links:
                 link.transmit()

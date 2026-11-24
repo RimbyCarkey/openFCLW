@@ -1,5 +1,6 @@
 """Check modeled field-102 gestures through the Android BLE session."""
 from binascii import crc_hqx
+import json
 import re
 import time
 
@@ -53,7 +54,8 @@ def check_ring_reports(radio, get_log, app_log, wait_for, *, reconnect=False):
 
     # This is the input report used by the pinned Blackwall ring wake scenario.
     reference = bytes.fromhex("00096100020aa7e8030000")
-    controls = () if reconnect else (("left", reference), ("right", bytes((1,)) + reference[1:]))
+    controls = () if reconnect else (("left", bytes((1,)) + reference[1:]),
+                                      ("right", bytes((1,)) + reference[1:]))
     for side, report in controls:
         before_wire, before_app = inject(side, report)
         time.sleep(0.6)
@@ -61,13 +63,15 @@ def check_ring_reports(radio, get_log, app_log, wait_for, *, reconnect=False):
             raise SystemExit(f"Unexpected raw notification for {side} report {report.hex()}")
 
     observed = []
-    cases = ((2, 3),) if reconnect else ((2, 3), (0, 9), (8, 10), (4, 1), (5, 2), (9, 11),
-                                         (10, 14), (1, 0), (99, 127))
-    for raw, event in cases:
+    cases = (("left", 2, 3),)
+    if not reconnect:
+        cases += tuple(("right", raw, event) for raw, event in ((2, 3), (0, 9), (8, 10), (4, 1),
+                                                                 (5, 2), (9, 11), (10, 14), (1, 0), (99, 127)))
+    for side, raw, event in cases:
         report = reference[:4] + bytes((raw,)) + reference[5:]
         tick = 1000 if raw == 2 else 0xfffffff0 + len(observed)
         report = report[:7] + tick.to_bytes(4, "little")
-        before_wire, before_app = inject("right", report)
+        before_wire, before_app = inject(side, report)
         callback = tuple(map(str, (event, 2, tick, raw, report[5], report[6])))
         wait_for(f"Android raw R1 callback {callback}",
                  lambda: callback in re.findall(pattern, app_log())[before_app:])
@@ -76,9 +80,41 @@ def check_ring_reports(radio, get_log, app_log, wait_for, *, reconnect=False):
         if (list(notifications_for(get_log()[before_wire:])) != [("right", body)]
                 or re.findall(pattern, app_log())[before_app:] != [callback]):
             raise SystemExit(f"Raw R1 metadata duplicated or changed: {report.hex()}")
-        observed.append(dict(event_type=event, ring_type=raw, ring_tick=tick,
+        if side == "left":
+            prefix = bytes((0xa7, 3)) + report
+            crc = crc_hqx(prefix, 0xffff).to_bytes(2, "little")
+            if f"FACECLAW_HCI_INPUT_UART left {(prefix + crc).hex()}" not in get_log()[before_wire:]:
+                raise SystemExit("Left R1 report did not cross the UART0 peer link")
+        observed.append(dict(ingress=side, event_type=event, ring_type=raw, ring_tick=tick,
                              ring_aux=report[5], ring_speed=report[6]))
     return observed
+
+
+def received_wake_control(log, side, operation, nonce):
+    fragments = {}
+    expected = bytes.fromhex("08011000aa0606464301") + bytes((operation,)) + nonce
+    for raw in re.findall(rf"FACECLAW_HCI_RX {side} (02[0-9a-f]+)", log):
+        packet = bytes.fromhex(raw)
+        header = int.from_bytes(packet[1:3], "little")
+        handle = header & 0xfff
+        if header & 0x3000 == 0x2000 and len(packet) >= 9:
+            length = int.from_bytes(packet[5:7], "little") + 4
+            fragments[handle] = (length, packet[5:])
+        elif header & 0x3000 == 0x1000 and handle in fragments:
+            length, payload = fragments[handle]
+            fragments[handle] = (length, payload + packet[5:])
+        if handle not in fragments:
+            continue
+        length, payload = fragments[handle]
+        if len(payload) < length:
+            continue
+        del fragments[handle]
+        if (len(payload) == length and payload[2:7] == bytes.fromhex("0400524200")
+                and payload[7:9] == bytes.fromhex("aa21") and payload[13:15] == bytes((9, 0x20))
+                and payload[15:-2] == expected
+                and int.from_bytes(payload[-2:], "little") == crc_hqx(expected, 0xffff)):
+            return True
+    return False
 
 
 def has_context_notification(log, sid, payload):
@@ -91,7 +127,47 @@ def has_context_notification(log, sid, payload):
     return False
 
 
-def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process):
+def check_microphone(adb, radio, get_log, app_log, wait_for):
+    def status(active, offset):
+        return all(f"standalone mic status arm={arm} active={active}" in app_log()[offset:] for arm in ("L", "R"))
+
+    def sample(side, pcm):
+        before = len(get_log())
+        target = radio / f"mic-input-{side}"
+        pending = target.with_suffix(".tmp")
+        pending.write_text(pcm + chr(10))
+        pending.replace(target)
+        marker = f"FACECLAW_HCI_MIC_PCM {side} {pcm}"
+        wait_for(marker, lambda: marker in get_log()[before:])
+        return before
+
+    before = len(app_log())
+    set_command(adb, "mic-start")
+    wait_for("both Android microphone status callbacks", lambda: status(1, before))
+    cases = (("right", "R", "0100ff7f00000080"), ("left", "L", "0200030004000500"))
+    for side, arm, pcm in cases:
+        before = len(app_log())
+        wire = sample(side, pcm)
+        marker = f"standalone mic pcm arm={arm} bytes={pcm}"
+        wait_for(marker, lambda: marker in app_log()[before:])
+        prefix = f"FACECLAW_HCI_TX {side}"
+        if not any(prefix in line and "1b4a00534d01" in line and line.endswith(pcm)
+                   for line in get_log()[wire:].splitlines()):
+            raise SystemExit("Microphone sample missed the render characteristic")
+
+    before = len(app_log())
+    set_command(adb, "mic-stop")
+    wait_for("both Android microphone stop statuses", lambda: status(0, before))
+    for side, arm, pcm in cases:
+        start = sample(side, pcm)
+        time.sleep(0.3)
+        if any(f"FACECLAW_HCI_TX {side}" in line and "1b4a00534d01" in line
+               for line in get_log()[start:].splitlines()):
+            raise SystemExit(f"Microphone packet emitted by {arm} after stop")
+    return dict(active_status=True, stopped_status=True, samples_per_temple=1, stopped_samples_suppressed=True)
+
+
+def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process, *, stream_check=False):
     def inject(side, source, subtype, kind=1):
         if process.poll() is not None:
             raise SystemExit("The idle input bridge stopped")
@@ -111,6 +187,26 @@ def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process):
         time.sleep(0.6)
         if list(notifications(get_log()[before_wire:])) or len(events(app_log())) != before_app:
             raise SystemExit(f"Unexpected idle notification for {side} source {source} subtype {subtype}")
+
+    def hardware_touch():
+        observed = []
+        cases = (("right", "initial", 3, 1), ("left", "initial", 3, 3),
+                 ("right", "000400003412cdab0180ffff5ac317e9", 0, 1))
+        for side, wire, event, source in cases:
+            before_app = len(app_log())
+            before_wire = len(get_log())
+            target = radio / f"touch-gpio-{side}"
+            pending = target.with_suffix(".tmp")
+            pending.write_text(wire + chr(10))
+            pending.replace(target)
+            marker = f"standalone sys input type={event} source={source}"
+            wait_for(marker, lambda: marker in app_log()[before_app:])
+            body = bytes((8, 2, 0x6a, 6, 0x1a, 4, 8, event, 16, source))
+            if (f"FACECLAW_HCI_TOUCH_GPIO {side} {wire}" not in get_log()[before_wire:]
+                    or not has_context_notification(get_log()[before_wire:], 0xe0, body)):
+                raise SystemExit(f"Missing GPIO27/IOM5 notification for event {event}")
+            observed.append(dict(ingress=side, event=event, source=source))
+        return observed
 
     def foreground_touch():
         observed = []
@@ -146,8 +242,19 @@ def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process):
     try:
         ignored("right", 0, 0)
         ring_reports = check_ring_reports(radio, get_log, app_log, wait_for)
+        hardware = hardware_touch()
         foreground = foreground_touch()
         context = context_events()
+        microphone = check_microphone(adb, radio, get_log, app_log, wait_for) if stream_check else None
+        if stream_check:
+            before = len(app_log())
+            wire, _ = inject("right", 0, 1, kind=6)
+            wait_for("Android Even AI wake-word callback", lambda:
+                     "standalone wake word callback" in app_log()[before:])
+            if not has_context_notification(get_log()[wire:], 7, bytes.fromhex("08011a020801")):
+                raise SystemExit("Missing wake-word notification on Even AI SID 7")
+            (radio / "mic-and-wake-word.json").write_text(json.dumps(
+                dict(microphone=microphone, modeled_wake_word_callback=True), indent=2) + chr(10))
         set_command(adb, "arm-idle-touch")
 
         def armed():
@@ -173,8 +280,29 @@ def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process):
                 observed.append(dict(source=source, subtype=subtype, event_source=event_source,
                                      event_type=event_type))
 
-        return dict(idle_inputs=observed, ring_reports=ring_reports, context_events=context,
-                    foreground_touch=foreground,
+        before = len(app_log())
+        wire, _ = inject("right", 0, 6, kind=5)
+        pattern = r"claimed deferred dashboard wake nonce=(\d+) \(head-up\)"
+        match = wait_for("Android deferred head-up claim", lambda: re.search(pattern, app_log()[before:]))
+        nonce = int(match[1])
+        nonce_wire = nonce.to_bytes(2, "little")
+        wake_body = bytes.fromhex("08031000b2060646430105") + nonce_wire
+        if not has_context_notification(get_log()[wire:], 9, wake_body):
+            raise SystemExit("Deferred head-up nonce changed before the Android callback")
+        for side in ("right", "left"):
+            wait_for(f"{side} deferred wake CLAIM write", lambda:
+                     received_wake_control(get_log()[wire:], side, 3, nonce_wire))
+
+        if stream_check:
+            set_command(adb, "resume-idle-touch")
+            for side in ("right", "left"):
+                wait_for(f"{side} deferred wake READY write", lambda:
+                         received_wake_control(get_log()[wire:], side, 4, nonce_wire))
+
+        return dict(microphone=microphone, modeled_wake_word_callback=stream_check,
+                    deferred_wake_ready_verified=stream_check,
+                    idle_inputs=observed, ring_reports=ring_reports, context_events=context,
+                    foreground_touch=foreground, gpio_iom5_foreground_touch=hardware, deferred_head_up_nonce=nonce,
                     source_roles_preserved=True,
                     ring_callback_metadata_preserved=True, right_link_only=True,
                     suppressed_before_wake_lease=True, unsupported_records_suppressed=True)

@@ -1,0 +1,95 @@
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -1,6 +1,7 @@
+ package com.faceclaw.app
+
+ import android.os.Handler
++import android.util.Log
+ import java.io.File
+
+ /** App-private test input used only by the disposable Android lab. */
+@@ -15,12 +16,49 @@
+     private var last = 0
+     private var pending: ByteArray? = null
+
++    private val microphoneStatus = object : FaceclawMicStatusListener {
++        override fun onMicStatus(body: ByteArray?, arm: String?) {
++            if (body != null && body.size == 21) {
++                Log.i("FaceclawComm", "standalone mic status arm=$arm active=" + body[3])
++            }
++        }
++    }
++
++    private val microphonePackets = object : FaceclawAudioPacketListener {
++        override fun onAudioPacket(data: ByteArray?, arm: String?, arrivalMs: Long) {
++            if (data != null && data.size >= 21 && data[0] == 'S'.code.toByte() && data[1] == 'M'.code.toByte()) {
++                val pcm = data.drop(21).joinToString("") { "%02x".format(it.toInt() and 255) }
++                Log.i("FaceclawComm", "standalone mic pcm arm=$arm bytes=$pcm")
++            }
++        }
++    }
++
++    private fun handleInputFixture(input: String) {
++        when (input) {
++            "mic-start" -> {
++                core.removeMicStatusListener(microphoneStatus)
++                core.addMicStatusListener(microphoneStatus)
++                if (core.startG2AudioForwarding(microphonePackets)) {
++                    val record = byteArrayOf(77, 67, 1, 1, 0, 3, 1, 0, 160.toByte(), 0, 0, 0, 2)
++                    core.sendFaceclawMicControl(record, "standalone-mic-start", true, true)
++                }
++            }
++            "mic-stop" -> core.sendFaceclawMicControl(byteArrayOf(77, 67, 1, 3), "standalone-mic-stop", true, true)
++            "resume-idle-touch" -> Thread({
++                if (core.resumeEvenHubSession()) {
++                    core.awaitEvenHubSessionReady(4500)
++                }
++            }, "standalone-resume-touch").start()
++        }
++    }
++
+     private val step = object : Runnable {
+         override fun run() {
+             if (!control.isFile) return
+             val input = runCatching { control.readText().trim() }.getOrDefault(command)
+             if (input != command) {
+                 command = input
++                handleInputFixture(input)
+                 if (input == "arm-idle-touch") {
+                     Thread({
+                         if (core.setFaceclawWakeLeaseEnabled(true)) core.suspendEvenHubSession()
+@@ -55,7 +93,10 @@
+         if (control.isFile) handler.post(step)
+     }
+
+-    fun stop() = handler.removeCallbacks(step)
++    fun stop() {
++        handler.removeCallbacks(step)
++        core.removeMicStatusListener(microphoneStatus)
++    }
+
+     private fun pattern(index: Int): ByteArray {
+         val pixels = ByteArray(640 * 480)
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
+@@ -657,6 +657,8 @@
+                     " tick=${event.ringTick} raw=${event.ringType} aux=${event.ringAux} speed=${event.ringSpeed}")
+             } else if (standaloneDisplayLab && event.kind == "sys-event") {
+                 logLine("standalone sys input type=${event.eventType} source=${event.eventSource}")
++            } else if (standaloneDisplayLab && event.kind == "even-ai" && event.eventType == 1) {
++                logLine("standalone wake word callback")
+             }
+         } catch (t: Throwable) {
+             logWarn("listener onRingEvent failed", t)
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -2046,7 +2046,8 @@
+                 return false
+             }
+             shutdownRequested = false
+-            fixedLayoutCreated = false
++            // A standalone flat-display session has no stock EvenHub container to recreate.
++            fixedLayoutCreated = standaloneDisplayLab
+             startupProbePending = false
+             audioCaptureActive = false
+             clearAllMessagesPreservingWakeLeaseLocked("EvenHub resume")

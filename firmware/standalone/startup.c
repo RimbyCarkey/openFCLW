@@ -16,6 +16,9 @@ void display_wake_irq(void);
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
 void transport_run(void);
 void transport_ready_irq(void);
+#ifdef FACECLAW_TOUCH_GPIO
+void touch_irq(void);
+#endif
 #ifdef FACECLAW_LIVE_HCI
 int transport_tick_irq(void);
 #endif
@@ -33,7 +36,13 @@ const Handler vectors[256] = {
     [16] = display_wake_irq,
     [17 ... 255] = fault_handler,
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
+#ifdef FACECLAW_TOUCH_GPIO
+    [16 ... 71] = fault_handler,
+    [72] = touch_irq, /* GPIO IRQ 56 */
+    [73 ... 74] = fault_handler,
+#else
     [16 ... 74] = fault_handler,
+#endif
     [75] = transport_ready_irq, /* GPIO IRQ 59 */
     [76 ... 255] = fault_handler,
 #else
