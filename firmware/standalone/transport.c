@@ -173,7 +173,7 @@ static bool accept_connection(const uint8_t *packet, size_t length)
         return false;
     }
     transport_report.handle = handle;
-#ifdef FACECLAW_CORDIO_SESSION
+#if defined(FACECLAW_CORDIO_SESSION) && !defined(FACECLAW_ACCESSORY_PAIRING_FIXTURE)
     cordio_session_connected(handle, packet[8], packet + 9);
 #endif
     return true;
@@ -181,9 +181,15 @@ static bool accept_connection(const uint8_t *packet, size_t length)
 
 #ifdef FACECLAW_LIVE_HCI
 /* RootCanal can split one L2CAP PDU across HCI ACL packets. */
-static uint8_t acl[MAX_PACKET];
-static size_t acl_size;
-static size_t acl_target;
+struct AclAssembly {
+    uint8_t bytes[MAX_PACKET];
+    size_t size;
+    size_t target;
+};
+static struct AclAssembly phone_acl;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+static struct AclAssembly accessory_acl;
+#endif
 #ifdef FACECLAW_APP_DISPLAY
 bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
 bool display_present_scene(uint32_t id);
@@ -339,41 +345,42 @@ static bool route_ring(uint16_t connection, const uint8_t report[11])
 }
 #endif
 
-static size_t reassemble_acl(const uint8_t *packet, size_t length)
+static size_t reassemble_acl(struct AclAssembly *acl, uint16_t handle,
+                             const uint8_t *packet, size_t length)
 {
     if (length < 5) return 0;
     uint16_t wire_handle = u16(packet + 1);
-    if ((wire_handle & 0xcfffu) != transport_report.handle
-        || !transport_report.handle || u16(packet + 3) != length - 5) {
+    if ((wire_handle & 0xcfffu) != handle
+        || !handle || u16(packet + 3) != length - 5) {
         return 0;
     }
 
     size_t offset;
     if ((wire_handle & 0x3000u) == 0x2000u) {
-        acl_size = acl_target = 0;
+        acl->size = acl->target = 0;
         if (length < 9) return 0;
-        acl_target = (size_t)u16(packet + 5) + 9;
-        if (acl_target > sizeof(acl)) {
-            acl_target = 0;
+        acl->target = (size_t)u16(packet + 5) + 9;
+        if (acl->target > sizeof(acl->bytes)) {
+            acl->target = 0;
             return 0;
         }
         offset = 0;
-    } else if ((wire_handle & 0x3000u) == 0x1000u && acl_size && acl_size < acl_target) {
+    } else if ((wire_handle & 0x3000u) == 0x1000u && acl->size && acl->size < acl->target) {
         offset = 5;
     } else {
         return 0;
     }
-    if (length - offset > acl_target - acl_size) {
-        acl_size = acl_target = 0;
+    if (length - offset > acl->target - acl->size) {
+        acl->size = acl->target = 0;
         return 0;
     }
     for (size_t i = offset; i < length; ++i) {
-        acl[acl_size++] = packet[i];
+        acl->bytes[acl->size++] = packet[i];
     }
-    if (acl_size != acl_target) return 0;
-    size_t assembled = acl_size;
-    acl_size = acl_target = 0;
-    set_u16(acl + 3, (uint16_t)(assembled - 5));
+    if (acl->size != acl->target) return 0;
+    size_t assembled = acl->size;
+    acl->size = acl->target = 0;
+    set_u16(acl->bytes + 3, (uint16_t)(assembled - 5));
     return assembled;
 }
 #endif
@@ -661,7 +668,22 @@ void transport_run(void)
         }
 #ifdef FACECLAW_LIVE_HCI
 #ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
-        if (accessory_event(packet, length)) continue;
+        if (accessory_event(packet, length)) {
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+            if (!accessory_handle) accessory_acl.size = accessory_acl.target = 0;
+#endif
+            continue;
+        }
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+        if (length >= 5 && packet[0] == 2 && accessory_handle
+            && (u16(packet + 1) & 0x0fffu) == accessory_handle) {
+            size_t assembled = reassemble_acl(&accessory_acl, (uint16_t)accessory_handle, packet, length);
+            uint8_t *received = accessory_acl.bytes;
+            if (assembled > 9 && u16(received + 7) == 6)
+                cordio_session_smp((uint16_t)accessory_handle, received + 1, assembled - 9);
+            continue;
+        }
+#endif
 #endif
         if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
@@ -671,7 +693,7 @@ void transport_run(void)
             cordio_pairing_finish((uint16_t)transport_report.handle);
 #endif
             transport_report.handle = 0;
-            acl_size = acl_target = 0;
+            phone_acl.size = phone_acl.target = 0;
             session_disconnect(&control_state);
 #ifdef FACECLAW_INPUT_FIXTURE
             app_suspended = false;
@@ -690,14 +712,14 @@ void transport_run(void)
             continue;
         }
         if (packet[0] == 2) {
-            length = reassemble_acl(packet, length);
+            length = reassemble_acl(&phone_acl, (uint16_t)transport_report.handle, packet, length);
             if (!length) continue;
-            packet = acl;
+            packet = phone_acl.bytes;
         }
 #ifdef FACECLAW_PAIRING_PROBE
         if (length > 9 && packet[0] == 2 && u16(packet + 7) == BLE_SMP_CID) {
 #ifdef FACECLAW_CORDIO_SESSION
-            cordio_session_smp((uint16_t)transport_report.handle, acl + 1, length - 9);
+            cordio_session_smp((uint16_t)transport_report.handle, phone_acl.bytes + 1, length - 9);
 #else
             if (!ble_pairing_probe_smp((uint16_t)transport_report.handle, packet + 9, length - 9)) {
                 transport_report.error = 11;

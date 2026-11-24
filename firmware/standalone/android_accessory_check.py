@@ -1,12 +1,15 @@
 """Verify that the guest owns an independent central link while Android renders."""
 from contextlib import ExitStack
+import json
+from pathlib import Path
 import re
+import subprocess
 
 from accessory_controller import Controller
 from android_input_check import changed_stereo_frames, first_stereo_frames, send_watch_message
 
 
-def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
+def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states, bumble_python=None):
     initial = first_stereo_frames(radio, wait_for)
     phone_handles = {side: state["guest"][2] for side, state in latest_states().items()}
     if set(phone_handles) != {"left", "right"} or not all(phone_handles.values()):
@@ -29,6 +32,9 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
         return bytes((len(name) + 1, 9)) + name
 
     with ExitStack() as stack:
+        if bumble_python:
+            return exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for,
+                                      latest_states, phone_handles, initial_log, initial, bumble_python)
         accessory = Controller(stack, port)
 
         ring_id = accessory.address[:3][::-1].hex().upper()
@@ -86,3 +92,50 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
                 central_disconnects=2, unselected_advertisement_ignored=True,
                 address_learned_by_guest_scan=True, bilateral_display_with_accessory=True,
                 bilateral_display_after_accessory=True, phone_sessions_preserved=True)
+
+
+def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, latest_states,
+                       phone_handles, initial_log, initial, bumble_python):
+    fixture_log = stack.enter_context((radio.parent / "accessory.log").open("w"))
+    proof = radio.parent / "accessory-proof.json"
+    address = "ring:902547"
+    process = subprocess.Popen([bumble_python, Path(__file__).with_name("bumble-accessory.py"),
+                                str(port), str(proof)],
+                               stdout=fixture_log, stderr=subprocess.STDOUT)
+
+    def stop():
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=5)
+
+    stack.callback(stop)
+    target = radio / "accessory-target.tmp"
+    target.write_text(address)
+    target.replace(radio / "accessory-target")
+
+    def fixture_proof():
+        if process.poll() is not None:
+            raise SystemExit(f"Accessory fixture exited with {process.returncode}. See {fixture_log.name}")
+        return json.loads(proof.read_text()) if proof.exists() else None
+
+    receipt = wait_for("accessory Secure Connections pairing", fixture_proof)
+    log = get_log()[len(initial_log):]
+    handle = int(re.search(r"FACECLAW_HCI_ACCESSORY_HANDLE right (\d+)", log)[1])
+    handle_wire = handle.to_bytes(2, "little").hex()
+    if (not receipt["secure_connections"] or not receipt["encrypted"]
+            or not re.search(r"FACECLAW_HCI_TX right 0119201c \[crypto bytes omitted\]", log)
+            or f"FACECLAW_HCI_RX right 04080400{handle_wire}01" not in log):
+        raise SystemExit("Accessory and guest did not both confirm encryption")
+
+    send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
+    blank = wait_for("both displays to blank while the accessory is encrypted",
+                     lambda: changed_stereo_frames(radio, initial, blank=True))
+    send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
+    wait_for("both displays to wake while the accessory is encrypted",
+             lambda: changed_stereo_frames(radio, blank, blank=False))
+
+    if ({side: state["guest"][2] for side, state in latest_states().items()} != phone_handles
+            or re.search(r"FACECLAW_HCI_DISCONNECTED (?:right|left) ", get_log()[len(initial_log):])):
+        raise SystemExit("Phone sessions did not survive accessory pairing")
+    return dict(receipt, guest_accessory_handle=handle, phone_handles=phone_handles,
+                phone_sessions_preserved=True, bilateral_display_with_encrypted_accessory=True)

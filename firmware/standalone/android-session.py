@@ -67,9 +67,15 @@ def main():
                         help="verify the Android voice dialog and rendered transcript with a local transcription fixture")
     mode.add_argument("--accessory-link-check", action="store_true",
                         help="verify a guest-initiated accessory link beside live Android")
+    parser.add_argument("--accessory-cordio", type=Path, help="exercise Secure Connections using the pinned Cordio archive")
+    parser.add_argument("--bumble-python", type=Path, help="Python with pinned Bumble installed")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.accessory_cordio and not (args.accessory_link_check and args.bumble_python):
+        parser.error("--accessory-cordio requires --accessory-link-check and --bumble-python")
+    if args.bumble_python and not args.accessory_cordio:
+        parser.error("--bumble-python requires --accessory-cordio")
     if args.input_stream_check and not args.input_check:
         parser.error("--input-stream-check requires --input-check")
     if args.long_run is not None and not 1 <= args.long_run <= 998:
@@ -152,6 +158,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
               if args.input_check or args.mixed_mic_check or args.phone_voice_check or args.accessory_link_check else ()),
             *(("--accessory-link-fixture",) if args.accessory_link_check else ()),
+            *(("--accessory-pairing-fixture", "--cordio-session", "--cordio-crypto-probe",
+               "--cordio-archive", str(args.accessory_cordio.resolve())) if args.accessory_cordio else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
         try:
@@ -252,7 +260,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_voice_check.exercise(adb, radio, get_log, current_app_log, wait_for, voice)
                 elif args.accessory_link_check:
                     proof = android_accessory_check.exercise(
-                        args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states)
+                        args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states, args.bumble_python)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,

@@ -14,4 +14,7 @@ void cordio_session_smp(uint16_t handle, uint8_t *acl, size_t payload_size);
 bool cordio_session_event(const uint8_t *packet, size_t length);
 bool cordio_session_ok(void);
 
+bool cordio_accessory_pair(void);
+bool cordio_accessory_secure(void);
+
 #endif

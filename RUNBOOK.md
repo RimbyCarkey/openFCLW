@@ -553,6 +553,12 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 Run the command from 18.9 with the current firmware. The scenario now uses advertising discovery.
 
+## 18.11. Standalone accessory Secure Connections pairing
+
+**Fixture checkpoint passed.** The right temple discovered a Bumble R1 peripheral by its advertised name and used pinned Cordio as the SMP initiator. Cordio and Bumble exchanged P-256 public keys and DHKey checks. The guest issued LE Start Encryption on the accessory handle, its controller reported enabled encryption, and Bumble independently confirmed Secure Connections with a derived LTK. Android retained both existing phone links and blanked and woke both displays during the encrypted accessory session. This fixture uses Just Works and keeps accessory keys in memory. The Cordio initiator profile exercises accessory pairing alongside the existing Android display session. [Fixture receipt](evidence/android-standalone-accessory-pairing.json)
+
+Install [Bumble](https://google.github.io/bumble/) at `0.0.226` in a Python virtual environment. With the same emulator and APK as 18.9 and the Cordio archive from 17.7, add `--accessory-cordio "$cordio" --bumble-python "$venv/bin/python"` to the accessory runner.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)

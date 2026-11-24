@@ -1,0 +1,16 @@
+{
+  "android_api": 37,
+  "apk_sha256": "9be4944c9617ea3ddb9207ef07e49f0a4f3300b8bf9750dd4bc39dd1b704e972",
+  "bilateral_display_with_encrypted_accessory": true,
+  "bumble_version": "0.0.226",
+  "encrypted": true,
+  "firmware_sha256": "084f12570721d975a42bc02d0c861284ae7c4e2069935eb3f58c28ab509dd238",
+  "guest_accessory_handle": 513,
+  "ltk_derived": true,
+  "phone_handles": {
+    "left": 512,
+    "right": 512
+  },
+  "phone_sessions_preserved": true,
+  "secure_connections": true
+}

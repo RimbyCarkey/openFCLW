@@ -28,7 +28,7 @@ CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
 CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13"
 
 
-def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture):
+def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture, accessory_pairing):
     if archive is None:
         return build(destination, sources, flags)
     with archive.open("rb") as stream:
@@ -63,6 +63,12 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
             source_flags.update({path: ("-Wno-unused-parameter",) for path in smp_sources})
             headers.append(host / "dm")
             options.append("-DFACECLAW_CORDIO_SESSION")
+        if accessory_pairing:
+            master_sources = [host / "smp" / (name + ".c") for name in
+                              ("smpi_act", "smpi_sc_act", "smpi_sc_sm")]
+            runtime.extend((*master_sources, host / "dm/dm_sec_master.c"))
+            source_flags.update({path: ("-Wno-unused-parameter",) for path in master_sources})
+            options.append("-DFACECLAW_ACCESSORY_PAIRING_FIXTURE")
         if bond_fixture:
             sources = [*sources, HERE / "cordio-bond-fixture.c"]
             options.append("-DFACECLAW_CORDIO_BOND_FIXTURE")
@@ -163,10 +169,11 @@ def main():
     parser.add_argument("--touch-gpio", action="store_true", help="exercise GPIO27 and IOM5 touch ingress")
     parser.add_argument("--input-fixture", action="store_true", help="inject modeled idle gestures")
     parser.add_argument("--accessory-link-fixture", action="store_true", help="exercise an independent central link")
+    parser.add_argument("--accessory-pairing-fixture", action="store_true", help="encrypt the accessory link with Cordio")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
-    if args.cordio_archive and not args.pairing_probe:
-        parser.error("--cordio-archive requires --pairing-probe")
+    if args.cordio_archive and not (args.pairing_probe or args.accessory_pairing_fixture):
+        parser.error("--cordio-archive requires a phone or accessory pairing fixture")
     if args.cordio_crypto_probe and not args.cordio_archive:
         parser.error("--cordio-crypto-probe requires --cordio-archive")
     if args.cordio_session and not args.cordio_crypto_probe:
@@ -179,6 +186,9 @@ def main():
         parser.error("--battery-fixture requires live HCI")
     if args.accessory_link_fixture and not args.input_fixture:
         parser.error("--accessory-link-fixture requires --input-fixture")
+    if args.accessory_pairing_fixture and (not args.cordio_session or not args.accessory_link_fixture
+                                          or args.pairing_probe or args.cordio_bond_fixture):
+        parser.error("--accessory-pairing-fixture requires the Cordio session and accessory link")
     if args.input_fixture and not (args.live_hci_port and args.pair_serials):
         parser.error("--input-fixture requires live HCI and --pair-serials")
     if args.pair_serials and (not args.live_hci_port or
@@ -245,7 +255,7 @@ def main():
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe,
-                                args.cordio_session, args.cordio_bond_fixture)
+                                args.cordio_session, args.cordio_bond_fixture, args.accessory_pairing_fixture)
     if args.build_only:
         print(flat)
         return

@@ -34,6 +34,9 @@ static uint8_t magic;
 static bool key_ready;
 static bool encrypted;
 static bool failed;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+static bool pairing_complete;
+#endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
 static bool restoring, captured_ltk, captured_irk;
 static uint8_t candidate_ltk[16];
@@ -43,7 +46,11 @@ static dmSecIrk_t candidate_identity;
 void cordio_session_init(void)
 {
     SmpHandlerInit(WsfOsSetNextHandler(SmpHandler));
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    SmpiScInit();
+#else
     SmprScInit();
+#endif
 }
 
 void cordio_session_address(const uint8_t *bytes)
@@ -53,7 +60,7 @@ void cordio_session_address(const uint8_t *bytes)
 
 void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer)
 {
-    connection_handle = handle;
+    connection_handle = link.handle = handle;
     memcpy(link.localAddr, address, sizeof(address));
     memcpy(link.peerAddr, peer, sizeof(address));
     link.localAddrType = DM_ADDR_PUBLIC;
@@ -75,8 +82,12 @@ void cordio_session_disconnected(uint16_t handle, uint8_t reason)
     event.hdr.status = 0;
     event.connClose.reason = reason;
     smp_connection(&event);
-    connection_handle = level = sequence = magic = 0;
+    connection_handle = link.handle = 0;
+    level = sequence = magic = 0;
     encrypted = false;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    pairing_complete = false;
+#endif
     volatile uint8_t *secret = local_key.privKey;
     for (size_t i = 0; i < SEC_ECC_KEY_LEN; ++i) secret[i] = 0;
     key_ready = false;
@@ -86,6 +97,47 @@ void cordio_session_disconnected(uint16_t handle, uint8_t reason)
     memset(&candidate_identity, 0, sizeof(candidate_identity));
 #endif
 }
+
+static bool prepare_key(void)
+{
+    if (!key_ready) {
+        uint8_t point[64];
+        SecRand(local_key.privKey, SEC_ECC_KEY_LEN);
+        if (!uECC_compute_public_key(local_key.privKey, point)) return false;
+        memcpy(local_key.pubKey_x, point, SEC_ECC_KEY_LEN);
+        memcpy(local_key.pubKey_y, point + SEC_ECC_KEY_LEN, SEC_ECC_KEY_LEN);
+        key_ready = true;
+    }
+    return true;
+}
+
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+bool cordio_accessory_pair(void)
+{
+    if (key_ready || !cordio_crypto_ready()) return true;
+    if (!prepare_key()) return false;
+    DmSecPairReq(CONNECTION_ID, FALSE, AUTH_REQ, 0, 0);
+    return true;
+}
+
+bool cordio_accessory_secure(void)
+{
+    return encrypted && pairing_complete;
+}
+
+void HciLeStartEncryptionCmd(uint16_t handle, uint8_t *random, uint16_t ediv, uint8_t *key)
+{
+    if (!SmpDmLescEnabled(CONNECTION_ID)) return;
+    uint8_t command[32];
+    const uint8_t header[] = {1, 0x19, 0x20, 28, handle, handle >> 8};
+    memcpy(command, header, sizeof(header));
+    memcpy(command + 6, random, 8);
+    command[14] = ediv;
+    command[15] = ediv >> 8;
+    memcpy(command + 16, key, 16);
+    if (!transport_send(command, sizeof(command))) failed = true;
+}
+#endif
 
 bool cordio_session_auth(const uint8_t *frame)
 {
@@ -101,14 +153,7 @@ bool cordio_session_auth(const uint8_t *frame)
         return true;
     }
 #endif
-    if (!key_ready) {
-        uint8_t point[64];
-        SecRand(local_key.privKey, SEC_ECC_KEY_LEN);
-        if (!uECC_compute_public_key(local_key.privKey, point)) return false;
-        memcpy(local_key.pubKey_x, point, SEC_ECC_KEY_LEN);
-        memcpy(local_key.pubKey_y, point + SEC_ECC_KEY_LEN, SEC_ECC_KEY_LEN);
-        key_ready = true;
-    }
+    if (!prepare_key()) return false;
     sequence = frame[2];
     magic = request;
     DmSecSlaveReq(CONNECTION_ID, AUTH_REQ);
@@ -234,6 +279,9 @@ void DmSmpCbackExec(dmEvt_t *event)
         break;
 #endif
     case DM_SEC_PAIR_CMPL_IND:
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+        pairing_complete = encrypted;
+#endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
         if (encrypted && captured_ltk && captured_irk) {
             cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,
@@ -272,7 +320,15 @@ bool_t SecEccGenSharedSecret(secEccKey_t *key, wsfHandlerId_t handler, uint16_t 
 
 dmConnCcb_t *dmConnCcbById(dmConnId_t id) { return id == CONNECTION_ID ? &link : NULL; }
 dmConnId_t DmConnIdByHandle(uint16_t handle) { return handle == connection_handle ? CONNECTION_ID : DM_CONN_ID_NONE; }
-uint8_t DmConnRole(dmConnId_t id) { (void)id; return DM_ROLE_SLAVE; }
+uint8_t DmConnRole(dmConnId_t id)
+{
+    (void)id;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    return DM_ROLE_MASTER;
+#else
+    return DM_ROLE_SLAVE;
+#endif
+}
 uint8_t DmConnPeerAddrType(dmConnId_t id) { (void)id; return link.peerAddrType; }
 uint8_t DmConnLocalAddrType(dmConnId_t id) { (void)id; return link.localAddrType; }
 uint8_t *DmConnPeerAddr(dmConnId_t id) { (void)id; return link.peerAddr; }

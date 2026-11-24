@@ -215,7 +215,7 @@ class HciLink(object):
             outgoing = str(self.observer.peer.TakeOutbound())
             if not outgoing:
                 break
-            sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "01172020", "01272027"))
+            sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "0119201c", "01172020", "01272027"))
             self.trace("TX", outgoing[:8] + " [crypto bytes omitted]" if sensitive else outgoing)
             write_h4(self.stream, from_hex(outgoing))
         state = self.observer.capture()

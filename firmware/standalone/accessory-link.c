@@ -1,5 +1,8 @@
 #include "accessory-link.h"
 #include "ble-session.h"
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+#include "cordio-session.h"
+#endif
 
 volatile uint32_t accessory_target[2];
 uint32_t accessory_handle;
@@ -69,6 +72,9 @@ static bool scan_reports(const uint8_t *report, size_t length, unsigned count)
 
 bool accessory_poll(uint16_t phone_handle)
 {
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    if (accessory_handle) return cordio_accessory_pair();
+#endif
     uint32_t upper = accessory_target[1];
     if (!phone_handle || !upper || connecting || accessory_handle || scan_state) return true;
 
@@ -121,12 +127,20 @@ bool accessory_event(const uint8_t *packet, size_t length)
         && packet[2] == 19 && packet[3] == 1 && packet[7] == 0) {
         connecting = false;
         uint16_t handle = handle_at(packet + 5);
-        if (!packet[4] && handle && handle <= 0x0eff) accessory_handle = handle;
+        if (!packet[4] && handle && handle <= 0x0eff) {
+            accessory_handle = handle;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+            cordio_session_connected(handle, packet[8], packet + 9);
+#endif
+        }
         return true;
     }
     if (accessory_handle && length == 7 && packet[0] == 4
         && packet[1] == 5 && packet[2] == 4 && packet[3] == 0
         && handle_at(packet + 4) == accessory_handle) {
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+        cordio_session_disconnected((uint16_t)accessory_handle, packet[6]);
+#endif
         accessory_handle = 0;
         return true;
     }
