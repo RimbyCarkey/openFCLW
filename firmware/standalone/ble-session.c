@@ -24,9 +24,45 @@ static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1, 0, 0, 0, 0, 0, 0, 0
 static const uint8_t adv_parameters[] = {
     1, 0x06, 0x20, 15, 0xa0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0,
 };
+#ifdef FACECLAW_PAIR_DISCOVERY
+/* Provisioned by the board fixture outside volatile application state. */
+static volatile const struct {
+    uint8_t role;
+    uint8_t serial[14];
+} board_identity __attribute__((section(".board_identity"), used));
+static const uint8_t read_address[] = {1, 9, 0x10, 0};
+static uint8_t adv_data[36];
+static uint8_t scan_response[36];
+
+static bool prepare_identity(const uint8_t *address)
+{
+    const uint8_t role = board_identity.role;
+    if (role != 'L' && role != 'R') return false;
+    const uint8_t prefix[] = {1, 8, 0x20, 32, 28, 2, 1, 6, 24, 0xff, 'E', 'R'};
+    const uint8_t name[] = {1, 9, 0x20, 32, 20, 19, 9,
+                            'E', 'v', 'e', 'n', ' ', 'G', '2', '_', '0', '_', role, '_'};
+    const uint8_t hex[] = "0123456789ABCDEF";
+    for (size_t i = 0; i < sizeof(prefix); ++i) adv_data[i] = prefix[i];
+    for (size_t i = 0; i < sizeof(name); ++i) scan_response[i] = name[i];
+    for (size_t i = 0; i < sizeof(board_identity.serial); ++i) {
+        uint8_t digit = board_identity.serial[i];
+        if (!((digit >= '0' && digit <= '9') || (digit >= 'A' && digit <= 'Z'))) return false;
+        adv_data[sizeof(prefix) + i] = digit;
+    }
+    for (size_t i = 0; i < 6; ++i) adv_data[26 + i] = address[i];
+    adv_data[32] = 1;
+    for (size_t i = 0; i < 3; ++i) {
+        uint8_t octet = address[2 - i];
+        scan_response[19 + 2 * i] = hex[octet >> 4];
+        scan_response[20 + 2 * i] = hex[octet & 15];
+    }
+    return true;
+}
+#else
 static const uint8_t adv_data[36] = {
     1, 0x08, 0x20, 32, 21, 2, 1, 6, 17, 7, UUID(50, 54),
 };
+#endif
 static const uint8_t adv_enable[] = {1, 0x0a, 0x20, 1, 1};
 static const struct {
     const uint8_t *bytes;
@@ -35,8 +71,14 @@ static const struct {
     {reset, sizeof(reset)},
     {event_mask, sizeof(event_mask)},
     {le_event_mask, sizeof(le_event_mask)},
+#ifdef FACECLAW_PAIR_DISCOVERY
+    {read_address, sizeof(read_address)},
+#endif
     {adv_parameters, sizeof(adv_parameters)},
     {adv_data, sizeof(adv_data)},
+#ifdef FACECLAW_PAIR_DISCOVERY
+    {scan_response, sizeof(scan_response)},
+#endif
     {adv_enable, sizeof(adv_enable)},
 };
 
@@ -55,7 +97,15 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
             || packet[3] != active_event[3]) {
             return false;
         }
-    } else if (step > COMMAND_COUNT || length != 7 || packet[0] != 4
+    }
+#ifdef FACECLAW_PAIR_DISCOVERY
+    else if (step == 4) {
+        if (length != 13 || packet[0] != 4 || packet[1] != 0x0e || packet[2] != 10
+            || packet[3] == 0 || packet[4] != 9 || packet[5] != 0x10 || packet[6] != 0
+            || !prepare_identity(packet + 7)) return false;
+    }
+#endif
+    else if (step > COMMAND_COUNT || length != 7 || packet[0] != 4
                || packet[1] != 0x0e || packet[2] != 4 || packet[3] == 0
                || packet[4] != commands[step - 1].bytes[1]
                || packet[5] != commands[step - 1].bytes[2] || packet[6] != 0) {

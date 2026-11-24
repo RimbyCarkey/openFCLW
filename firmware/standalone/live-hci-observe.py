@@ -91,7 +91,7 @@ class HciLink(object):
                         raise ValueError("Virtual controller address changed after reset")
                     self.address = address
                     self.trace("ADDRESS", address)
-                else:
+                if not packet.startswith("040e0a01091000") or PAIR_DISCOVERY:
                     self.observer.peer.QueueExternal(packet)
 
     def transmit(self):
@@ -117,7 +117,7 @@ class HciLink(object):
         if epochs != self.gpu_epochs:
             self.gpu_epochs = epochs
             self.trace("RING_REUSE", str(epochs))
-        if guest[0] and not self.read_address:
+        if guest[0] and not PAIR_DISCOVERY and not self.read_address:
             write_h4(self.stream, [1, 9, 0x10, 0])
             self.read_address = True
         signature = (guest[0], guest[2], guest[4], guest[5], guest[6], state["subscribed"], state["controls"])

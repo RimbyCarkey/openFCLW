@@ -1,0 +1,58 @@
+{
+  "matched": {
+    "serials": [
+      "S211GBBC000001",
+      "S211GBBC000001"
+    ],
+    "matched": true,
+    "selectable": true,
+    "screen_labels": [
+      "Pair Your Glasses",
+      "Select your G2 glasses below. Wear the glasses or take them out of the case, and keep them near your phone. If they are not detected, make sure no other apps are connected.",
+      "Scan paused.",
+      "Glasses",
+      "Even G2 B",
+      "Frame B · Brown",
+      "●●●●",
+      "S211GBBC000001",
+      "Left + right arms found · serials match",
+      "✓",
+      "Selected",
+      "Even G2 B · Brown · serial S211GBBC000001\nLeft 02:00:00:00:00:02 · Right 02:00:00:00:00:01",
+      "Back",
+      "Continue",
+      "Scan again",
+      "Enter addresses manually"
+    ],
+    "minimum_workstation_available_kib": 10380760
+  },
+  "mixed": {
+    "serials": [
+      "S211GBBC000001",
+      "S211GBBC180305"
+    ],
+    "matched": false,
+    "selectable": false,
+    "screen_labels": [
+      "Pair Your Glasses",
+      "Select your G2 glasses below. Wear the glasses or take them out of the case, and keep them near your phone. If they are not detected, make sure no other apps are connected.",
+      "The left and right temples report different serial numbers (left S211GBBC180305, right S211GBBC000001). These are arms from two different pairs — check the serial printed inside each temple and pair a matched set.",
+      "Glasses",
+      "Even G2 B",
+      "Frame B · Brown",
+      "●●●●",
+      "S211GBBC000001",
+      "Only the right arm has been seen — waiting for the left",
+      "…",
+      "S211GBBC180305",
+      "Only the left arm has been seen — waiting for the right",
+      "Back",
+      "Continue",
+      "Scan again",
+      "Enter addresses manually"
+    ],
+    "minimum_workstation_available_kib": 9533372,
+    "continued": false,
+    "addresses_saved": false
+  }
+}

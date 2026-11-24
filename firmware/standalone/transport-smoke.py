@@ -106,8 +106,13 @@ def main():
     parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
     parser.add_argument("--live-hci-port", type=int, help="use the Android emulator localhost H4 controller")
     parser.add_argument("--live-seconds", type=int, default=120)
+    parser.add_argument("--pair-serials", nargs=2, metavar=("RIGHT", "LEFT"),
+                        help="provision the two virtual temples for Android discovery")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
+    if args.pair_serials and (not args.live_hci_port or
+                             not all(re.fullmatch(r"[A-Z0-9]{14}", serial) for serial in args.pair_serials)):
+        parser.error("--pair-serials requires live HCI and two 14-character uppercase alphanumeric serials")
     if args.zlib_source and args.cold_start and not args.live_hci_port:
         parser.error("the compressed-record fixture requires an already-ready or live controller")
     if args.live_hci_port is not None and not (
@@ -137,6 +142,8 @@ def main():
         flags.append("-DFACECLAW_COLD_START")
         if args.live_hci_port:
             flags.append("-DFACECLAW_LIVE_HCI")
+            if args.pair_serials:
+                flags.append("-DFACECLAW_PAIR_DISCOVERY")
             sources.append(HERE / "session-controls.c")
     if args.zlib_source:
         zlib = args.zlib_source.resolve()
@@ -213,15 +220,23 @@ def main():
             f"INPUTS = {wire_inputs!r}\n"
             f"SCENE_ROWS = {scene_symbol}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
+            f"PAIR_DISCOVERY = {bool(args.pair_serials)}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )
         recipe = scratch / "transport.resc"
         machines = ("right", "left") if args.live_hci_port else ("faceclaw-transport",)
+        provisioning = {}
+        if args.pair_serials:
+            address = display.symbol(elf, "board_identity")
+            for name, serial in zip(machines, args.pair_serials):
+                identity = scratch / (name + "-identity.bin")
+                identity.write_bytes((name[0].upper() + serial).encode("ascii"))
+                provisioning[name] = f"sysbus LoadBinary @{identity} {address:#x}\n"
         configuration = "".join(f"""mach create "{name}"
 machine LoadPlatformDescription @{scratch}/board.repl
 sysbus LoadBinary @{scratch}/image.bin 0x438000
-cpu VectorTableOffset 0x438000
+{provisioning.get(name, '')}cpu VectorTableOffset 0x438000
 """ for name in machines)
         recipe.write_text(f"""include @{scratch}/strict.cs
 {configuration}{"logLevel 2" if args.live_hci_port else ""}

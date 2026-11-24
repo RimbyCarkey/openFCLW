@@ -331,3 +331,28 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-aud
 ```
 
 The test starts from saved virtual Bluetooth addresses and uses a modeled main-application reset. New pairing and stale bonds, pair identity and capability agreement, and battery and charging reporting remain open in milestone 17. The background case leaves the phone awake and the app process resident.
+
+## 17.2. Android discovery and pair identity
+
+**Passed November 23, 2026.** The standalone guests read their Bluetooth addresses from the virtual controllers and advertised their provisioned role and serial. Faceclaw's normal Android onboarding scan showed matching temples as one selectable pair and displayed both addresses. With different serials, it showed two incomplete rows and explained the mismatch. Tapping a row and Continue kept onboarding on the pairing page without saving either address. [Discovery receipt](evidence/android-pair-discovery.json)
+
+Reuse the read-only Android AVD, lab APK, and pinned zlib from milestone 16. Stop any earlier virtual-temple bridge first. The checker expects the lab's 1080 × 2400 portrait layout and restores the app's saved preferences afterward.
+
+```bash
+serial_right=S211GBBC000001
+serial_left=S211GBBC000001
+zlib=/path/to/zlib-at-99623ef7097352da7993ba614161fd6a311e046e
+lab="$(mktemp -d)"
+DOTNET_GCHeapHardLimit=0x60000000 DOTNET_GCConserveMemory=7 \
+  flock -w 15 /tmp/faceclaw-android-renode.lock \
+  python3 firmware/standalone/transport-smoke.py --cold-start --live-hci-port 18893 \
+    --live-seconds 120 --pair-serials "$serial_right" "$serial_left" \
+    --zlib-source "$zlib" --output "$lab/radio" &
+bridge=$!
+python3 firmware/standalone/android-discovery.py --device emulator-5580 \
+  --serials "$serial_right" "$serial_left" --output "$lab/onboarding"
+touch "$lab/radio/stop"
+wait "$bridge"
+```
+
+Repeat with `serial_left=S211GBBC180305` and a fresh output directory for the mixed-pair control. The emulator supplies the board identity; retail identity provisioning, bilateral firmware capability negotiation, and Android bonding remain open.

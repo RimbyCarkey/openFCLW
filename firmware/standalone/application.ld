@@ -3,6 +3,7 @@ ENTRY(reset_handler)
 MEMORY {
     MAIN (rx) : ORIGIN = 0x00438000, LENGTH = 0x3c0000
     RAM (rwx) : ORIGIN = 0x20080000, LENGTH = 8K
+    BOARD_ID (r) : ORIGIN = 0x20082000, LENGTH = 32
     DISPLAY (rw) : ORIGIN = 0x20084000, LENGTH = 192K
     INFLATE (rw) : ORIGIN = 0x200b4000, LENGTH = 64K
     STAGING (rw) : ORIGIN = 0x200c4000, LENGTH = 192K
@@ -36,6 +37,7 @@ SECTIONS {
     .staging (NOLOAD) : { *(.staging) } > STAGING
 
     .panel (NOLOAD) : { *(.panel) } > PANEL
+    .board_identity (NOLOAD) : { KEEP(*(.board_identity)) } > BOARD_ID
 
     static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss) + SIZEOF(.display) + SIZEOF(.inflate)
         + SIZEOF(.staging) + SIZEOF(.panel);
