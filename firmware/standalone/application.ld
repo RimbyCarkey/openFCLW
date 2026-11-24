@@ -5,6 +5,7 @@ MEMORY {
     RAM (rwx) : ORIGIN = 0x20080000, LENGTH = 8K
     DISPLAY (rw) : ORIGIN = 0x20084000, LENGTH = 192K
     INFLATE (rw) : ORIGIN = 0x200b4000, LENGTH = 64K
+    STAGING (rw) : ORIGIN = 0x200c4000, LENGTH = 192K
 }
 
 SECTIONS {
@@ -31,7 +32,9 @@ SECTIONS {
 
     .inflate (NOLOAD) : { *(.inflate) } > INFLATE
 
-    static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss) + SIZEOF(.display) + SIZEOF(.inflate);
+    .staging (NOLOAD) : { *(.staging) } > STAGING
+
+    static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss) + SIZEOF(.display) + SIZEOF(.inflate) + SIZEOF(.staging);
     stack_top = ORIGIN(RAM) + LENGTH(RAM);
     ASSERT(bss_end <= stack_top - 1024, "RAM allocations overlap the reserved stack")
 

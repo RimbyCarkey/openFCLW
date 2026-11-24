@@ -197,3 +197,25 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio"
 Use the read-only Android emulator and Netsim port setup from milestone 7. The initial isolated build reused the unchanged SSH AAR and native llama library from the pinned phone build. The lab sends the first nonblank frame per connection. The capability does not advertise the patched firmware revision. Continuous frame updates, arbitrary retained scene commands, and physical panel transfer are separate checks.
 
 OpenCFW at `9c54a6b8a06e9ceaf279af62fe88ebe6652ed785` supplied the reference for the application render area and the distinction between L8 rendering and physical A4 panel output. Its MSPI0 and panel-variant work is a reference for the later physical transfer milestone. [OpenCFW hardware notes](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md) · [OpenCFW licensing notice](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/NOTICE)
+
+## 11. Successive stereo frames and mid-frame recovery in Blackwall
+
+**Passed November 23, 2026.** An Android mirror swipe changed the image in both virtual temples over their original BLE connections. The reverse swipe began another frame. The bridge requested a right-only HCI disconnect after 32 staged rows. The disconnect arrived at 96 of 288 rows, with the right temple still at two committed app frames. The app retried automatically in the same process. The right temple rejoined on a new handle, the left retained its original handle, and both framebuffer leases were acquired again. Both temples rendered the intended frame after reconnect. The independent HCI decoder compared 995,328 pixels across six eye captures with zero differences. [Display and recovery receipt](evidence/android-sustained-display.json)
+
+The lab queues one stereo frame at a time, waits for both present acknowledgments, and limits each update to 96 protocol messages. Each temple stages a full image in a second L8 buffer and exposes it on its own successful `PRESENT`. Disconnect and lease loss invalidate pending rows. The linked firmware uses 398,044 bytes of static RAM per temple, including both 576 × 288 surfaces.
+
+Follow milestone 10's disposable phone build from the same pinned commit, using `android-sustained-display.patch` in place of `android-flat-display.patch`. Boot the read-only AVD with its Netsim HCI port before starting the runner.
+
+```bash
+phone=/path/to/disposable-phone-checkout
+zlib=/path/to/zlib-v1.4
+lab="$(mktemp -d)/android"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk" \
+  --zlib-source "$zlib" --sustained --output "$lab"
+python3 firmware/standalone/flat-display-audit.py "$lab/radio"
+```
+
+Add `--keep-running` to leave the two virtual temples in one Renode process and keep the disposable Android app connected. On success, the bridge stops writing the detailed proof trace and only keeps the latest live capture per temple. To stop the retained bridge, create `"$lab/radio/stop"`. Close the read-only Android emulator to discard its temporary settings.
+
+The current Nema ring has a finite publication budget. Ring reuse, long-run throughput, synchronized presentation between temples, left-side loss during a frame, and physical panel output remain open.

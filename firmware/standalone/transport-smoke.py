@@ -112,8 +112,8 @@ def main():
         parser.error("the compressed-record fixture requires an already-ready or live controller")
     if args.live_hci_port is not None and not (
             args.cold_start and not args.fail_advertising and 1 <= args.live_hci_port <= 65535
-            and 1 <= args.live_seconds <= 600):
-        parser.error("live HCI requires --cold-start, a valid port, and 1–600 seconds")
+            and 0 <= args.live_seconds <= 600):
+        parser.error("live HCI requires --cold-start, a valid port, and 0–600 seconds (zero runs until stopped)")
     if args.fail_advertising and not args.cold_start:
         parser.error("--fail-advertising requires --cold-start")
     blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
@@ -205,11 +205,13 @@ def main():
                 f"CONTROL_STATE = {display.symbol(elf, 'control_state')}\n"
                 f"INGRESS_READY = {display.symbol(elf, 'transport_accepting_ingress')}\n"
             )
+        scene_symbol = display.symbol(elf, 'scene_next_row') if args.live_hci_port and args.zlib_source else 0
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
             f"COLD_START = {args.cold_start}\n" + cold_symbols + control_symbol +
             f"INPUTS = {wire_inputs!r}\n"
+            f"SCENE_ROWS = {scene_symbol}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
@@ -233,7 +235,10 @@ quit
             # Redirecting the Renode console to EOF makes its input thread
             # repeatedly enqueue empty lines while a long script runs.
             try:
-                status = process.wait(timeout=args.live_seconds + 30 if args.live_hci_port else 60)
+                timeout = (args.live_seconds + 30) if args.live_hci_port else 60
+                if args.live_hci_port and args.live_seconds == 0:
+                    timeout = None
+                status = process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()

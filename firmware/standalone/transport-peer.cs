@@ -201,7 +201,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public byte Transmit(byte value)
         {
-            transmitted.Add(value);
+            if (!externalController) transmitted.Add(value);
             int index = position++;
             if (phase == Phase.Header)
                 return index == 0 ? (byte)0xc0 : (byte)(incoming == null ? Capacity : incoming.Length);

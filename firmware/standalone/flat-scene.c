@@ -11,7 +11,7 @@ static unsigned word(const uint8_t *data)
 
 /* One stock Faceclaw DRAW sequence with a compact full-width bounding box.
  * The lab app composes the layers and stereo offsets before sending bands. */
-bool scene_draw_band(const uint8_t *payload, size_t length, unsigned *next_row)
+bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row)
 {
     if (length < 13 || payload[0] != 26 || word(payload + 1) != 1
         || word(payload + 3) != length - 5 || payload[5] != 1 || payload[6] != 0

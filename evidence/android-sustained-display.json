@@ -1,0 +1,82 @@
+{
+  "android_api": 37,
+  "apk_sha256": "9ffcee6b0a474e22a1bc10a1ac67b5dcf47eade44ab953b1f62119b6d59c35e7",
+  "blackwall_source": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "disconnect_request_right": {
+    "captures": 2,
+    "rows": 32
+  },
+  "firmware_sha256": "e7b911a52c3a7cba791bad70de5078517a1b72a465604bedd4f5d3574e8beaa3",
+  "frames": {
+    "changed": {
+      "eyes": {
+        "left": {
+          "capture": 2,
+          "nonzero_pixels": 10767,
+          "sha256": "b649b1d9deaa9deec7a142c1fd2131f9fc95a4b55d1825b176d11da7ffc44040"
+        },
+        "right": {
+          "capture": 2,
+          "nonzero_pixels": 10074,
+          "sha256": "ad88acfe0955ad1a76db1fa6526e6596ca371a5760f53a7e370629e2f6ae3dbd"
+        }
+      },
+      "serial": 2
+    },
+    "initial": {
+      "eyes": {
+        "left": {
+          "capture": 1,
+          "nonzero_pixels": 17096,
+          "sha256": "b112d49a82b584762ff9c5a69addace95cdbf709be158662d79d9bc42f89e0c9"
+        },
+        "right": {
+          "capture": 1,
+          "nonzero_pixels": 16706,
+          "sha256": "aeadabd680bb34493aa3c4e2122df57f4a9eb5bc74b5a0d26212b8d149a7803e"
+        }
+      },
+      "serial": 1
+    },
+    "interrupted_right": {
+      "captures": 2,
+      "rows": 96
+    },
+    "recovered": {
+      "eyes": {
+        "left": {
+          "capture": 3,
+          "nonzero_pixels": 17096,
+          "sha256": "b112d49a82b584762ff9c5a69addace95cdbf709be158662d79d9bc42f89e0c9"
+        },
+        "right": {
+          "capture": 3,
+          "nonzero_pixels": 16706,
+          "sha256": "aeadabd680bb34493aa3c4e2122df57f4a9eb5bc74b5a0d26212b8d149a7803e"
+        }
+      },
+      "serial": 4
+    }
+  },
+  "left_link_retained": true,
+  "phone_source": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "pixel_audit": {
+    "frames": {
+      "left": [
+        "b112d49a82b584762ff9c5a69addace95cdbf709be158662d79d9bc42f89e0c9",
+        "b649b1d9deaa9deec7a142c1fd2131f9fc95a4b55d1825b176d11da7ffc44040",
+        "b112d49a82b584762ff9c5a69addace95cdbf709be158662d79d9bc42f89e0c9"
+      ],
+      "right": [
+        "aeadabd680bb34493aa3c4e2122df57f4a9eb5bc74b5a0d26212b8d149a7803e",
+        "ad88acfe0955ad1a76db1fa6526e6596ca371a5760f53a7e370629e2f6ae3dbd",
+        "aeadabd680bb34493aa3c4e2122df57f4a9eb5bc74b5a0d26212b8d149a7803e"
+      ]
+    },
+    "pixels_compared": 995328
+  },
+  "right_connected_twice": true,
+  "same_app_process": true,
+  "static_ram_bytes_per_temple": 398044,
+  "zlib_source": "99623ef7097352da7993ba614161fd6a311e046e"
+}

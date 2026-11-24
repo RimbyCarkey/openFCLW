@@ -26,6 +26,12 @@ static uint32_t commands[64] __attribute__((section(".display"), aligned(16)));
 static uint8_t frame[WIDTH * HEIGHT] __attribute__((section(".display"), aligned(16)));
 static uint32_t cursor;
 
+#ifdef FACECLAW_APP_DISPLAY
+static uint8_t staging[WIDTH * HEIGHT] __attribute__((section(".staging"), aligned(16)));
+static uint8_t *front;
+static uint8_t *back;
+#endif
+
 volatile uint32_t display_phase;
 volatile uint32_t display_wakes;
 
@@ -110,7 +116,7 @@ static bool start_gpu(void)
     return true;
 }
 
-static void submit_frame(bool visible, uint32_t id, bool scene)
+static void submit_frame(uint8_t *pixels, bool visible, uint32_t id, bool scene)
 {
     size_t length = 0;
     static const uint32_t surface[] = {
@@ -119,7 +125,7 @@ static void submit_frame(bool visible, uint32_t id, bool scene)
         0x12c, 0xff000000, 0x104, 0, 0x108, XY(WIDTH, HEIGHT), 0xff000100, 2,
     };
     commands[length++] = 0;
-    commands[length++] = (uint32_t)(uintptr_t)frame;
+    commands[length++] = (uint32_t)(uintptr_t)pixels;
     size_t setup_words = scene ? COUNT(surface) - 8 : COUNT(surface);
     for (size_t i = 0; i < setup_words; ++i) {
         commands[length++] = surface[i];
@@ -129,7 +135,7 @@ static void submit_frame(bool visible, uint32_t id, bool scene)
         /* Publish the CPU-written L8 surface through the existing Nema path.
          * Touch one pixel with its current value so the model captures L8. */
         commands[length++] = 0x12c;
-        commands[length++] = 0xff000000u | frame[0] * 0x010101u;
+        commands[length++] = 0xff000000u | pixels[0] * 0x010101u;
         commands[length++] = 0x104;
         commands[length++] = 0;
         commands[length++] = 0x108;
@@ -183,7 +189,7 @@ void display_run(const volatile uint32_t *timer_interrupts)
         display_phase = UINT32_MAX;
         return;
     }
-    submit_frame(true, 1, false);
+    submit_frame(frame, true, 1, false);
     display_phase = 1;
 
     /* Re-arm the one-shot SysTick used by the standalone startup test. */
@@ -196,25 +202,33 @@ void display_run(const volatile uint32_t *timer_interrupts)
     while (*timer_interrupts < 2) {
         __asm volatile("wfi");
     }
-    submit_frame(false, 2, false);
+    submit_frame(frame, false, 2, false);
     /* External IRQ 0 is the synthetic wake input in this profile. */
     MMIO(0xe000e100) = 1;
     display_phase = 2;
     while (!display_wakes) {
         __asm volatile("wfi");
     }
-    submit_frame(true, 3, false);
+    submit_frame(frame, true, 3, false);
     display_phase = 3;
 }
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
 bool display_start(void)
 {
+#ifdef FACECLAW_APP_DISPLAY
+    front = frame;
+    back = staging;
+#endif
     return start_gpu();
 }
 
 void display_submit(bool visible, uint32_t id)
 {
-    submit_frame(visible, id, false);
+#ifdef FACECLAW_APP_DISPLAY
+    submit_frame(front, visible, id, false);
+#else
+    submit_frame(frame, visible, id, false);
+#endif
 }
 #endif
 
@@ -247,13 +261,16 @@ bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned 
 {
     size_t pixels = rows * WIDTH;
     return expand_band(rle, length, 0, pixels)
-        && expand_band(rle, length, frame + y * WIDTH, pixels);
+        && expand_band(rle, length, back + y * WIDTH, pixels);
 }
 
 bool display_present_scene(uint32_t id)
 {
     if (cursor + 12 >= COUNT(ring)) return false;
-    submit_frame(false, id, true);
+    submit_frame(back, false, id, true);
+    uint8_t *old_front = front;
+    front = back;
+    back = old_front;
     return true;
 }
 #endif

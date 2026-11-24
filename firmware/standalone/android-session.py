@@ -14,6 +14,8 @@ import tempfile
 import time
 from xml.etree import ElementTree as xml
 
+import sustained_display_check
+
 HERE = Path(__file__).resolve().parent
 APP = "com.faceclaw.app"
 READY = "FaceclawComm: session ready"
@@ -37,8 +39,12 @@ def main():
     parser.add_argument("--hci-port", type=int, required=True)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--zlib-source", type=Path, help="verify app-generated standalone frames")
+    parser.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
+    parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.sustained and not args.zlib_source:
+        parser.error("--sustained needs --zlib-source")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     root = args.output.resolve()
@@ -76,10 +82,10 @@ def main():
         except BlockingIOError:
             raise SystemExit("Another Faceclaw Android test is already running")
         with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch:
-            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log)
+            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock)
 
 
-def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log):
+def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
     adb("shell", "am", "force-stop", APP)
@@ -97,9 +103,11 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
     with (root / "runner.log").open("w") as runner_log:
         process = subprocess.Popen([
             sys.executable, HERE / "transport-smoke.py", "--cold-start",
-            "--live-hci-port", str(args.hci_port), "--live-seconds", "210", "--output", radio,
+            "--live-hci-port", str(args.hci_port), "--live-seconds",
+            "0" if args.keep_running else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
-        ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+        ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
+        keep_live = False
         try:
             def read_addresses():
                 if process.poll() is not None:
@@ -165,61 +173,77 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
             wait_for_session()
             wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
-            first_frames = wait_for("first app-generated frame on both temples", lambda: frames_seen(0)) if args.zlib_source else None
-            (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
-            (radio / "disconnect").touch()
+            if args.sustained:
+                frames = sustained_display_check.exercise(
+                    adb, radio, get_log, current_app_log, wait_for, latest_states)
+                with args.apk.open("rb") as apk:
+                    apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
+                receipt = dict(
+                    android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
+                    apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
+                    frames=frames, same_app_process=True, left_link_retained=True, right_connected_twice=True,
+                )
+            else:
+                first_frames = wait_for("first app-generated frame on both temples", lambda: frames_seen(0)) if args.zlib_source else None
+                (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
+                (radio / "disconnect").touch()
 
-            def returned_to_advertising():
-                if process.poll() is not None:
-                    raise SystemExit(f"Renode stopped before reconnect. See {trace}")
-                log = get_log()
-                states = latest_states()
-                return all(not state["controls"]["framebuffer_active"] and not state["controls"]["wake_active"]
-                           for state in states.values()) and all(f"FACECLAW_HCI_RX {side} 04050400" in log
-                           and log.count(f"FACECLAW_HCI_TX {side} 010a200101") >= 2
-                           for side in addresses)
+                def returned_to_advertising():
+                    if process.poll() is not None:
+                        raise SystemExit(f"Renode stopped before reconnect. See {trace}")
+                    log = get_log()
+                    states = latest_states()
+                    return all(not state["controls"]["framebuffer_active"] and not state["controls"]["wake_active"]
+                               for state in states.values()) and all(f"FACECLAW_HCI_RX {side} 04050400" in log
+                               and log.count(f"FACECLAW_HCI_TX {side} 010a200101") >= 2
+                               for side in addresses)
 
-            wait_for("both temples to restart advertising", returned_to_advertising)
-            launch()
-            wait_for_session()
-            wait_for("reacquired framebuffer leases and fresh settings query", lambda: controls_seen(2))
-            second_frames = wait_for("new app-generated frame on both temples", lambda: frames_seen(1)) if args.zlib_source else None
-            (root / "second.png").write_bytes(adb("exec-out", "screencap", "-p"))
-            wire = get_log()
-            summary = {}
-            for side in ("right", "left"):
-                connections = wire.count(f"FACECLAW_HCI_RX {side} 043e130100")
-                data = re.findall(rf"FACECLAW_HCI_RX {side} ([0-9a-f]+)", wire)
-                cccds = sum(packet[18:] == "1246000100" for packet in data if packet.startswith("02"))
-                if connections < 2 or cccds < 2:
-                    raise SystemExit(f"{side} did not repeat connection and subscriptions")
-                summary[side] = {"connections": connections, "protocol_cccd_enables": cccds,
-                                 "controls": latest_states()[side]["controls"]}
-            with args.apk.open("rb") as apk:
-                apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
-            receipt = dict(
-                android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
-                apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
-                sides=summary, first_session_ready=True, second_session_ready=True, prelude_acks_accepted=2,
-                settings_acks_accepted=2, leases_cleared_on_disconnect=True,
-            )
-            if first_frames and second_frames:
-                receipt["frames"] = {"first": first_frames, "second": second_frames}
+                wait_for("both temples to restart advertising", returned_to_advertising)
+                launch()
+                wait_for_session()
+                wait_for("reacquired framebuffer leases and fresh settings query", lambda: controls_seen(2))
+                second_frames = wait_for("new app-generated frame on both temples", lambda: frames_seen(1)) if args.zlib_source else None
+                (root / "second.png").write_bytes(adb("exec-out", "screencap", "-p"))
+                wire = get_log()
+                summary = {}
+                for side in ("right", "left"):
+                    connections = wire.count(f"FACECLAW_HCI_RX {side} 043e130100")
+                    data = re.findall(rf"FACECLAW_HCI_RX {side} ([0-9a-f]+)", wire)
+                    cccds = sum(packet[18:] == "1246000100" for packet in data if packet.startswith("02"))
+                    if connections < 2 or cccds < 2:
+                        raise SystemExit(f"{side} did not repeat connection and subscriptions")
+                    summary[side] = {"connections": connections, "protocol_cccd_enables": cccds,
+                                     "controls": latest_states()[side]["controls"]}
+                with args.apk.open("rb") as apk:
+                    apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
+                receipt = dict(
+                    android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
+                    apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
+                    sides=summary, first_session_ready=True, second_session_ready=True, prelude_acks_accepted=2,
+                    settings_acks_accepted=2, leases_cleared_on_disconnect=True,
+                )
+                if first_frames and second_frames:
+                    receipt["frames"] = {"first": first_frames, "second": second_frames}
+            keep_live = args.keep_running and process.poll() is None
+            if keep_live:
+                (radio / "runner.pid").write_text(str(process.pid) + "\n")
+                (radio / "proof-complete").touch()
         finally:
-            if radio.exists():
-                (radio / "stop").touch()
-            try:
+            if not keep_live:
+                if radio.exists():
+                    (radio / "stop").touch()
                 try:
-                    process.wait(timeout=15)
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                    process.wait()
-            finally:
-                adb("shell", "am", "force-stop", APP)
-                adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
-                if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
-                    raise SystemExit("The emulator preferences could not be verified after restore")
-        if process.returncode:
+                    try:
+                        process.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        process.wait()
+                finally:
+                    adb("shell", "am", "force-stop", APP)
+                    adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
+                    if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
+                        raise SystemExit("The emulator preferences could not be verified after restore")
+        if not keep_live and process.returncode:
             raise SystemExit(f"Renode exited with status {process.returncode}. See {trace}")
     evidence = root / "android-session.json"
     evidence.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")

@@ -44,16 +44,20 @@ def reconstruct(log, side, lens):
     row = 0
     renders = []
     expected_sequence = None
+    handle = None
     for value in re.findall(rf"^FACECLAW_HCI_RX {side} ([a-f0-9]+)", log, re.M):
         packet = bytes.fromhex(value)
-        if packet[:2] == b"\x04\x05":
+        if packet.startswith(b"\x04\x3e\x13\x01\x00"):
+            handle = word(packet, 5)
+        if packet[:3] == b"\x04\x05\x04" and word(packet, 4) == handle:
+            handle = None
             acl.clear()
             record.clear()
             frame.clear()
             inflater = None
             expected_sequence = None
             row = 0
-        if packet[0] != 2:
+        if packet[0] != 2 or (word(packet, 1) & 0xfff) != handle:
             continue
         boundary = packet[2] & 0x30
         if boundary == 0x20:
@@ -95,6 +99,9 @@ def reconstruct(log, side, lens):
             frame.clear()
             row = 0
         else:
+            if len(body) >= 12 and body[9] == 0:
+                frame.clear()
+                row = 0
             row = expand_band(body, frame, row)
     return renders
 
@@ -108,8 +115,8 @@ def main():
     for side, lens in (("left", 1), ("right", 2)):
         frames = reconstruct(log, side, lens)
         names = sorted(args.radio.glob(f"{side}-frame-*.raw"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
-        if len(frames) != 2 or len(names) != 2:
-            raise SystemExit(f"{side}: expected two decoded and captured frames")
+        if not frames or len(frames) != len(names):
+            raise SystemExit(f"{side}: expected matching decoded frames and captures, got {len(frames)} and {len(names)}")
         for expected, path in zip(frames, names):
             if path.read_bytes() != expected:
                 raise SystemExit(f"{side}: exact pixel comparison failed for {path.name}")

@@ -44,12 +44,15 @@ class HciLink(object):
         self.address = None
         self.handle = 0
         self.capture_id = 0
+        self.recording = True
+        self.scene_rows = 0
 
     def trace(self, tag, value):
-        print("FACECLAW_HCI_%s %s %s" % (tag, self.name, value))
+        if self.recording:
+            print("FACECLAW_HCI_%s %s %s" % (tag, self.name, value))
 
     def receive(self):
-        while self.controller.Available > 0:
+        while self.controller.Available > 0 and len(self.inbox) < 65536:
             count = self.stream.Read(self.buffer, 0, min(self.buffer.Length, self.controller.Available))
             if count == 0:
                 raise IOError("Controller socket closed")
@@ -63,6 +66,9 @@ class HciLink(object):
                 packet = to_hex(self.inbox[:length])
                 del self.inbox[:length]
                 self.trace("RX", packet)
+                if packet.startswith("04050400") and SCENE_ROWS:
+                    self.trace("DISCONNECTED", json.dumps(
+                        {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
                 if packet.startswith("040e0a01091000"):
                     address = from_hex(packet)[7:]
                     self.address = ":".join("%02X" % byte for byte in reversed(address))
@@ -79,9 +85,11 @@ class HciLink(object):
         state = self.observer.capture()
         guest = state["guest"]
         self.handle = guest[2]
+        self.scene_rows = int(self.observer.bus.ReadDoubleWord(SCENE_ROWS)) if SCENE_ROWS else 0
         if guest[4] and state["frames"] > self.capture_id:
             self.capture_id = state["frames"]
-            path = "%s/%s-frame-%d.raw" % (OUTPUT, self.name, self.capture_id)
+            filename = "%s-frame-%d.raw" % (self.name, self.capture_id) if self.recording else "%s-live.raw" % self.name
+            path = OUTPUT + "/" + filename
             File.WriteAllBytes(path, self.observer.gpu.ScreenFrameBytes)
             self.trace("FRAME", str(self.capture_id))
         if guest[0] and not self.read_address:
@@ -96,10 +104,17 @@ class HciLink(object):
             raise ValueError("Standalone failure during HCI bridge run")
 
 
+def disconnect(link):
+    command = [1, 6, 4, 3, link.handle & 255, link.handle >> 8, 0x13]
+    link.trace("CONTROL", to_hex(command))
+    write_h4(link.stream, command)
+
+
 def run_live():
     links = []
     addresses_written = False
     disconnect_sent = False
+    midframe_disconnect_sent = False
     clock = Stopwatch.StartNew()
     try:
         for name, machine in zip(("right", "left"), emulation.Machines):
@@ -107,7 +122,13 @@ def run_live():
         if len(links) != 2:
             raise ValueError("Live HCI requires two virtual temples")
 
-        while clock.ElapsedMilliseconds < LIVE_SECONDS * 1000 and not File.Exists(OUTPUT + "/stop"):
+        recording = True
+        while ((LIVE_SECONDS == 0 or clock.ElapsedMilliseconds < LIVE_SECONDS * 1000)
+               and not File.Exists(OUTPUT + "/stop")):
+            if recording and File.Exists(OUTPUT + "/proof-complete"):
+                recording = False
+                for link in links:
+                    link.recording = False
             for link in links:
                 link.receive()
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
@@ -119,10 +140,15 @@ def run_live():
                 addresses_written = True
             if not disconnect_sent and all(link.handle for link in links) and File.Exists(OUTPUT + "/disconnect"):
                 for link in links:
-                    command = [1, 6, 4, 3, link.handle & 255, link.handle >> 8, 0x13]
-                    link.trace("CONTROL", to_hex(command))
-                    write_h4(link.stream, command)
+                    disconnect(link)
                 disconnect_sent = True
+            if not midframe_disconnect_sent and File.Exists(OUTPUT + "/drop-right"):
+                right = links[0]
+                if right.handle and 0 < right.scene_rows < 288:
+                    right.trace("MIDFRAME_DROP", json.dumps(
+                        {"rows": right.scene_rows, "captures": right.capture_id}, sort_keys=True))
+                    disconnect(right)
+                    midframe_disconnect_sent = True
             Thread.Sleep(1)
     finally:
         for link in links:

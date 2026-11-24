@@ -156,9 +156,9 @@ static uint8_t acl[MAX_PACKET];
 static size_t acl_size;
 static size_t acl_target;
 #ifdef FACECLAW_APP_DISPLAY
-bool scene_draw_band(const uint8_t *payload, size_t length, unsigned *next_row);
+bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
 bool display_present_scene(uint32_t id);
-static unsigned scene_next_row;
+static volatile unsigned scene_next_row;
 #endif
 struct SessionControls control_state;
 static volatile uint32_t lease_tick;
@@ -175,7 +175,11 @@ int transport_tick_irq(void)
 
 static void blank_released_frame(uint32_t *frame_id)
 {
-    if (!control_state.framebuffer_active && transport_report.rendered) {
+    if (control_state.framebuffer_active) return;
+#ifdef FACECLAW_APP_DISPLAY
+    scene_next_row = 0;
+#endif
+    if (transport_report.rendered) {
         display_submit(false, ++*frame_id);
         transport_report.rendered = 0;
         transport_report.acknowledged = 0;
@@ -375,9 +379,6 @@ void transport_run(void)
             uint8_t magic;
             enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
             if (settings == SETTINGS_LEASE) {
-#ifdef FACECLAW_APP_DISPLAY
-                if (!control_state.framebuffer_active) scene_next_row = 0;
-#endif
                 blank_released_frame(&frame_id);
                 continue;
             }
