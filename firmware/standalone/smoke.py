@@ -26,7 +26,7 @@ def require_version(tool):
         raise SystemExit(f"{tool} must be LLVM {LLVM_VERSION}")
 
 
-def build(directory, extra_sources=(), flags=(), link_flags=()):
+def build(directory, extra_sources=(), flags=(), link_flags=(), source_flags=None):
     for tool in ("clang", "ld.lld", "llvm-objcopy", "llvm-nm"):
         require_version(tool)
     objects = []
@@ -35,7 +35,7 @@ def build(directory, extra_sources=(), flags=(), link_flags=()):
         subprocess.run([
             "clang", "--target=arm-none-eabi", "-mcpu=cortex-m55", "-mthumb",
             "-mfloat-abi=soft", "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra",
-            "-Werror", "-Oz", *flags, "-c", source, "-o", obj,
+            "-Werror", "-Oz", *flags, *(source_flags or {}).get(source, ()), "-c", source, "-o", obj,
         ], check=True)
         objects.append(obj)
     elf = directory / "faceclaw.elf"

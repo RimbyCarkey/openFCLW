@@ -44,15 +44,20 @@ def build_transport(destination, sources, flags, archive, crypto_probe):
         headers = [HERE / "cordio-port", cordio / "wsf/include", cordio / "platform/include",
                    cordio / "ble-host/include", host / "cfg", host / "smp"]
         options = ["-DFACECLAW_CORDIO_PAIRING", "-DWSF_ASSERT_ENABLED=1", "-ffunction-sections", "-fdata-sections"]
+        source_flags = {}
         if crypto_probe:
             security = cordio / "ble-host/sources/sec/common"
+            ecc = cordio / "thirdparty/uecc"
             runtime.extend((HERE / "cordio-crypto.c", security / "sec_main.c", security / "sec_aes.c",
+                            security / "sec_cmac_hci.c", HERE / "cordio-p256-check.c", ecc / "uECC.c",
                             cordio / "wsf/sources/util/wstr.c", cordio / "wsf/sources/util/calc128.c"))
-            headers.append(security)
-            options.append("-DFACECLAW_CORDIO_CRYPTO_PROBE")
+            headers.extend((security, ecc))
+            options.extend(("-DFACECLAW_CORDIO_CRYPTO_PROBE", "-DuECC_CURVE=uECC_secp256r1", "-DuECC_ASM=0"))
+            source_flags = {path: ("-Wno-unused-parameter",) for path in
+                            (security / "sec_cmac_hci.c", ecc / "uECC.c")}
         return build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
                                   host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
-                     [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",))
+                     [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",), source_flags)
 
 
 def checked(data):

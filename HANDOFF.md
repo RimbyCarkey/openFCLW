@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after the upstream Cordio scheduler and controller crypto checks passed on both virtual temples.
+Snapshot updated November 23, 2026 after guest-side P-256 and Cordio CMAC passed on both virtual temples.
 
 ## Start here
 
@@ -35,6 +35,7 @@ Snapshot updated November 23, 2026 after the upstream Cordio scheduler and contr
 | Android pairing initiation | Normal onboarding reached the Android consent UI and sent an SMP Pairing Request to each temple. The opt-in probe ended both exchanges before key exchange. |
 | Cordio scheduling | The upstream WSF scheduler, timer, and responder request ran in both guests. Android returned a Secure Connections Pairing Request to each. |
 | Cordio random and AES | Each guest consumed controller random bytes and verified an AES-128 result through Cordio. The separate Netsim capability check found both DHKey commands unsupported. |
+| Guest-side P-256 and Cordio CMAC | Both guests passed public-point and shared-secret comparisons and rejected an invalid point. The upstream CMAC callback matched the known answer. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -58,7 +59,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 **Resume at milestone 17.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Resume with guest-side P-256 for the Cordio Secure Connections responder on one virtual temple. Netsim rejected both DHKey commands. The WSF scheduler, timers, request action, LE Rand, and LE Encrypt callbacks already work in the guest. Verify a software public key and shared secret in the guest using known-answer and invalid-point controls. Then integrate Cordio's CMAC and Secure Connections state machine with the SMP, encryption, and long-term key events. Preserve the Faceclaw GATT service and acknowledge application authentication after the controller reports encryption. First verify the encrypted handshake with volatile state. Then add persistent bond records and exercise both temples, reboot and stale-bond recovery, and bilateral firmware capability checks. The normal display runner still injects saved addresses. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) for existing phone operations and Blackwall's PMIC fixtures for the modeled telemetry follow-up. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
+Resume with the Cordio Secure Connections state machine on one virtual temple. The scheduler, P-256, and CMAC controls now work in the guest. Wire incoming SMP, encryption change, and long-term key request events to Cordio. Preserve the Faceclaw GATT service and acknowledge application authentication after the controller reports encryption. First verify the encrypted handshake with fresh random keys and volatile state. Then add persistent bond records and exercise both temples, reboot and stale-bond recovery, and bilateral firmware capability checks. The normal display runner still injects saved addresses. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) for existing phone operations and Blackwall's PMIC fixtures for the modeled telemetry follow-up. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
 
 | Milestone | Pass condition |
 | --- | --- |

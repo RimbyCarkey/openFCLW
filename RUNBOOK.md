@@ -402,3 +402,9 @@ The separate command below creates a disposable controller on the same localhost
 ```bash
 python3 firmware/standalone/cordio-controller-check.py --hci-port 18893
 ```
+
+## 17.7. Guest-side P-256 and Cordio CMAC
+
+**Passed November 23, 2026.** Both Cortex-M55 guests computed a P-256 public point and shared secret using the pinned software backend and rejected an invalid public point. Cordio's upstream CMAC callback matched the 16-byte AES-CMAC reference through the virtual controller. Android still reached the Secure Connections Pairing Request on both temples with the two new checks enabled. The software P-256 check uses public fixture inputs, and this run ends before pairing key exchange. [P-256 and CMAC receipt](evidence/android-cordio-p256-cmac.json)
+
+Run milestone 17.6 with the same flags. The Android checker now also requires a passing P-256 and CMAC result on each temple.

@@ -1,0 +1,59 @@
+{
+  "bonds_established": false,
+  "cordio": {
+    "left": {
+      "cordio": {
+        "finished_requests": 1,
+        "pairing_timeouts": 0,
+        "queued_requests": 1,
+        "sent_requests": 1,
+        "timer_callbacks": 1
+      },
+      "crypto": {
+        "aes_verified": 1,
+        "cmac_verified": 1,
+        "p256_verified": 1,
+        "random_completions": 5,
+        "random_received": 1
+      }
+    },
+    "right": {
+      "cordio": {
+        "finished_requests": 1,
+        "pairing_timeouts": 0,
+        "queued_requests": 1,
+        "sent_requests": 1,
+        "timer_callbacks": 1
+      },
+      "crypto": {
+        "aes_verified": 1,
+        "cmac_verified": 1,
+        "p256_verified": 1,
+        "random_completions": 5,
+        "random_received": 1
+      }
+    }
+  },
+  "firmware_sha256": "3b1fe87eb584943d25f80280860fc288218843d0bf334f4f5a08956e2245c8d3",
+  "minimum_sampled_workstation_available_kib": 8063856,
+  "p256_controls": [
+    "public point 2G",
+    "ECDH with generator",
+    "invalid all-zero point"
+  ],
+  "sample_available_kib": 8278504,
+  "temples": {
+    "left": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    },
+    "right": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    }
+  }
+}

@@ -11,12 +11,15 @@ enum {
     LE_ENCRYPT = 0x17,
     LE_RAND = 0x18,
     AES_COMPLETE = 1,
+    CMAC_COMPLETE = 2,
 };
 
 struct CordioCryptoObservation {
     uint32_t random_completions;
     uint32_t random_received;
     uint32_t aes_verified;
+    uint32_t cmac_verified;
+    uint32_t p256_verified;
 };
 
 volatile struct CordioCryptoObservation cordio_crypto_observation;
@@ -27,6 +30,8 @@ static uint8_t outstanding;
 static uint8_t encrypt_parameters[32];
 static bool pending_encrypt;
 static bool failure;
+
+bool cordio_p256_check(void);
 
 void HciSecRegister(hciSecCback_t callback)
 {
@@ -56,7 +61,21 @@ void HciLeEncryptCmd(uint8_t *key, uint8_t *data)
 static void receive_aes(wsfEventMask_t events, wsfMsgHdr_t *message)
 {
     (void)events;
-    if (!message || message->event != AES_COMPLETE) return;
+    if (!message) return;
+    if (message->event == CMAC_COMPLETE) {
+        static const uint8_t cmac_expected[16] = {
+            0x07, 0x0a, 0x16, 0xb4, 0x6b, 0x4d, 0x41, 0x44,
+            0xf7, 0x9b, 0xdd, 0x9d, 0xd0, 0x4a, 0x28, 0x7c,
+        };
+        const secCmacMsg_t *reply = (const secCmacMsg_t *)message;
+        if (memcmp(reply->pCiphertext, cmac_expected, sizeof(cmac_expected))) {
+            failure = true;
+        } else {
+            ++cordio_crypto_observation.cmac_verified;
+        }
+        return;
+    }
+    if (message->event != AES_COMPLETE) return;
     const uint8_t expected[] = {
         0x5a, 0xc5, 0xb4, 0x70, 0x80, 0xb7, 0xcd, 0xd8,
         0x30, 0x04, 0x7b, 0x6a, 0xd8, 0xe0, 0xc4, 0x69,
@@ -69,12 +88,20 @@ static void receive_aes(wsfEventMask_t events, wsfMsgHdr_t *message)
         }
     }
     ++cordio_crypto_observation.aes_verified;
+    static const uint8_t cmac_key[16] = {
+        0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6, 0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c,
+    };
+    static uint8_t cmac_message[16] = {
+        0x6b, 0xc1, 0xbe, 0xe2, 0x2e, 0x40, 0x9f, 0x96, 0xe9, 0x3d, 0x7e, 0x11, 0x73, 0x93, 0x17, 0x2a,
+    };
+    if (!SecCmac(cmac_key, cmac_message, sizeof(cmac_message), crypto_handler, 0, CMAC_COMPLETE)) failure = true;
 }
 
 void cordio_crypto_init(void)
 {
     SecInit();
     SecAesInit();
+    SecCmacInit();
     crypto_handler = WsfOsSetNextHandler(receive_aes);
     SecRandInit();
 }
@@ -82,6 +109,10 @@ void cordio_crypto_init(void)
 bool cordio_crypto_poll(void)
 {
     if (failure || outstanding) return !failure;
+    if (!cordio_crypto_observation.p256_verified) {
+        if (!cordio_p256_check()) return false;
+        cordio_crypto_observation.p256_verified = 1;
+    }
     if (pending_random) {
         const uint8_t command[] = {1, LE_RAND, 0x20, 0};
         --pending_random;

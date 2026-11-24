@@ -208,7 +208,7 @@ def cordio_observation(trace, expect_crypto):
     if latest.keys() != {"right", "left"} or any(state.get("cordio") != expected for state in latest.values()):
         return None
     if expect_crypto:
-        crypto = dict(random_completions=5, random_received=1, aes_verified=1)
+        crypto = dict(random_completions=5, random_received=1, aes_verified=1, cmac_verified=1, p256_verified=1)
         if any(state.get("crypto") != crypto for state in latest.values()):
             return None
         return {side: {key: state[key] for key in ("cordio", "crypto")} for side, state in latest.items()}

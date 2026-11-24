@@ -28,7 +28,11 @@ struct CordioObservation {
 };
 
 volatile struct CordioObservation cordio_observation;
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+static _Alignas(8) uint8_t pool[768];
+#else
 static _Alignas(8) uint8_t pool[512];
+#endif
 static uint32_t free_bytes;
 static uint32_t last_tick;
 static uint32_t interrupt_mask;
@@ -52,6 +56,20 @@ void *memcpy(void *destination, const void *source, size_t size)
     const uint8_t *in = source;
     for (size_t i = 0; i < size; ++i) out[i] = in[i];
     return destination;
+}
+
+int memcmp(const void *first, const void *second, size_t size)
+{
+    const uint8_t *left = first, *right = second;
+    for (size_t i = 0; i < size; ++i) {
+        if (left[i] != right[i]) return (int)left[i] - (int)right[i];
+    }
+    return 0;
+}
+
+void __aeabi_memcpy(void *destination, const void *source, size_t size)
+{
+    memcpy(destination, source, size);
 }
 
 void PalEnterCs(void)
@@ -140,11 +158,15 @@ static void dispatch(wsfEventMask_t events, wsfMsgHdr_t *message)
 
 bool cordio_pairing_init(void)
 {
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+    wsfBufPoolDesc_t buffers[] = {{32, 4}, {64, 2}, {128, 2}};
+#else
     wsfBufPoolDesc_t buffers[] = {{32, 4}, {64, 2}};
+#endif
     free_bytes = sizeof(pool);
     WsfOsInit();
     WsfTimerInit();
-    if (!WsfBufInit(2, buffers)) return false;
+    if (!WsfBufInit(sizeof(buffers) / sizeof(buffers[0]), buffers)) return false;
     handler = WsfOsSetNextHandler(dispatch);
     start_timer.handlerId = handler;
     start_timer.msg.event = PORT_START_TIMER;

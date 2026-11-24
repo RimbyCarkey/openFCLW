@@ -57,7 +57,7 @@ class Observation(object):
             result["cordio"] = {name: int(self.bus.ReadDoubleWord(CORDIO_REPORT + 4 * index))
                                 for index, name in enumerate(names)}
         if CRYPTO_REPORT:
-            names = ("random_completions", "random_received", "aes_verified")
+            names = ("random_completions", "random_received", "aes_verified", "cmac_verified", "p256_verified")
             result["crypto"] = {name: int(self.bus.ReadDoubleWord(CRYPTO_REPORT + 4 * index))
                                 for index, name in enumerate(names)}
         return result
