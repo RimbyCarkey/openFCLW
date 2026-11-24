@@ -1,0 +1,63 @@
+diff --git a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+index 14e3f949..6402a44e 100644
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+@@ -258,6 +258,7 @@ private class FakeListener : FaceclawBleCommunicatorListener {
+     val phases = ArrayList<String>()
+     @Volatile var lastStatus = ""
+     val events = ArrayList<String>()
++    val eventSources = ArrayList<Int>()
+     val finished = ArrayList<String>()
+     val batteries = ArrayList<String>()
+     val firmware = ArrayList<String>()
+@@ -269,6 +270,7 @@ private class FakeListener : FaceclawBleCommunicatorListener {
+
+     override fun onRingEvent(kind: String?, containerName: String?, eventType: Int, eventSource: Int, systemExitReasonCode: Int, frameId: Int, ringTick: Long, ringType: Int, ringAux: Int, ringSpeed: Int) {
+         events.add("$kind:$eventType")
++        eventSources.add(eventSource)
+     }
+
+     override fun onBatteryState(headsetBattery: Int, headsetCharging: Int, ringBattery: Int, ringCharging: Int) {
+@@ -514,6 +516,42 @@ class GlassesSessionCoreTest {
+         s.core.disconnect()
+     }
+
++    @Test
++    fun idleTouchPreservesLeftAndRightSourcesOnTheSessionNotificationPath() {
++        val s = Session()
++        s.startAndAwaitLayout()
++        try {
++            fun gesture(address: String, code: Int, source: Int) {
++                val event = byteArrayOf(70, 67, 1, code.toByte(), source.toByte(), 0)
++                val payload = BleProtocol.encodeVarintField(1, 3) +
++                    BleProtocol.encodeVarintField(2, 0) + BleProtocol.encodeBytesField(
++                        BleProtocol.FACECLAW_WAKE_EVENT_FIELD, event)
++                val packet = BleProtocol.framePb(
++                    payload, BleProtocol.SID_UI_SETTING, BleProtocol.FLAG_NOTIFY, 9).single()
++                s.core.onNotification(address, BleProtocol.NOTIFY_CHAR_UUID, packet)
++            }
++
++            val before = s.listener.events.size
++            gesture(RIGHT, 2, 0)
++            assertEquals(before, s.listener.events.size, "Idle notification while the app owns the display")
++            assertTrue(s.core.suspendEvenHubSession())
++            gesture(LEFT, 2, 0)
++            assertEquals(before, s.listener.events.size, "Idle notifications arrive via the right temple")
++            for (source in listOf(0, 1)) {
++                for (code in listOf(2, 3, 4)) gesture(RIGHT, code, source)
++            }
++
++            val types = listOf(BleProtocol.EVENT_CLICK, BleProtocol.EVENT_RING_LONG_PRESS,
++                BleProtocol.EVENT_RING_LONG_PRESS_RELEASE)
++            assertEquals((types + types).map { "sys-event:$it" }, s.listener.events.drop(before))
++            val expectedSources = List(types.size) { BleProtocol.EVENT_SOURCE_GLASSES_L } +
++                List(types.size) { BleProtocol.EVENT_SOURCE_GLASSES_R }
++            assertEquals(expectedSources, s.listener.eventSources.drop(before))
++        } finally {
++            s.core.disconnect()
++        }
++    }
++
+     @Test
+     fun deferredWakeIsClaimedAndReadyIsSentAfterResume() {
+         val s = Session()
