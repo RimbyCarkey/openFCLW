@@ -1,0 +1,30 @@
+{
+  "android_api": 37,
+  "apk_sha256": "dd30568eec479d2d8c521bbcaf818e456b469c350c5d09777e4ca462bf36d6a4",
+  "expression": "13+29",
+  "firmware_sha256": "70ac8efe58c8efbb3098b16649266e31f291e00b4c1d52cf7bbe5d736a377518",
+  "frames": {
+    "answer": {
+      "left": {
+        "file": "left-frame-5.raw",
+        "sha256": "5863fef3c9c03c0f5d9eb0e71b076a49e606aa2ab7f667e336093c10b068e1b1"
+      },
+      "right": {
+        "file": "right-frame-5.raw",
+        "sha256": "650a245019a6f604541d52eadb9b92d2f5fb429b18cf8500009b276167f63d0a"
+      }
+    },
+    "draft": {
+      "left": {
+        "file": "left-frame-3.raw",
+        "sha256": "fa90aee70a1ba2e05ead405c732dbcea9d650599d843d2a1905d68c708d63d32"
+      },
+      "right": {
+        "file": "right-frame-3.raw",
+        "sha256": "8c585f99fbeceb38537707133093cf303374ae4c0b124c4fb2943ff3c18058b7"
+      }
+    }
+  },
+  "phone_keyboard_ui": true,
+  "result": "42"
+}

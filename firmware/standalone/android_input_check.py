@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import time
+from xml.etree import ElementTree as xml
 
 from android_long_display_check import APP, COMMAND, frame_id, latest_frames, set_command
 
@@ -202,44 +203,49 @@ def read_panel_text(path):
     return result.stdout.decode()
 
 
-def check_watch_messages(adb, radio, app_log, wait_for):
-    def command(name, sequence):
-        offset = len(app_log())
-        set_command(adb, name)
-        marker = f"standalone watch ack seq={sequence} ok=true jsReady=true"
-        wait_for(marker, lambda: marker in app_log()[offset:])
+def send_watch_message(adb, app_log, wait_for, name, sequence):
+    offset = len(app_log())
+    set_command(adb, name)
+    marker = f"standalone watch ack seq={sequence} ok=true jsReady=true"
+    wait_for(marker, lambda: marker in app_log()[offset:])
 
-    initial = first_stereo_frames(radio, wait_for)
-    command("watch-sleep", 1)
-    blank = wait_for("right and left blank frames after the watch sleep message",
-                     lambda: changed_stereo_frames(radio, initial, blank=True))
-    command("watch-wake", 2)
-    awake = wait_for("right and left visible frames after the watch wake message",
-                     lambda: changed_stereo_frames(radio, blank, blank=False))
-    command("watch-crown", 3)
 
-    command("watch-calculator", 4)
-    calculator = wait_for("new frames after the watch launch command",
-                          lambda: changed_stereo_frames(radio, awake, blank=False))
-    command("watch-text", 5)
+def wait_for_display_text(radio, wait_for, previous, *expected):
     checked = {}
 
-    def calculator_result():
-        frames = changed_stereo_frames(radio, calculator, blank=False)
+    def matching_frames():
+        frames = changed_stereo_frames(radio, previous, blank=False)
         if frames is None:
             return None
         for path in frames.values():
             if path not in checked:
                 lines = {line.strip().replace(" ", "") for line in read_panel_text(path).splitlines()}
-                checked[path] = {"12+34", "46"}.issubset(lines)
+                checked[path] = set(expected).issubset(lines)
         return frames if all(checked[path] for path in frames.values()) else None
 
-    typed = wait_for("expression and result in both Calculator images", calculator_result)
+    return wait_for(f"{', '.join(expected)} on both temples", matching_frames)
 
-    command("watch-sleep-for-side", 7)
+
+def check_watch_messages(adb, radio, app_log, wait_for):
+    initial = first_stereo_frames(radio, wait_for)
+    send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
+    blank = wait_for("right and left blank frames after the watch sleep message",
+                     lambda: changed_stereo_frames(radio, initial, blank=True))
+    send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
+    awake = wait_for("right and left visible frames after the watch wake message",
+                     lambda: changed_stereo_frames(radio, blank, blank=False))
+    send_watch_message(adb, app_log, wait_for, "watch-crown", 3)
+
+    send_watch_message(adb, app_log, wait_for, "watch-calculator", 4)
+    calculator = wait_for("new frames after the watch launch command",
+                          lambda: changed_stereo_frames(radio, awake, blank=False))
+    send_watch_message(adb, app_log, wait_for, "watch-text", 5)
+    typed = wait_for_display_text(radio, wait_for, calculator, "12+34", "46")
+
+    send_watch_message(adb, app_log, wait_for, "watch-sleep-for-side", 7)
     blank = wait_for("blank frames before exercising the watch side button",
                      lambda: changed_stereo_frames(radio, typed, blank=True))
-    command("watch-side-back", 6)
+    send_watch_message(adb, app_log, wait_for, "watch-side-back", 6)
     side_wake = wait_for("watch side-button double-click to wake both temples",
                          lambda: changed_stereo_frames(radio, blank, blank=False))
     return dict(android_wear_message_handler=True, sleep_blank_both=True, wake_visible_both=True,
@@ -248,6 +254,37 @@ def check_watch_messages(adb, radio, app_log, wait_for):
                 calculator_text_frames={side: dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
                                         for side, path in typed.items()},
                 side_button_wake_frames={side: path.name for side, path in side_wake.items()})
+
+
+def check_phone_keyboard(adb, radio, app_log, wait_for):
+    def tap_control(description, matches):
+        path = "/data/local/tmp/faceclaw-phone-keyboard.xml"
+
+        def locate():
+            adb("shell", "uiautomator", "dump", path)
+            root = xml.fromstring(adb("shell", "cat", path))
+            for node in root.iter("node"):
+                if node.get("package") == APP and node.get("enabled") == "true" and matches(node):
+                    x0, y0, x1, y1 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+                    if x1 > x0 and y1 > y0:
+                        return str((x0 + x1) // 2), str((y0 + y1) // 2)
+            return None
+
+        coordinates = wait_for(description, locate)
+        adb("shell", "input", "tap", *coordinates)
+
+    send_watch_message(adb, app_log, wait_for, "watch-calculator", 4)
+    initial = first_stereo_frames(radio, wait_for)
+    tap_control("phone keyboard button", lambda node: node.get("content-desc") == "Keyboard input")
+    tap_control("phone keyboard editor", lambda node: node.get("class") == "android.widget.EditText")
+    adb("shell", "input", "text", "13+29")
+    draft = wait_for_display_text(radio, wait_for, initial, "13+29")
+    tap_control("To App button", lambda node: node.get("text", "").casefold() == "to app")
+    answer = wait_for_display_text(radio, wait_for, draft, "13+29", "42")
+    return dict(phone_keyboard_ui=True, expression="13+29", result="42",
+                frames={stage: {side: dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                                for side, path in frames.items()}
+                        for stage, frames in (("draft", draft), ("answer", answer))})
 
 
 def check_neural_band(adb, radio, app_log, wait_for):

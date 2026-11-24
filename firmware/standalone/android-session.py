@@ -56,6 +56,8 @@ def main():
                         help="exercise the Android Wear message handler with the watch-message lab APK")
     mode.add_argument("--neural-band-check", action="store_true",
                         help="exercise the phone's Neural Band gesture handler with the Neural Band lab APK")
+    mode.add_argument("--phone-keyboard-check", action="store_true",
+                        help="exercise the Android keyboard UI and check both standalone displays")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -63,11 +65,12 @@ def main():
         parser.error("--input-stream-check requires --input-check")
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
+    text_check = args.watch_message_check or args.phone_keyboard_check
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
-            or args.input_check or args.watch_message_check or args.neural_band_check) and not args.zlib_source:
+            or args.input_check or text_check or args.neural_band_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
-    if args.watch_message_check and shutil.which("tesseract") is None:
-        parser.error("--watch-message-check needs tesseract to verify the rendered Calculator text")
+    if text_check and shutil.which("tesseract") is None:
+        parser.error("text verification needs tesseract to read the rendered Calculator text")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     root = args.output.resolve()
@@ -123,7 +126,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
         raise SystemExit("Preferences changed during APK install")
 
     controlled_session = (args.long_run or args.reboot_check or args.battery_check
-                          or args.input_check or args.watch_message_check or args.neural_band_check)
+                          or args.input_check or args.watch_message_check or args.neural_band_check
+                          or args.phone_keyboard_check)
     env = dict(os.environ)
     env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
     env.setdefault("DOTNET_GCConserveMemory", "7")
@@ -224,6 +228,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_input_check.check_watch_messages(adb, radio, current_app_log, wait_for)
                 elif args.neural_band_check:
                     proof = android_input_check.check_neural_band(adb, radio, current_app_log, wait_for)
+                elif args.phone_keyboard_check:
+                    proof = android_input_check.check_phone_keyboard(adb, radio, current_app_log, wait_for)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,

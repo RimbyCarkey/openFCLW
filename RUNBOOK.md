@@ -475,7 +475,7 @@ The [input matrix](firmware/standalone/README.md#input-parity-baseline) records 
 
 ## 18.4. Android Wear input and accessory controller checks
 
-**Fixture checkpoint passed November 24, 2026.** The Android lab sends synthetic Wear Data Layer messages through the existing phone bridge and its JavaScript watch handler. The watch sleep and wake commands reached the shell and produced blank and visible frames on both virtual temples. A two-step crown-scroll message also received a successful reply from the JavaScript handler. In the expanded fixture, the watch launch request opened Calculator and the text message submitted `12 + 34`. OCR on both temple captures found the expression and the result `46`. After another sleep, the watch side button's double-click message woke both displays. The fixture supplies the message event and captures the reply at the Android adapter boundary. Play Services delivery from an actual paired watch and Apple Watch connectivity remain to be exercised.
+**Fixture checkpoint passed November 24, 2026.** The Android lab sends synthetic Wear Data Layer messages through the existing phone bridge and its JavaScript watch handler. The watch sleep and wake commands reached the shell and produced blank and visible frames on both virtual temples. A two-step crown-scroll message also received a successful reply from the JavaScript handler. In the expanded fixture, the watch launch request opened Calculator and the text message submitted `12 + 34`. OCR on both temple captures found the expression and the result `46`. After another sleep, the watch side button's double-click message woke both displays. The fixture supplies the message event and captures the reply at the Android adapter boundary. Play Services delivery from an actual paired Wear OS watch remains to be exercised. Apple Watch and iOS phone validation are deferred to Apple platform follow-up.
 
 Apply [the watch-message lab patch](firmware/standalone/android-watch-message-lab.patch) after the patches in 18.3, prepare the Android platform, and run the read-only lab with the rebuilt APK and Tesseract on PATH:
 
@@ -497,6 +497,18 @@ Apply [the Neural Band lab patch](firmware/standalone/android-neural-band-lab.pa
 python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
   --apk "$apk" --zlib-source "$zlib" --neural-band-check \
   --output "$(mktemp -d)/neural-band"
+```
+
+## 18.6. Android phone keyboard UI
+
+**Fixture checkpoint passed November 24, 2026.** The existing Android Wear fixture brings Calculator to the foreground for setup. The test then finds the phone's **Keyboard input** control in the Android accessibility tree, taps the editor, types `13+29`, and verifies the draft on both standalone displays. Tapping **To App** in the phone panel submits the expression through the existing shell route. OCR on both temple captures confirms the expression and answer `42`. [Fixture receipt](evidence/android-phone-keyboard.json)
+
+Reuse the Wear message lab APK from 18.4 with Tesseract on PATH:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --phone-keyboard-check \
+  --output "$(mktemp -d)/phone-keyboard"
 ```
 
 ## 19. Virtual recovery at application scale
