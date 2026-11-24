@@ -3,8 +3,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Antmicro.Renode.Core;
+    using Antmicro.Renode.Time;
 
-    // A fixture for one already-initialized controller. IOM transaction
+    // A fixture for an initialized or cold-start virtual controller. IOM transaction
     // completion and GPIO149 chip-select release are distinct boundaries.
     public sealed class FaceclawTransportPeer : IBlackwallReceiveSpiPeer, IBlackwallEm9305Reset
     {
@@ -12,10 +14,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const uint ReadyPin = 1u << 21;
         private enum Phase { Idle, Header, Payload, Transferring, AwaitRelease }
 
+        public FaceclawTransportPeer(IMachine machine, bool coldStart = false, int failedOpcode = 0)
+        {
+            this.machine = machine;
+            this.coldStart = coldStart;
+            this.failedOpcode = failedOpcode;
+        }
+
         public void Attach(BlackwallGpioOutputLatch output)
         {
             output.OutputWritten += (pin, high) => {
                 if (pin == 149) SetChipSelect(high);
+                if (coldStart && pin == 93) SetReset(high);
             };
         }
 
@@ -27,15 +37,55 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public void Queue(string hex)
         {
+            if (hex.Length == 0 || hex.Length > Capacity * 2 || hex.Length % 2 != 0)
+                throw new ArgumentException("Unsupported radio ingress length");
+            var packet = Parse(hex);
+            if (coldStart && !Advertising && !Connected)
+                throw new InvalidOperationException("Controller is neither advertising nor connected");
+            QueuePacket(packet);
+            if (coldStart && Advertising && packet.Length == 22 && packet[0] == 4
+                && packet[1] == 0x3e && packet[3] == 1 && packet[4] == 0)
+            {
+                Advertising = false;
+                Connected = true;
+            }
+        }
+
+        private static byte[] Parse(string hex) => Enumerable.Range(0, hex.Length / 2)
+            .Select(i => Convert.ToByte(hex.Substring(i * 2, 2), 16)).ToArray();
+
+        private void QueuePacket(byte[] packet)
+        {
             if (phase != Phase.Idle || !csHigh || incoming != null
                 || !board.GpioConfig.Values.TryGetValue(0x400101d4, out var config) || config != 0x93
                 || (board.GpioInterrupts.EnableWords[3] & ReadyPin) == 0)
                 throw new InvalidOperationException("Radio ingress requires idle CS and configured IRQ");
-            if (hex.Length < 2 || hex.Length > Capacity * 2 || hex.Length % 2 != 0)
+            if (packet.Length == 0 || packet.Length > Capacity)
                 throw new ArgumentException("Unsupported radio ingress length");
-            incoming = Enumerable.Range(0, hex.Length / 2)
-                .Select(i => Convert.ToByte(hex.Substring(i * 2, 2), 16)).ToArray();
+            incoming = packet;
             SetReady(true);
+        }
+
+        private ulong Now()
+        {
+            if (machine.SystemBus.TryGetCurrentCPU(out var cpu)) cpu.SyncTime();
+            return machine.ElapsedVirtualTime.TimeElapsed.Ticks / (TimeInterval.TicksPerMillisecond / 1000);
+        }
+
+        private void SetReset(bool high)
+        {
+            if (!high)
+            {
+                if (ResetAsserted || commands.Count != 0)
+                    throw new InvalidOperationException("Unexpected second radio reset");
+                ResetAsserted = true;
+                resetAt = Now();
+                return;
+            }
+            if (!ResetAsserted || ResetMicroseconds != 0)
+                throw new InvalidOperationException("Unexpected radio reset release");
+            ResetMicroseconds = Now() - resetAt;
+            if (ResetMicroseconds >= 1) QueuePacket(new byte[] {4, 0xff, 1, 1});
         }
 
         private void SetReady(bool high)
@@ -50,19 +100,42 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if (!high || phase == Phase.Idle) return;
             if (phase != Phase.AwaitRelease)
                 throw new InvalidOperationException("CS released before payload completion");
+            phase = Phase.Idle;
             if (incoming != null)
             {
                 incoming = null;
                 Received++;
                 SetReady(false);
+                return;
             }
-            else
+            if (coldStart && (command.Count != 0 || written[0] == 1))
             {
-                Outgoing = Hex(written);
-                GpuCompletionAtWrite = board.GpuCommandDevice.CompletedId;
-                Sent++;
+                AcceptCommandChunk();
+                return;
             }
-            phase = Phase.Idle;
+            if (coldStart && !Connected)
+                throw new InvalidOperationException("Host ACL sent without virtual connection");
+            Outgoing = Hex(written);
+            GpuCompletionAtWrite = board.GpuCommandDevice.CompletedId;
+            Sent++;
+        }
+
+        private void AcceptCommandChunk()
+        {
+            if (ResetMicroseconds == 0 || commands.Count >= StartupOpcodes.Length)
+                throw new InvalidOperationException("HCI setup command out of sequence");
+            command.AddRange(written);
+            if (command.Count < 4 || command.Count > command[3] + 4)
+                throw new InvalidOperationException("HCI command length mismatch");
+            if (command.Count < command[3] + 4) return;
+            int opcode = command[1] | command[2] << 8;
+            if (command[0] != 1 || opcode != StartupOpcodes[commands.Count])
+                throw new InvalidOperationException("Unexpected HCI setup opcode");
+            byte status = opcode == failedOpcode ? (byte)0x0c : (byte)0;
+            commands.Add(Hex(command));
+            command.Clear();
+            Advertising = status == 0 && opcode == 0x200a;
+            QueuePacket(new byte[] {4, 0x0e, 4, 1, (byte)opcode, (byte)(opcode >> 8), status});
         }
 
         public bool TryRead(ulong address, uint configuration, out uint value)
@@ -130,6 +203,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public void Reset()
         {
             phase = Phase.Idle;
+            ResetAsserted = Advertising = Connected = false;
+            ResetMicroseconds = resetAt = 0;
+            commands.Clear();
+            command.Clear();
             csHigh = false;
             incoming = null;
             count = position = Finished = Received = Sent = 0;
@@ -141,12 +218,24 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private static string Hex(IEnumerable<byte> data) => string.Concat(data.Select(b => b.ToString("x2")));
 
+        public string Commands => string.Join(",", commands);
+        public bool ResetAsserted { get; private set; }
+        public ulong ResetMicroseconds { get; private set; }
+        public bool Advertising { get; private set; }
+        public bool Connected { get; private set; }
         public string Transmitted => Hex(transmitted);
         public string Outgoing { get; private set; } = "";
         public int Finished { get; private set; }
         public int Received { get; private set; }
         public int Sent { get; private set; }
         public uint GpuCompletionAtWrite { get; private set; }
+        private static readonly int[] StartupOpcodes = {0x0c03, 0x0c01, 0x2001, 0x2006, 0x2008, 0x200a};
+        private readonly IMachine machine;
+        private readonly bool coldStart;
+        private readonly int failedOpcode;
+        private ulong resetAt;
+        private readonly List<byte> command = new List<byte>();
+        private readonly List<string> commands = new List<string>();
         private readonly List<byte> written = new List<byte>();
         private readonly List<byte> transmitted = new List<byte>();
         private BlackwallG2StartupFixture board;

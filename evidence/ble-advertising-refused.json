@@ -1,0 +1,57 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "frame_sha256": null,
+  "image_sha256": "d8a94c903662a1958242c2731f9d027bd94e14133cce02ad1ad727f627ce53ec",
+  "inputs": {},
+  "phases": {
+    "initial": {
+      "advertising": false,
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "connected": false,
+      "edges": 7,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        5
+      ],
+      "halted": false,
+      "hci_setup": [
+        "01030c00",
+        "01010c080000000000000020",
+        "010120080100000000000000",
+        "0106200fa000a0000000000000000000000700",
+        "0108202015020106110750542ec78a0e7390e111c2086027000000000000000000000000",
+        "010a200101"
+      ],
+      "iom_commands": 28,
+      "irq_pending": false,
+      "received": 7,
+      "reset_us": 1000,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 28,
+      "startup_step": 6,
+      "subscribed": false,
+      "wire_output": ""
+    }
+  },
+  "renode": "1.17.0",
+  "static_ram_bytes": 167232
+}

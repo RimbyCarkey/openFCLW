@@ -11,7 +11,8 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Recovery of broken application | Passed in Blackwall. Restored the damaged vector block over modeled UART, verified full-image readback, and booted from the recovered bytes. |
 | Display and wake | Passed in Blackwall. Pixel-exact pattern, blank frame, idle, and redraw after one synthetic interrupt. |
 | Virtual display transport | Passed in Blackwall. GPIO and SPI delivered an LE connection event and a Faceclaw `PRESENT`. The firmware rendered the expected pixels and sent a valid acknowledgment. |
-| BLE session bring-up | Open. Cold-start the virtual controller, advertise the Faceclaw service, and establish a phone-compatible session with write and notification subscription. |
+| Virtual BLE session bring-up | Passed in Blackwall. Cold-started the radio model, advertised the existing Faceclaw service UUID, and exercised ATT discovery, subscription, and an acknowledged display command. |
+| Faceclaw phone session and reconnect | Open. Exercise the app's session prelude and compressed transport, then verify reconnect and independent left and right sessions. |
 | Input parity | Open. Verify the pinned Faceclaw input matrix. Begin physical accessory testing with the Q25 and Neural Band. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
 | Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |

@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 
+import ble_session_fixture as cold
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
 
 HERE = Path(__file__).resolve().parent
@@ -79,6 +80,10 @@ def validate(records, destination, inputs):
                 or any(record["architectural_faults"]) or record["halted"]):
             raise ValueError(f"{name} did not match the transport contract: {record}")
 
+    return validate_frame(records, destination)
+
+
+def validate_frame(records, destination):
     width, height = display.WIDTH, display.HEIGHT
     pattern = bytearray(width * height)
     for left, top, right, bottom in ((48, 40, 240, 112), (336, 152, 528, 248)):
@@ -96,7 +101,11 @@ def main():
     parser.add_argument("--blackwall", type=Path)
     parser.add_argument("--renode", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--cold-start", action="store_true", help="exercise radio reset and GATT setup")
+    parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
     args = parser.parse_args()
+    if args.fail_advertising and not args.cold_start:
+        parser.error("--fail-advertising requires --cold-start")
     blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
     if output("git", "-C", str(blackwall), "rev-parse", "HEAD").strip() != BLACKWALL_COMMIT:
         raise SystemExit(f"Expected Blackwall {BLACKWALL_COMMIT}")
@@ -111,8 +120,12 @@ def main():
     model = blackwall / "models/stock24"
     strict_source = (model / "strict.cs").read_text()
     (destination / "nema-prologue.h").write_text(display.model_prologue(strict_source))
-    flat, ram = build(destination, (HERE / "display.c", HERE / "transport.c"),
-                      ("-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)))
+    sources = [HERE / "display.c", HERE / "transport.c"]
+    flags = ["-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)]
+    if args.cold_start:
+        sources.append(HERE / "ble-session.c")
+        flags.append("-DFACECLAW_COLD_START")
+    flat, ram = build(destination, sources, flags)
     inputs = [
         ("before_connect", present()),
         ("connected", CONNECTION),
@@ -121,6 +134,9 @@ def main():
         ("bad_record_crc", present(corrupt_record=True)),
         ("present", present()),
     ]
+    expected = {}
+    if args.cold_start:
+        inputs, expected = cold.scenario(acl, present(), expected_ack(), CONNECTION, args.fail_advertising)
     wire_inputs = [(name, packet.hex()) for name, packet in inputs]
     log = destination / "transport.log"
     with tempfile.TemporaryDirectory(prefix="faceclaw-transport-", dir="/tmp") as temporary:
@@ -137,13 +153,25 @@ def main():
         board = board.replace("em9305Reset: em9305_reset", "em9305Reset: transport_peer")
         board = board.replace("spiWordPeer: spi_header", "spiWordPeer: transport_peer")
         board += "\ntransport_peer: Miscellaneous.FaceclawTransportPeer @ none\n"
+        if args.cold_start:
+            board += "    coldStart: true\n"
+            if args.fail_advertising:
+                board += "    failedOpcode: 0x200a\n"
         (scratch / "board.repl").write_text(board)
         (scratch / "strict.cs").write_text(strict_source + "\n" + (HERE / "transport-peer.cs").read_text())
         (scratch / "image.bin").symlink_to(flat)
         (scratch / "output").symlink_to(destination, target_is_directory=True)
+        elf = destination / "faceclaw.elf"
+        cold_symbols = ""
+        if args.cold_start:
+            cold_symbols = (
+                f"STARTUP_STEP = {display.symbol(elf, 'ble_startup_step')}\n"
+                f"SUBSCRIBED = {display.symbol(elf, 'ble_notifications_enabled')}\n"
+            )
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
-            f"REPORT = {display.symbol(destination / 'faceclaw.elf', 'transport_report')}\n"
+            f"REPORT = {display.symbol(elf, 'transport_report')}\n"
+            f"COLD_START = {args.cold_start}\n" + cold_symbols +
             f"INPUTS = {wire_inputs!r}\n" + (HERE / "transport-observe.py").read_text()
         )
         recipe = scratch / "transport.resc"
@@ -164,7 +192,11 @@ quit
     if len(matches) != 1:
         raise SystemExit(f"Missing transport observation. See {log}")
     records = json.loads(matches[0])
-    frame_hash = validate(records, destination, inputs)
+    if args.cold_start:
+        cold.validate(records, inputs, expected, args.fail_advertising)
+        frame_hash = None if args.fail_advertising else validate_frame(records, destination)
+    else:
+        frame_hash = validate(records, destination, inputs)
     evidence = destination / "transport.json"
     evidence.write_text(json.dumps(dict(
         blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,

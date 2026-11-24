@@ -16,7 +16,7 @@ peer.Bind(owner)
 
 
 def capture():
-    return dict(
+    result = dict(
         guest=[int(bus.ReadDoubleWord(REPORT + 4 * index)) for index in range(7)],
         edges=int(gpio.RisingEdges),
         irq_pending=bool(gpio.Pending117),
@@ -36,6 +36,16 @@ def capture():
         architectural_faults=[int(bus.ReadDoubleWord(addr)) for addr in (0xe000ed28, 0xe000ed2c)],
         halted=bool(cpu.IsHalted),
     )
+    if COLD_START:
+        result.update(
+            reset_us=int(peer.ResetMicroseconds),
+            hci_setup=str(peer.Commands).split(",") if peer.Commands else [],
+            advertising=bool(peer.Advertising),
+            connected=bool(peer.Connected),
+            startup_step=int(bus.ReadDoubleWord(STARTUP_STEP)),
+            subscribed=bool(bus.ReadByte(SUBSCRIBED)),
+        )
+    return result
 
 
 def run():

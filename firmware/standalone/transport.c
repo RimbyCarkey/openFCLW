@@ -2,8 +2,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Standalone host for the bounded Blackwall transport fixture. The fixture
- * starts with an initialized radio and predetermined ATT handles. */
+#include "ble-session.h"
+
+/* Standalone host for the bounded Blackwall transport fixtures. */
 #define MMIO(address) (*(volatile uint32_t *)(address))
 #define IOM(offset) MMIO(0x40056000u + (offset))
 #define POWER_ENABLE MMIO(0x40021004)
@@ -15,8 +16,6 @@
 #define IRQ_CLEAR MMIO(0x40010568)
 #define MAX_PACKET 32u
 #define ATT_CID 4u
-#define WRITE_HANDLE 0x0042u
-#define NOTIFY_HANDLE 0x0045u
 #define PRESENT 28u
 #define SID 0xf0u
 #define LENS 1u
@@ -107,6 +106,21 @@ static bool write_packet(const uint8_t *bytes, size_t length)
     return ready;
 }
 
+#ifdef FACECLAW_COLD_START
+bool transport_send(const uint8_t *packet, size_t length)
+{
+    while (length) {
+        size_t chunk = length > MAX_PACKET ? MAX_PACKET : length;
+        if (!write_packet(packet, chunk)) {
+            return false;
+        }
+        packet += chunk;
+        length -= chunk;
+    }
+    return true;
+}
+#endif
+
 static bool accept_connection(const uint8_t *packet, size_t length)
 {
     if (length != 22 || packet[0] != 4 || packet[1] != 0x3e || packet[2] != 19
@@ -121,13 +135,19 @@ static bool accept_connection(const uint8_t *packet, size_t length)
     return true;
 }
 
+static bool valid_att(const uint8_t *packet, size_t length)
+{
+    return length >= 10 && packet[0] == 2 && transport_report.handle
+        && u16(packet + 1) == (transport_report.handle | 0x2000u)
+        && u16(packet + 3) == length - 5 && u16(packet + 5) == length - 9
+        && u16(packet + 7) == ATT_CID;
+}
+
 /* Accept the single-packet, uncompressed, reset-context PRESENT record. */
 static bool parse_present(const uint8_t *packet, size_t length)
 {
-    if (length != 29 || packet[0] != 2 || !transport_report.handle
-        || u16(packet + 1) != (transport_report.handle | 0x2000u) || u16(packet + 3) != length - 5
-        || u16(packet + 5) != length - 9 || u16(packet + 7) != ATT_CID
-        || packet[9] != 0x52 || u16(packet + 10) != WRITE_HANDLE) {
+    if (length != 29 || !valid_att(packet, length)
+        || packet[9] != 0x52 || u16(packet + 10) != BLE_WRITE_HANDLE) {
         return false;
     }
     const uint8_t *tpl = packet + 12;
@@ -140,7 +160,7 @@ static bool parse_present(const uint8_t *packet, size_t length)
 static bool acknowledge(uint8_t stream, uint16_t checksum)
 {
     uint8_t packet[31] = {
-        2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, NOTIFY_HANDLE, 0,
+        2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, BLE_NOTIFY_HANDLE, 0,
         0xaa, 0x12, 0, 11, 1, 1, SID, 0, 1, stream, 0, 0, LENS, 1, 0, 0, 0, 0, 0,
     };
     set_u16(packet + 1, (uint16_t)transport_report.handle);
@@ -174,11 +194,25 @@ void transport_run(void)
     MMIO(0x40010400) = 0x73;
     MMIO(0x400101d4) = 0x93; /* Pin117 input, rising IRQ. */
     MMIO(0x40010254) = 0x103; /* Pin149 output, logical CS. */
+#ifdef FACECLAW_COLD_START
+    MMIO(0x40010174) = 0x103; /* Pin93 output, controller reset. */
+#endif
     MMIO(0x40010400) = 0;
     MMIO(0x4001044c) = RADIO_PIN;
     MMIO(0x40010560) = RADIO_PIN;
     MMIO(0xe000e104) = 1u << (59 - 32);
+#ifdef FACECLAW_COLD_START
+    MMIO(0x40010460) = 1u << 29;
+    /* Give reset its own one-shot interval. The SysTick ISR stops the timer. */
+    MMIO(0xe000e014) = 999;
+    MMIO(0xe000e018) = 0;
+    MMIO(0xe000e010) = 7;
+    while (MMIO(0xe000e010) & 1) {
+    }
+    MMIO(0x40010444) = 1u << 29;
+#else
     transport_report.ready = 1;
+#endif
 
     for (uint32_t received = 0;;) {
         while (received == transport_report.interrupts) {
@@ -191,6 +225,27 @@ void transport_run(void)
             transport_report.error = 3;
             return;
         }
+#ifdef FACECLAW_COLD_START
+        if (!transport_report.ready) {
+            if (!ble_startup_receive(packet, length)) {
+                transport_report.error = 5;
+                return;
+            }
+            transport_report.ready = ble_is_ready();
+            continue;
+        }
+        if (valid_att(packet, length) && packet[9] != 0x52) {
+            if (!ble_att_receive((uint16_t)transport_report.handle, packet + 9, length - 9)) {
+                transport_report.error = 6;
+                return;
+            }
+            continue;
+        }
+        if (length > 9 && packet[9] == 0x52 && !ble_notifications_enabled) {
+            ++transport_report.rejected;
+            continue;
+        }
+#endif
         if (accept_connection(packet, length)) {
             continue;
         }

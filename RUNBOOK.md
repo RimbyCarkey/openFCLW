@@ -106,3 +106,19 @@ subprocess.run(["java", "-jar", sys.argv[1], receipt["inputs"]["present"],
                 receipt["phases"]["present"]["wire_output"]], check=True)
 PY
 ```
+
+## 6. BLE cold start and GATT subscription in Blackwall
+
+**Passed November 23, 2026.** Starting at the standalone main reset vector, the firmware held GPIO93 low for one modeled millisecond and released it. The controller fixture raised GPIO117 and returned its active-state event over IOM6. The guest issued HCI Reset, set both event masks, configured connectable advertising, sent the existing Faceclaw service UUID in the advertising data, and enabled advertising. A successful LE connection event transitioned the model from advertising to connected. [Bluetooth HCI specification](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v6.3/out/en/host-controller-interface/host-controller-interface-functional-specification.html)
+
+The central fixture requested MTU 512 as the Q25 app does. The guest offered 23 and the fixture discovered the primary service, the existing write and notify UUIDs, and the notification descriptor. The guest rejected an invalid subscription value and ignored `PRESENT` before subscribing and after unsubscribing. After resubscribing, the same command rendered the pixel-exact test scene and sent a single acknowledgment accepted by the unchanged Kotlin codec from milestone 5. Two fresh runs reproduced the image and receipt byte for byte. There were 22 GPIO edges, 82 SPI transfers, and zero CPU or GPU faults. The refusal control returned an HCI error on advertising enable and observed zero connection, frame, or notification activity. [Positive receipt](evidence/ble-cold-start.json) · [Advertising refusal receipt](evidence/ble-advertising-refused.json)
+
+```bash
+scratch=$(mktemp -d)
+python3 firmware/standalone/transport-smoke.py --cold-start --output "$scratch/session"
+python3 firmware/standalone/transport-smoke.py --cold-start --fail-advertising --output "$scratch/refused"
+```
+
+Main reset, display/wake, and the previous transport smoke test reproduced their earlier image hashes. Virtual UART recovery of the minimal image also passed again.
+
+Each cold-start run loads only our Cortex-M55 application image. Blackwall supplies the controller and central behavior, including the controller's command replies and the central's ATT requests. The patched Even bootloader is used in the separate recovery checks in milestones 2 and 3. The cold-start proof uses a single virtual temple and a bounded ATT exchange. It leaves actual controller firmware, physical timing, over-the-air pairing and encryption, the Q25 session prelude, compression, reconnect, and accessory input for later checks.
