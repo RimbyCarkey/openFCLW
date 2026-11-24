@@ -19,10 +19,8 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Successive frames and single-temple recovery | Passed in Blackwall. A mirror swipe changed both displays on the original connection. The right temple discarded a partial frame and rejoined while the left stayed connected. |
 | Long-running virtual display | Passed in Blackwall. Published 1,024 different frames with three command ring reuses and no pixel differences. |
 | Virtual JBD4010 panel transfer | Passed in Blackwall. Staged, packed, transferred, and committed three frames, including a blank frame. The stalled-DMA control committed nothing. |
-| Panel identification and physical output | Open. Validate detection and initialization, add the A6N-G path, and qualify both physical temples. |
-| Input parity | Open. Verify the pinned Faceclaw input matrix. Begin physical accessory testing with the Q25 and Neural Band. |
-| Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
-| Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |
+
+The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
 
 [Build and rerun the Blackwall test](firmware/standalone/README.md) · [Verified boot receipt](evidence/standalone-main-reset.json)
 [Set up the pinned emulator and toolchain](TOOLCHAIN.md)
