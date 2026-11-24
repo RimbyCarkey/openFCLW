@@ -124,7 +124,7 @@ def main():
 def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
-    if args.reboot_check or args.battery_check:
+    if args.reboot_check or args.battery_check or args.accessory_link_check:
         android_long_display_check.available_memory_kib()
     adb("shell", "am", "force-stop", APP)
     backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")

@@ -25,15 +25,27 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
             return int(handles[-1]) if connected else True
         return None
 
+    def advertising_name(name):
+        return bytes((len(name) + 1, 9)) + name
+
     with ExitStack() as stack:
         accessory = Controller(stack, port)
 
+        ring_id = accessory.address[:3][::-1].hex().upper()
+        decoy = Controller(stack, port)
+        decoy.advertise(advertising_name(b"EVEN R1_FFFFFF"))
+
         def connect():
-            accessory.advertise()
             pending = radio / "accessory-target.tmp"
-            pending.write_text(accessory.address.hex())
+            pending.write_text("ring:" + ring_id)
             after = len(get_log())
             pending.replace(radio / "accessory-target")
+            decoy_report = "0000" + decoy.address.hex()
+            wait_for("scan report for unselected ring", lambda: re.search(
+                rf"FACECLAW_HCI_RX right 043e[0-9a-f]{{2}}0201{decoy_report}", get_log()[after:]))
+            if "FACECLAW_HCI_TX right 010d20" in get_log()[after:]:
+                raise SystemExit("Unselected advertisement prompted a connection")
+            accessory.advertise(advertising_name(b"EVEN R1_" + ring_id.encode()))
             peer_handle = accessory.connection(1)
             handle = wait_for("guest central link", lambda: guest_handle(after, True))
             if handle == phone_handles["right"]:
@@ -71,5 +83,6 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
             for side, count in connection_counts.items()):
         raise SystemExit("An Android link changed during the accessory lifecycle")
     return dict(phone_handles=phone_handles, accessory_handles=[first_handle, second_handle],
-                central_disconnects=2, bilateral_display_with_accessory=True,
+                central_disconnects=2, unselected_advertisement_ignored=True,
+                address_learned_by_guest_scan=True, bilateral_display_with_accessory=True,
                 bilateral_display_after_accessory=True, phone_sessions_preserved=True)

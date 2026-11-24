@@ -116,6 +116,15 @@ class HciLink(object):
         if not File.Exists(path) or bus.ReadDoubleWord(ACCESSORY_TARGET + 4) or self.accessory_handle:
             return
         wire = File.ReadAllText(path).strip()
+        if wire.startswith("ring:"):
+            ring_id = from_hex(wire[5:])
+            if len(ring_id) != 3:
+                raise ValueError("Expected three-byte R1 ID")
+            bus.WriteDoubleWord(ACCESSORY_TARGET, sum(byte << (8 * i) for i, byte in enumerate(ring_id)))
+            bus.WriteDoubleWord(ACCESSORY_TARGET + 4, 0x40000000)
+            File.Delete(path)
+            self.trace("ACCESSORY_SCAN", "R1 " + wire[5:])
+            return
         address = from_hex(wire)
         if len(address) != 6:
             raise ValueError("Expected a six-byte accessory address")

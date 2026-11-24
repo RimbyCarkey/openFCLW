@@ -52,18 +52,23 @@ static bool battery_sample(uint8_t *percentage, uint8_t *charging)
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
 
 static const uint8_t reset[] = {1, 0x03, 0x0c, 0};
+#ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
+#define ADVERTISING_REPORT_MASK 2u
+#else
+#define ADVERTISING_REPORT_MASK 0u
+#endif
 /* Enable LE Meta at the controller and Connection Complete in its LE mask. */
 #ifdef FACECLAW_CORDIO_SESSION
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW | 128, 0, 0, 0, 0, 0, 0, 0x20};
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
 /* Enhanced Connection Complete reports the identity of a resolved peer. */
-static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 16, 2, 0, 0, 0, 0, 0, 0};
+static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 16 | ADVERTISING_REPORT_MASK, 2, 0, 0, 0, 0, 0, 0};
 #else
-static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 17, 0, 0, 0, 0, 0, 0, 0};
+static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 17 | ADVERTISING_REPORT_MASK, 0, 0, 0, 0, 0, 0, 0};
 #endif
 #else
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW, 0, 0, 0, 0, 0, 0, 0x20};
-static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1, 0, 0, 0, 0, 0, 0, 0};
+static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1 | ADVERTISING_REPORT_MASK, 0, 0, 0, 0, 0, 0, 0};
 #endif
 static const uint8_t adv_parameters[] = {
     1, 0x06, 0x20, 15, 0xa0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0,

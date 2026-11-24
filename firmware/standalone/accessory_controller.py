@@ -34,8 +34,9 @@ class Controller:
                 return b""
             self.pending.append((event, payload))
 
-    def advertise(self):
+    def advertise(self, data=b""):
         self.command(0x2006, bytes.fromhex("200020000000000000000000000700"))
+        self.command(0x2008, bytes((len(data),)) + data.ljust(31, b"\x00"))
         self.command(0x200a, b"\x01")
 
     def connect(self, peer):

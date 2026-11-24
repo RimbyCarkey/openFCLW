@@ -547,6 +547,12 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --output "$(mktemp -d)/accessory-link"
 ```
 
+## 18.10. Standalone R1 discovery alongside Android
+
+**Fixture checkpoint passed.** The right temple scanned over its emulated BLE controller for the selected R1 name, ignored a second R1 advertisement with a different suffix, and learned the selected peer address from its HCI advertising report. It stopped scanning before connecting and repeated discovery after a disconnect. Both Android links stayed up and both displays blanked and woke during and after the accessory session. The lab supplies only the selected R1 name suffix. [Fixture receipt](evidence/android-standalone-accessory-discovery.json)
+
+Run the command from 18.9 with the current firmware. The scenario now uses advertising discovery.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
