@@ -1,0 +1,22 @@
+{
+  "android_api": 37,
+  "apk_sha256": "9be4944c9617ea3ddb9207ef07e49f0a4f3300b8bf9750dd4bc39dd1b704e972",
+  "firmware_sha256": "1957ceaf45a119973dccfb31aab2b333a5930554aeb9ff0eaa2ae7ae441f8faa",
+  "lc3_payload_sha256": "3f6bdd0bff201f90a10e3d10f47ba98d75c0d566c2ad7feb8ef587c62bff5744",
+  "right_decoded_packets": [
+    {
+      "counter": 0,
+      "peak": 13058,
+      "samples": 800
+    },
+    {
+      "counter": 1,
+      "peak": 13058,
+      "samples": 800
+    }
+  ],
+  "sample_rate_hz": 16000,
+  "sample_suppressed_after_stop": true,
+  "stock_start_ack": true,
+  "stock_stop_ack": true
+}

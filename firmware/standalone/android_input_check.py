@@ -1,7 +1,10 @@
 """Check modeled field-102 gestures through the Android BLE session."""
 from binascii import crc_hqx
+import ctypes
+import ctypes.util
 import hashlib
 import json
+import math
 import re
 import subprocess
 import time
@@ -130,19 +133,83 @@ def has_context_notification(log, sid, payload):
     return False
 
 
+def microphone_sample(radio, get_log, wait_for, side, payload, kind):
+    before = len(get_log())
+    target = radio / f"mic-input-{side}"
+    pending = target.with_suffix(".tmp")
+    pending.write_text(payload + "\n")
+    pending.replace(target)
+    marker = f"FACECLAW_HCI_MIC_{kind} {side} {payload}"
+    wait_for(marker, lambda: marker in get_log()[before:])
+    return before
+
+
+def encode_lc3_tone():
+    library = ctypes.util.find_library("lc3")
+    if not library:
+        raise SystemExit("The mixed-microphone fixture needs host liblc3")
+    lc3 = ctypes.CDLL(library)
+    lc3.lc3_encoder_size.argtypes = [ctypes.c_int, ctypes.c_int]
+    lc3.lc3_encoder_size.restype = ctypes.c_uint
+    lc3.lc3_setup_encoder.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    lc3.lc3_setup_encoder.restype = ctypes.c_void_p
+    lc3.lc3_encode.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                               ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    lc3.lc3_encode.restype = ctypes.c_int
+    state = ctypes.create_string_buffer(lc3.lc3_encoder_size(10_000, 16_000))
+    encoder = lc3.lc3_setup_encoder(10_000, 16_000, 0, state)
+    if not encoder:
+        raise SystemExit("Could not initialize the fixture LC3 encoder")
+    pcm = (ctypes.c_int16 * 160)(*(round(12_000 * math.sin(2 * math.pi * i / 16)) for i in range(160)))
+    frame = ctypes.create_string_buffer(40)
+    frames = []
+    for _ in range(5):
+        if lc3.lc3_encode(encoder, 0, pcm, 1, len(frame), frame):
+            raise SystemExit("Could not encode the fixture tone")
+        frames.append(frame.raw)
+    return b"".join(frames)
+
+
+def check_mixed_microphone(adb, radio, get_log, app_log, wait_for):
+    encoded = encode_lc3_tone()
+    wire = encoded.hex()
+
+    def control(command, label, marker):
+        offset = len(app_log())
+        set_command(adb, command)
+        wait_for(label, lambda: all(expected in app_log()[offset:] for expected in (label, marker)))
+
+    control("mixed-mic-start", "Got ACK for G2 mic enable", "standalone mixed mic started=true")
+    decoded = []
+    for counter in range(2):
+        offset = len(app_log())
+        start = microphone_sample(radio, get_log, wait_for, "right", wire, "LC3")
+        marker = rf"standalone LC3 arm=R counter={counter} samples=800 peak=(\d+)"
+        result = wait_for(f"Android decoding LC3 sample {counter}", lambda: re.search(marker, app_log()[offset:]))
+        if int(result[1]) < 1000:
+            raise SystemExit("The decoded LC3 tone amplitude was too low")
+        payload = f"1b4a00{wire}00000000{counter:02x}"
+        if not any(line.startswith("FACECLAW_HCI_TX right ") and line.endswith(payload)
+                   for line in get_log()[start:].splitlines()):
+            raise SystemExit("The right temple did not send the exact mixed LC3 packet")
+        decoded.append(dict(counter=counter, samples=800, peak=int(result[1])))
+
+    control("mixed-mic-stop", "Got ACK for G2 mic disable", "standalone mixed mic stopped=true")
+    offset = len(app_log())
+    start = microphone_sample(radio, get_log, wait_for, "right", wire, "LC3")
+    time.sleep(0.5)
+    if "standalone LC3" in app_log()[offset:] or any(
+            line.startswith("FACECLAW_HCI_TX right ") and f"1b4a00{wire}" in line
+            for line in get_log()[start:].splitlines()):
+        raise SystemExit("Microphone packet emitted after stock disable")
+    return dict(stock_start_ack=True, stock_stop_ack=True, sample_rate_hz=16000,
+                lc3_payload_sha256=hashlib.sha256(encoded).hexdigest(),
+                right_decoded_packets=decoded, sample_suppressed_after_stop=True)
+
+
 def check_microphone(adb, radio, get_log, app_log, wait_for):
     def status(active, offset):
         return all(f"standalone mic status arm={arm} active={active}" in app_log()[offset:] for arm in ("L", "R"))
-
-    def sample(side, pcm):
-        before = len(get_log())
-        target = radio / f"mic-input-{side}"
-        pending = target.with_suffix(".tmp")
-        pending.write_text(pcm + chr(10))
-        pending.replace(target)
-        marker = f"FACECLAW_HCI_MIC_PCM {side} {pcm}"
-        wait_for(marker, lambda: marker in get_log()[before:])
-        return before
 
     before = len(app_log())
     set_command(adb, "mic-start")
@@ -150,7 +217,7 @@ def check_microphone(adb, radio, get_log, app_log, wait_for):
     cases = (("right", "R", "0100ff7f00000080"), ("left", "L", "0200030004000500"))
     for side, arm, pcm in cases:
         before = len(app_log())
-        wire = sample(side, pcm)
+        wire = microphone_sample(radio, get_log, wait_for, side, pcm, "PCM")
         marker = f"standalone mic pcm arm={arm} bytes={pcm}"
         wait_for(marker, lambda: marker in app_log()[before:])
         prefix = f"FACECLAW_HCI_TX {side}"
@@ -162,7 +229,7 @@ def check_microphone(adb, radio, get_log, app_log, wait_for):
     set_command(adb, "mic-stop")
     wait_for("both Android microphone stop statuses", lambda: status(0, before))
     for side, arm, pcm in cases:
-        start = sample(side, pcm)
+        start = microphone_sample(radio, get_log, wait_for, side, pcm, "PCM")
         time.sleep(0.3)
         if any(f"FACECLAW_HCI_TX {side}" in line and "1b4a00534d01" in line
                for line in get_log()[start:].splitlines()):

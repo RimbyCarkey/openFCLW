@@ -204,7 +204,7 @@ volatile uint32_t transport_accepting_ingress;
 /* The lab writes one modeled idle record and waits for the guest to consume it. */
 static volatile uint32_t input_sample;
 static volatile uint32_t ring_input_fixture[3];
-static volatile uint32_t mic_input_fixture[1 + MIC_MAX_PCM_BYTES / 4];
+static volatile uint32_t mic_input_fixture[1 + MIC_LC3_BYTES / 4];
 #endif
 
 int transport_tick_irq(void)
@@ -541,12 +541,16 @@ void transport_run(void)
             }
             uint32_t mic_bytes = mic_input_fixture[0];
             if (mic_bytes) {
-                uint8_t pcm[MIC_MAX_PCM_BYTES];
-                if (mic_bytes <= sizeof(pcm)) {
+                uint8_t audio[MIC_LC3_BYTES];
+                bool mixed = mic_bytes == MIC_LC3_BYTES;
+                if (mixed || mic_bytes <= MIC_MAX_PCM_BYTES) {
                     for (unsigned byte = 0; byte < mic_bytes; ++byte) {
-                        pcm[byte] = (uint8_t)(mic_input_fixture[1 + byte / 4] >> (8 * (byte % 4)));
+                        audio[byte] = (uint8_t)(mic_input_fixture[1 + byte / 4] >> (8 * (byte % 4)));
                     }
-                    if (!ble_mic_sample((uint16_t)transport_report.handle, pcm, mic_bytes, wake_clock_ms)) {
+                    uint16_t handle = (uint16_t)transport_report.handle;
+                    bool sent = mixed ? ble_mixed_mic_sample(handle, audio)
+                                      : ble_mic_sample(handle, audio, mic_bytes, wake_clock_ms);
+                    if (!sent) {
                         transport_report.error = 18;
                         return;
                     }

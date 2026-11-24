@@ -511,6 +511,18 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --output "$(mktemp -d)/phone-keyboard"
 ```
 
+## 18.7. Android mixed microphone transport
+
+**Fixture checkpoint passed November 24, 2026.** Android called its ordinary G2 microphone start and stop methods from an app-private lab trigger. The right temple acknowledged both EvenHub audio-control requests. A host LC3 encoder supplied five 40-byte frames per packet at 16 kHz. The guest wrapped the frames in the 205-byte mixed-stream format and advanced the counter. Android received the packets on the render characteristic and its existing LC3 decoder produced two 800-sample buffers from counters 0 and 1. The guest suppressed a sample after disable. The fixture verifies transport and decoding. The Android voice dialog still needs a live transcript and submission check, and production microphone capture and encoding are open. [Fixture receipt](evidence/android-mixed-microphone.json)
+
+Apply [the mixed microphone lab patch](firmware/standalone/android-mixed-mic-lab.patch) after the patches in 18.5, rebuild the disposable APK, and run with a host liblc3 installation:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --mixed-mic-check \
+  --output "$(mktemp -d)/mixed-mic"
+```
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)

@@ -2,6 +2,8 @@
 #ifdef FACECLAW_INPUT_FIXTURE
 #include "mic-stream.h"
 static struct MicStream mic_stream;
+static bool mixed_mic_active;
+static uint8_t mixed_mic_counter;
 static bool render_subscribed;
 #endif
 #ifdef FACECLAW_CORDIO_SESSION
@@ -19,7 +21,11 @@ static bool render_subscribed;
 #define SERVICE_HANDLE 0x0040u
 #define ATT_DEFAULT_MTU 23u
 #ifdef FACECLAW_LIVE_HCI
+#ifdef FACECLAW_INPUT_FIXTURE
+#define ATT_MTU 220u
+#else
 #define ATT_MTU 64u
+#endif
 #define EVENT_MASK_LOW 16u /* Disconnection Complete */
 #else
 #define ATT_MTU ATT_DEFAULT_MTU
@@ -298,6 +304,8 @@ bool ble_restart_advertising(void)
 #ifdef FACECLAW_INPUT_FIXTURE
     render_subscribed = false;
     mic_stream.active = false;
+    mixed_mic_active = false;
+    mixed_mic_counter = 0;
 #endif
     ble_startup_step = COMMAND_COUNT;
     return transport_send(adv_enable, sizeof(adv_enable));
@@ -356,6 +364,26 @@ static bool input_link_ready(uint16_t connection, size_t body_length)
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
 {
     *handled = false;
+    if (length >= 19 && length <= 20 && tpl[0] == 0xaa && tpl[1] == 0x21
+        && tpl[3] == length - 8 && tpl[4] == 1 && tpl[5] == 1
+        && tpl[6] == 0xe0 && tpl[7] == 0x20) {
+        const uint8_t *body = tpl + 8;
+        size_t size = length - 10;
+        size_t magic_end = (body[3] & 0x80u) ? 5u : 4u;
+        if (body[0] == 8 && body[1] == 15 && body[2] == 16
+            && (magic_end == 4 || body[4] == 1) && size == magic_end + 5
+            && body[magic_end] == 0x92 && body[magic_end + 1] == 1
+            && body[magic_end + 2] == 2 && body[magic_end + 3] == 8
+            && body[magic_end + 4] <= 1 && u16(body + size) == faceclaw_crc(body, size)) {
+            *handled = true;
+            if (board_identity.role == 'R') {
+                bool enable = body[magic_end + 4] != 0;
+                if (enable && !mixed_mic_active) mixed_mic_counter = 0;
+                mixed_mic_active = enable;
+                return reply_tpl(connection, tpl[2], tpl[6], body, magic_end);
+            }
+        }
+    }
     if (length < 21 || length > 30 || tpl[0] != 0xaa || tpl[1] != 0x21
         || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1 || tpl[6] != 9 || tpl[7] != 0x20) return true;
 
@@ -388,6 +416,20 @@ bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint
     att[2] = 0;
     size_t bytes = mic_frame(&mic_stream, now_ms, pcm, length, att + 3);
     return !bytes || reply(connection, att, 3 + bytes);
+}
+
+bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES])
+{
+    if (!connection || !render_subscribed || !mixed_mic_active
+        || peer_mtu < 3 + MIC_LC3_PACKET_BYTES) return true;
+    uint8_t att[3 + MIC_LC3_PACKET_BYTES];
+    att[0] = 0x1b;
+    att[1] = 0x4a;
+    att[2] = 0;
+    for (size_t i = 0; i < MIC_LC3_BYTES; ++i) att[3 + i] = lc3[i];
+    for (size_t i = 3 + MIC_LC3_BYTES; i < sizeof(att) - 1; ++i) att[i] = 0;
+    att[sizeof(att) - 1] = mixed_mic_counter++;
+    return reply(connection, att, sizeof(att));
 }
 
 bool ble_is_shutdown(const uint8_t *tpl, size_t length)

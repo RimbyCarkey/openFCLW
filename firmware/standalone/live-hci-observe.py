@@ -124,15 +124,16 @@ class HciLink(object):
         if not File.Exists(path) or self.observer.bus.ReadDoubleWord(MIC_INPUT):
             return
         wire = File.ReadAllText(path).strip()
-        pcm = from_hex(wire)
-        if not pcm or len(pcm) > 40 or len(pcm) % 2:
-            raise ValueError("Expected an aligned microphone PCM fixture")
-        for offset in range(0, len(pcm), 4):
-            word = sum(byte << (8 * index) for index, byte in enumerate(pcm[offset:offset + 4]))
+        audio = from_hex(wire)
+        mixed = len(audio) == 200
+        if not mixed and (not audio or len(audio) > 40 or len(audio) % 2):
+            raise ValueError("Expected aligned PCM or five 40-byte LC3 frames")
+        for offset in range(0, len(audio), 4):
+            word = sum(byte << (8 * index) for index, byte in enumerate(audio[offset:offset + 4]))
             self.observer.bus.WriteDoubleWord(MIC_INPUT + 4 + offset, word)
-        self.observer.bus.WriteDoubleWord(MIC_INPUT, len(pcm))
+        self.observer.bus.WriteDoubleWord(MIC_INPUT, len(audio))
         File.Delete(path)
-        self.trace("MIC_PCM", wire)
+        self.trace("MIC_LC3" if mixed else "MIC_PCM", wire)
 
     def update_touch_gpio(self):
         path = OUTPUT + "/touch-gpio-" + self.name

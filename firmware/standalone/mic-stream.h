@@ -8,6 +8,10 @@
 #define MIC_STATUS_BYTES 21u
 #define MIC_HEADER_BYTES 21u
 #define MIC_MAX_PCM_BYTES 40u
+#define MIC_LC3_FRAME_BYTES 40u
+#define MIC_LC3_FRAMES_PER_PACKET 5u
+#define MIC_LC3_BYTES (MIC_LC3_FRAME_BYTES * MIC_LC3_FRAMES_PER_PACKET)
+#define MIC_LC3_PACKET_BYTES (MIC_LC3_BYTES + 5u)
 
 struct MicStream {
     uint32_t renewed_ms;

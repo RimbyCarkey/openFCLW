@@ -1,0 +1,37 @@
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -54,11 +54,34 @@
+         })
+     }
+
++    private val mixedMicrophonePackets = object : FaceclawAudioPacketListener {
++        override fun onAudioPacket(data: ByteArray?, arm: String?, arrivalMs: Long) {
++            if (data == null || data.size != FaceclawLc3Decoder.PACKET_BYTES) return
++            val decoder = FaceclawLc3Decoder()
++            try {
++                val pcm = ShortArray(800)
++                val samples = decoder.decodePacket(data, pcm)
++                val peak = pcm.maxOf { kotlin.math.abs(it.toInt()) }
++                val counter = data.last().toInt() and 255
++                Log.i("FaceclawComm", "standalone LC3 arm=$arm counter=$counter samples=$samples peak=$peak")
++            } finally {
++                decoder.close()
++            }
++        }
++    }
++
+     private fun handleInputFixture(input: String) {
+         when (input) {
+             "band-double-tap" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("double-tap", 0)
+             "band-system-menu" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("hold", 1)
+             "band-release" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("release", 1)
++            "mixed-mic-start" -> Thread({
++                Log.i("FaceclawComm", "standalone mixed mic started=" + core.startG2AudioCapture(mixedMicrophonePackets))
++            }, "standalone-mixed-mic-start").start()
++            "mixed-mic-stop" -> Thread({
++                core.stopG2AudioCapture()
++                Log.i("FaceclawComm", "standalone mixed mic stopped=" + !core.isAudioCaptureActive())
++            }, "standalone-mixed-mic-stop").start()
+             "mic-start" -> {
+                 core.removeMicStatusListener(microphoneStatus)
+                 core.addMicStatusListener(microphoneStatus)
