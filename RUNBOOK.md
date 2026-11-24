@@ -487,6 +487,18 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 With the lab bridge idle, the [accessory controller probe](firmware/standalone/accessory-controller-check.py) takes three disposable localhost Netsim controllers. The virtual glasses controller retained its peripheral connection to the phone controller while opening a separate central connection to the accessory controller. This establishes that the emulator can represent both link roles. The standalone HCI dispatcher still needs the accessory central connection, GATT discovery, security and report subscription. [Wear and controller receipt](evidence/android-wear-accessory-controller.json)
 
+## 18.5. Android Neural Band display actions
+
+**Fixture checkpoint passed November 24, 2026.** The disposable Android APK replays recognized Neural Band gestures through the native phone listener. The pinned JavaScript Neural Band handler routes the gestures to the shell, and Android sends the resulting frames over BLE to both standalone temples. An Android Wear sleep command sets both displays to blank for the test. A Neural Band index double tap wakes them. A middle-finger hold opens the system menu. The fixture then releases the hold and sends a second double tap, which dismisses the menu and restores both awake images byte for byte. The fixture starts at the recognized-gesture boundary. Physical Band pairing and motion delivery are covered separately in Milestone 22. [Fixture receipt](evidence/android-neural-band-display.json)
+
+Apply [the Neural Band lab patch](firmware/standalone/android-neural-band-lab.patch) after the patches in 18.4 and rebuild the disposable APK. The existing shared Kotlin AAR can be reused for this patch. Run the fixture against the read-only phone AVD:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --neural-band-check \
+  --output "$(mktemp -d)/neural-band"
+```
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)

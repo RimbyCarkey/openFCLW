@@ -1,0 +1,57 @@
+{
+  "android_api": 37,
+  "apk_sha256": "564c50da60454a291bc1f2e7a5779d36c6a3e89b5409626b995d7ead7ddd37b1",
+  "firmware_sha256": "70ac8efe58c8efbb3098b16649266e31f291e00b4c1d52cf7bbe5d736a377518",
+  "frames": {
+    "dismissed": {
+      "left": {
+        "file": "left-frame-5.raw",
+        "nonzero_pixels": 17550,
+        "sha256": "f0ff20f9d808290cb479ef5f6bded729ebbe84c648d37b8b0e161f7998621169"
+      },
+      "right": {
+        "file": "right-frame-5.raw",
+        "nonzero_pixels": 17550,
+        "sha256": "af2169b55a0f6ccc4402d8ea40b131a5cd7bac1eb481cd4bbad0bdd41b3fa151"
+      }
+    },
+    "menu": {
+      "left": {
+        "file": "left-frame-4.raw",
+        "nonzero_pixels": 21658,
+        "sha256": "1bf288918093f923cef75ada560e6cd5d053171082dd491656e45d3254a29691"
+      },
+      "right": {
+        "file": "right-frame-4.raw",
+        "nonzero_pixels": 21658,
+        "sha256": "df3efda1aacb41ebd88a7e2a2144b659d8bc8bfcb8b692be1570e6488dad7981"
+      }
+    },
+    "sleep": {
+      "left": {
+        "file": "left-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      },
+      "right": {
+        "file": "right-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      }
+    },
+    "wake": {
+      "left": {
+        "file": "left-frame-3.raw",
+        "nonzero_pixels": 17550,
+        "sha256": "f0ff20f9d808290cb479ef5f6bded729ebbe84c648d37b8b0e161f7998621169"
+      },
+      "right": {
+        "file": "right-frame-3.raw",
+        "nonzero_pixels": 17550,
+        "sha256": "af2169b55a0f6ccc4402d8ea40b131a5cd7bac1eb481cd4bbad0bdd41b3fa151"
+      }
+    }
+  },
+  "neural_band_native_gesture_callback": true,
+  "restored_awake_images": true
+}

@@ -1,0 +1,25 @@
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
+@@ -392,6 +392,10 @@
+         emit(json)
+     }
+
++    internal fun deliverStandaloneFixtureGesture(gesture: String, finger: Int) {
++        emitGesture(gesture, finger)
++    }
++
+     internal fun onMetaSignInEnded() {
+         sessionExpired = false
+         sendStatus()
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -52,6 +52,9 @@
+
+     private fun handleInputFixture(input: String) {
+         when (input) {
++            "band-double-tap" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("double-tap", 0)
++            "band-system-menu" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("hold", 1)
++            "band-release" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("release", 1)
+             "mic-start" -> {
+                 core.removeMicStatusListener(microphoneStatus)
+                 core.addMicStatusListener(microphoneStatus)

@@ -31,7 +31,7 @@ For an existing setup, pass the paths to your installed Blackwall and Renode. Ke
 
 ## Android input lab
 
-Use the private phone pin and the read-only Android API 37 AVD from [the runbook](RUNBOOK.md#7-real-android-app-prelude-and-reconnect-against-both-virtual-temples). Apply the lab patches in runbook order. Platform source changes require the normal NativeScript prepare step. Changes under the shared Kotlin tree require a fresh AAR and APK. On the build workstation, use a JDK that includes javac and can build both Gradle projects. The JDK 17 under the PrismLauncher Java runtime directory passed on this workstation.
+Use the private phone pin and the read-only Android API 37 AVD from [the runbook](RUNBOOK.md#7-real-android-app-prelude-and-reconnect-against-both-virtual-temples). Apply the lab patches in runbook order. Platform source changes require the normal NativeScript prepare step. Changes under the shared Kotlin tree require a fresh AAR and APK. The Neural Band display fixture changes Android platform sources only and can reuse the AAR from the preceding Wear fixture. On the build workstation, use a JDK that includes javac and can build both Gradle projects. The JDK 17 under the PrismLauncher Java runtime directory passed on this workstation.
 
 From the disposable phone checkout, run the following with Android SDK tools on PATH. The existing prepared Android platform, SSH AAR and llama libraries can be reused.
 

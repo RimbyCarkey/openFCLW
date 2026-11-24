@@ -1,5 +1,6 @@
 """Check modeled field-102 gestures through the Android BLE session."""
 from binascii import crc_hqx
+import hashlib
 import json
 import re
 import time
@@ -167,6 +168,23 @@ def check_microphone(adb, radio, get_log, app_log, wait_for):
     return dict(active_status=True, stopped_status=True, samples_per_temple=1, stopped_samples_suppressed=True)
 
 
+def first_stereo_frames(radio, wait_for):
+    return wait_for("both standalone frame captures", lambda:
+                    latest_frames(radio) if all(any(radio.glob(f"{side}-frame-*.raw"))
+                                                for side in ("right", "left")) else None)
+
+
+def changed_stereo_frames(radio, previous, *, blank):
+    frames = latest_frames(radio)
+    for side, path in frames.items():
+        if frame_id(path) <= frame_id(previous[side]):
+            return None
+        pixels = path.read_bytes()
+        if len(pixels) != 576 * 288 or (not any(pixels)) != blank:
+            return None
+    return frames
+
+
 def check_watch_messages(adb, radio, app_log, wait_for):
     def command(name, sequence):
         offset = len(app_log())
@@ -174,25 +192,52 @@ def check_watch_messages(adb, radio, app_log, wait_for):
         marker = f"standalone watch ack seq={sequence} ok=true jsReady=true"
         wait_for(marker, lambda: marker in app_log()[offset:])
 
-    def new_frames(after, blank):
-        frames = latest_frames(radio)
-        if all(frame_id(path) > frame_id(after[side]) and (not any(path.read_bytes())) == blank
-               for side, path in frames.items()):
-            return frames
-        return None
-
-    initial = wait_for("both standalone frame captures", lambda:
-                       latest_frames(radio) if all(list(radio.glob(f"{side}-frame-*.raw"))
-                                                   for side in ("right", "left")) else None)
+    initial = first_stereo_frames(radio, wait_for)
     command("watch-sleep", 1)
     blank = wait_for("right and left blank frames after the watch sleep message",
-                     lambda: new_frames(initial, True))
+                     lambda: changed_stereo_frames(radio, initial, blank=True))
     command("watch-wake", 2)
     wait_for("right and left visible frames after the watch wake message",
-             lambda: new_frames(blank, False))
+             lambda: changed_stereo_frames(radio, blank, blank=False))
     command("watch-crown", 3)
     return dict(android_wear_message_handler=True, sleep_blank_both=True, wake_visible_both=True,
                 crown_scroll_acknowledged=True)
+
+
+def check_neural_band(adb, radio, app_log, wait_for):
+    initial = first_stereo_frames(radio, wait_for)
+    offset = len(app_log())
+    set_command(adb, "watch-sleep")
+    wait_for("watch sleep setup acknowledgement",
+             lambda: "standalone watch ack seq=1 ok=true jsReady=true" in app_log()[offset:])
+    blank = wait_for("blank frames on both temples", lambda: changed_stereo_frames(radio, initial, blank=True))
+
+    set_command(adb, "band-double-tap")
+    awake = wait_for("Neural Band double tap to wake both temples",
+                     lambda: changed_stereo_frames(radio, blank, blank=False))
+
+    set_command(adb, "band-system-menu")
+    menu = wait_for("Neural Band hold to draw new menu frames",
+                    lambda: changed_stereo_frames(radio, awake, blank=False))
+    if any(menu[side].read_bytes() == awake[side].read_bytes() for side in menu):
+        raise SystemExit("Neural Band hold did not change both display images")
+    set_command(adb, "band-release")
+    # Release leaves the system menu open. A second double tap dismisses it.
+    time.sleep(0.5)
+    set_command(adb, "band-double-tap")
+    dismissed = wait_for("Neural Band double tap to dismiss the menu",
+                         lambda: changed_stereo_frames(radio, menu, blank=False))
+    if any(dismissed[side].read_bytes() != awake[side].read_bytes() for side in dismissed):
+        raise SystemExit("Dismissing the menu did not restore both awake images")
+
+    frames = {}
+    for state, paths in (("sleep", blank), ("wake", awake), ("menu", menu), ("dismissed", dismissed)):
+        frames[state] = {}
+        for side, path in paths.items():
+            pixels = path.read_bytes()
+            frames[state][side] = dict(file=path.name, sha256=hashlib.sha256(pixels).hexdigest(),
+                                       nonzero_pixels=sum(bool(pixel) for pixel in pixels))
+    return dict(neural_band_native_gesture_callback=True, restored_awake_images=True, frames=frames)
 
 
 def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process, *, stream_check=False):

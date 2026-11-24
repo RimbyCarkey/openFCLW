@@ -53,6 +53,8 @@ def main():
                         help="include microphone and deferred-wake resume using the input-stream lab APK")
     mode.add_argument("--watch-message-check", action="store_true",
                         help="exercise the Android Wear message handler with the watch-message lab APK")
+    mode.add_argument("--neural-band-check", action="store_true",
+                        help="exercise the phone's Neural Band gesture handler with the Neural Band lab APK")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -61,7 +63,7 @@ def main():
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
-            or args.input_check or args.watch_message_check) and not args.zlib_source:
+            or args.input_check or args.watch_message_check or args.neural_band_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
@@ -117,6 +119,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
     if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
         raise SystemExit("Preferences changed during APK install")
 
+    controlled_session = (args.long_run or args.reboot_check or args.battery_check
+                          or args.input_check or args.watch_message_check or args.neural_band_check)
     env = dict(os.environ)
     env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
     env.setdefault("DOTNET_GCConserveMemory", "7")
@@ -156,7 +160,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             adb("shell", "svc", "bluetooth", "enable")
             adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
                 data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
-            if args.long_run or args.reboot_check or args.battery_check or args.input_check or args.watch_message_check:
+            if controlled_session:
                 settings = xml.Element("map")
                 xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
                 xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
@@ -209,12 +213,14 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             wait_for_session()
             if not args.battery_check:
                 wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
-            if args.reboot_check or args.long_run or args.battery_check or args.input_check or args.watch_message_check:
+            if controlled_session:
                 if args.battery_check:
                     proof = android_battery_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)
                 elif args.watch_message_check:
                     proof = android_input_check.check_watch_messages(adb, radio, current_app_log, wait_for)
+                elif args.neural_band_check:
+                    proof = android_input_check.check_neural_band(adb, radio, current_app_log, wait_for)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,
