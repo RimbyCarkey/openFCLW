@@ -1,0 +1,209 @@
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* Standalone host for the bounded Blackwall transport fixture. The fixture
+ * starts with an initialized radio and predetermined ATT handles. */
+#define MMIO(address) (*(volatile uint32_t *)(address))
+#define IOM(offset) MMIO(0x40056000u + (offset))
+#define POWER_ENABLE MMIO(0x40021004)
+#define POWER_STATUS MMIO(0x40021008)
+#define IOM6_POWER (1u << 7)
+#define RADIO_PIN (1u << 21)
+#define READY MMIO(0x40010410)
+#define IRQ_STATUS MMIO(0x40010564)
+#define IRQ_CLEAR MMIO(0x40010568)
+#define MAX_PACKET 32u
+#define ATT_CID 4u
+#define WRITE_HANDLE 0x0042u
+#define NOTIFY_HANDLE 0x0045u
+#define PRESENT 28u
+#define SID 0xf0u
+#define LENS 1u
+
+bool display_start(void);
+void display_submit(bool visible, uint32_t id);
+
+struct TransportReport {
+    uint32_t ready;
+    uint32_t interrupts;
+    uint32_t handle;
+    uint32_t rejected;
+    uint32_t rendered;
+    uint32_t acknowledged;
+    uint32_t error;
+};
+volatile struct TransportReport transport_report;
+
+static uint16_t u16(const uint8_t *bytes)
+{
+    return (uint16_t)(bytes[0] | (bytes[1] << 8));
+}
+
+static void set_u16(uint8_t *bytes, uint16_t value)
+{
+    bytes[0] = (uint8_t)value;
+    bytes[1] = (uint8_t)(value >> 8);
+}
+
+static uint16_t crc(const uint8_t *bytes, size_t length)
+{
+    uint16_t value = 0xffff;
+    while (length--) {
+        value ^= (uint16_t)(*bytes++ << 8);
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            value = (uint16_t)((value << 1) ^ ((value & 0x8000) ? 0x1021 : 0));
+        }
+    }
+    return value;
+}
+
+static uint32_t exchange_header(uint8_t opcode)
+{
+    IOM(0x280) = 4; /* Full duplex. */
+    IOM(0x120) = 0x201;
+    IOM(0x10c) = opcode;
+    return IOM(0x108);
+}
+
+static size_t read_packet(uint8_t *bytes)
+{
+    MMIO(0x40010468) = RADIO_PIN; /* GPIO149 asserts logical CS. */
+    uint32_t header = exchange_header(0x81);
+    size_t length = header >> 8;
+    if ((header & 0xff) != 0xc0 || length == 0 || length > MAX_PACKET || !(READY & RADIO_PIN)) {
+        MMIO(0x4001044c) = RADIO_PIN;
+        return 0;
+    }
+    IOM(0x280) = 0; /* RX only. */
+    IOM(0x120) = (uint32_t)(length << 8) | 2;
+    for (size_t offset = 0; offset < length;) {
+        uint32_t word = IOM(0x108);
+        for (unsigned byte = 0; byte < 4 && offset < length; ++byte, ++offset) {
+            bytes[offset] = (uint8_t)(word >> (byte * 8));
+        }
+    }
+    MMIO(0x4001044c) = RADIO_PIN;
+    return length;
+}
+
+static bool write_packet(const uint8_t *bytes, size_t length)
+{
+    MMIO(0x40010468) = RADIO_PIN;
+    uint32_t header = exchange_header(0x42);
+    bool ready = (header & 0xff) == 0xc0 && (header >> 8) >= length && (READY & RADIO_PIN);
+    if (ready) {
+        IOM(0x120) = (uint32_t)(length << 8) | 1;
+        for (size_t offset = 0; offset < length;) {
+            uint32_t word = 0;
+            for (unsigned byte = 0; byte < 4 && offset < length; ++byte, ++offset) {
+                word |= (uint32_t)bytes[offset] << (byte * 8);
+            }
+            IOM(0x10c) = word;
+            (void)IOM(0x108);
+        }
+    }
+    MMIO(0x4001044c) = RADIO_PIN;
+    return ready;
+}
+
+static bool accept_connection(const uint8_t *packet, size_t length)
+{
+    if (length != 22 || packet[0] != 4 || packet[1] != 0x3e || packet[2] != 19
+        || packet[3] != 1 || packet[4] != 0 || packet[7] != 1 || transport_report.handle) {
+        return false;
+    }
+    uint16_t handle = u16(packet + 5);
+    if (!handle || handle > 0x0eff) {
+        return false;
+    }
+    transport_report.handle = handle;
+    return true;
+}
+
+/* Accept the single-packet, uncompressed, reset-context PRESENT record. */
+static bool parse_present(const uint8_t *packet, size_t length)
+{
+    if (length != 29 || packet[0] != 2 || !transport_report.handle
+        || u16(packet + 1) != (transport_report.handle | 0x2000u) || u16(packet + 3) != length - 5
+        || u16(packet + 5) != length - 9 || u16(packet + 7) != ATT_CID
+        || packet[9] != 0x52 || u16(packet + 10) != WRITE_HANDLE) {
+        return false;
+    }
+    const uint8_t *tpl = packet + 12;
+    return tpl[0] == 0xaa && tpl[1] == 0x21 && tpl[3] == 9 && tpl[4] == 1 && tpl[5] == 1
+        && tpl[6] == SID && tpl[7] == 0 && tpl[8] == (0xc0 | LENS)
+        && tpl[9] == (8 | LENS) && u16(tpl + 10) == 1 && tpl[14] == PRESENT
+        && u16(tpl + 12) == crc(tpl + 14, 1) && u16(tpl + 15) == crc(tpl + 8, 7);
+}
+
+static bool acknowledge(uint8_t stream, uint16_t checksum)
+{
+    uint8_t packet[31] = {
+        2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, NOTIFY_HANDLE, 0,
+        0xaa, 0x12, 0, 11, 1, 1, SID, 0, 1, stream, 0, 0, LENS, 1, 0, 0, 0, 0, 0,
+    };
+    set_u16(packet + 1, (uint16_t)transport_report.handle);
+    set_u16(packet + 27, checksum);
+    set_u16(packet + 29, crc(packet + 20, 9));
+    return write_packet(packet, sizeof(packet));
+}
+
+void transport_ready_irq(void)
+{
+    if (IRQ_STATUS & RADIO_PIN) {
+        IRQ_CLEAR = RADIO_PIN;
+        ++transport_report.interrupts;
+        __asm volatile("sev" ::: "memory");
+    }
+}
+
+void transport_run(void)
+{
+    if (!display_start()) {
+        transport_report.error = 1;
+        return;
+    }
+    POWER_ENABLE |= IOM6_POWER;
+    if (!(POWER_STATUS & IOM6_POWER)) {
+        transport_report.error = 2;
+        return;
+    }
+    IOM(0x118) = 0x1201;
+    IOM(0x11c) = 1;
+    MMIO(0x40010400) = 0x73;
+    MMIO(0x400101d4) = 0x93; /* Pin117 input, rising IRQ. */
+    MMIO(0x40010254) = 0x103; /* Pin149 output, logical CS. */
+    MMIO(0x40010400) = 0;
+    MMIO(0x4001044c) = RADIO_PIN;
+    MMIO(0x40010560) = RADIO_PIN;
+    MMIO(0xe000e104) = 1u << (59 - 32);
+    transport_report.ready = 1;
+
+    for (uint32_t received = 0;;) {
+        while (received == transport_report.interrupts) {
+            __asm volatile("wfe" ::: "memory");
+        }
+        ++received;
+        uint8_t packet[MAX_PACKET];
+        size_t length = read_packet(packet);
+        if (!length) {
+            transport_report.error = 3;
+            return;
+        }
+        if (accept_connection(packet, length)) {
+            continue;
+        }
+        if (transport_report.rendered || !parse_present(packet, length)) {
+            ++transport_report.rejected;
+            continue;
+        }
+        display_submit(true, 1);
+        transport_report.rendered = 1;
+        if (!acknowledge(packet[14], u16(packet + 24))) {
+            transport_report.error = 4;
+            return;
+        }
+        transport_report.acknowledged = 1;
+    }
+}

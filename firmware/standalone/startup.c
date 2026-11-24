@@ -9,6 +9,9 @@ static void systick_handler(void);
 #ifdef FACECLAW_DISPLAY_SMOKE
 void display_run(const volatile uint32_t *timer_interrupts);
 void display_wake_irq(void);
+#elif defined(FACECLAW_TRANSPORT_SMOKE)
+void transport_run(void);
+void transport_ready_irq(void);
 #endif
 
 typedef void (*Handler)(void);
@@ -22,6 +25,10 @@ const Handler vectors[256] = {
 #ifdef FACECLAW_DISPLAY_SMOKE
     [16] = display_wake_irq,
     [17 ... 255] = fault_handler,
+#elif defined(FACECLAW_TRANSPORT_SMOKE)
+    [16 ... 74] = fault_handler,
+    [75] = transport_ready_irq, /* GPIO IRQ 59 */
+    [76 ... 255] = fault_handler,
 #else
     [16 ... 255] = fault_handler,
 #endif
@@ -106,6 +113,8 @@ static void start_application(void)
     __asm volatile("cpsie i" ::: "memory");
 #ifdef FACECLAW_DISPLAY_SMOKE
     display_run(&report.timer_interrupts);
+#elif defined(FACECLAW_TRANSPORT_SMOKE)
+    transport_run();
 #endif
     halt();
 }

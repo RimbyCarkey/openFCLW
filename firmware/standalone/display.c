@@ -147,6 +147,7 @@ static void submit_frame(bool visible, uint32_t id)
     GPU_REG(0xf8) = 0;
 }
 
+#ifdef FACECLAW_DISPLAY_SMOKE
 void display_wake_irq(void)
 {
     MMIO(0xe000e180) = 1;
@@ -182,3 +183,14 @@ void display_run(const volatile uint32_t *timer_interrupts)
     submit_frame(true, 3);
     display_phase = 3;
 }
+#elif defined(FACECLAW_TRANSPORT_SMOKE)
+bool display_start(void)
+{
+    return start_gpu();
+}
+
+void display_submit(bool visible, uint32_t id)
+{
+    submit_frame(visible, id);
+}
+#endif

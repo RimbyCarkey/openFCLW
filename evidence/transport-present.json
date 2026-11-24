@@ -1,0 +1,255 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "frame_sha256": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70",
+  "image_sha256": "9b6ed77f2d271edecb979a2d86dec018f262b0c6abf67e512a0f0f1748e140b3",
+  "inputs": {
+    "bad_envelope_crc": "024020180014000400524200aa2139090101f000c10901004d321cbf33",
+    "bad_record_crc": "024020180014000400524200aa2139090101f000c10901004c321c8f05",
+    "before_connect": "024020180014000400524200aa2139090101f000c10901004d321cbf32",
+    "connected": "043e1301004000010011223344556618000000c80000",
+    "present": "024020180014000400524200aa2139090101f000c10901004d321cbf32",
+    "wrong_handle": "024120180014000400524200aa2139090101f000c10901004d321cbf32"
+  },
+  "phases": {
+    "bad_envelope_crc": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 4,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        4,
+        64,
+        3,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 8,
+      "irq_pending": false,
+      "received": 4,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 8,
+      "wire_output": ""
+    },
+    "bad_record_crc": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 5,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        5,
+        64,
+        4,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 10,
+      "irq_pending": false,
+      "received": 5,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 10,
+      "wire_output": ""
+    },
+    "before_connect": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 1,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 2,
+      "irq_pending": false,
+      "received": 1,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 2,
+      "wire_output": ""
+    },
+    "connected": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 2,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        2,
+        64,
+        1,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 4,
+      "irq_pending": false,
+      "received": 2,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 4,
+      "wire_output": ""
+    },
+    "initial": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 0,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 0,
+      "irq_pending": false,
+      "received": 0,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 0,
+      "wire_output": ""
+    },
+    "present": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 1,
+      "edges": 6,
+      "fault_exception": 0,
+      "frames": 1,
+      "gpu_completion_at_write": 1,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        6,
+        64,
+        4,
+        1,
+        1,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 14,
+      "irq_pending": false,
+      "received": 6,
+      "sent": 1,
+      "size": [
+        576,
+        288
+      ],
+      "spi_exchanges": 14,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f000013900000101004d32e05d"
+    },
+    "wrong_handle": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 3,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        3,
+        64,
+        2,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 6,
+      "irq_pending": false,
+      "received": 3,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 6,
+      "wire_output": ""
+    }
+  },
+  "renode": "1.17.0",
+  "static_ram_bytes": 167224
+}

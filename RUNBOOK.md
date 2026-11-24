@@ -72,3 +72,37 @@ python3 firmware/standalone/display-smoke.py --output "$(mktemp -d)/display"
 The runner saves the frame captures, raw pixels, Renode log, image hash, and per-phase status. Use `--blackwall` and `--renode` for custom tool paths. The startup and recovery scripts continue to use their existing minimal image.
 
 This is a main-reset test with Blackwall's synthetic power configuration, GPU raster model, and injected interrupt. Blanking means every pixel is zero in the modeled framebuffer. Panel transport, GPU power-off, actual sleep current, and physical touch wake remain unverified.
+
+## 5. Display transport in Blackwall
+
+**Passed November 23, 2026.** A virtual controller delivered a successful LE Connection Complete event on handle `0x0040`, then a single uncompressed Faceclaw `PRESENT` carried in HCI ACL, L2CAP, and an ATT Write Command. GPIO117 raised IRQ59 and the standalone guest read the event and packets through the pinned Blackwall IOM6 model with EM9305-style SPI headers. The firmware rejected requests sent before connection, for the wrong connection handle, with a corrupt TPL CRC, or with a corrupt decoded-record CRC. Each rejection produced zero frames and zero acknowledgments.
+
+The valid command rendered the existing 576 × 288 test pattern. The runner compared every pixel and confirmed that the GPU completed before the virtual controller received the ATT notification. The notification contained one Faceclaw acknowledgment with the expected stream, lens, decoded size, and CRC. There were six GPIO edges, fourteen SPI transfers, zero blocked MMIO accesses, and zero CPU or GPU faults. Two fresh runs produced the same firmware image, raw frame, and observations. Main reset and display/wake binaries matched their earlier hashes, and virtual UART recovery passed again. [Transport evidence](evidence/transport-present.json) · [Expected frame](evidence/display-first-frame.png)
+
+```bash
+python3 firmware/standalone/transport-smoke.py --output "$(mktemp -d)/transport"
+```
+
+The runner saves the image, input and output bytes, JSON receipt, Renode log, and frame. It uses one virtual temple and swaps in a bounded SPI peer at the pinned Blackwall board's EM9305 interfaces. The controller starts ready, with fixed ATT handles and notification delivery. Controller initialization, advertising, GATT discovery, pairing, encryption, notification subscription, compressed records, both-temple coordination, and physical BLE remain unverified. The `PRESENT` uses a preconfigured test scene.
+
+The unchanged Kotlin codec from the private phone repository at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06` independently generated the exact uncompressed `PRESENT` packet and accepted the captured acknowledgment. To repeat that cross-check with Kotlin/JVM 2.4.20 and Java 17 or later, run from the standalone repo:
+
+```bash
+phone=../faceclaw-0.9.1-update
+codec=native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol
+scratch=$(mktemp -d)
+for name in CfwTransport ProtocolPlatform CfwMessageType; do
+  git -C "$phone" show "8daa61dc7cee3c03c54ce0a91fa02506951e7a06:$codec/$name.kt" > "$scratch/$name.kt"
+done
+kotlinc "$scratch"/*.kt firmware/standalone/transport-codec-check.kt -include-runtime -d "$scratch/check.jar"
+python3 - "$scratch/check.jar" <<'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+receipt = json.loads(Path("evidence/transport-present.json").read_text())
+subprocess.run(["java", "-jar", sys.argv[1], receipt["inputs"]["present"],
+                receipt["phases"]["present"]["wire_output"]], check=True)
+PY
+```

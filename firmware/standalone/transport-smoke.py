@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Verify virtual GPIO/SPI connection ingress, Faceclaw PRESENT, and its ACK."""
+import argparse
+from binascii import crc_hqx
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import tempfile
+
+from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
+
+HERE = Path(__file__).resolve().parent
+DISPLAY = importlib.util.spec_from_file_location("display_smoke", HERE / "display-smoke.py")
+display = importlib.util.module_from_spec(DISPLAY)
+DISPLAY.loader.exec_module(display)
+HANDLE = 0x40
+STREAM = 0x39
+PRESENT = bytes([28])
+CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
+
+
+def checked(data):
+    return data + struct.pack("<H", crc_hqx(data, 0xffff))
+
+
+def acl(handle_flags, att):
+    l2cap = struct.pack("<HH", len(att), 4) + att
+    return b"\x02" + struct.pack("<HH", handle_flags, len(l2cap)) + l2cap
+
+
+def present(handle=HANDLE, corrupt_record=False, corrupt_envelope=False):
+    record = bytearray(checked(PRESENT))  # Place decoded CRC before the body.
+    if corrupt_record:
+        record[1] ^= 1
+    tpl = bytearray(bytes([0xaa, 0x21, STREAM, 9, 1, 1, 0xf0, 0])
+                    + checked(bytes([0xc1, 9, 1, 0]) + record[1:] + record[:1]))
+    if corrupt_envelope:
+        tpl[-1] ^= 1
+    return acl(0x2000 | handle, bytes.fromhex("524200") + tpl)
+
+
+def expected_ack():
+    receipt = bytes([1, STREAM, 0, 0, 1, 1, 0]) + checked(PRESENT)[1:]
+    tpl = bytes.fromhex("aa12000b0101f000") + checked(receipt)
+    return acl(HANDLE, bytes.fromhex("1b4500") + tpl)
+
+
+def validate(records, destination, inputs):
+    guest = [1, 0, 0, 0, 0, 0, 0]
+    expected = {"initial": guest.copy()}
+    for index, (name, _) in enumerate(inputs, 1):
+        guest[1] = index
+        if name == "connected":
+            guest[2] = HANDLE
+        elif name == "present":
+            guest[4:6] = [1, 1]
+        else:
+            guest[3] += 1
+        expected[name] = guest.copy()
+
+    if records.keys() != expected.keys():
+        raise ValueError(f"Missing transport phases: {list(records)}")
+    for index, (name, state) in enumerate(expected.items()):
+        record = records[name]
+        sent = int(name == "present")
+        exchanges = 2 * (index + sent)
+        if (record["guest"] != state or record["edges"] != index or record["irq_pending"]
+                or record["received"] != index or record["sent"] != sent
+                or record["spi_exchanges"] != exchanges or record["iom_commands"] != exchanges
+                or record["wire_output"] != (expected_ack().hex() if sent else "")
+                or record["gpu_completion_at_write"] != sent or record["frames"] != sent
+                or record["completions"] != sent or record["gpu_fault"] or record["gpu_rejections"]
+                or record["blocked_mmio"] or record["fault_exception"]
+                or any(record["architectural_faults"]) or record["halted"]):
+            raise ValueError(f"{name} did not match the transport contract: {record}")
+
+    width, height = display.WIDTH, display.HEIGHT
+    pattern = bytearray(width * height)
+    for left, top, right, bottom in ((48, 40, 240, 112), (336, 152, 528, 248)):
+        for y in range(top, bottom):
+            pattern[y * width + left:y * width + right] = bytes([255]) * (right - left)
+    raw = (destination / "present.raw").read_bytes()
+    if records["present"]["size"] != [width, height] or raw != pattern:
+        raise ValueError("PRESENT pixels did not match the expected display pattern")
+    (destination / "present.png").write_bytes(display.png(raw))
+    return hashlib.sha256(raw).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--blackwall", type=Path)
+    parser.add_argument("--renode", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
+    if output("git", "-C", str(blackwall), "rev-parse", "HEAD").strip() != BLACKWALL_COMMIT:
+        raise SystemExit(f"Expected Blackwall {BLACKWALL_COMMIT}")
+    subprocess.run(["git", "-C", blackwall, "diff", "--quiet", "HEAD", "--", "models/stock24"], check=True)
+    renode = (args.renode or blackwall / ".git/local/runtime/renode").resolve()
+    destination = args.output.resolve()
+    destination.mkdir(parents=True)
+    env = dict(os.environ, XDG_CONFIG_HOME=str(destination / "config"))
+    if f"Renode v{RENODE_VERSION}" not in output_env_version(renode, env):
+        raise SystemExit(f"Expected Renode {RENODE_VERSION}")
+
+    model = blackwall / "models/stock24"
+    strict_source = (model / "strict.cs").read_text()
+    (destination / "nema-prologue.h").write_text(display.model_prologue(strict_source))
+    flat, ram = build(destination, (HERE / "display.c", HERE / "transport.c"),
+                      ("-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)))
+    inputs = [
+        ("before_connect", present()),
+        ("connected", CONNECTION),
+        ("wrong_handle", present(HANDLE + 1)),
+        ("bad_envelope_crc", present(corrupt_envelope=True)),
+        ("bad_record_crc", present(corrupt_record=True)),
+        ("present", present()),
+    ]
+    wire_inputs = [(name, packet.hex()) for name, packet in inputs]
+    log = destination / "transport.log"
+    with tempfile.TemporaryDirectory(prefix="faceclaw-transport-", dir="/tmp") as temporary:
+        scratch = Path(temporary)
+        temporary_files = scratch / "renode-temp"
+        temporary_files.mkdir()
+        env["TMPDIR"] = str(temporary_files)
+        # Use the pinned board unchanged except for its controller peer and wiring.
+        board = (model / "board.repl").read_text()
+        for name in ("em9305_reset", "spi_header", "runtime_link"):
+            board, count = re.subn(rf"(?m)^{name}:.*\n(?:[ \t]+[^\n]*\n)*", "", board)
+            if count != 1:
+                raise ValueError(f"Expected one Blackwall device named {name}")
+        board = board.replace("em9305Reset: em9305_reset", "em9305Reset: transport_peer")
+        board = board.replace("spiWordPeer: spi_header", "spiWordPeer: transport_peer")
+        board += "\ntransport_peer: Miscellaneous.FaceclawTransportPeer @ none\n"
+        (scratch / "board.repl").write_text(board)
+        (scratch / "strict.cs").write_text(strict_source + "\n" + (HERE / "transport-peer.cs").read_text())
+        (scratch / "image.bin").symlink_to(flat)
+        (scratch / "output").symlink_to(destination, target_is_directory=True)
+        (scratch / "observe.py").write_text(
+            f"OUTPUT = {str(scratch / 'output')!r}\n"
+            f"REPORT = {display.symbol(destination / 'faceclaw.elf', 'transport_report')}\n"
+            f"INPUTS = {wire_inputs!r}\n" + (HERE / "transport-observe.py").read_text()
+        )
+        recipe = scratch / "transport.resc"
+        recipe.write_text(f"""include @{scratch}/strict.cs
+mach create "faceclaw-transport"
+machine LoadPlatformDescription @{scratch}/board.repl
+sysbus LoadBinary @{scratch}/image.bin 0x438000
+cpu VectorTableOffset 0x438000
+include @{scratch}/observe.py
+quit
+""")
+        with log.open("w") as handle:
+            subprocess.run([renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"],
+                           env=env, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT,
+                           timeout=60, check=True)
+
+    matches = re.findall(r"^FACECLAW_TRANSPORT (.+)$", log.read_text(), re.M)
+    if len(matches) != 1:
+        raise SystemExit(f"Missing transport observation. See {log}")
+    records = json.loads(matches[0])
+    frame_hash = validate(records, destination, inputs)
+    evidence = destination / "transport.json"
+    evidence.write_text(json.dumps(dict(
+        blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
+        image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram,
+        frame_sha256=frame_hash, inputs=dict(wire_inputs), phases=records,
+    ), indent=2, sort_keys=True) + "\n")
+    print(evidence)
+
+
+if __name__ == "__main__":
+    main()

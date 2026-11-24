@@ -12,7 +12,7 @@ python3 firmware/standalone/smoke.py --output "$(mktemp -d)/evidence"
 
 The runner pins LLVM/LLD 23.1.5, Renode 1.17.0, and Blackwall commit `0f6c94fbbb7681b48faecfa8566e692f874e8dd4`. The default layout uses a sibling `blackwall` checkout and its locally installed Renode. Use `--blackwall` and `--renode` for alternate locations. The core-only startup uses Arm system registers directly. AmbiqSuite 5.2.0 is the selected SDK baseline for the later Apollo510B peripheral work.
 
-A pass requires two fresh Renode instances to see the startup marker, exactly one interrupt in exception 15, and zero guest and architectural fault status. The output directory contains the flat image, ELF, linker map, boot logs, and a JSON receipt. The flat image is for Blackwall main-reset testing. Stock bootloader handoff, display initialization, and hardware behavior still need verification.
+A pass requires two fresh Renode instances to see the startup marker, exactly one interrupt in exception 15, and zero guest and architectural fault status. The output directory contains the flat image, ELF, linker map, boot logs, and a JSON receipt. The flat image is for Blackwall main-reset testing. The runbook documents the separate patched-bootloader, display/wake, and transport targets. [Runbook](../../RUNBOOK.md)
 
 ## Input parity baseline
 

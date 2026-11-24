@@ -10,7 +10,9 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Recovery bootloader handoff | Passed in Blackwall. The pinned patched bootloader handed off to the standalone image, which handled SysTick without faults. |
 | Recovery of broken application | Passed in Blackwall. Restored the damaged vector block over modeled UART, verified full-image readback, and booted from the recovered bytes. |
 | Display and wake | Passed in Blackwall. Pixel-exact pattern, blank frame, idle, and redraw after one synthetic interrupt. |
-| Transport and input parity | Open. Verify Q25 connection, display acknowledgments, and the pinned Faceclaw input matrix. |
+| Virtual display transport | Passed in Blackwall. GPIO and SPI delivered an LE connection event and a Faceclaw `PRESENT`. The firmware rendered the expected pixels and sent a valid acknowledgment. |
+| BLE session bring-up | Open. Cold-start the virtual controller, advertise the Faceclaw service, and establish a phone-compatible session with write and notification subscription. |
+| Input parity | Open. Verify the pinned Faceclaw input matrix. Begin physical accessory testing with the Q25 and Neural Band. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
 | Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |
 
@@ -18,4 +20,4 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 [Set up the pinned emulator and toolchain](TOOLCHAIN.md)
 [Milestone runbook](RUNBOOK.md) · [Current handoff](HANDOFF.md)
 
-The initial source was imported from Faceclaw commit `8daa61dc`. This milestone starts at main reset in Blackwall. Physical bootloader handoff and hardware operation are future milestones.
+The initial source was imported from Faceclaw commit `8daa61dc`. The completed checks run in Blackwall. Physical bootloader handoff and hardware operation are future milestones.

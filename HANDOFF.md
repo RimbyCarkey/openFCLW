@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot taken November 23, 2026 at firmware commit `5590ee3`.
+Snapshot updated November 23, 2026 after virtual display transport passed.
 
 ## Start here
 
@@ -17,6 +17,7 @@ Snapshot taken November 23, 2026 at firmware commit `5590ee3`.
 | `bb03e4a` recovery bootloader handoff | Pinned patched bootloader starts the standalone image in Blackwall on a synthetic B0 trim1 board. The first attempt exposed inherited pending exception 48 (external IRQ 32). Startup now selects its own stack and clears inherited external interrupts before enabling SysTick. |
 | `730445b` virtual recovery | Zeroed the first 16 application bytes. Silent control never entered main. The genuine bootloader and writer communicated over virtual UART, repaired that exact block through Blackwall's bounded MRAM model, and left bootloader bytes unchanged. Whole-image readback matched the known-good hash. A fresh process booted the recovered bytes with zero faults. |
 | `5590ee3` display and wake | The optional display target issued its own commands to Blackwall's Nema model. It drew a 576 × 288 pattern, blanked it on a timer, ran zero instructions during a 30 ms quiet interval, and redrew the exact frame after one synthetic IRQ. Removing the IRQ failed the test. The minimal boot binary stayed byte-identical and the recovery test passed again. |
+| Virtual display transport | The standalone host received a modeled LE connection event and a Faceclaw `PRESENT` over GPIO117 and IOM6 SPI. It drew the test scene and returned a single-lens acknowledgment accepted by the phone codec. Four invalid requests produced neither a frame nor an acknowledgment. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -28,6 +29,7 @@ From this checkout:
 scratch=$(mktemp -d)
 python3 firmware/standalone/smoke.py --output "$scratch/main"
 python3 firmware/standalone/display-smoke.py --output "$scratch/display"
+python3 firmware/standalone/transport-smoke.py --output "$scratch/transport"
 ```
 
 Blackwall is the sibling `../blackwall` at commit `0f6c94fbbb7681b48faecfa8566e692f874e8dd4`. Native Renode 1.17.0 is at `../blackwall/.git/local/runtime/renode`. The guest build uses LLVM 23.1.5. A parallel run once hit a Renode temporary assembly collision. The main-reset and display runners now isolate their Renode temporary directories. Run the older recovery runners sequentially if investigating a similar host error.
@@ -36,7 +38,7 @@ The patched bootloader and writer are currently available under `/tmp/g2-revisio
 
 ## Next implementation
 
-Start with **transport bring-up in Blackwall**. Compare the existing app's `BleProtocol.kt`, `GlassesSessionCore.kt`, and `GlassesSessionSend.kt` against the pinned upstream [profiler reference](https://github.com/jimrandomh/faceclaw/tree/2e4dd01677783826c582bd539341d579a7332b4e). Use Blackwall's [EM9305 runtime ingress research](https://github.com/hmmhmmhm/blackwall/blob/main/docs/hardware/communication/em9305-runtime-event-gpio-ingress.md) to identify the minimum modeled SPI/HCI handshake. Build a bounded virtual transport fixture that proves one connection exchange, one display command, and its acknowledgment. Record source, payload, and fault checks. Keep this separate from an actual Q25 Bluetooth connection until hardware testing is authorized and possible. Preserve the boot, recovery, and display tests as regression controls.
+Start with **cold-start BLE session bring-up in Blackwall**. The passing transport target uses a ready controller, predetermined ATT handles, and one uncompressed command for one temple. Exercise reset and HCI initialization, advertising, the phone app's service discovery and notification subscription, and one rendering request through the established session. Identify the security and MTU negotiation steps in the pinned phone implementation before testing with the Q25. Keep the current GPIO/SPI, boot, recovery, and display tests as regression controls. The existing Blackwall EM9305 model expects startup sequences specific to the original firmware, so evaluate its command coverage before replacing the bounded peer. [EM9305 runtime ingress research](https://github.com/hmmhmmhm/blackwall/blob/0f6c94fbbb7681b48faecfa8566e692f874e8dd4/docs/hardware/communication/em9305-runtime-event-gpio-ingress.md) · [Pinned Faceclaw profiler](https://github.com/jimrandomh/faceclaw/tree/2e4dd01677783826c582bd539341d579a7332b4e)
 
 Keep Neural Band paired to the Q25 for first hardware validation. Preserve the existing phone-side routes for touch controls, watches, and text input. Temple touch, R1, the glasses microphone and wake behavior, and the glasses-hosted keyboard bridge need transport or peripheral compatibility. Cover each baseline input with fixtures where physical hardware is unavailable and mark its physical status separately.
 
