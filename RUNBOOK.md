@@ -579,6 +579,14 @@ The Android fixture matrix covers both temple touch paths, Neural Band gestures,
 
 Run 18.12 and 18.13 separately with the current runner. Both checks now verify encrypted accessory reconnect and fresh input delivery.
 
+## 18.15. Apple platform host checks
+
+**Host checkpoint passed.** The Apple-silicon MacBook compiled and ran the pinned Apple Watch Swift fixture from Faceclaw phone revision `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. It reported `apple-watch logic: all checks passed`. The iOS watch bridge and watch app install Node fixtures also passed on the workstation at the same revision.
+
+On macOS with Swift installed, run `node tests/apple-watch-native.cjs` from the pinned phone source. The runner calls `xcrun swiftc` on `Protocol.swift`, `PadStatus.swift`, `PadGestureRecognizer.swift` and `tests/native/apple-watch/main.swift`, then executes the result. Run `node --test tests/ios-watch-remote.test.cjs tests/watch-app-install.test.cjs` after installing the phone source's Node dependencies.
+
+Full Xcode and the iOS simulator runtime are needed for `npm run test:kotlin:ios`. The paired WatchConnectivity check also needs the watchOS runtime. The MacBook currently has the command-line tools and Swift 6.4.2. [Installing Xcode and simulator runtimes](https://developer.apple.com/documentation/Xcode/downloading-and-installing-additional-xcode-components)
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
