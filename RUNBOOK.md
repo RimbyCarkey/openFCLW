@@ -376,3 +376,11 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-aud
 ```
 
 The optional lab profile supplies explicit battery samples and reports them after ATT MTU negotiation. Physical PMIC sampling, real case telemetry, and hardware sleep or power transitions remain open.
+
+## 17.4. Android pairing initiation
+
+**Passed November 23, 2026.** The opt-in firmware profile recognized Faceclaw's CRC-checked authentication request and sent a Bluetooth LE Security Request. Android displayed its own pairing consent UI, then sent an SMP Pairing Request with Secure Connections set. This happened independently on the right and left temples during normal Faceclaw onboarding. The diagnostic stopped each exchange explicitly with Pairing Not Supported before key exchange. Android started with no bond on either temple, and the test did not establish bonds. [Pairing initiation receipt](evidence/android-pairing-start.json) · [Bluetooth Security Manager specification](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v6.3/out/en/host/security-manager-specification.html)
+
+Use the matching-serial procedure from milestone 17.2. Add `--pairing-probe` and use `--live-seconds 180` for the bridge. Add `--pairing-trace "$lab/radio/transport.log"` to the Android check. It confirms only the matching virtual devices and leaves contacts and call history unchecked. Start a fresh bridge for each run. Each guest emits one diagnostic security request per boot so Android can retry the right connection and continue to the left after the intentional rejection.
+
+Separately, nine upstream Cordio responder sources compiled for Cortex-M55 Thumb with Clang 23.1.5. The relocatable object reported 12,882 bytes of text and 424 bytes of BSS, excluding the required scheduler, buffers, cryptography, transport, and storage. A host test called the upstream responder action and matched its two-byte Security Request to the packet captured in the lab. Cordio was not linked into the guest. [Pinned Cordio source](https://github.com/packetcraft-inc/stacks/commit/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6)

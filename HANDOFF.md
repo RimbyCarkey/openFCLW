@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after Android discovery and modeled charging passed.
+Snapshot updated November 23, 2026 after Android pairing initiation passed on both virtual temples.
 
 ## Start here
 
@@ -32,6 +32,7 @@ Snapshot updated November 23, 2026 after Android discovery and modeled charging 
 | Independent temple reboot | The right temple restarted with Faceclaw in the foreground and the left restarted with the app in the background. Each restored its BLE session and pixel-exact stereo output while the other link stayed connected. Milestone 17 remains in progress. |
 | Android discovery and pair identity | Normal onboarding discovered matching standalone temples as one selectable pair. Different advertised serials produced incomplete rows and saved neither address. |
 | Modeled charging and wake | Android paused display traffic at a modeled 61% charging, rebuilt the session at 62% undocked, and restored stereo output, blanking, and wake. Physical telemetry and sleep remain open. |
+| Android pairing initiation | Normal onboarding reached the Android consent UI and sent an SMP Pairing Request to each temple. The opt-in probe ended both exchanges before key exchange. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -55,7 +56,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 **Resume at milestone 17.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Resume with bilateral capability negotiation and Android bonding after the live discovery check. The discovery profile provides the left/right identity and serial; the normal display runner still injects saved addresses. The firmware has a GATT responder and requires a reusable BLE Security Manager and persistent bond store to complete new and stale-bond tests. Compare the Cordio source pinned by OpenCFW with NimBLE's external-controller transport and storage interfaces. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) to identify existing phone operations and missing firmware handlers. Blackwall's PMIC model offers charger-state and ADC fixtures for replacing the modeled battery sample with firmware reads. Keep the patched build as the reference for a matched performance comparison in milestone 23. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/.gitmodules) · [NimBLE host](https://mynewt.apache.org/latest/network/ble_hs/ble_hs.html)
+Resume with one virtual temple and a real Cordio Secure Connections responder. The upstream responder sources cross-compiled, and the lab proved that the phone reaches the expected SMP request. Connect Cordio's WSF scheduler, timers, and buffers to the guest, route controller events and ACL through the existing H4/SPI transport, and wire its crypto and random interfaces. Preserve the Faceclaw GATT service and acknowledge application authentication only after the controller reports encryption. First verify the encrypted handshake with volatile state. Then add persistent bond records and exercise both temples, reboot and stale-bond recovery, and bilateral firmware capability checks. The normal display runner still injects saved addresses. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) for existing phone operations and Blackwall's PMIC fixtures for the modeled telemetry follow-up. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
 
 | Milestone | Pass condition |
 | --- | --- |

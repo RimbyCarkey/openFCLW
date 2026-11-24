@@ -108,9 +108,12 @@ def main():
     parser.add_argument("--live-seconds", type=int, default=120)
     parser.add_argument("--pair-serials", nargs=2, metavar=("RIGHT", "LEFT"),
                         help="provision the two virtual temples for Android discovery")
+    parser.add_argument("--pairing-probe", action="store_true", help="trace real Android SMP initiation without bonding")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
+    if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
+        parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
         parser.error("--battery-fixture requires live HCI")
     if args.pair_serials and (not args.live_hci_port or
@@ -147,6 +150,9 @@ def main():
             flags.append("-DFACECLAW_LIVE_HCI")
             if args.pair_serials:
                 flags.append("-DFACECLAW_PAIR_DISCOVERY")
+            if args.pairing_probe:
+                flags.append("-DFACECLAW_PAIRING_PROBE")
+                sources.append(HERE / "ble-pairing-probe.c")
             if args.battery_fixture:
                 flags.append("-DFACECLAW_BATTERY_FIXTURE")
             sources.append(HERE / "session-controls.c")

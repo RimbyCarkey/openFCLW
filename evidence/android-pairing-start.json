@@ -1,0 +1,27 @@
+{
+  "bonds_established": false,
+  "cordio_compile": {
+    "clang": "23.1.5",
+    "commit": "3656312d6b73e2a2c1c8b33ee0385bc199dd97e6",
+    "linked_into_guest": false,
+    "relocatable_bss_bytes": 424,
+    "relocatable_text_bytes": 12882,
+    "target": "arm-none-eabi Cortex-M55 Thumb"
+  },
+  "firmware_sha256": "beb6458f7a80ff41875b38541be2998ca35f17d7c169dae1218f32fcb70288da",
+  "sampled_workstation_available_kib": 8114588,
+  "temples": {
+    "left": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    },
+    "right": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    }
+  }
+}

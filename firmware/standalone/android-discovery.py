@@ -18,10 +18,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="emulator-5580")
     parser.add_argument("--serials", required=True, nargs=2, metavar=("RIGHT", "LEFT"))
+    parser.add_argument("--pairing-trace", type=Path, help="continue into the opt-in SMP initiation diagnostic")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
+    if args.pairing_trace and (len(set(args.serials)) != 1 or not args.pairing_trace.is_file()):
+        parser.error("--pairing-trace requires matching serials and the running transport log")
 
     def adb(*command, data=None):
         return subprocess.run(["adb", "-s", args.device, *command], input=data,
@@ -49,6 +52,10 @@ def main():
         last_screen.write_bytes(raw)
         return {node.get("text"): node for node in xml.fromstring(raw).iter("node") if node.get("text")}
 
+    def click(bounds):
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
+        adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+
     def tap(text, title, alternate=None):
         def match():
             nodes = screen()
@@ -59,8 +66,7 @@ def main():
             return None
 
         label, bounds = wait_for(f"{text} on {title}", match)
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
-        adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+        click(bounds)
         if label != text:
             tap(text, title)
 
@@ -112,6 +118,38 @@ def main():
                 raise SystemExit("Onboarding saved addresses for a mixed pair")
         receipt = dict(serials=args.serials, matched=matched, selectable=matched,
                        screen_labels=list(observed), minimum_workstation_available_kib=minimum_memory)
+        if args.pairing_trace:
+            start = len(args.pairing_trace.read_bytes())
+            pid = adb("shell", "pidof", APP).decode().strip()
+            addresses = json.loads(args.pairing_trace.with_name("addresses.json").read_text())
+            confirmed = set()
+
+            def confirm(side):
+                if side in confirmed:
+                    return
+                suffix = addresses[side].replace(":", "")[-6:]
+                name = f"Even G2_0_{side[0].upper()}_{suffix}"
+                title = f"Pair with {name}?"
+                nodes = screen()
+                if title not in nodes:
+                    adb("shell", "cmd", "statusbar", "expand-notifications")
+                    nodes = screen()
+                    if f"Tap to pair with {name}." in nodes and "Pair & connect" in nodes:
+                        click(nodes["Pair & connect"].get("bounds"))
+                        nodes = screen()
+                if title in nodes and "Pair" in nodes:
+                    sharing = nodes.get("Also allow access to contacts and call history")
+                    if sharing is not None and sharing.get("checked") == "true":
+                        click(sharing.get("bounds"))
+                    click(nodes["Pair"].get("bounds"))
+                    confirmed.add(side)
+                adb("shell", "cmd", "statusbar", "collapse")
+
+            tap("Continue", "Pair Your Glasses")
+            receipt["pairing"] = wait_for(
+                "Android's SMP request and the guest's diagnostic response on both temples",
+                lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm), seconds=110)
+            receipt["minimum_workstation_available_kib"] = min(minimum_memory, available_memory_kib())
         (args.output / "discovery.json").write_text(json.dumps(receipt, indent=2) + "\n")
         print(args.output / "discovery.json")
     finally:
@@ -119,6 +157,40 @@ def main():
         adb("shell", "rm", "-f", dump)
         adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
         adb("shell", "am", "start", "-n", activity)
+
+
+def pairing_observation(trace, start, adb, pid, confirm):
+    memory_kib = available_memory_kib()
+    wire = trace.read_bytes()[start:].decode(errors="replace")
+    app = adb("logcat", "-d", "--pid", pid, "-s", "FaceclawDeviceInfo").decode()
+    results = {}
+    for side in ("right", "left"):
+        packets = [(direction, bytes.fromhex(data)) for direction, data in re.findall(
+            rf"FACECLAW_HCI_(RX|TX) {side} (02[0-9a-f]+)", wire)]
+        events = []
+        for direction, packet in packets:
+            if (len(packet) >= 10 and packet[7:9] == b"\x06\x00"
+                    and int.from_bytes(packet[3:5], "little") == len(packet) - 5
+                    and int.from_bytes(packet[5:7], "little") == len(packet) - 9):
+                event = (direction, packet[9:])
+                if event not in events:
+                    events.append(event)
+        request = next((payload for direction, payload in events if direction == "RX"
+                        and len(payload) == 7 and payload[0] == 1), None)
+        if request is None and ("TX", b"\x0b\x09") in events and (
+                f"the OS is pairing with the {side} lens" in app):
+            confirm(side)
+        if (request is None or ("TX", b"\x0b\x09") not in events or ("TX", b"\x05\x05") not in events
+                or f"security auth: {side} lens, bond state none" not in app):
+            return None
+        sequence = [("TX", b"\x0b\x09"), ("RX", request), ("TX", b"\x05\x05")]
+        if [events.index(event) for event in sequence] != sorted(events.index(event) for event in sequence):
+            raise SystemExit(f"Unexpected SMP event order on the {side} temple")
+        if f"security auth complete: {side} lens" in app:
+            raise SystemExit(f"Unexpected application authentication success on the {side} temple")
+        results[side] = dict(security_request="0b09", android_pairing_request=request.hex(),
+                             pairing_failed_not_supported="0505", initial_bond_state="none")
+    return dict(temples=results, sample_available_kib=memory_kib)
 
 
 if __name__ == "__main__":

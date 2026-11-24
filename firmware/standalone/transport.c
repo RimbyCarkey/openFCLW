@@ -3,6 +3,9 @@
 #include <stdint.h>
 
 #include "ble-session.h"
+#ifdef FACECLAW_PAIRING_PROBE
+#include "ble-pairing-probe.h"
+#endif
 #if defined(FACECLAW_LIVE_HCI) || defined(FACECLAW_COMPRESSED)
 #include "session-controls.h"
 #endif
@@ -376,11 +379,29 @@ void transport_run(void)
             if (!length) continue;
             packet = acl;
         }
+#ifdef FACECLAW_PAIRING_PROBE
+        if (length > 9 && packet[0] == 2 && u16(packet + 7) == BLE_SMP_CID) {
+            if (!ble_pairing_probe_smp((uint16_t)transport_report.handle, packet + 9, length - 9)) {
+                transport_report.error = 11;
+                return;
+            }
+            continue;
+        }
+#endif
         if (valid_att(packet, length) && packet[9] == 0x52 && length >= 12
             && u16(packet + 10) == BLE_WRITE_HANDLE && ble_notifications_enabled) {
             const uint8_t *tpl = packet + 12;
             size_t tpl_length = length - 12;
             uint8_t magic;
+#ifdef FACECLAW_PAIRING_PROBE
+            if (ble_pairing_probe_auth(tpl, tpl_length)) {
+                if (!ble_pairing_probe_request((uint16_t)transport_report.handle)) {
+                    transport_report.error = 11;
+                    return;
+                }
+                continue;
+            }
+#endif
             enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
             if (settings == SETTINGS_LEASE) {
                 if (!blank_released_frame(&frame_id)) return;
