@@ -1,0 +1,76 @@
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -1,16 +1,18 @@
+ package com.faceclaw.app
+
++import android.content.Context
+ import android.os.Handler
+ import android.util.Log
+ import java.io.File
++import com.google.android.gms.wearable.MessageEvent
+
+ /** App-private test input used only by the disposable Android lab. */
+ internal class StandaloneDisplayWorkload(
+-    directory: File,
++    private val context: Context,
+     private val handler: Handler,
+     private val core: GlassesSessionCore,
+ ) {
+-    private val control = File(directory, "standalone-display-lab")
++    private val control = File(context.filesDir, "standalone-display-lab")
+     private var command = ""
+     private var next = 1
+     private var last = 0
+@@ -33,6 +35,21 @@
+         }
+     }
+
++    private fun deliverWearFixture(input: String) {
++        val (sequence, path, json) = when (input) {
++            "watch-sleep" -> Triple(1, "/faceclaw/command", """{"seq":1,"command":"sleep"}""")
++            "watch-wake" -> Triple(2, "/faceclaw/command", """{"seq":2,"command":"wake"}""")
++            "watch-crown" -> Triple(3, "/faceclaw/input", """{"seq":3,"gesture":"scroll-down","steps":2}""")
++            else -> return
++        }
++        FaceclawWearBridge.getInstance(context).handleMessage(object : MessageEvent {
++            override fun getRequestId() = sequence
++            override fun getPath() = path
++            override fun getSourceNodeId() = "standalone-wear-fixture"
++            override fun getData() = json.toByteArray(Charsets.UTF_8)
++        })
++    }
++
+     private fun handleInputFixture(input: String) {
+         when (input) {
+             "mic-start" -> {
+@@ -59,6 +76,7 @@
+             if (input != command) {
+                 command = input
+                 handleInputFixture(input)
++                deliverWearFixture(input)
+                 if (input == "arm-idle-touch") {
+                     Thread({
+                         if (core.setFaceclawWakeLeaseEnabled(true)) core.suspendEvenHubSession()
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -207,7 +207,7 @@
+     fun useG1() = core.useG1()
+
+     private val displayLab by lazy {
+-        StandaloneDisplayWorkload(appContext.filesDir, mainHandler, core)
++        StandaloneDisplayWorkload(appContext, mainHandler, core)
+     }
+
+     fun start() {
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt
+@@ -314,5 +314,9 @@
+         } catch (ignored: JSONException) {
+             // The keys are constants; this cannot happen.
+         }
++        if (nodeId == "standalone-wear-fixture" && java.io.File(context.filesDir, "standalone-display-lab").isFile) {
++            Log.i("FaceclawComm", "standalone watch ack seq=$seq ok=$ok jsReady=$jsReady")
++            return
++        }
+         sendToNode(nodeId, PATH_ACK, ack.toString())
+     }

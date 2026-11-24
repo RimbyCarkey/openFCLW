@@ -4,7 +4,7 @@ import json
 import re
 import time
 
-from android_long_display_check import APP, COMMAND, set_command
+from android_long_display_check import APP, COMMAND, frame_id, latest_frames, set_command
 
 
 def notifications(log):
@@ -165,6 +165,34 @@ def check_microphone(adb, radio, get_log, app_log, wait_for):
                for line in get_log()[start:].splitlines()):
             raise SystemExit(f"Microphone packet emitted by {arm} after stop")
     return dict(active_status=True, stopped_status=True, samples_per_temple=1, stopped_samples_suppressed=True)
+
+
+def check_watch_messages(adb, radio, app_log, wait_for):
+    def command(name, sequence):
+        offset = len(app_log())
+        set_command(adb, name)
+        marker = f"standalone watch ack seq={sequence} ok=true jsReady=true"
+        wait_for(marker, lambda: marker in app_log()[offset:])
+
+    def new_frames(after, blank):
+        frames = latest_frames(radio)
+        if all(frame_id(path) > frame_id(after[side]) and (not any(path.read_bytes())) == blank
+               for side, path in frames.items()):
+            return frames
+        return None
+
+    initial = wait_for("both standalone frame captures", lambda:
+                       latest_frames(radio) if all(list(radio.glob(f"{side}-frame-*.raw"))
+                                                   for side in ("right", "left")) else None)
+    command("watch-sleep", 1)
+    blank = wait_for("right and left blank frames after the watch sleep message",
+                     lambda: new_frames(initial, True))
+    command("watch-wake", 2)
+    wait_for("right and left visible frames after the watch wake message",
+             lambda: new_frames(blank, False))
+    command("watch-crown", 3)
+    return dict(android_wear_message_handler=True, sleep_blank_both=True, wake_visible_both=True,
+                crown_scroll_acknowledged=True)
 
 
 def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process, *, stream_check=False):

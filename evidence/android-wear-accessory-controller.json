@@ -1,0 +1,18 @@
+{
+  "android_wear_message": {
+    "android_api": 37,
+    "android_wear_message_handler": true,
+    "apk_sha256": "75c485a505b0a72c7c3a7bf41b3d4d1c12de27fce8aea95715e1b26cd581ccf2",
+    "crown_scroll_acknowledged": true,
+    "firmware_sha256": "70ac8efe58c8efbb3098b16649266e31f291e00b4c1d52cf7bbe5d736a377518",
+    "sleep_blank_both": true,
+    "wake_visible_both": true
+  },
+  "netsim_link_roles": {
+    "glasses_port_peripheral": 512,
+    "glasses_port_central": 513,
+    "phone_handle": 512,
+    "accessory_handle": 512,
+    "android_emulator": "37.2.12.0"
+  }
+}

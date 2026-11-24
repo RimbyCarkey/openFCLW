@@ -473,6 +473,20 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 The [input matrix](firmware/standalone/README.md#input-parity-baseline) records remaining accessory transport, board drivers and phone-side checks. The virtual lab injects R1 reports at the guest's accessory boundary and PCM at the guest's capture boundary. The original cold-start test and 91 focused phone tests also passed. [Fixture receipt](evidence/android-standalone-input-peripherals.json)
 
+## 18.4. Android Wear input and accessory controller checks
+
+**Fixture checkpoint passed November 24, 2026.** The Android lab sends synthetic Wear Data Layer messages through the existing phone bridge and its JavaScript watch handler. The watch sleep and wake commands reached the shell and produced blank and visible frames on both virtual temples. A two-step crown-scroll message also received a successful reply from the JavaScript handler. The fixture supplies the message event and captures the reply at the Android adapter boundary. Play Services delivery from an actual paired watch and Apple Watch connectivity remain to be exercised.
+
+Apply [the watch-message lab patch](firmware/standalone/android-watch-message-lab.patch) after the patches in 18.3, prepare the Android platform, and run the read-only lab with the rebuilt APK:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --watch-message-check \
+  --output "$(mktemp -d)/watch"
+```
+
+With the lab bridge idle, the [accessory controller probe](firmware/standalone/accessory-controller-check.py) takes three disposable localhost Netsim controllers. The virtual glasses controller retained its peripheral connection to the phone controller while opening a separate central connection to the accessory controller. This establishes that the emulator can represent both link roles. The standalone HCI dispatcher still needs the accessory central connection, GATT discovery, security and report subscription. [Wear and controller receipt](evidence/android-wear-accessory-controller.json)
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
