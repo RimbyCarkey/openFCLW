@@ -1,0 +1,36 @@
+{
+  "bonds_established": false,
+  "cordio": {
+    "left": {
+      "finished_requests": 1,
+      "pairing_timeouts": 0,
+      "queued_requests": 1,
+      "sent_requests": 1,
+      "timer_callbacks": 1
+    },
+    "right": {
+      "finished_requests": 1,
+      "pairing_timeouts": 0,
+      "queued_requests": 1,
+      "sent_requests": 1,
+      "timer_callbacks": 1
+    }
+  },
+  "cordio_revision": "3656312d6b73e2a2c1c8b33ee0385bc199dd97e6",
+  "firmware_sha256": "d04cafe5b917ecefc2d26f4cc97e413950c338891dbe26a9d0af5033e7e9606c",
+  "sample_available_kib": 8095516,
+  "temples": {
+    "left": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    },
+    "right": {
+      "android_pairing_request": "0104002d100f0f",
+      "initial_bond_state": "none",
+      "pairing_failed_not_supported": "0505",
+      "security_request": "0b09"
+    }
+  }
+}

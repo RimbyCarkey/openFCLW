@@ -52,6 +52,10 @@ class Observation(object):
                      "wake_acquires", "wake_releases", "framebuffer_active", "wake_active")
             result["controls"] = {name: int(self.bus.ReadDoubleWord(CONTROL_STATE + 4 * index))
                                   for index, name in enumerate(names)}
+        if CORDIO_REPORT:
+            names = ("timer_callbacks", "queued_requests", "sent_requests", "finished_requests", "pairing_timeouts")
+            result["cordio"] = {name: int(self.bus.ReadDoubleWord(CORDIO_REPORT + 4 * index))
+                                for index, name in enumerate(names)}
         return result
 
 

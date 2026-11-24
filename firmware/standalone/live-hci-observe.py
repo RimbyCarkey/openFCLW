@@ -131,7 +131,8 @@ class HciLink(object):
         if guest[0] and not PAIR_DISCOVERY and not self.read_address:
             write_h4(self.stream, [1, 9, 0x10, 0])
             self.read_address = True
-        signature = (guest[0], guest[2], guest[4], guest[5], guest[6], state["subscribed"], state["controls"])
+        signature = (guest[0], guest[2], guest[4], guest[5], guest[6], state["subscribed"], state["controls"],
+                     state.get("cordio"))
         if signature != self.last_state:
             self.trace("STATE", json.dumps(state, sort_keys=True))
             self.last_state = signature

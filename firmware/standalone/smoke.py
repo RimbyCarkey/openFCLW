@@ -26,7 +26,7 @@ def require_version(tool):
         raise SystemExit(f"{tool} must be LLVM {LLVM_VERSION}")
 
 
-def build(directory, extra_sources=(), flags=()):
+def build(directory, extra_sources=(), flags=(), link_flags=()):
     for tool in ("clang", "ld.lld", "llvm-objcopy", "llvm-nm"):
         require_version(tool)
     objects = []
@@ -42,7 +42,7 @@ def build(directory, extra_sources=(), flags=()):
     flat = directory / "faceclaw.bin"
     subprocess.run([
         "ld.lld", "-T", SOURCE / "application.ld", "-Map", directory / "faceclaw.map",
-        "-o", elf, *objects,
+        *link_flags, "-o", elf, *objects,
     ], check=True)
     subprocess.run(["llvm-objcopy", "-O", "binary", elf, flat], check=True)
     ram = re.search(r"^([0-9a-f]+) A static_ram_bytes$", output("llvm-nm", str(elf)), re.M)

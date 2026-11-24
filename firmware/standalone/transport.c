@@ -6,6 +6,9 @@
 #ifdef FACECLAW_PAIRING_PROBE
 #include "ble-pairing-probe.h"
 #endif
+#ifdef FACECLAW_CORDIO_PAIRING
+#include "cordio-pairing.h"
+#endif
 #if defined(FACECLAW_LIVE_HCI) || defined(FACECLAW_COMPRESSED)
 #include "session-controls.h"
 #endif
@@ -165,13 +168,25 @@ static volatile unsigned scene_next_row;
 #endif
 struct SessionControls control_state;
 static volatile uint32_t lease_tick;
+#ifdef FACECLAW_CORDIO_PAIRING
+static volatile uint32_t cordio_tick;
+static uint8_t lease_subticks;
+#endif
 static volatile bool clock_running;
 volatile uint32_t transport_accepting_ingress;
 
 int transport_tick_irq(void)
 {
     if (!clock_running) return 0;
+#ifdef FACECLAW_CORDIO_PAIRING
+    ++cordio_tick;
+    if (++lease_subticks == 100) {
+        lease_subticks = 0;
+        ++lease_tick;
+    }
+#else
     ++lease_tick;
+#endif
     __asm volatile("sev" ::: "memory");
     return 1;
 }
@@ -310,8 +325,16 @@ void transport_run(void)
     }
     MMIO(0x40010444) = 1u << 29;
 #ifdef FACECLAW_LIVE_HCI
-    clock_running = true;
+#ifdef FACECLAW_CORDIO_PAIRING
+    if (!cordio_pairing_init()) {
+        transport_report.error = 12;
+        return;
+    }
+    MMIO(0xe000e014) = 9999;
+#else
     MMIO(0xe000e014) = 999999;
+#endif
+    clock_running = true;
     MMIO(0xe000e018) = 0;
     MMIO(0xe000e010) = 7;
 #endif
@@ -325,6 +348,12 @@ void transport_run(void)
         transport_accepting_ingress = 1;
 #endif
         while (received == transport_report.interrupts) {
+#ifdef FACECLAW_CORDIO_PAIRING
+            if (!cordio_pairing_poll(cordio_tick)) {
+                transport_report.error = 12;
+                return;
+            }
+#endif
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
@@ -359,6 +388,9 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
         if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
+#ifdef FACECLAW_CORDIO_PAIRING
+            cordio_pairing_finish((uint16_t)transport_report.handle);
+#endif
             transport_report.handle = 0;
             acl_size = acl_target = 0;
             session_disconnect(&control_state);
