@@ -58,3 +58,17 @@ python3 firmware/standalone/recovery-restore.py \
 ```
 
 The three virtual runs check silent failure, UART repair, and a fresh boot. Blackwall uses a bounded model for the silicon MRAM programming call. The pass covers this 16-byte corruption fixture and byte-for-byte readback of the resulting application. Physical case transport, actual MRAM behavior, and interrupted writes require separate validation before persistent development flashes.
+
+## 4. Standalone display, blanking, and wake in Blackwall
+
+**Passed November 23, 2026.** The display test build initializes Blackwall's modeled G2 Nema engine and submits its own drawing commands. It draws two rectangles to a 576 × 288 grayscale frame, blanks it on a one-shot timer, idles, and redraws on a synthetic external interrupt. The runner compares every pixel, checks three GPU completions and one wake interrupt, and verifies that the CPU executed no instructions during the 30 ms quiet interval. The first and post-wake frames are identical. Independent runs reproduced the image and frame hashes. Removing the wake interrupt caused the test to fail. The minimal boot image remained byte-identical and the prior recovery test passed again. [Verification receipt](evidence/display-wake.json) · [First captured frame](evidence/display-first-frame.png)
+
+From the firmware repository root:
+
+```bash
+python3 firmware/standalone/display-smoke.py --output "$(mktemp -d)/display"
+```
+
+The runner saves the frame captures, raw pixels, Renode log, image hash, and per-phase status. Use `--blackwall` and `--renode` for custom tool paths. The startup and recovery scripts continue to use their existing minimal image.
+
+This is a main-reset test with Blackwall's synthetic power configuration, GPU raster model, and injected interrupt. Blanking means every pixel is zero in the modeled framebuffer. Panel transport, GPU power-off, actual sleep current, and physical touch wake remain unverified.

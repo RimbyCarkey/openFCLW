@@ -26,20 +26,23 @@ def require_version(tool):
         raise SystemExit(f"{tool} must be LLVM {LLVM_VERSION}")
 
 
-def build(directory):
+def build(directory, extra_sources=(), flags=()):
     for tool in ("clang", "ld.lld", "llvm-objcopy", "llvm-nm"):
         require_version(tool)
-    obj = directory / "startup.o"
+    objects = []
+    for source in (SOURCE / "startup.c", *extra_sources):
+        obj = directory / (source.stem + ".o")
+        subprocess.run([
+            "clang", "--target=arm-none-eabi", "-mcpu=cortex-m55", "-mthumb",
+            "-mfloat-abi=soft", "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra",
+            "-Werror", "-Oz", *flags, "-c", source, "-o", obj,
+        ], check=True)
+        objects.append(obj)
     elf = directory / "faceclaw.elf"
     flat = directory / "faceclaw.bin"
     subprocess.run([
-        "clang", "--target=arm-none-eabi", "-mcpu=cortex-m55", "-mthumb",
-        "-mfloat-abi=soft", "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra",
-        "-Werror", "-Oz", "-c", SOURCE / "startup.c", "-o", obj,
-    ], check=True)
-    subprocess.run([
         "ld.lld", "-T", SOURCE / "application.ld", "-Map", directory / "faceclaw.map",
-        "-o", elf, obj,
+        "-o", elf, *objects,
     ], check=True)
     subprocess.run(["llvm-objcopy", "-O", "binary", elf, flat], check=True)
     ram = re.search(r"^([0-9a-f]+) A static_ram_bytes$", output("llvm-nm", str(elf)), re.M)
@@ -89,6 +92,9 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="faceclaw-smoke-", dir="/tmp") as temporary:
         scratch = Path(temporary)
+        temporary_files = scratch / "renode-temp"
+        temporary_files.mkdir()
+        env["TMPDIR"] = str(temporary_files)
         # Renode monitor @paths cannot contain spaces. Use temporary aliases.
         (scratch / "model").symlink_to(model, target_is_directory=True)
         (scratch / "image.bin").symlink_to(flat)

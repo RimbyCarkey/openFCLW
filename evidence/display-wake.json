@@ -1,0 +1,89 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "image_sha256": "17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443",
+  "static_ram_bytes": 167196,
+  "idle_interval_ms": 30,
+  "phases": {
+    "blank": {
+      "gpu_fault": "",
+      "halted": false,
+      "wake_interrupts": 0,
+      "frames": 2,
+      "instructions": 1505,
+      "size": [
+        576,
+        288
+      ],
+      "completions": 2,
+      "fault_exception": 0,
+      "phase": 2,
+      "gpu_rejections": 0,
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "frame_sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+    },
+    "idle": {
+      "gpu_fault": "",
+      "halted": false,
+      "wake_interrupts": 0,
+      "frames": 2,
+      "instructions": 1505,
+      "size": [
+        576,
+        288
+      ],
+      "completions": 2,
+      "fault_exception": 0,
+      "phase": 2,
+      "gpu_rejections": 0,
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "frame_sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+    },
+    "wake": {
+      "gpu_fault": "",
+      "halted": false,
+      "wake_interrupts": 1,
+      "frames": 3,
+      "instructions": 1821,
+      "size": [
+        576,
+        288
+      ],
+      "completions": 3,
+      "fault_exception": 0,
+      "phase": 3,
+      "gpu_rejections": 0,
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "frame_sha256": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70"
+    },
+    "first": {
+      "gpu_fault": "",
+      "halted": false,
+      "wake_interrupts": 0,
+      "frames": 1,
+      "instructions": 1286,
+      "size": [
+        576,
+        288
+      ],
+      "completions": 1,
+      "fault_exception": 0,
+      "phase": 1,
+      "gpu_rejections": 0,
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "frame_sha256": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70"
+    }
+  }
+}

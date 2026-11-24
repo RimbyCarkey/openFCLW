@@ -3,6 +3,7 @@ ENTRY(reset_handler)
 MEMORY {
     MAIN (rx) : ORIGIN = 0x00438000, LENGTH = 0x3c0000
     RAM (rwx) : ORIGIN = 0x20080000, LENGTH = 8K
+    DISPLAY (rw) : ORIGIN = 0x20084000, LENGTH = 192K
 }
 
 SECTIONS {
@@ -25,7 +26,9 @@ SECTIONS {
         bss_end = .;
     } > RAM
 
-    static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss);
+    .display (NOLOAD) : { *(.display) } > DISPLAY
+
+    static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss) + SIZEOF(.display);
     stack_top = ORIGIN(RAM) + LENGTH(RAM);
     ASSERT(bss_end <= stack_top - 1024, "RAM allocations overlap the reserved stack")
 

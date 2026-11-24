@@ -6,6 +6,10 @@ void reset_handler(void);
 static void start_application(void);
 static void fault_handler(void);
 static void systick_handler(void);
+#ifdef FACECLAW_DISPLAY_SMOKE
+void display_run(const volatile uint32_t *timer_interrupts);
+void display_wake_irq(void);
+#endif
 
 typedef void (*Handler)(void);
 
@@ -15,7 +19,12 @@ const Handler vectors[256] = {
     [1] = reset_handler,
     [2 ... 14] = fault_handler,
     [15] = systick_handler,
+#ifdef FACECLAW_DISPLAY_SMOKE
+    [16] = display_wake_irq,
+    [17 ... 255] = fault_handler,
+#else
     [16 ... 255] = fault_handler,
+#endif
 };
 
 struct BootReport {
@@ -95,6 +104,9 @@ static void start_application(void)
     SYSTICK_CURRENT = 0;
     SYSTICK_CONTROL = 7; /* Core clock, interrupt enabled, counter enabled. */
     __asm volatile("cpsie i" ::: "memory");
+#ifdef FACECLAW_DISPLAY_SMOKE
+    display_run(&report.timer_interrupts);
+#endif
     halt();
 }
 

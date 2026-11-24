@@ -9,7 +9,7 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Standalone virtual boot | Passed. Two fresh Blackwall runs reached the startup marker and handled one SysTick interrupt with zero faults. |
 | Recovery bootloader handoff | Passed in Blackwall. The pinned patched bootloader handed off to the standalone image, which handled SysTick without faults. |
 | Recovery of broken application | Passed in Blackwall. Restored the damaged vector block over modeled UART, verified full-image readback, and booted from the recovered bytes. |
-| Display and wake | Next. Draw a deterministic test pattern, compare the captured pixels, blank, idle, and redraw on modeled input. |
+| Display and wake | Passed in Blackwall. Pixel-exact pattern, blank frame, idle, and redraw after one synthetic interrupt. |
 | Transport and input parity | Open. Verify Q25 connection, display acknowledgments, and the pinned Faceclaw input matrix. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
 | Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |
