@@ -2,6 +2,7 @@
 #include "ble-session.h"
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
 #include "cordio-session.h"
+#include "accessory-r1.h"
 #endif
 
 volatile uint32_t accessory_target[2];
@@ -73,7 +74,10 @@ static bool scan_reports(const uint8_t *report, size_t length, unsigned count)
 bool accessory_poll(uint16_t phone_handle)
 {
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
-    if (accessory_handle) return cordio_accessory_pair();
+    if (accessory_handle) {
+        if (cordio_accessory_secure()) return accessory_r1_start((uint16_t)accessory_handle);
+        return cordio_accessory_pair();
+    }
 #endif
     uint32_t upper = accessory_target[1];
     if (!phone_handle || !upper || connecting || accessory_handle || scan_state) return true;
@@ -140,6 +144,7 @@ bool accessory_event(const uint8_t *packet, size_t length)
         && handle_at(packet + 4) == accessory_handle) {
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
         cordio_session_disconnected((uint16_t)accessory_handle, packet[6]);
+        accessory_r1_reset();
 #endif
         accessory_handle = 0;
         return true;

@@ -1,0 +1,44 @@
+{
+  "accepted_reports": [
+    {
+      "aux": 10,
+      "event": 2,
+      "raw": 5,
+      "speed": 167,
+      "tick": 8010
+    },
+    {
+      "aux": 10,
+      "event": 11,
+      "raw": 9,
+      "speed": 167,
+      "tick": 8011
+    },
+    {
+      "aux": 10,
+      "event": 14,
+      "raw": 10,
+      "speed": 167,
+      "tick": 8012
+    }
+  ],
+  "android_api": 37,
+  "apk_sha256": "9be4944c9617ea3ddb9207ef07e49f0a4f3300b8bf9750dd4bc39dd1b704e972",
+  "bilateral_display_with_encrypted_accessory": true,
+  "bumble_version": "0.0.226",
+  "encrypted": true,
+  "encrypted_cccd": true,
+  "firmware_sha256": "51c48ab1b644699bfed641a6cc5620e17d2b5e79af2f96f7a5d74b98d0f19bab",
+  "glass_role_auth": true,
+  "guest_accessory_handle": 513,
+  "ltk_derived": true,
+  "phone_handles": {
+    "left": 512,
+    "right": 512
+  },
+  "phone_sessions_preserved": true,
+  "pre_authorization_and_malformed_reports_rejected": true,
+  "report_handle": 8,
+  "ring_report_woke_both_displays": true,
+  "secure_connections": true
+}

@@ -559,6 +559,12 @@ Run the command from 18.9 with the current firmware. The scenario now uses adver
 
 Install [Bumble](https://google.github.io/bumble/) at `0.0.226` in a Python virtual environment. With the same emulator and APK as 18.9 and the Cordio archive from 17.7, add `--accessory-cordio "$cordio" --bumble-python "$venv/bin/python"` to the accessory runner.
 
+## 18.12. R1 GATT input and display wake
+
+**Fixture checkpoint passed.** The right temple discovered the R1 service and its legacy write and notify characteristics. It located the CCCD among other descriptors, subscribed over the encrypted link and wrote the reference glasses-role command. The modeled ring acknowledged with a battery report. Android received gesture and release reports from actual accessory ATT notifications with their source, tick, auxiliary and speed bytes intact. A valid notification sent before glasses-role authorization and a malformed notification sent afterward produced no Android input. A ring double-tap woke both displays after sleep while Android kept both phone links active. [Fixture receipt](evidence/android-standalone-r1-gatt.json)
+
+Add `--accessory-input-check` to the command from 18.11. Bumble models the R1 service and gesture reports. The guest discovers the handles at runtime.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)

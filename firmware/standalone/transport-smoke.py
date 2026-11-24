@@ -64,6 +64,7 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
             headers.append(host / "dm")
             options.append("-DFACECLAW_CORDIO_SESSION")
         if accessory_pairing:
+            sources = [*sources, HERE / "accessory-r1.c"]
             master_sources = [host / "smp" / (name + ".c") for name in
                               ("smpi_act", "smpi_sc_act", "smpi_sc_sm")]
             runtime.extend((*master_sources, host / "dm/dm_sec_master.c"))

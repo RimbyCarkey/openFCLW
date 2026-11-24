@@ -8,6 +8,9 @@
 #include "mic-stream.h"
 #ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
 #include "accessory-link.h"
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+#include "accessory-r1.h"
+#endif
 #endif
 #endif
 #ifdef FACECLAW_TOUCH_GPIO
@@ -679,8 +682,16 @@ void transport_run(void)
             && (u16(packet + 1) & 0x0fffu) == accessory_handle) {
             size_t assembled = reassemble_acl(&accessory_acl, (uint16_t)accessory_handle, packet, length);
             uint8_t *received = accessory_acl.bytes;
-            if (assembled > 9 && u16(received + 7) == 6)
+            if (assembled > 9 && u16(received + 7) == 6) {
                 cordio_session_smp((uint16_t)accessory_handle, received + 1, assembled - 9);
+            } else if (assembled > 9 && u16(received + 7) == ATT_CID && cordio_accessory_secure()) {
+                const uint8_t *report = NULL;
+                if (!accessory_r1_att((uint16_t)accessory_handle, received + 9, assembled - 9, &report)
+                    || (report && !route_ring((uint16_t)transport_report.handle, report))) {
+                    transport_report.error = 19;
+                    return;
+                }
+            }
             continue;
         }
 #endif

@@ -9,7 +9,7 @@ from accessory_controller import Controller
 from android_input_check import changed_stereo_frames, first_stereo_frames, send_watch_message
 
 
-def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states, bumble_python=None):
+def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states, bumble_python=None, ring_reports=False):
     initial = first_stereo_frames(radio, wait_for)
     phone_handles = {side: state["guest"][2] for side, state in latest_states().items()}
     if set(phone_handles) != {"left", "right"} or not all(phone_handles.values()):
@@ -34,7 +34,7 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states, bumble
     with ExitStack() as stack:
         if bumble_python:
             return exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for,
-                                      latest_states, phone_handles, initial_log, initial, bumble_python)
+                                      latest_states, phone_handles, initial_log, initial, bumble_python, ring_reports)
         accessory = Controller(stack, port)
 
         ring_id = accessory.address[:3][::-1].hex().upper()
@@ -95,12 +95,12 @@ def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states, bumble
 
 
 def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, latest_states,
-                       phone_handles, initial_log, initial, bumble_python):
+                       phone_handles, initial_log, initial, bumble_python, ring_reports):
     fixture_log = stack.enter_context((radio.parent / "accessory.log").open("w"))
     proof = radio.parent / "accessory-proof.json"
     address = "ring:902547"
     process = subprocess.Popen([bumble_python, Path(__file__).with_name("bumble-accessory.py"),
-                                str(port), str(proof)],
+                                str(port), str(proof), *(("--ring-reports",) if ring_reports else ())],
                                stdout=fixture_log, stderr=subprocess.STDOUT)
 
     def stop():
@@ -127,10 +127,17 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
             or f"FACECLAW_HCI_RX right 04080400{handle_wire}01" not in log):
         raise SystemExit("Accessory and guest did not both confirm encryption")
 
+    if ring_reports:
+        receipt.update(exercise_ring_reports(radio, get_log, app_log, wait_for, handle_wire, initial_log, process))
+
     send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
     blank = wait_for("both displays to blank while the accessory is encrypted",
                      lambda: changed_stereo_frames(radio, initial, blank=True))
-    send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
+    if ring_reports:
+        send_ring_report(radio, "00096100020aa721430000")
+        receipt["ring_report_woke_both_displays"] = True
+    else:
+        send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
     wait_for("both displays to wake while the accessory is encrypted",
              lambda: changed_stereo_frames(radio, blank, blank=False))
 
@@ -139,3 +146,55 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
         raise SystemExit("Phone sessions did not survive accessory pairing")
     return dict(receipt, guest_accessory_handle=handle, phone_handles=phone_handles,
                 phone_sessions_preserved=True, bilateral_display_with_encrypted_accessory=True)
+
+
+RING_CALLBACK = re.compile(r"standalone ring input type=(\d+) source=(\d+) tick=(\d+) "
+                           r"raw=(\d+) aux=(\d+) speed=(\d+)")
+
+
+def send_ring_report(radio, wire):
+    pending = radio.parent / "r1-notify.tmp"
+    pending.write_text(wire)
+    pending.replace(radio.parent / "r1-notify.hex")
+
+
+def exercise_ring_reports(radio, get_log, app_log, wait_for, handle_wire, initial_log, process):
+    path = radio.parent / "r1-gatt.json"
+
+    def gatt_confirmed():
+        if process.poll() is not None:
+            raise SystemExit(f"R1 fixture exited with {process.returncode}. See its log")
+        return json.loads(path.read_text()) if path.exists() else None
+
+    proof = wait_for("R1 legacy notification subscription and authorization", gatt_confirmed)
+    if not (proof["encrypted_cccd"] and proof["glass_role_auth"]):
+        raise SystemExit("R1 did not authorize an encrypted notification subscription")
+    value_wire = proof["report_handle"].to_bytes(2, "little").hex()
+
+    def received(wire, after=0):
+        return re.search(
+            rf"FACECLAW_HCI_RX right 02[0-9a-f]{{4}}[0-9a-f]{{8}}04001b{value_wire}{wire}",
+            get_log()[after:])
+
+    # HCI ACL handle flags vary by controller. Check the accessory handle independently of PB flags.
+    preauth = wait_for("R1 sent pre-authorization report", lambda: received("00096100020aa7d1070000", len(initial_log)))
+    if int.from_bytes(bytes.fromhex(preauth[0].split()[-1][2:6]), "little") & 0x0fff != int.from_bytes(bytes.fromhex(handle_wire), "little"):
+        raise SystemExit("Pre-authorization report did not arrive on the accessory link")
+    malformed = "01096100020aa7d2070000"
+    before = len(get_log())
+    send_ring_report(radio, malformed)
+    wait_for("malformed R1 notification to reach the guest", lambda: received(malformed, before))
+
+    observed = []
+    for raw, event, tick in ((5, 2, 8010), (9, 11, 8011), (10, 14, 8012)):
+        wire = "00096100" + bytes((raw, 10, 167)).hex() + tick.to_bytes(4, "little").hex()
+        before = len(get_log())
+        send_ring_report(radio, wire)
+        wait_for("R1 report to reach the guest", lambda: received(wire, before))
+        callback = tuple(map(str, (event, 2, tick, raw, 10, 167)))
+        wait_for(f"Android received R1 report {raw}", lambda: callback in RING_CALLBACK.findall(app_log()))
+        callbacks = RING_CALLBACK.findall(app_log())
+        if callbacks.count(callback) != 1 or any(int(item[2]) in (2001, 2002) for item in callbacks):
+            raise SystemExit("R1 notification was duplicated or a negative control was accepted")
+        observed.append(dict(raw=raw, event=event, tick=tick, aux=10, speed=167))
+    return dict(proof, accepted_reports=observed, pre_authorization_and_malformed_reports_rejected=True)

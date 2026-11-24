@@ -68,12 +68,15 @@ def main():
     mode.add_argument("--accessory-link-check", action="store_true",
                         help="verify a guest-initiated accessory link beside live Android")
     parser.add_argument("--accessory-cordio", type=Path, help="exercise Secure Connections using the pinned Cordio archive")
+    parser.add_argument("--accessory-input-check", action="store_true", help="verify R1 GATT notifications through Android")
     parser.add_argument("--bumble-python", type=Path, help="Python with pinned Bumble installed")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.accessory_cordio and not (args.accessory_link_check and args.bumble_python):
         parser.error("--accessory-cordio requires --accessory-link-check and --bumble-python")
+    if args.accessory_input_check and not args.accessory_cordio:
+        parser.error("--accessory-input-check requires --accessory-cordio")
     if args.bumble_python and not args.accessory_cordio:
         parser.error("--bumble-python requires --accessory-cordio")
     if args.input_stream_check and not args.input_check:
@@ -260,7 +263,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_voice_check.exercise(adb, radio, get_log, current_app_log, wait_for, voice)
                 elif args.accessory_link_check:
                     proof = android_accessory_check.exercise(
-                        args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states, args.bumble_python)
+                        args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states, args.bumble_python, args.accessory_input_check)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,
