@@ -70,7 +70,8 @@ class HciLink(object):
             if length is not None and len(self.inbox) >= length:
                 packet = to_hex(self.inbox[:length])
                 del self.inbox[:length]
-                sensitive = CORDIO_SESSION and packet.startswith(("040e14011720", "040e0c011820"))
+                sensitive = CORDIO_SESSION and (packet.startswith(("040e14011720", "040e0c011820"))
+                                                or (packet.startswith("02") and packet[14:20] == "060008"))
                 self.trace("RX", packet[:14] + " [crypto bytes omitted]" if sensitive else packet)
                 if packet.startswith("04050400") and SCENE_ROWS:
                     self.trace("DISCONNECTED", json.dumps(
@@ -111,7 +112,7 @@ class HciLink(object):
             outgoing = str(self.observer.peer.TakeOutbound())
             if not outgoing:
                 break
-            sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "01172020"))
+            sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "01172020", "01272027"))
             self.trace("TX", outgoing[:8] + " [crypto bytes omitted]" if sensitive else outgoing)
             write_h4(self.stream, from_hex(outgoing))
         state = self.observer.capture()
@@ -186,6 +187,18 @@ def run_live():
                 disconnect_sent = True
             for link in links:
                 reboot_marker = OUTPUT + "/reboot-" + link.name
+                forget_marker = OUTPUT + "/forget-bond-" + link.name
+                if BOND_FIXTURE and File.Exists(forget_marker):
+                    File.Delete(forget_marker)
+                    link.observer.bus.WriteDoubleWord(0x27000000, 0)
+                    File.WriteAllText(reboot_marker, "")
+                if BOND_FIXTURE and not link.handle and File.Exists(reboot_marker):
+                    File.Delete(reboot_marker)
+                    link.machine.Reset()
+                    link.observer.cpu.VectorTableOffset = 0x438000
+                    link.last_state = None
+                    link.read_address = False
+                    link.trace("REBOOT", "idle")
                 if link.handle and not link.reboot_pending and File.Exists(reboot_marker):
                     File.Delete(reboot_marker)
                     link.reboot_pending = True

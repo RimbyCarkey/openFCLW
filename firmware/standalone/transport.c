@@ -150,8 +150,12 @@ bool transport_send(const uint8_t *packet, size_t length)
 
 static bool accept_connection(const uint8_t *packet, size_t length)
 {
-    if (length != 22 || packet[0] != 4 || packet[1] != 0x3e || packet[2] != 19
-        || packet[3] != 1 || packet[4] != 0 || packet[7] != 1 || transport_report.handle) {
+    bool connection = length == 22 && packet[2] == 19 && packet[3] == 1;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    connection |= length == 34 && packet[2] == 31 && packet[3] == 0x0a;
+#endif
+    if (!connection || packet[0] != 4 || packet[1] != 0x3e
+        || packet[4] != 0 || packet[7] != 1 || transport_report.handle) {
         return false;
     }
     uint16_t handle = u16(packet + 5);

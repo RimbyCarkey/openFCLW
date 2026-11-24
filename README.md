@@ -22,7 +22,7 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Virtual panel selection and initialization | Passed in Blackwall. Both supported board settings passed identity and setup checks and produced exact MSPI0 payloads. Invalid settings, identities, and setup responses produced no frames. |
 | Faceclaw/44 compatibility inventory | Passed. Mapped all 50 patch operations and tested the lab capability against patched, stock, legacy, and conflicting settings replies. |
 | Long-running Android stereo display | Passed in Blackwall. Android delivered 340 exact stereo frames, both command rings wrapped, and each temple recovered from a separate mid-frame disconnect. |
-| Session and device lifecycle | In progress. Independent temple reboot recovery passed with Faceclaw in the foreground and background. |
+| Session and device lifecycle | Passed in the Android and Blackwall lab. Covers bilateral standalone capabilities, encrypted pairing and reconnect, stale-bond recovery, settings, modeled charging, blanking, and wake. |
 
 The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
 

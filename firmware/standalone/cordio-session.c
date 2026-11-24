@@ -13,6 +13,9 @@
 #include "wsf_msg.h"
 #include "wsf_os.h"
 #include <string.h>
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+#include "cordio-bond-fixture.h"
+#endif
 
 enum { CONNECTION_ID = 1, AUTH_REQ = SMP_AUTH_SC_FLAG | SMP_AUTH_BOND_FLAG };
 static const smpCfg_t config = {500, SMP_IO_NO_IN_NO_OUT, 16, 16, 1, SMP_AUTH_SC_FLAG, 64000, 64000, 2};
@@ -31,6 +34,11 @@ static uint8_t magic;
 static bool key_ready;
 static bool encrypted;
 static bool failed;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+static bool restoring, captured_ltk, captured_irk;
+static uint8_t candidate_ltk[16];
+static dmSecIrk_t candidate_identity;
+#endif
 
 void cordio_session_init(void)
 {
@@ -72,6 +80,11 @@ void cordio_session_disconnected(uint16_t handle, uint8_t reason)
     volatile uint8_t *secret = local_key.privKey;
     for (size_t i = 0; i < SEC_ECC_KEY_LEN; ++i) secret[i] = 0;
     key_ready = false;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    restoring = captured_ltk = captured_irk = false;
+    memset(candidate_ltk, 0, sizeof(candidate_ltk));
+    memset(&candidate_identity, 0, sizeof(candidate_identity));
+#endif
 }
 
 bool cordio_session_auth(const uint8_t *frame)
@@ -80,6 +93,14 @@ bool cordio_session_auth(const uint8_t *frame)
     uint8_t request = frame[11];
     if (encrypted) return ble_reply_authentication(connection_handle, frame[2], request);
     if (magic) return true;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    if (cordio_bond_matches(link.peerAddrType, link.peerAddr)) {
+        sequence = frame[2];
+        magic = request;
+        DmSecSlaveReq(CONNECTION_ID, AUTH_REQ);
+        return true;
+    }
+#endif
     if (!key_ready) {
         uint8_t point[64];
         SecRand(local_key.privKey, SEC_ECC_KEY_LEN);
@@ -113,6 +134,16 @@ bool cordio_session_event(const uint8_t *packet, size_t length)
         /* Secure Connections uses an all-zero Rand and EDIV. */
         uint8_t *key = !key_id && SmpDmLescEnabled(CONNECTION_ID)
             ? SmpDmGetStk(CONNECTION_ID, &level) : NULL;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        if (key) {
+            memcpy(candidate_ltk, key, sizeof(candidate_ltk));
+            captured_ltk = true;
+        } else if (!key_id && cordio_bond_matches(link.peerAddrType, link.peerAddr)) {
+            key = cordio_bond_key();
+            restoring = key != NULL;
+            if (restoring) level = DM_SEC_LEVEL_ENC;
+        }
+#endif
         uint8_t command[22];
         command[0] = 1;
         command[1] = key ? 0x1a : 0x1b;
@@ -126,7 +157,19 @@ bool cordio_session_event(const uint8_t *packet, size_t length)
     }
     if (length == 7 && packet[0] == 4 && packet[1] == 8 && packet[2] == 4
         && connection_handle && word(packet + 4) == connection_handle) {
-        encrypted = !packet[3] && packet[6] != 0 && SmpDmLescEnabled(CONNECTION_ID);
+        bool secure_connections = SmpDmLescEnabled(CONNECTION_ID);
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        secure_connections |= restoring;
+#endif
+        encrypted = !packet[3] && packet[6] != 0 && secure_connections;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        if (restoring) {
+            if (encrypted && magic && !ble_reply_authentication(connection_handle, sequence, magic)) failed = true;
+            magic = 0;
+            if (!encrypted) level = 0;
+            return true;
+        }
+#endif
         wsfMsgHdr_t event = { .param = CONNECTION_ID, .status = encrypted ? HCI_SUCCESS : HCI_ERR_AUTH_FAILURE };
         SmpDmEncryptInd(&event);
         if (!encrypted) level = 0;
@@ -176,9 +219,27 @@ void DmSmpCbackExec(dmEvt_t *event)
 {
     switch (event->hdr.event) {
     case DM_SEC_PAIR_IND:
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        DmSecPairRsp(CONNECTION_ID, FALSE, AUTH_REQ, DM_KEY_DIST_IRK, 0);
+#else
         DmSecPairRsp(CONNECTION_ID, FALSE, AUTH_REQ, 0, 0);
+#endif
         break;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    case DM_SEC_KEY_IND:
+        if (event->keyInd.type == DM_KEY_IRK) {
+            candidate_identity = event->keyInd.keyData.irk;
+            captured_irk = true;
+        }
+        break;
+#endif
     case DM_SEC_PAIR_CMPL_IND:
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        if (encrypted && captured_ltk && captured_irk) {
+            cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,
+                              candidate_identity.bdAddr);
+        }
+#endif
         if (encrypted && magic && !ble_reply_authentication(connection_handle, sequence, magic)) failed = true;
         magic = 0;
         break;

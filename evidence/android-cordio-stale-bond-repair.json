@@ -1,0 +1,46 @@
+{
+  "pairing": {
+    "temples": {
+      "right": {
+        "android_pairing_request": "0104002d100f0f",
+        "encrypted": true,
+        "auth_acknowledged": true,
+        "encryption_before_auth_ack": true
+      },
+      "left": {
+        "android_pairing_request": "0104002d100f0f",
+        "encrypted": true,
+        "auth_acknowledged": true,
+        "encryption_before_auth_ack": true
+      }
+    },
+    "sample_available_kib": 17529580
+  },
+  "retained_bonds": {
+    "right": true,
+    "left": true,
+    "without_new_pairing": true
+  },
+  "stale_bond": {
+    "right_key_rejected": true,
+    "re_pairing": {
+      "temples": {
+        "right": {
+          "android_pairing_request": "0104002d100f0f",
+          "encrypted": true,
+          "auth_acknowledged": true,
+          "encryption_before_auth_ack": true
+        },
+        "left": {
+          "android_pairing_request": "0104002d100f0f",
+          "encrypted": true,
+          "auth_acknowledged": true,
+          "encryption_before_auth_ack": true
+        }
+      },
+      "sample_available_kib": 14081024
+    }
+  },
+  "minimum_workstation_available_kib": 14073028,
+  "android_bond_removal": "Android Settings; stale connection error dismissed during the run"
+}

@@ -22,6 +22,11 @@ def main():
     parser.add_argument("--expect-cordio", action="store_true", help="verify Cordio dispatch and timers in the guests")
     parser.add_argument("--expect-cordio-crypto", action="store_true", help="also verify Cordio controller crypto")
     parser.add_argument("--expect-encrypted", action="store_true", help="require encrypted Android sessions on both temples")
+    parser.add_argument("--expect-retained-bond", action="store_true", help="also require encrypted reconnect after reset")
+    parser.add_argument("--expect-stale-bond", action="store_true",
+                        help="also invalidate virtual bonds and verify rejection and re-pairing")
+    parser.add_argument("--expect-standalone-ready", action="store_true",
+                        help="verify the app accepts both standalone capabilities")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.device):
@@ -30,6 +35,14 @@ def main():
         parser.error("--pairing-trace requires matching serials and the running transport log")
     if (args.expect_cordio or args.expect_cordio_crypto or args.expect_encrypted) and not args.pairing_trace:
         parser.error("Cordio observations require --pairing-trace")
+    if args.expect_retained_bond and not args.expect_encrypted:
+        parser.error("--expect-retained-bond requires --expect-encrypted")
+
+    if args.expect_stale_bond and not args.expect_retained_bond:
+        parser.error("--expect-stale-bond requires --expect-retained-bond")
+
+    if args.expect_standalone_ready and not args.expect_encrypted:
+        parser.error("--expect-standalone-ready requires --expect-encrypted")
 
     def adb(*command, data=None):
         return subprocess.run(["adb", "-s", args.device, *command], input=data,
@@ -45,7 +58,7 @@ def main():
     dump = "/sdcard/faceclaw-discovery.xml"
     last_screen = args.output / "screen.xml"
 
-    def screen():
+    def screen(include_descriptions=False):
         nonlocal minimum_memory
         minimum_memory = min(minimum_memory, available_memory_kib())
         adb("shell", "rm", "-f", dump)
@@ -55,15 +68,19 @@ def main():
         except subprocess.CalledProcessError:
             return {}
         last_screen.write_bytes(raw)
-        return {node.get("text"): node for node in xml.fromstring(raw).iter("node") if node.get("text")}
+        nodes = list(xml.fromstring(raw).iter("node"))
+        labels = {node.get("text"): node for node in nodes if node.get("text")}
+        if include_descriptions:
+            labels.update({node.get("content-desc"): node for node in nodes if node.get("content-desc")})
+        return labels
 
     def click(bounds):
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", bounds))
         adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
-    def tap(text, title, alternate=None):
+    def tap(text, title, alternate=None, include_descriptions=False):
         def match():
-            nodes = screen()
+            nodes = screen(include_descriptions)
             if title in nodes and text in nodes:
                 return text, nodes[text].get("bounds")
             if alternate and alternate[1] in nodes and alternate[0] in nodes:
@@ -75,11 +92,7 @@ def main():
         if label != text:
             tap(text, title)
 
-    adb("shell", "am", "force-stop", APP)
-    backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
-    if not backup:
-        raise SystemExit("Could not back up emulator preferences")
-    try:
+    def start_scan():
         adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
             data=b'<?xml version="1.0" encoding="utf-8"?><map/>')
         for permission in ("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS"):
@@ -96,6 +109,13 @@ def main():
         # Android UI snapshot tool cannot get an idle window until scanning stops.
         time.sleep(6)
         adb("shell", "input", "tap", "292", "2214")
+
+    adb("shell", "am", "force-stop", APP)
+    backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
+    if not backup:
+        raise SystemExit("Could not back up emulator preferences")
+    try:
+        start_scan()
         matched = len(set(args.serials)) == 1
 
         def rows():
@@ -124,8 +144,6 @@ def main():
         receipt = dict(serials=args.serials, matched=matched, selectable=matched,
                        screen_labels=list(observed), minimum_workstation_available_kib=minimum_memory)
         if args.pairing_trace:
-            start = len(args.pairing_trace.read_bytes())
-            pid = adb("shell", "pidof", APP).decode().strip()
             addresses = json.loads(args.pairing_trace.with_name("addresses.json").read_text())
             confirmed = set()
 
@@ -151,15 +169,97 @@ def main():
                     confirmed.add(key)
                 adb("shell", "cmd", "statusbar", "collapse")
 
-            tap("Continue", "Pair Your Glasses")
-            receipt["pairing"] = wait_for(
-                "Android's pairing exchange on both temples",
-                lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm, args.expect_encrypted),
-                seconds=110)
+            def pair():
+                confirmed.clear()
+                start = args.pairing_trace.stat().st_size
+                pid = adb("shell", "pidof", APP).decode().strip()
+                tap("Continue", "Pair Your Glasses")
+                pairing = wait_for(
+                    "Android's pairing exchange on both temples",
+                    lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm, args.expect_encrypted),
+                    seconds=140)
+                if args.expect_standalone_ready:
+                    def standalone_ready():
+                        nodes = screen()
+                        return ("Standalone Firmware Ready" in nodes
+                                and "Both G2 arms support Faceclaw standalone flat display." in nodes)
+
+                    wait_for("Android to confirm agreement between both standalone temples", standalone_ready)
+                    pairing["standalone_capability_agreement"] = 1
+                return pairing
+
+            receipt["pairing"] = pair()
             if args.expect_cordio or args.expect_cordio_crypto:
                 receipt["pairing"]["cordio"] = wait_for(
                     "one dispatched Cordio request and timer callback per temple",
                     lambda: cordio_observation(args.pairing_trace, args.expect_cordio_crypto), seconds=10)
+            if args.expect_retained_bond:
+                receipt["retained_bonds"] = reconnect_bonds(
+                    adb, args.pairing_trace, start_scan, rows, tap, args.serials[0])
+            if args.expect_stale_bond:
+                trace = args.pairing_trace
+                adb("shell", "am", "force-stop", APP)
+                before = trace.stat().st_size
+                for side in ("right", "left"):
+                    (trace.parent / f"forget-bond-{side}").touch()
+
+                def both_advertising():
+                    wire = trace.read_bytes()[before:].decode(errors="replace")
+                    return all(
+                        f"FACECLAW_HCI_TX {side} 01030c00" in wire
+                        and f"FACECLAW_HCI_RX {side} 040e04010a2000" in wire
+                        for side in ("right", "left")
+                    )
+
+                wait_for("both temples to restart with no retained bond", both_advertising)
+                start_scan()
+                wait_for("onboarding to rediscover the stale pair", rows)
+                tap(args.serials[0], "Pair Your Glasses")
+                before = trace.stat().st_size
+                pid = adb("shell", "pidof", APP).decode().strip()
+                tap("Continue", "Pair Your Glasses")
+
+                def stale_key_rejected():
+                    wire = trace.read_bytes()[before:].decode(errors="replace")
+                    app = adb("logcat", "-d", "--pid", pid, "-s", "FaceclawDeviceInfo").decode()
+                    if "security auth complete: right lens" in app or re.search(
+                        r"FACECLAW_HCI_RX right 04080400[0-9a-f]{4}01", wire
+                    ):
+                        raise SystemExit("The stale right bond unexpectedly authenticated")
+                    return "FACECLAW_HCI_TX right 011b2002" in wire
+
+                wait_for("the right temple to reject Android's stale key", stale_key_rejected)
+                adb("shell", "am", "force-stop", APP)
+                adb("shell", "am", "start", "-W", "-a", "android.settings.BLUETOOTH_SETTINGS")
+                for side in ("right", "left"):
+                    address = addresses[side]
+                    suffix = address.replace(":", "")[-6:]
+                    name = f"Even G2_0_{side[0].upper()}_{suffix}"
+                    details = f"{name}. Configure device detail."
+
+                    # A rejected encryption attempt can temporarily hide the bond
+                    # while Android is still completing the pairing transaction.
+                    def saved_device():
+                        nodes = screen(include_descriptions=True)
+                        if f"Can’t connect {name}" in nodes and "Close" in nodes:
+                            click(nodes["Close"].get("bounds"))
+                            return None
+                        if "Connected devices" in nodes and details in nodes:
+                            return nodes[details].get("bounds")
+                        return None
+
+                    click(wait_for(f"the saved {side} bond to settle", saved_device, seconds=70))
+                    tap("Forget", f"Device's Bluetooth address: {address}")
+                    tap("Forget device", "Forget device?")
+                    def bond_removed():
+                        nodes = screen(include_descriptions=True)
+                        return "Connected devices" in nodes and details not in nodes
+
+                    wait_for(f"Android to remove the {side} bond", bond_removed)
+                start_scan()
+                wait_for("onboarding to rediscover the unbonded pair", rows)
+                tap(args.serials[0], "Pair Your Glasses")
+                receipt["stale_bond"] = {"right_key_rejected": True, "re_pairing": pair()}
             receipt["minimum_workstation_available_kib"] = min(minimum_memory, available_memory_kib())
         (args.output / "discovery.json").write_text(json.dumps(receipt, indent=2) + "\n")
         print(args.output / "discovery.json")
@@ -245,6 +345,46 @@ def cordio_observation(trace, expect_crypto):
             return None
         return {side: {key: state[key] for key in ("cordio", "crypto")} for side, state in latest.items()}
     return {side: state["cordio"] for side, state in latest.items()}
+
+
+def reconnect_bonds(adb, trace, start_scan, rows, tap, serial):
+    adb("shell", "am", "force-stop", APP)
+    before = len(trace.read_bytes())
+    for side in ("right", "left"):
+        (trace.parent / f"reboot-{side}").touch()
+
+    def both_restored():
+        available_memory_kib()
+        wire = trace.read_bytes()[before:].decode(errors="replace")
+        return all(
+            f"FACECLAW_HCI_TX {side} 01030c00" in wire
+            and f"FACECLAW_HCI_TX {side} 01272027" in wire
+            and f"FACECLAW_HCI_RX {side} 040e0401272000" in wire
+            and f"FACECLAW_HCI_RX {side} 040e04010a2000" in wire for side in ("right", "left")
+        )
+
+    wait_for("bond records to restore before advertising", both_restored)
+    before = len(trace.read_bytes())
+    start_scan()
+    wait_for("onboarding to find the rebooted pair", rows)
+    tap(serial, "Pair Your Glasses")
+    pid = adb("shell", "pidof", APP).decode().strip()
+    tap("Continue", "Pair Your Glasses")
+
+    def both_reconnected():
+        available_memory_kib()
+        wire = trace.read_bytes()[before:].decode(errors="replace")
+        app = adb("logcat", "-d", "--pid", pid, "-s", "FaceclawDeviceInfo").decode()
+        if re.search(r"FACECLAW_HCI_RX (right|left) 02[0-9a-f]{12}060001", wire):
+            raise SystemExit("Android attempted a new Pairing Request during bond restoration")
+        return all(
+            f"FACECLAW_HCI_TX {side} 011a2012" in wire
+            and re.search(rf"FACECLAW_HCI_RX {side} 04080400[0-9a-f]{{4}}01\b", wire)
+            and f"security auth complete: {side} lens" in app for side in ("right", "left")
+        )
+
+    wait_for("both temples to encrypt using their saved bonds", both_reconnected)
+    return {"right": True, "left": True, "without_new_pairing": True}
 
 
 if __name__ == "__main__":

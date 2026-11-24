@@ -2,6 +2,9 @@
 #ifdef FACECLAW_CORDIO_SESSION
 #include "cordio-session.h"
 #endif
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+#include "cordio-bond-fixture.h"
+#endif
 #ifdef FACECLAW_LIVE_HCI
 #include "session-controls.h"
 #endif
@@ -39,7 +42,12 @@ static const uint8_t reset[] = {1, 0x03, 0x0c, 0};
 /* Enable LE Meta at the controller and Connection Complete in its LE mask. */
 #ifdef FACECLAW_CORDIO_SESSION
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW | 128, 0, 0, 0, 0, 0, 0, 0x20};
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+/* Enhanced Connection Complete reports the identity of a resolved peer. */
+static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 16, 2, 0, 0, 0, 0, 0, 0};
+#else
 static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 17, 0, 0, 0, 0, 0, 0, 0};
+#endif
 #else
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW, 0, 0, 0, 0, 0, 0, 0x20};
 static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1, 0, 0, 0, 0, 0, 0, 0};
@@ -90,6 +98,11 @@ static const uint8_t adv_data[36] = {
 };
 #endif
 static const uint8_t adv_enable[] = {1, 0x0a, 0x20, 1, 1};
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+static uint8_t add_resolving_entry[43];
+static uint8_t enable_resolution[5];
+static bool restore_privacy;
+#endif
 static const struct {
     const uint8_t *bytes;
     size_t length;
@@ -104,6 +117,10 @@ static const struct {
     {adv_data, sizeof(adv_data)},
 #ifdef FACECLAW_PAIR_DISCOVERY
     {scan_response, sizeof(scan_response)},
+#endif
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    {add_resolving_entry, sizeof(add_resolving_entry)},
+    {enable_resolution, sizeof(enable_resolution)},
 #endif
     {adv_enable, sizeof(adv_enable)},
 };
@@ -129,6 +146,9 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
         if (length != 13 || packet[0] != 4 || packet[1] != 0x0e || packet[2] != 10
             || packet[3] == 0 || packet[4] != 9 || packet[5] != 0x10 || packet[6] != 0
             || !prepare_identity(packet + 7)) return false;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+        restore_privacy = cordio_bond_load() && cordio_bond_privacy_commands(add_resolving_entry, enable_resolution);
+#endif
     }
 #endif
     else if (step > COMMAND_COUNT || length != 7 || packet[0] != 4
@@ -137,7 +157,10 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
                || packet[5] != commands[step - 1].bytes[2] || packet[6] != 0) {
         return false;
     }
-    ++ble_startup_step;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    if (!restore_privacy && step < COMMAND_COUNT && commands[step].bytes == add_resolving_entry) step += 2;
+#endif
+    ble_startup_step = (uint32_t)(step + 1);
     return step == COMMAND_COUNT || transport_send(commands[step].bytes, commands[step].length);
 }
 

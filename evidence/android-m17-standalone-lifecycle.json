@@ -1,0 +1,54 @@
+{
+  "pairing": {
+    "temples": {
+      "right": {
+        "android_pairing_request": "0104002d100f0f",
+        "encrypted": true,
+        "auth_acknowledged": true,
+        "encryption_before_auth_ack": true
+      },
+      "left": {
+        "android_pairing_request": "0104002d100f0f",
+        "encrypted": true,
+        "auth_acknowledged": true,
+        "encryption_before_auth_ack": true
+      }
+    },
+    "sample_available_kib": 12107424,
+    "standalone_capability_agreement": 1
+  },
+  "retained_bonds": {
+    "right": true,
+    "left": true,
+    "without_new_pairing": true
+  },
+  "stale_bond": {
+    "right_key_rejected": true,
+    "re_pairing": {
+      "temples": {
+        "right": {
+          "android_pairing_request": "0104002d100f0f",
+          "encrypted": true,
+          "auth_acknowledged": true,
+          "encryption_before_auth_ack": true
+        },
+        "left": {
+          "android_pairing_request": "0104002d100f0f",
+          "encrypted": true,
+          "auth_acknowledged": true,
+          "encryption_before_auth_ack": true
+        }
+      },
+      "sample_available_kib": 11615580,
+      "standalone_capability_agreement": 1
+    }
+  },
+  "minimum_workstation_available_kib": 11612100,
+  "apk_sha256": "4613af5c3da15b36e5ae8d5a709f72e834794f943974fd52cebd37b539ab7b38",
+  "firmware_sha256": "e1f220265e2789b385ec53bd2b942b3c687d024f51b0229b4f57e554b89a92b7",
+  "phone_source_commit": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "phone_host_tests": {
+    "passed": 10,
+    "failed": 0
+  }
+}

@@ -28,7 +28,7 @@ CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
 CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13"
 
 
-def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session):
+def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture):
     if archive is None:
         return build(destination, sources, flags)
     with archive.open("rb") as stream:
@@ -63,6 +63,9 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
             source_flags.update({path: ("-Wno-unused-parameter",) for path in smp_sources})
             headers.append(host / "dm")
             options.append("-DFACECLAW_CORDIO_SESSION")
+        if bond_fixture:
+            sources = [*sources, HERE / "cordio-bond-fixture.c"]
+            options.append("-DFACECLAW_CORDIO_BOND_FIXTURE")
         return build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
                                   host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
                      [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",), source_flags)
@@ -154,6 +157,7 @@ def main():
     parser.add_argument("--cordio-archive", type=Path, help="run the pairing probe through pinned Cordio scheduling")
     parser.add_argument("--cordio-crypto-probe", action="store_true", help="verify controller random and AES via Cordio")
     parser.add_argument("--cordio-session", action="store_true", help="exercise a volatile Cordio Secure Connections session")
+    parser.add_argument("--cordio-bond-fixture", action="store_true", help="retain a Cordio bond in emulated storage")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
@@ -163,6 +167,8 @@ def main():
         parser.error("--cordio-crypto-probe requires --cordio-archive")
     if args.cordio_session and not args.cordio_crypto_probe:
         parser.error("--cordio-session requires --cordio-crypto-probe")
+    if args.cordio_bond_fixture and not args.cordio_session:
+        parser.error("--cordio-bond-fixture requires --cordio-session")
     if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
         parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
@@ -222,7 +228,7 @@ def main():
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe,
-                                args.cordio_session)
+                                args.cordio_session, args.cordio_bond_fixture)
     inputs = [
         ("before_connect", present()),
         ("connected", CONNECTION),
@@ -258,6 +264,8 @@ def main():
                 board += "    externalController: true\n"
             if args.fail_advertising:
                 board += "    failedOpcode: 0x200a\n"
+        if args.cordio_bond_fixture:
+            board += "\nbondstore: Memory.MappedMemory @ sysbus 0x27000000\n    size: 0x1000\n"
         (scratch / "board.repl").write_text(board)
         (scratch / "strict.cs").write_text(strict_source + "\n" + (HERE / "transport-peer.cs").read_text())
         (scratch / "image.bin").symlink_to(flat)
@@ -292,6 +300,7 @@ def main():
             f"CORDIO_REPORT = {cordio_symbol}\n"
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"
+            f"BOND_FIXTURE = {args.cordio_bond_fixture}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )

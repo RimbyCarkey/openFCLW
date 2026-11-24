@@ -1,0 +1,135 @@
+diff --git a/app/phone-ui/onboarding-firmware-check-view-model.ts b/app/phone-ui/onboarding-firmware-check-view-model.ts
+index 8d35fde0..6fa3c034 100644
+--- a/app/phone-ui/onboarding-firmware-check-view-model.ts
++++ b/app/phone-ui/onboarding-firmware-check-view-model.ts
+@@ -212,6 +212,14 @@ export class OnboardingFirmwareCheckViewModel extends Observable {
+       if (generation !== this.generation) return;
+       this.probeInstance = null;
+
++      if (info.extension === "FaceclawStandalone/1" && !info.leftVersion && !info.rightVersion) {
++        this.busy = false;
++        this.setPhase("custom");
++        this.headline = "Standalone Firmware Ready";
++        this.status = "Both G2 arms support Faceclaw standalone flat display.";
++        return;
++      }
++
+       const { kind, version, extension } = classifyOnboardingFirmware(info);
+       this.applyClassification(kind, version, extension);
+     } catch (error) {
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
+index 906ce7e6..0029006d 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
+@@ -70,21 +70,21 @@ class DeviceInfoProbeFlow(
+                 }
+             }
+
+-            var ack: ByteArray? = null
++            var rightAck: ByteArray? = null
++            var leftAck: ByteArray? = null
+             var rightFailure: String? = null
+             try {
+-                ack = queryArm(rightAddress, "right", rightAuthenticated)
++                rightAck = queryArm(rightAddress, "right", rightAuthenticated)
+             } catch (e: IllegalStateException) {
+                 rightFailure = StockLinkSession.messageOf(e)
+                 emitLog("right-lens query failed: $rightFailure")
+             }
+-            // The right lens is the documented control endpoint, but a silent right lens has
+-            // been observed on stock 2.2.9 even after a successful security auth — run the same
+-            // probe against the left lens rather than giving up, and log which lens answered.
+-            if (ack == null && !cancelled && haveLeft) {
+-                emitLog("right lens did not answer the settings query; probing the left lens")
++            // Read each arm independently so a standalone profile on either arm
++            // cannot be accepted without a matching reply from its peer.
++            if (!cancelled && haveLeft) {
++                if (rightAck == null) emitLog("right lens did not answer the settings query; probing the left lens")
+                 try {
+-                    ack = queryArm(leftAddress, "left", leftAuthenticated)
++                    leftAck = queryArm(leftAddress, "left", leftAuthenticated)
+                 } catch (e: Exception) {
+                     emitLog("left-lens probe failed: " + StockLinkSession.messageOf(e))
+                 }
+@@ -93,6 +93,21 @@ class DeviceInfoProbeFlow(
+                 emitError("Cancelled.")
+                 return
+             }
++            val standalone = listOfNotNull(rightAck, leftAck).any { reply ->
++                BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(reply), 132, -1) != -1
++            }
++            if (standalone) {
++                check(rightAuthenticated && leftAuthenticated &&
++                    rightAck?.let(::usesStandaloneFlatDisplay) == true &&
++                    leftAck?.let(::usesStandaloneFlatDisplay) == true) {
++                    "Both G2 arms must report standalone flat display version 1 after pairing."
++                }
++                emitLog("both G2 arms agreed on standalone flat display version 1")
++                listener.onResult("", "", "FaceclawStandalone/1")
++                return
++            }
++
++            val ack = rightAck ?: leftAck
+             if (ack == null) {
+                 throw IllegalStateException(
+                     rightFailure
+@@ -104,6 +119,7 @@ class DeviceInfoProbeFlow(
+             val left = info?.leftVersion ?: ""
+             val right = info?.rightVersion ?: ""
+             val extension = info?.extension ?: ""
++            check(extension != "FaceclawStandalone/1") { "Unexpected standalone marker in a firmware settings reply." }
+             emitLog("device-info: L=$left R=$right ext=[$extension]")
+             listener.onResult(left, right, extension)
+         } catch (e: Exception) {
+diff --git a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
+index 1506f7e1..8a2e6d94 100644
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
+@@ -110,13 +110,44 @@ class StockFlowsTest {
+         DeviceInfoProbeFlow(link, R, L, events, fast, testPlatform()).run()
+         assertEquals(listOf("L1", "R1", "Faceclaw/3"), events.result)
+         assertEquals(null, events.error)
+-        assertEquals(listOf("connecting:right", "authenticating:right", "connecting:left", "authenticating:left", "querying:right"), events.states)
+-        // Right arm then left arm auth, then prelude + one settings read on the right arm only.
++        assertEquals(listOf("connecting:right", "authenticating:right", "connecting:left", "authenticating:left", "querying:right", "querying:left"), events.states)
++        // Right arm then left arm auth, then a settings read from each arm.
+         assertEquals(listOf(R, L), link.writes.filter { it.sid == BleProtocol.SID_SECURITY_AUTH }.map { it.address })
+-        assertEquals(listOf(R), link.writes.filter { it.sid == BleProtocol.SID_UI_SETTING }.map { it.address })
++        assertEquals(listOf(R, L), link.writes.filter { it.sid == BleProtocol.SID_UI_SETTING }.map { it.address })
+         assertTrue(link.closed)
+     }
+
++    @Test
++    fun probeRequiresMatchingStandaloneCapabilities() {
++        val cases = listOf(1 to 1, 1 to null, null to 1, 1 to 2, 2 to 2)
++        for ((right, left) in cases) {
++            val link = FakeStockLink()
++            val standard = stockResponder(link)
++            link.responder = { written ->
++                if (written.sid != BleProtocol.SID_UI_SETTING) {
++                    standard(written)
++                } else {
++                    val version = if (written.address == R) right else left
++                    val payload = if (version == null) {
++                        settingsAck(written.magic, left = "2.2.9", right = "2.2.9")
++                    } else {
++                        settingsAck(written.magic) + BleProtocol.encodeVarintField(132, version)
++                    }
++                    link.notify(written.address, payload, written.sid)
++                }
++            }
++            val events = ProbeEvents()
++            DeviceInfoProbeFlow(link, R, L, events, fast, testPlatform()).run()
++            if (right == 1 && left == 1) {
++                assertEquals(listOf("", "", "FaceclawStandalone/1"), events.result)
++                assertEquals(null, events.error)
++            } else {
++                assertEquals(null, events.result)
++                assertContains(events.error.orEmpty(), "Both G2 arms")
++            }
++        }
++    }
++
+     @Test
+     fun probeUsesUnsolicitedSettingsPushAndFallsBackToLeftLens() {
+         // Right lens: auth ok, but the settings read is never acked; instead a push on a
