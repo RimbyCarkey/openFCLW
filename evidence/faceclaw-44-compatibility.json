@@ -1,0 +1,11 @@
+{
+  "firmware_settings_acks": 4,
+  "g2flash": "e42c34b9505c73f06498ebf8fb451cf649a775b5",
+  "patch_operations": 50,
+  "patched_onboarding_tests": 7,
+  "patched_sha256": "3bf64fa351920099999c6a2f8081d5a916d3053bc45bac3188473f020bb794a8",
+  "phone_settings_cases": 12,
+  "private_phone": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "stock_sha256": "187ccf2bcc5c17a212106e8a376745511e8289c4232b634a7ea94b9bf25a0979",
+  "upstream_faceclaw": "2e4dd01677783826c582bd539341d579a7332b4e"
+}

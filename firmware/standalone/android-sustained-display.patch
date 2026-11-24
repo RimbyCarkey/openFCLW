@@ -9,7 +9,7 @@ index 6326455d..00092837 100644
 @@ -2593,0 +2597 @@ class GlassesSessionCore(
 +                standaloneDisplayLab = false
 diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
-index 1ccd97b3..1f989411 100644
+index 1ccd97b3..283eb5aa 100644
 --- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
 +++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
 @@ -101,0 +102,4 @@ internal fun GlassesSessionCore.driveSession(): Long {
@@ -45,14 +45,13 @@ index 1ccd97b3..1f989411 100644
 +        lastEnqueuedFingerprint = fingerprint
 +        return
 +    }
-@@ -1248,0 +1260,6 @@ internal fun GlassesSessionCore.createBatteryQueryMessageLocked(): OutboundMessa
-+        val settingsBody = BleProtocol.stripTrailingCrc(message.ackPayload)
-+        if (BleProtocol.readVarintFieldValue(settingsBody, 132, 0) == 1) {
+@@ -1248,0 +1260,5 @@ internal fun GlassesSessionCore.createBatteryQueryMessageLocked(): OutboundMessa
++        if (usesStandaloneFlatDisplay(message.ackPayload)) {
 +            standaloneDisplayLab = true
 +            fixedLayoutCreated = true
 +            logLine("standalone flat display profile selected")
 +        }
-@@ -1540,0 +1558 @@ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResou
+@@ -1540,0 +1557 @@ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResou
 +    standaloneFrameInFlight = false
 diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
 new file mode 100644
@@ -136,4 +135,20 @@ index 00000000..5de6ed15
 +        }
 +        pendingMessages.addLast(present)
 +    }
++}
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt
+new file mode 100644
+index 00000000..5d7333c9
+--- /dev/null
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt
+@@ -0,0 +1,10 @@
++package com.faceclaw.app
++
++/** Recognize the bounded standalone profile on an acknowledged settings reply. */
++internal fun usesStandaloneFlatDisplay(payload: ByteArray): Boolean {
++    val settings = BleProtocol.stripTrailingCrc(payload)
++    return BleProtocol.readFieldBytes(settings, 4) != null
++        && BleProtocol.readFieldBytes(settings, 100) == null
++        && BleProtocol.parseSettingsFirmwareInfo(payload) == null
++        && BleProtocol.readVarintFieldValue(settings, 132, 0) == 1
 +}

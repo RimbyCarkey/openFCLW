@@ -20,6 +20,7 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Long-running virtual display | Passed in Blackwall. Published 1,024 different frames with three command ring reuses and no pixel differences. |
 | Virtual JBD4010 panel transfer | Passed in Blackwall. Staged, packed, transferred, and committed three frames, including a blank frame. The stalled-DMA control committed nothing. |
 | Virtual panel selection and initialization | Passed in Blackwall. Both supported board settings passed identity and setup checks and produced exact MSPI0 payloads. Invalid settings, identities, and setup responses produced no frames. |
+| Faceclaw/44 compatibility inventory | Passed. Mapped all 50 patch operations and tested the lab capability against patched, stock, legacy, and conflicting settings replies. |
 
 The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
 

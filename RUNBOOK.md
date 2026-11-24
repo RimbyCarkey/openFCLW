@@ -265,3 +265,21 @@ done
 ```
 
 The current JBD4010 runner includes identification and setup before the transfer check from milestone 13. The earlier ready-panel fixture can be reproduced from commit `336cf4c`.
+
+## 15. Faceclaw/44 compatibility inventory
+
+**Passed November 23, 2026.** The upstream profiler and private phone manifests exactly match the pinned g2flash source. All 50 operations are mapped to source and standalone dependencies. Applying them offline to the official 2.3.0.24 package reproduced the published Faceclaw/44 SHA-256. The inventory also identifies features compiled inside the single injected extension and the stock interfaces required to reuse them. [Compatibility inventory](docs/faceclaw-44-compatibility.md) · [Verification receipt](evidence/faceclaw-44-compatibility.json)
+
+The Android lab now accepts flat-display version 1 only when the acknowledged settings include a settings group and carry neither a patched extension nor a reported stock version. The host checks compiled the real standalone settings serializer and the pinned phone parser with the patch applied. Four firmware ACKs and twelve settings scenarios passed. All seven unchanged onboarding tests passed. The lab APK built successfully. The new APK's live Android check is part of milestone 16. Production standalone onboarding is still open.
+
+Run with the three pinned repositories, the original Even 2.3.0.24 package, Kotlin/JVM with Java 17 or later, TypeScript, and Node 26. The stock package is an input and the checked patched image is assembled in memory. [Official base package](https://cdn.evenreal.co/firmware/1dbdf37b03a1169c384945e94d671371.bin)
+
+```bash
+phone=../faceclaw-0.9.1-update
+upstream=/path/to/upstream-faceclaw
+g2flash=/path/to/g2flash
+stock=/path/to/1dbdf37b03a1169c384945e94d671371.bin
+python3 firmware/standalone/compatibility-check.py --phone "$phone" \
+  --upstream "$upstream" --g2flash "$g2flash" --stock "$stock" \
+  --tsc "$phone/node_modules/.bin/tsc" --output "$(mktemp -d)/compatibility.json"
+```
