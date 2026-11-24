@@ -1,4 +1,7 @@
 #include "ble-session.h"
+#ifdef FACECLAW_LIVE_HCI
+#include "session-controls.h"
+#endif
 
 /* Bounded session fixture. The controller and air link live in Blackwall. */
 #define CCCD_HANDLE 0x0046u
@@ -181,18 +184,6 @@ bool ble_restart_advertising(void)
     return transport_send(adv_enable, sizeof(adv_enable));
 }
 
-static uint16_t prelude_crc(const uint8_t *bytes, size_t length)
-{
-    uint16_t state = 0xffff;
-    for (size_t i = 0; i < length; ++i) {
-        state ^= (uint16_t)(bytes[i] << 8);
-        for (unsigned bit = 0; bit < 8; ++bit) {
-            state = (uint16_t)((state << 1) ^ ((state & 0x8000) ? 0x1021 : 0));
-        }
-    }
-    return state;
-}
-
 bool ble_is_prelude(const uint8_t *tpl, size_t length)
 {
     static const uint8_t body[] = {
@@ -205,18 +196,46 @@ bool ble_is_prelude(const uint8_t *tpl, size_t length)
     for (size_t i = 0; i < sizeof(body); ++i) {
         if (body[i] != tpl[8 + i]) return false;
     }
-    return u16(tpl + 8 + sizeof(body)) == prelude_crc(body, sizeof(body));
+    return u16(tpl + 8 + sizeof(body)) == faceclaw_crc(body, sizeof(body));
+}
+
+static bool reply_tpl(uint16_t connection, uint8_t sequence, uint8_t sid,
+                      const uint8_t *body, size_t length)
+{
+    uint8_t value[RESPONSE_LIMIT];
+    value[0] = 0x1b;
+    value[1] = BLE_NOTIFY_HANDLE;
+    value[2] = 0;
+    value[3] = 0xaa;
+    value[4] = 0x12;
+    value[5] = sequence;
+    value[6] = (uint8_t)(length + 2);
+    value[7] = 1;
+    value[8] = 1;
+    value[9] = sid;
+    value[10] = 0;
+    for (size_t i = 0; i < length; ++i) value[11 + i] = body[i];
+    uint16_t checksum = faceclaw_crc(body, length);
+    value[11 + length] = (uint8_t)checksum;
+    value[12 + length] = (uint8_t)(checksum >> 8);
+    return reply(connection, value, 13 + length);
 }
 
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence)
 {
-    uint8_t value[] = {
-        0x1b, BLE_NOTIFY_HANDLE, 0, 0xaa, 0x12, sequence, 7, 1, 1, 1, 0,
-        8, 2, 0x10, 0x9c, 1, 0, 0,
-    };
-    uint16_t crc = prelude_crc(value + 11, 5);
-    value[16] = (uint8_t)crc;
-    value[17] = (uint8_t)(crc >> 8);
-    return reply(connection, value, sizeof(value));
+    static const uint8_t body[] = {8, 2, 0x10, 0x9c, 1};
+    return reply_tpl(connection, sequence, 1, body, sizeof(body));
+}
+
+bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
+{
+    /* An empty settings group acknowledges the query without inventing a
+     * battery measurement or advertising an unsupported firmware revision. */
+    uint8_t body[7] = {8, 2, 0x10, magic};
+    size_t length = 4;
+    if (magic >= 128) body[length++] = 1;
+    body[length++] = 0x22;
+    body[length++] = 0;
+    return reply_tpl(connection, sequence, 9, body, length);
 }
 #endif

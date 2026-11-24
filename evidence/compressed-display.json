@@ -1,0 +1,1202 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "fixture_zlib_version": "1.3.1.zlib-ng",
+  "frame_sha256": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70",
+  "image_sha256": "310e6a003488155736b40bef088201e8eba66cf994c83ec3100ec8027ebb5b78",
+  "inputs": {
+    "bad_checksum": "024020160012000400524200aa2143070101f000410000ffff3ab7",
+    "bad_checksum_0": "0240201b0017000400524200aa21420c0101f00081050800e10b62af0700b99d",
+    "connected": "043e1301004000010011223344556618000000c80000",
+    "dictionary": "024020180014000400524200aa2132090101f0004104000000ffffed8f",
+    "dictionary_0": "0240201b0017000400524200aa21310c0101f00081050a003371621ffc4e0dfe",
+    "first": "0240201b0017000400524200aa210c0c0101f00041d1d18211000000ffffd75c",
+    "first_0": "0240201b0017000400524200aa21f90c0101f000810daf003371789c00a38c72",
+    "first_1": "0240201b0017000400524200aa21fa0c0101f00001005cff077fa8ce95681319",
+    "first_10": "0240201b0017000400524200aa21030c0101f00001127856b054684ffd7bf5de",
+    "first_11": "0240201b0017000400524200aa21040c0101f0000143904d70e389b10db87f2c",
+    "first_12": "0240201b0017000400524200aa21050c0101f000014ea24490e06053974b8064",
+    "first_13": "0240201b0017000400524200aa21060c0101f00001975135b167a6dc1ec4acdb",
+    "first_14": "0240201b0017000400524200aa21070c0101f00001fcaaf9b0c55587ab924cc2",
+    "first_15": "0240201b0017000400524200aa21080c0101f00001977c533386b85bda65ce52",
+    "first_16": "0240201b0017000400524200aa21090c0101f00001d4127cf7bc566f0b6e9c8d",
+    "first_17": "0240201b0017000400524200aa210a0c0101f00001d7d0f760489820029ea901",
+    "first_18": "0240201b0017000400524200aa210b0c0101f000019865b7280badac1c70c892",
+    "first_2": "0240201b0017000400524200aa21fb0c0101f000011110208578adbe8a4b9bd6",
+    "first_3": "0240201b0017000400524200aa21fc0c0101f00001fd9cb39f6eaedc0621bd24",
+    "first_4": "0240201b0017000400524200aa21fd0c0101f00001dd1dabf5392dd56c2be7ab",
+    "first_5": "0240201b0017000400524200aa21fe0c0101f0000161fe0da4399022214a9715",
+    "first_6": "0240201b0017000400524200aa21ff0c0101f00001eaea7207170d85392d952b",
+    "first_7": "0240201b0017000400524200aa21000c0101f00001cfdc1d9d9d9591e4154620",
+    "first_8": "0240201b0017000400524200aa21010c0101f0000141024667a51993db1c5a84",
+    "first_9": "0240201b0017000400524200aa21020c0101f0000128eb3542c66eb5828338ab",
+    "present": "024020170013000400524200aa2178080101f00041000000ffffaf3c",
+    "present_0": "0240201b0017000400524200aa21770c0101f000810d09004d32789c92010aa5",
+    "too_large": "024020160012000400524200aa216c070101f000410000ffff3ab7",
+    "too_large_0": "0240201b0017000400524200aa21690c0101f000810d1a00dbf5789c62af0700",
+    "too_large_1": "0240201b0017000400524200aa216a0c0101f00001671805a360148c82516c03",
+    "too_large_2": "0240201b0017000400524200aa216b0c0101f00001300a4601c30803000092d3",
+    "without_reset": "024020150011000400524200aa2167060101f0004100ffffe781",
+    "without_reset_0": "0240201b0017000400524200aa21660c0101f000810507004d329201000065aa"
+  },
+  "phases": {
+    "bad_checksum": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 25,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        25,
+        64,
+        1,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 54,
+      "irq_pending": false,
+      "received": 25,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 54,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "bad_checksum_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 24,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        24,
+        64,
+        0,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 52,
+      "irq_pending": false,
+      "received": 24,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 52,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "connected": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 1,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        1,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 2,
+      "irq_pending": false,
+      "received": 1,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 2,
+      "wire_output": ""
+    },
+    "dictionary": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 23,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        23,
+        64,
+        0,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 50,
+      "irq_pending": false,
+      "received": 23,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 50,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "dictionary_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 22,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        22,
+        64,
+        0,
+        0,
+        1,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 46,
+      "irq_pending": false,
+      "received": 22,
+      "sent": 1,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 46,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f00001f9000001a30033715e02"
+    },
+    "first": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 21,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        21,
+        64,
+        0,
+        0,
+        1,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 44,
+      "irq_pending": false,
+      "received": 21,
+      "sent": 1,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 44,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f00001f9000001a30033715e02"
+    },
+    "first_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 2,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        2,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 4,
+      "irq_pending": false,
+      "received": 2,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 4,
+      "wire_output": ""
+    },
+    "first_1": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 3,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        3,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 6,
+      "irq_pending": false,
+      "received": 3,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 6,
+      "wire_output": ""
+    },
+    "first_10": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 12,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        12,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 24,
+      "irq_pending": false,
+      "received": 12,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 24,
+      "wire_output": ""
+    },
+    "first_11": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 13,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        13,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 26,
+      "irq_pending": false,
+      "received": 13,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 26,
+      "wire_output": ""
+    },
+    "first_12": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 14,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        14,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 28,
+      "irq_pending": false,
+      "received": 14,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 28,
+      "wire_output": ""
+    },
+    "first_13": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 15,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        15,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 30,
+      "irq_pending": false,
+      "received": 15,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 30,
+      "wire_output": ""
+    },
+    "first_14": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 16,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        16,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 32,
+      "irq_pending": false,
+      "received": 16,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 32,
+      "wire_output": ""
+    },
+    "first_15": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 17,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        17,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 34,
+      "irq_pending": false,
+      "received": 17,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 34,
+      "wire_output": ""
+    },
+    "first_16": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 18,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        18,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 36,
+      "irq_pending": false,
+      "received": 18,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 36,
+      "wire_output": ""
+    },
+    "first_17": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 19,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        19,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 38,
+      "irq_pending": false,
+      "received": 19,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 38,
+      "wire_output": ""
+    },
+    "first_18": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 20,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        20,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 40,
+      "irq_pending": false,
+      "received": 20,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 40,
+      "wire_output": ""
+    },
+    "first_2": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 4,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        4,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 8,
+      "irq_pending": false,
+      "received": 4,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 8,
+      "wire_output": ""
+    },
+    "first_3": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 5,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        5,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 10,
+      "irq_pending": false,
+      "received": 5,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 10,
+      "wire_output": ""
+    },
+    "first_4": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 6,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        6,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 12,
+      "irq_pending": false,
+      "received": 6,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 12,
+      "wire_output": ""
+    },
+    "first_5": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 7,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        7,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 14,
+      "irq_pending": false,
+      "received": 7,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 14,
+      "wire_output": ""
+    },
+    "first_6": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 8,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        8,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 16,
+      "irq_pending": false,
+      "received": 8,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 16,
+      "wire_output": ""
+    },
+    "first_7": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 9,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        9,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 18,
+      "irq_pending": false,
+      "received": 9,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 18,
+      "wire_output": ""
+    },
+    "first_8": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 10,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        10,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 20,
+      "irq_pending": false,
+      "received": 10,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 20,
+      "wire_output": ""
+    },
+    "first_9": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 11,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        11,
+        64,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 22,
+      "irq_pending": false,
+      "received": 11,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 22,
+      "wire_output": ""
+    },
+    "initial": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 0,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 0,
+      "irq_pending": false,
+      "received": 0,
+      "sent": 0,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 0,
+      "wire_output": ""
+    },
+    "present": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 1,
+      "edges": 33,
+      "fault_exception": 0,
+      "frames": 1,
+      "gpu_completion_at_write": 1,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        33,
+        64,
+        3,
+        1,
+        3,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 72,
+      "irq_pending": false,
+      "received": 33,
+      "sent": 3,
+      "size": [
+        576,
+        288
+      ],
+      "spi_exchanges": 72,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f000017700000101004d322135"
+    },
+    "present_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 32,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        32,
+        64,
+        3,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 68,
+      "irq_pending": false,
+      "received": 32,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 68,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "too_large": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 31,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        31,
+        64,
+        3,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 66,
+      "irq_pending": false,
+      "received": 31,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 66,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "too_large_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 28,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        28,
+        64,
+        2,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 60,
+      "irq_pending": false,
+      "received": 28,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 60,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "too_large_1": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 29,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        29,
+        64,
+        2,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 62,
+      "irq_pending": false,
+      "received": 29,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 62,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "too_large_2": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 30,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        30,
+        64,
+        2,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 64,
+      "irq_pending": false,
+      "received": 30,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 64,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "without_reset": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 27,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        27,
+        64,
+        2,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 58,
+      "irq_pending": false,
+      "received": 27,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 58,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    },
+    "without_reset_0": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "completions": 0,
+      "edges": 26,
+      "fault_exception": 0,
+      "frames": 0,
+      "gpu_completion_at_write": 0,
+      "gpu_fault": "",
+      "gpu_rejections": 0,
+      "guest": [
+        1,
+        26,
+        64,
+        1,
+        0,
+        2,
+        0
+      ],
+      "halted": false,
+      "iom_commands": 56,
+      "irq_pending": false,
+      "received": 26,
+      "sent": 2,
+      "size": [
+        0,
+        0
+      ],
+      "spi_exchanges": 56,
+      "wire_output": "0240001a00160004001b4500aa12000b0101f0000131000001a3003371d517"
+    }
+  },
+  "renode": "1.17.0",
+  "static_ram_bytes": 216460,
+  "zlib_commit": "99623ef7097352da7993ba614161fd6a311e046e"
+}

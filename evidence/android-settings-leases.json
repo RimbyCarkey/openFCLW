@@ -1,0 +1,38 @@
+{
+  "android_api": 37,
+  "apk_sha256": "cccdeb08766968ce44b3c254a65bbb384e401e5c6e67607591ffa4dae81dfd98",
+  "firmware_sha256": "032343e2a5f96e0693e644a7abd185eb47c06dfe0ded75f11cab3ff3100bda3a",
+  "first_session_ready": true,
+  "leases_cleared_on_disconnect": true,
+  "prelude_acks_accepted": 2,
+  "second_session_ready": true,
+  "settings_acks_accepted": 2,
+  "sides": {
+    "left": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 0,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    },
+    "right": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 2,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    }
+  }
+}

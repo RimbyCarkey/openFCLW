@@ -12,6 +12,9 @@ void display_wake_irq(void);
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
 void transport_run(void);
 void transport_ready_irq(void);
+#ifdef FACECLAW_LIVE_HCI
+int transport_tick_irq(void);
+#endif
 #endif
 
 typedef void (*Handler)(void);
@@ -121,6 +124,9 @@ static void start_application(void)
 
 static void systick_handler(void)
 {
+#ifdef FACECLAW_LIVE_HCI
+    if (transport_tick_irq()) return;
+#endif
     SYSTICK_CONTROL = 0;
     report.timer_exception = exception_number();
     report.timer_interrupts++;

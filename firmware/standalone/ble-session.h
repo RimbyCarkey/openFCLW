@@ -17,6 +17,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length);
 bool ble_restart_advertising(void);
 bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
+bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic);
 #endif
 bool transport_send(const uint8_t *packet, size_t length);
 

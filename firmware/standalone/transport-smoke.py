@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 
 import ble_session_fixture as cold
+import compressed_fixture as compressed
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
 
 HERE = Path(__file__).resolve().parent
@@ -105,7 +106,10 @@ def main():
     parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
     parser.add_argument("--live-hci-port", type=int, help="use the Android emulator localhost H4 controller")
     parser.add_argument("--live-seconds", type=int, default=120)
+    parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
+    if args.zlib_source and (args.live_hci_port or args.cold_start):
+        parser.error("the compressed-record fixture has its own already-ready controller profile")
     if args.live_hci_port is not None and not (
             args.cold_start and not args.fail_advertising and 1 <= args.live_hci_port <= 65535
             and 1 <= args.live_seconds <= 600):
@@ -133,6 +137,16 @@ def main():
         flags.append("-DFACECLAW_COLD_START")
         if args.live_hci_port:
             flags.append("-DFACECLAW_LIVE_HCI")
+            sources.append(HERE / "session-controls.c")
+    if args.zlib_source:
+        zlib = args.zlib_source.resolve()
+        revision = output("git", "-C", str(zlib), "rev-parse", "HEAD").strip()
+        if revision != compressed.REVISION:
+            parser.error(f"expected zlib at {compressed.REVISION}")
+        subprocess.run(["git", "-C", zlib, "diff", "--quiet", "HEAD"], check=True)
+        sources.extend((HERE / "cfw-record.c", HERE / "session-controls.c"))
+        sources.extend(zlib / name for name in compressed.SOURCES)
+        flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build(destination, sources, flags)
     inputs = [
         ("before_connect", present()),
@@ -145,6 +159,8 @@ def main():
     expected = {}
     if args.cold_start:
         inputs, expected = cold.scenario(acl, present(), expected_ack(), CONNECTION, args.fail_advertising)
+    if args.zlib_source:
+        inputs, expected = compressed.scenario(acl, CONNECTION)
     wire_inputs = [(name, packet.hex()) for name, packet in inputs]
     log = destination / "transport.log"
     with tempfile.TemporaryDirectory(prefix="faceclaw-transport-", dir="/tmp") as temporary:
@@ -178,10 +194,13 @@ def main():
                 f"STARTUP_STEP = {display.symbol(elf, 'ble_startup_step')}\n"
                 f"SUBSCRIBED = {display.symbol(elf, 'ble_notifications_enabled')}\n"
             )
+        control_symbol = ""
+        if args.live_hci_port:
+            control_symbol = f"CONTROL_STATE = {display.symbol(elf, 'control_state')}\n"
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
-            f"COLD_START = {args.cold_start}\n" + cold_symbols +
+            f"COLD_START = {args.cold_start}\n" + cold_symbols + control_symbol +
             f"INPUTS = {wire_inputs!r}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
@@ -228,14 +247,21 @@ quit
     if args.cold_start:
         cold.validate(records, inputs, expected, args.fail_advertising)
         frame_hash = None if args.fail_advertising else validate_frame(records, destination)
+    elif args.zlib_source:
+        compressed.validate(records, inputs, expected, acl)
+        frame_hash = validate_frame(records, destination)
     else:
         frame_hash = validate(records, destination, inputs)
     evidence = destination / "transport.json"
-    evidence.write_text(json.dumps(dict(
+    receipt = dict(
         blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
         image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram,
         frame_sha256=frame_hash, inputs=dict(wire_inputs), phases=records,
-    ), indent=2, sort_keys=True) + "\n")
+    )
+    if args.zlib_source:
+        receipt["zlib_commit"] = compressed.REVISION
+        receipt["fixture_zlib_version"] = compressed.zlib.ZLIB_RUNTIME_VERSION
+    evidence.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     print(evidence)
 
 

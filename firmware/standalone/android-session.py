@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 APP = "com.faceclaw.app"
 READY = "FaceclawComm: session ready"
 ACK = "Got ACK for prelude(sid=1, id=156)"
+SETTINGS_ACK = "Got ACK for battery(sid=9,"
 
 
 def wait_for(description, check, seconds=50):
@@ -58,9 +59,11 @@ def main():
     def wait_for_session():
         def complete():
             log = current_app_log()
-            return [line for line in log.splitlines() if ACK in line or READY in line] if READY in log else []
+            if all(marker in log for marker in (ACK, READY, SETTINGS_ACK)):
+                return True
+            return None
 
-        return wait_for("Faceclaw session-ready and prelude ACK", complete)
+        return wait_for("Faceclaw prelude, session-ready and settings ACK", complete)
 
     def launch():
         adb("shell", "am", "force-stop", APP)
@@ -119,7 +122,26 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
                 data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
             launch()
-            first = wait_for_session()
+            def latest_states():
+                states = {}
+                for side, payload in re.findall(r"FACECLAW_HCI_STATE (right|left) (.+)", get_log()):
+                    states[side] = json.loads(payload)
+                return states
+
+            def controls_seen(cycle):
+                states = latest_states()
+                if states.keys() != addresses.keys():
+                    return False
+                right = states["right"]["controls"]
+                return right["settings_reads"] >= cycle and all(
+                    state["controls"]["framebuffer_acquires"] >= cycle
+                    and state["controls"]["framebuffer_active"]
+                    and state["controls"]["wake_releases"] >= cycle
+                    and not state["controls"]["wake_active"]
+                    for state in states.values())
+
+            wait_for_session()
+            wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
             (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
             (radio / "disconnect").touch()
 
@@ -127,13 +149,16 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 if process.poll() is not None:
                     raise SystemExit(f"Renode stopped before reconnect. See {trace}")
                 log = get_log()
-                return all(f"FACECLAW_HCI_RX {side} 04050400" in log
+                states = latest_states()
+                return all(not state["controls"]["framebuffer_active"] and not state["controls"]["wake_active"]
+                           for state in states.values()) and all(f"FACECLAW_HCI_RX {side} 04050400" in log
                            and log.count(f"FACECLAW_HCI_TX {side} 010a200101") >= 2
                            for side in addresses)
 
             wait_for("both temples to restart advertising", returned_to_advertising)
             launch()
-            second = wait_for_session()
+            wait_for_session()
+            wait_for("reacquired framebuffer leases and fresh settings query", lambda: controls_seen(2))
             (root / "second.png").write_bytes(adb("exec-out", "screencap", "-p"))
             wire = get_log()
             summary = {}
@@ -143,15 +168,15 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 cccds = sum(packet[18:] == "1246000100" for packet in data if packet.startswith("02"))
                 if connections < 2 or cccds < 2:
                     raise SystemExit(f"{side} did not repeat connection and subscriptions")
-                summary[side] = {"connections": connections, "protocol_cccd_enables": cccds}
-            if any(not any(ACK in line for line in result) for result in (first, second)):
-                raise SystemExit("Android did not explicitly acknowledge the prelude in both sessions")
+                summary[side] = {"connections": connections, "protocol_cccd_enables": cccds,
+                                 "controls": latest_states()[side]["controls"]}
             with args.apk.open("rb") as apk:
                 apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
             receipt = dict(
                 android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
                 apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
                 sides=summary, first_session_ready=True, second_session_ready=True, prelude_acks_accepted=2,
+                settings_acks_accepted=2, leases_cleared_on_disconnect=True,
             )
         finally:
             if radio.exists():

@@ -47,6 +47,11 @@ class Observation(object):
                 startup_step=int(self.bus.ReadDoubleWord(STARTUP_STEP)),
                 subscribed=bool(self.bus.ReadByte(SUBSCRIBED)),
             )
+        if LIVE_HCI_PORT:
+            names = ("settings_reads", "framebuffer_acquires", "framebuffer_releases",
+                     "wake_acquires", "wake_releases", "framebuffer_active", "wake_active")
+            result["controls"] = {name: int(self.bus.ReadDoubleWord(CONTROL_STATE + 4 * index))
+                                  for index, name in enumerate(names)}
         return result
 
 

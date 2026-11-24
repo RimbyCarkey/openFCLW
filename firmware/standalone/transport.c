@@ -3,6 +3,13 @@
 #include <stdint.h>
 
 #include "ble-session.h"
+#if defined(FACECLAW_LIVE_HCI) || defined(FACECLAW_COMPRESSED)
+#include "session-controls.h"
+#endif
+
+#ifdef FACECLAW_COMPRESSED
+#include "cfw-record.h"
+#endif
 
 /* Standalone host for the bounded Blackwall transport fixtures. */
 #define MMIO(address) (*(volatile uint32_t *)(address))
@@ -50,7 +57,8 @@ static void set_u16(uint8_t *bytes, uint16_t value)
     bytes[1] = (uint8_t)(value >> 8);
 }
 
-static uint16_t crc(const uint8_t *bytes, size_t length)
+#if !defined(FACECLAW_LIVE_HCI) && !defined(FACECLAW_COMPRESSED)
+static uint16_t faceclaw_crc(const uint8_t *bytes, size_t length)
 {
     uint16_t value = 0xffff;
     while (length--) {
@@ -61,6 +69,8 @@ static uint16_t crc(const uint8_t *bytes, size_t length)
     }
     return value;
 }
+
+#endif
 
 static uint32_t exchange_header(uint8_t opcode)
 {
@@ -145,6 +155,26 @@ static bool accept_connection(const uint8_t *packet, size_t length)
 static uint8_t acl[MAX_PACKET];
 static size_t acl_size;
 static size_t acl_target;
+struct SessionControls control_state;
+static volatile uint32_t lease_tick;
+static volatile bool clock_running;
+
+int transport_tick_irq(void)
+{
+    if (!clock_running) return 0;
+    ++lease_tick;
+    __asm volatile("sev" ::: "memory");
+    return 1;
+}
+
+static void blank_released_frame(uint32_t *frame_id)
+{
+    if (!control_state.framebuffer_active && transport_report.rendered) {
+        display_submit(false, ++*frame_id);
+        transport_report.rendered = 0;
+        transport_report.acknowledged = 0;
+    }
+}
 
 static size_t reassemble_acl(const uint8_t *packet, size_t length)
 {
@@ -204,18 +234,19 @@ static bool parse_present(const uint8_t *packet, size_t length)
     return tpl[0] == 0xaa && tpl[1] == 0x21 && tpl[3] == 9 && tpl[4] == 1 && tpl[5] == 1
         && tpl[6] == SID && tpl[7] == 0 && tpl[8] == (0xc0 | LENS)
         && tpl[9] == (8 | LENS) && u16(tpl + 10) == 1 && tpl[14] == PRESENT
-        && u16(tpl + 12) == crc(tpl + 14, 1) && u16(tpl + 15) == crc(tpl + 8, 7);
+        && u16(tpl + 12) == faceclaw_crc(tpl + 14, 1) && u16(tpl + 15) == faceclaw_crc(tpl + 8, 7);
 }
 
-static bool acknowledge(uint8_t stream, uint16_t checksum)
+static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size)
 {
     uint8_t packet[31] = {
         2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, BLE_NOTIFY_HANDLE, 0,
         0xaa, 0x12, 0, 11, 1, 1, SID, 0, 1, stream, 0, 0, LENS, 1, 0, 0, 0, 0, 0,
     };
     set_u16(packet + 1, (uint16_t)transport_report.handle);
+    set_u16(packet + 25, size);
     set_u16(packet + 27, checksum);
-    set_u16(packet + 29, crc(packet + 20, 9));
+    set_u16(packet + 29, faceclaw_crc(packet + 20, 9));
     return write_packet(packet, sizeof(packet));
 }
 
@@ -260,6 +291,12 @@ void transport_run(void)
     while (MMIO(0xe000e010) & 1) {
     }
     MMIO(0x40010444) = 1u << 29;
+#ifdef FACECLAW_LIVE_HCI
+    clock_running = true;
+    MMIO(0xe000e014) = 999999;
+    MMIO(0xe000e018) = 0;
+    MMIO(0xe000e010) = 7;
+#endif
 #else
     transport_report.ready = 1;
 #endif
@@ -267,6 +304,10 @@ void transport_run(void)
     uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {
         while (received == transport_report.interrupts) {
+#ifdef FACECLAW_LIVE_HCI
+            session_expire(&control_state, lease_tick);
+            blank_released_frame(&frame_id);
+#endif
             __asm volatile("wfe" ::: "memory");
         }
         ++received;
@@ -296,8 +337,8 @@ void transport_run(void)
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
             transport_report.handle = 0;
             acl_size = acl_target = 0;
-            transport_report.rendered = 0;
-            transport_report.acknowledged = 0;
+            session_disconnect(&control_state);
+            blank_released_frame(&frame_id);
             transport_report.ready = 0;
             if (!ble_restart_advertising()) {
                 transport_report.error = 7;
@@ -311,14 +352,29 @@ void transport_run(void)
             packet = acl;
         }
         if (valid_att(packet, length) && packet[9] == 0x52 && length >= 12
-            && u16(packet + 10) == BLE_WRITE_HANDLE && ble_notifications_enabled
-            && ble_is_prelude(packet + 12, length - 12)) {
-            if (!ble_reply_prelude((uint16_t)transport_report.handle, packet[14])) {
-                transport_report.error = 8;
-                return;
+            && u16(packet + 10) == BLE_WRITE_HANDLE && ble_notifications_enabled) {
+            const uint8_t *tpl = packet + 12;
+            size_t tpl_length = length - 12;
+            uint8_t magic;
+            enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
+            if (settings == SETTINGS_LEASE) {
+                blank_released_frame(&frame_id);
+                continue;
             }
-            continue;
+            bool prelude = settings == SETTINGS_IGNORED && ble_is_prelude(tpl, tpl_length);
+            if (settings == SETTINGS_READ || prelude) {
+                uint16_t handle = (uint16_t)transport_report.handle;
+                bool replied = prelude ? ble_reply_prelude(handle, tpl[2])
+                                      : ble_reply_settings(handle, tpl[2], magic);
+                if (!replied) {
+                    transport_report.error = 8;
+                    return;
+                }
+                continue;
+            }
         }
+        session_expire(&control_state, lease_tick);
+        blank_released_frame(&frame_id);
 #endif
         if (valid_att(packet, length) && packet[9] != 0x52) {
             if (!ble_att_receive((uint16_t)transport_report.handle, packet + 9, length - 9)) {
@@ -335,13 +391,42 @@ void transport_run(void)
         if (accept_connection(packet, length)) {
             continue;
         }
-        if (transport_report.rendered || !parse_present(packet, length)) {
+#ifdef FACECLAW_COMPRESSED
+        if (valid_att(packet, length) && length >= 19 && packet[9] == 0x52
+            && u16(packet + 10) == BLE_WRITE_HANDLE && packet[18] == SID) {
+            struct CfwRecord message;
+            enum RecordResult result = cfw_record_receive(packet + 12, length - 12, &message);
+            if (result == RECORD_PARTIAL) continue;
+            if (result == RECORD_REJECTED) {
+                ++transport_report.rejected;
+                continue;
+            }
+            if (message.length == 1 && message.body[0] == PRESENT && !transport_report.rendered) {
+                display_submit(true, ++frame_id);
+                transport_report.rendered = 1;
+            } else if (message.length < 2 || message.body[0] != 7 || message.body[1] != 0x7f) {
+                ++transport_report.rejected;
+                continue;
+            }
+            if (!acknowledge(message.stream, message.checksum, message.length)) {
+                transport_report.error = 4;
+                return;
+            }
+            ++transport_report.acknowledged;
+            continue;
+        }
+#endif
+        if (transport_report.rendered || !parse_present(packet, length)
+#ifdef FACECLAW_LIVE_HCI
+            || !control_state.framebuffer_active
+#endif
+        ) {
             ++transport_report.rejected;
             continue;
         }
         display_submit(true, ++frame_id);
         transport_report.rendered = 1;
-        if (!acknowledge(packet[14], u16(packet + 24))) {
+        if (!acknowledge(packet[14], u16(packet + 24), 1)) {
             transport_report.error = 4;
             return;
         }

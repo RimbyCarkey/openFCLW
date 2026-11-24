@@ -1,0 +1,22 @@
+#ifndef FACECLAW_CFW_RECORD_H
+#define FACECLAW_CFW_RECORD_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+enum RecordResult {
+    RECORD_PARTIAL,
+    RECORD_COMPLETE,
+    RECORD_REJECTED,
+};
+
+struct CfwRecord {
+    uint8_t stream;
+    uint16_t length;
+    uint16_t checksum;
+    const uint8_t *body;
+};
+
+enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct CfwRecord *message);
+
+#endif

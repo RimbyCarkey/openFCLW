@@ -143,3 +143,31 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 ```
 
 Use one Renode process for both temples. The harness takes a workstation lock and caps Renode's managed heap. A capped diagnostic run with console input redirected from EOF exhausted that heap in Renode's console input queue. Keeping the input pipe open eliminated that failure in the repeat. The controller-forced disconnect and relaunch verify reopening from clean guest connection state. Background automatic reconnection, bonding, the settings response, lease handling, and compressed display frames from the actual app remain open.
+
+## 8. Android settings and display lease controls
+
+**Passed November 23, 2026.** The same unchanged Android APK accepted the settings read acknowledgment on both sessions. The firmware checks the envelope, CRC, and request magic, and answers with an empty settings group. Both temples observed framebuffer acquire and wake release in each session. A forced disconnect cleared both lease states, and reconnect acquired a new framebuffer lease on each temple. The live firmware gates presentation on that lease and blanks a visible test frame when the lease ends. The Android test observed the controls and reconnect state. The host test verified both acquire and release operations, renewal, the 90-tick expiry boundary, timer wrap, and malformed packets. Android did not provide an on-device expiry or blanking measurement. [Android receipt](evidence/android-settings-leases.json)
+
+Rerun the Android command from milestone 7. The current runner also requires the real app's settings ACK and the reported guest lease states on both sessions. Run the standalone control test with a host compiler:
+
+```bash
+scratch=$(mktemp -d)
+clang -Wall -Wextra -Werror -fsanitize=address,undefined \
+  firmware/standalone/session-controls.c firmware/standalone/session-controls-test.c \
+  -o "$scratch/session-controls-test"
+ASAN_OPTIONS=detect_leaks=0 "$scratch/session-controls-test"
+```
+
+The empty settings response leaves battery measurement and firmware capability negotiation open. Wake claim and wake ready, physical power transitions, and automatic background reconnect remain unverified.
+
+## 9. Persistent zlib records and compressed display in Blackwall
+
+**Passed November 23, 2026.** The Cortex-M55 target linked a freestanding inflater from zlib 1.4. A scripted virtual sender fragmented compressed records at the original MTU-23 packet size. The receiver validated packet CRCs and sequence order, decoded the first diagnostics record, then decoded a second record that required the first record's compression history. A bad decoded CRC invalidated the context. A subsequent record without a context reset, and a separate record exceeding the 2 KiB decoded limit, produced no acknowledgment. A fresh compressed `PRESENT` reset the inflater, rendered the expected 576 × 288 pixels, and returned an acknowledgment with the decoded size and checksum. Two runs reproduced the receipt byte for byte. [Compressed display receipt](evidence/compressed-display.json)
+
+```bash
+scratch=$(mktemp -d)
+git clone --branch v1.4 --depth 1 https://github.com/madler/zlib.git "$scratch/zlib"
+python3 firmware/standalone/transport-smoke.py --zlib-source "$scratch/zlib" --output "$scratch/compressed"
+```
+
+The runner checks zlib commit `99623ef7097352da7993ba614161fd6a311e046e` and records the host zlib version that generated the fixture. The standalone inflater has a 44 KiB allocation arena, accepts up to 2 KiB on the wire and 2 KiB decoded, and uses no Even application code. The total static allocation was 216,460 bytes including the display buffers. This target uses one virtual temple and a prepared test scene. Connecting the same decoder to the Android session, negotiating standalone capabilities, and applying real app scene commands remain open. [Pinned zlib source](https://github.com/madler/zlib/tree/99623ef7097352da7993ba614161fd6a311e046e)
