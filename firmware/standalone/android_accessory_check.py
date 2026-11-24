@@ -1,5 +1,5 @@
 """Verify that the guest owns an independent central link while Android renders."""
-from contextlib import ExitStack
+from contextlib import contextmanager, ExitStack
 import json
 from pathlib import Path
 import re
@@ -198,3 +198,60 @@ def exercise_ring_reports(radio, get_log, app_log, wait_for, handle_wire, initia
             raise SystemExit("R1 notification was duplicated or a negative control was accepted")
         observed.append(dict(raw=raw, event=event, tick=tick, aux=10, speed=167))
     return dict(proof, accepted_reports=observed, pre_authorization_and_malformed_reports_rejected=True)
+
+@contextmanager
+def hid_peripheral(port, output, python):
+    with (output / "accessory.log").open("w") as log:
+        script = Path(__file__).with_name("bumble-accessory.py")
+        process = subprocess.Popen([python, script, str(port), output / "accessory-proof.json", "--hid"],
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            yield process
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+
+
+def exercise_hid(adb, radio, get_log, app_log, wait_for, latest_states, process):
+    initial = first_stereo_frames(radio, wait_for)
+    phone_handles = {side: state["guest"][2] for side, state in latest_states().items()}
+    initial_log = get_log()
+
+    def configured():
+        log = app_log()
+        error = re.search(r"standalone HID failed (.+)", log)
+        if error:
+            raise SystemExit(error[0])
+        if process.poll() is not None:
+            raise SystemExit(f"HID fixture exited with {process.returncode}. See accessory.log")
+        path = radio.parent / "hid-gatt.json"
+        if path.exists() and "standalone HID configured pointer=true" in log:
+            return json.loads(path.read_text())
+        return None
+
+    handles = wait_for("Android keyboard client to discover and configure HID", configured)
+    secure = json.loads((radio.parent / "accessory-proof.json").read_text())
+    if not (secure["secure_connections"] and secure["encrypted"]):
+        raise SystemExit("HID fixture did not verify Secure Connections encryption")
+    before_reports = len(app_log())
+    (radio.parent / "hid-send").touch()
+    expected = ("key 7 81 true", "key 7 81 false", "pointer 1 5 -3 -1 0", "pointer 0 0 0 0 0")
+    wait_for("Android key press, release, and pointer reports", lambda:
+             all("standalone HID " + item in app_log()[before_reports:] for item in expected))
+    observed = re.findall(r"standalone HID ((?:key|pointer) [^\r\n]+)", app_log()[before_reports:])
+    if tuple(observed) != expected:
+        raise SystemExit(f"Unexpected HID report order or duplication: {observed!r}")
+
+    send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
+    blank = wait_for("both temples to blank with HID connected",
+                     lambda: changed_stereo_frames(radio, initial, blank=True))
+    send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
+    wait_for("both temples to wake with HID connected",
+             lambda: changed_stereo_frames(radio, blank, blank=False))
+    if ({side: state["guest"][2] for side, state in latest_states().items()} != phone_handles
+            or re.search(r"FACECLAW_HCI_DISCONNECTED (?:right|left) ", get_log()[len(initial_log):])):
+        raise SystemExit("Phone sessions did not survive HID reports")
+    return dict(secure, **handles, phone_handles=phone_handles, phone_sessions_preserved=True,
+                scan_via_phone_keyboard_client=True, dynamic_hid_configuration=True,
+                android_input_reports=observed, bilateral_display_with_encrypted_hid=True)

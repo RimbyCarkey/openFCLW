@@ -1,0 +1,25 @@
+{
+  "android_api": 37,
+  "android_input_reports": [
+    "key 7 81 true",
+    "key 7 81 false",
+    "pointer 1 5 -3 -1 0",
+    "pointer 0 0 0 0 0"
+  ],
+  "apk_sha256": "798fef6b9578477df10c22a30164570c40cd7f345d464c0747b7f797d76772b4",
+  "bilateral_display_with_encrypted_hid": true,
+  "bumble_version": "0.0.226",
+  "dynamic_hid_configuration": true,
+  "encrypted": true,
+  "firmware_sha256": "6f100fef912a0ae12fdfb79a3b82acf24f28746bc1cb54fb73a59160d978943d",
+  "key_handle": 5,
+  "ltk_derived": true,
+  "phone_handles": {
+    "left": 512,
+    "right": 512
+  },
+  "phone_sessions_preserved": true,
+  "pointer_handle": 9,
+  "scan_via_phone_keyboard_client": true,
+  "secure_connections": true
+}

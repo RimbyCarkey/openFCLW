@@ -28,6 +28,7 @@ uint8_t ble_touch_source(void);
 bool ble_notify_wake_word(uint16_t connection);
 bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
+bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size);
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11]);
 bool ble_notify_wear(uint16_t connection, uint8_t wearing);
 bool ble_notify_head_motion(uint16_t connection, uint8_t subtype);

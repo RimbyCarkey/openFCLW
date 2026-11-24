@@ -69,12 +69,15 @@ def main():
                         help="verify a guest-initiated accessory link beside live Android")
     parser.add_argument("--accessory-cordio", type=Path, help="exercise Secure Connections using the pinned Cordio archive")
     parser.add_argument("--accessory-input-check", action="store_true", help="verify R1 GATT notifications through Android")
+    parser.add_argument("--accessory-hid-check", action="store_true", help="verify HID reports using the Android keyboard client")
     parser.add_argument("--bumble-python", type=Path, help="Python with pinned Bumble installed")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.accessory_cordio and not (args.accessory_link_check and args.bumble_python):
         parser.error("--accessory-cordio requires --accessory-link-check and --bumble-python")
+    if args.accessory_hid_check and (not args.accessory_cordio or args.accessory_input_check):
+        parser.error("--accessory-hid-check requires --accessory-cordio and a separate run from R1 input")
     if args.accessory_input_check and not args.accessory_cordio:
         parser.error("--accessory-input-check requires --accessory-cordio")
     if args.bumble_python and not args.accessory_cordio:
@@ -126,11 +129,14 @@ def main():
         except BlockingIOError:
             raise SystemExit("Another Faceclaw Android test is already running")
         voice_fixture = android_voice_check.transcription_fixture() if args.phone_voice_check else nullcontext()
-        with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch, voice_fixture as voice:
-            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice)
+        hid_fixture = (android_accessory_check.hid_peripheral(args.hci_port, root, args.bumble_python)
+                       if args.accessory_hid_check else nullcontext())
+        with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch, voice_fixture as voice, hid_fixture as hid:
+            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch,
+                       current_app_log, lock, voice, hid)
 
 
-def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice):
+def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice, hid):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
     if args.reboot_check or args.battery_check or args.accessory_link_check:
@@ -204,6 +210,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/faceclaw_settings.xml'",
                     data=xml.tostring(settings, encoding="utf-8", xml_declaration=True))
                 android_long_display_check.set_command(adb, "idle")
+                if hid:
+                    adb("shell", "run-as", APP, "touch", "files/standalone-hid-lab")
             launch()
             def latest_states():
                 states = {}
@@ -261,6 +269,9 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_input_check.check_mixed_microphone(adb, radio, get_log, current_app_log, wait_for)
                 elif args.phone_voice_check:
                     proof = android_voice_check.exercise(adb, radio, get_log, current_app_log, wait_for, voice)
+                elif hid:
+                    proof = android_accessory_check.exercise_hid(
+                        adb, radio, get_log, current_app_log, wait_for, latest_states, hid)
                 elif args.accessory_link_check:
                     proof = android_accessory_check.exercise(
                         args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states, args.bumble_python, args.accessory_input_check)
@@ -369,6 +380,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                         process.wait()
                 finally:
                     adb("shell", "am", "force-stop", APP)
+                    if hid:
+                        adb("shell", "run-as", APP, "rm", "-f", "files/standalone-hid-lab")
                     adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
                     if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
                         raise SystemExit("The emulator preferences could not be verified after restore")

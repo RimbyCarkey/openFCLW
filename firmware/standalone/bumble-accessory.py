@@ -57,10 +57,49 @@ def add_ring_service(device):
     return notify, authorized
 
 
-async def run(port, proof, ring_reports):
+# HID Report Protocol. Report 1 is a keyboard with a modifier byte and six keys.
+# Report 2 is a relative pointer with three buttons, X, Y, and wheel.
+HID_REPORT_MAP = bytes.fromhex(
+    "05010906a1018501050719e029e715002501750195088102750895018101"
+    "1900296515002565750895068100c0"
+    "05010902a10185020901a10005091901290315002501750195038102750595018101"
+    "05010930093109381581257f750895038106c0c0"
+)
+
+
+def add_hid_service(device):
+    subscribed = set()
+    configured = asyncio.Event()
+    read_encrypted = Characteristic.READABLE | Characteristic.READ_REQUIRES_ENCRYPTION
+
+    def report(report_id):
+        characteristic = Characteristic(UUID("2a4d"), Characteristic.Properties.NOTIFY, 0,
+                                        descriptors=[Descriptor(UUID("2908"), read_encrypted, bytes((report_id, 1)))])
+
+        @characteristic.on(characteristic.EVENT_SUBSCRIPTION)
+        def on_subscribe(connection, enabled, indicated):
+            if enabled and connection.is_encrypted:
+                subscribed.add(report_id)
+                if len(subscribed) == 2:
+                    configured.set()
+            else:
+                subscribed.discard(report_id)
+
+        return characteristic
+
+    key, pointer = report(1), report(2)
+    device.add_service(Service(UUID("1812"), [
+        Characteristic(UUID("2a4b"), Characteristic.Properties.READ, read_encrypted, HID_REPORT_MAP),
+        key, pointer,
+    ]))
+    return key, pointer, configured
+
+
+async def run(port, proof, ring_reports, hid):
     async with await open_transport(f"tcp-client:127.0.0.1:{port}") as transport:
         config = DeviceConfiguration(
-            name="EVEN R1_902547", address=Address("C4:A3:12:90:25:47"),
+            name="Faceclaw Fixture HID" if hid else "EVEN R1_902547",
+            address=Address("C4:A3:12:90:25:48" if hid else "C4:A3:12:90:25:47"),
             gap_service_enabled=False, gatt_service_enabled=False,
         )
         device = Device.from_config_with_hci(config, transport.source, transport.sink)
@@ -69,7 +108,9 @@ async def run(port, proof, ring_reports):
             delegate=PairingDelegate(local_initiator_key_distribution=0,
                                      local_responder_key_distribution=0),
         )
-        if ring_reports:
+        if hid:
+            keyboard, pointer, configured = add_hid_service(device)
+        elif ring_reports:
             notify, authorized = add_ring_service(device)
         paired = asyncio.get_running_loop().create_future()
 
@@ -89,12 +130,29 @@ async def run(port, proof, ring_reports):
         # The guest uses legacy HCI scan and connect commands.
         device.host.local_le_features &= ~device.host.local_le_features.LE_EXTENDED_ADVERTISING
         name = config.name.encode("ascii")
-        await device.start_advertising(advertising_data=bytes((len(name) + 1, 9)) + name)
-        connection, keys = await asyncio.wait_for(paired, 40)
+        advertising = bytes((len(name) + 1, 9)) + name
+        if hid:
+            advertising += bytes.fromhex("03031218")
+        await device.start_advertising(advertising_data=advertising)
+        connection, keys = await asyncio.wait_for(paired, 150 if hid else 40)
         if not (connection.sc and connection.is_encrypted and keys.ltk is not None):
             raise RuntimeError("Expected an encrypted Secure Connections session with an LTK")
         write_receipt(proof, dict(bumble_version=version("bumble"), secure_connections=True,
                                   encrypted=True, ltk_derived=True))
+        if hid:
+            await asyncio.wait_for(configured.wait(), 45)
+            write_receipt(proof.parent / "hid-gatt.json", dict(key_handle=keyboard.handle, pointer_handle=pointer.handle))
+            trigger = proof.parent / "hid-send"
+            while not trigger.exists():
+                await asyncio.sleep(0.05)
+            for characteristic, sample in (
+                (keyboard, "0000510000000000"), (keyboard, "0000000000000000"),
+                (pointer, "0105fdff"), (pointer, "00000000"),
+            ):
+                await device.notify_subscriber(connection, characteristic, bytes.fromhex(sample))
+                await asyncio.sleep(0.2)
+            await asyncio.Event().wait()
+            return
         if not ring_reports:
             await asyncio.Event().wait()
             return
@@ -115,6 +173,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", type=int)
     parser.add_argument("proof", type=Path)
-    parser.add_argument("--ring-reports", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ring-reports", action="store_true")
+    mode.add_argument("--hid", action="store_true")
     options = parser.parse_args()
-    asyncio.run(run(options.port, options.proof, options.ring_reports))
+    asyncio.run(run(options.port, options.proof, options.ring_reports, options.hid))

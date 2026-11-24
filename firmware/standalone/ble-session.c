@@ -366,6 +366,18 @@ static bool input_link_ready(uint16_t connection, size_t body_length)
         && peer_mtu >= 13 + body_length;
 }
 
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size)
+{
+    uint8_t body[7 + 120];
+    const uint8_t header[] = {8, 3, 16, 0, 0x9a, 8, size};
+    for (unsigned i = 0; i < sizeof(header); ++i) body[i] = header[i];
+    if (size > sizeof(body) - 7 || !input_link_ready(connection, size + 7u)) return true;
+    for (unsigned i = 0; i < size; ++i) body[7 + i] = record[i];
+    return send_tpl(connection, 0, 9, 1, body, size + 7u);
+}
+#endif
+
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
 {
     *handled = false;

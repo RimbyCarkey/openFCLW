@@ -1,0 +1,100 @@
+diff --git a/app/g2/dashboard-controller.ts b/app/g2/dashboard-controller.ts
+index e64a084b..705101f6 100644
+--- a/app/g2/dashboard-controller.ts
++++ b/app/g2/dashboard-controller.ts
+@@ -34,7 +34,7 @@ import { glanceAngleTriggerDegrees, glanceTapTimeoutMs } from "../apps/glanceboa
+ import { GLANCE_TILT_MAX_MS, glanceTiltMaxMs } from "./glance-state";
+ import { grayImageToPreviewSource } from "../native/gray-image-preview";
+ import { firmwareIncompatibilityMessage, hasCompatibleFirmware } from "./firmware-compat";
+-import { keyboardService } from "./keyboard/service";
++import { keyboardService, standaloneHidLabEnabled } from "./keyboard/service";
+ import type { KeyEvent } from "./keyboard/keys";
+ import { hasExtractedEvenHubFonts } from "./firmware-builder";
+ import { isHaltedSessionPhase, resumeAutoReconnect, suppressAutoReconnect } from "./reconnect-policy";
+@@ -2733,7 +2733,7 @@ class DashboardController {
+   private syncKeyboardLink(): void {
+     const up =
+       this.phase === "connected" &&
+-      this.customFirmwareConfirmed &&
++      (this.customFirmwareConfirmed || standaloneHidLabEnabled()) &&
+       glassesTypeSetting.get() === "g2";
+     // Charging, or a disconnect the user asked for: the link is still up, so
+     // the DISABLE gets out ahead of everything the teardown sends.
+diff --git a/app/g2/keyboard/service.ts b/app/g2/keyboard/service.ts
+index 84dfdcea..fb67667a 100644
+--- a/app/g2/keyboard/service.ts
++++ b/app/g2/keyboard/service.ts
+@@ -7,6 +7,7 @@
+  * for; the Settings app drives pairing through `bridge` and edits the
+  * keybindings.
+  */
++import { Utils, isAndroid } from "@nativescript/core";
+ import { addKeyboardEventListener, keyboardLinkSession, sendKeyboardControlRecord } from "../../native/keyboard-link";
+ import { getStringSetting, setStringSetting } from "../../native/settings-store";
+ import { shell } from "../../ui/shell/shell";
+@@ -32,6 +33,15 @@ declare const java: any;
+ declare const arc4random_uniform: ((bound: number) => number) | undefined;
+ 
+ /** JSON of the remembered keyboard ({ address, addressType, name }), or "" for none. */
++export function standaloneHidLabEnabled(): boolean {
++  return isAndroid && android.os.Build.PRODUCT.startsWith("sdk_gphone") &&
++    new java.io.File(Utils.android.getApplicationContext().getFilesDir(), "standalone-hid-lab").isFile();
++}
++
++function standaloneHidLog(line: string): void {
++  if (standaloneHidLabEnabled()) android.util.Log.i("FaceclawComm", `standalone HID ${line}`);
++}
++
+ const SAVED_KEYBOARD_KEY = "keyboard.saved";
+ /** JSON list of the custom keybindings ({ key, action }); see bindings.ts. */
+ const KEY_BINDINGS_KEY = "keyboard.bindings";
+@@ -112,8 +122,14 @@ class KeyboardService {
+     },
+     loadSaved: loadSavedKeyboard,
+     storeSaved: (saved) => setStringSetting(SAVED_KEYBOARD_KEY, saved ? JSON.stringify(saved) : ""),
+-    onKeys: (events) => this.translator.handle(events),
+-    onPointer: (sample) => this.pointer.handle(sample),
++    onKeys: (events) => {
++      for (const { page, usage, down } of events) standaloneHidLog(`key ${page} ${usage} ${down}`);
++      this.translator.handle(events);
++    },
++    onPointer: (sample) => {
++      standaloneHidLog(`pointer ${sample.buttons} ${sample.dx} ${sample.dy} ${sample.wheel} ${sample.pan}`);
++      this.pointer.handle(sample);
++    },
+     onKeyboardGone: () => {
+       this.translator.reset();
+       this.pointer.reset();
+@@ -151,6 +167,21 @@ class KeyboardService {
+     this.bridge.retryNow();
+   }
+ 
++  private standaloneHidStarted = false;
++
++  private async runStandaloneHidLab(): Promise<void> {
++    try {
++      const candidates = await this.bridge.scan();
++      const keyboard = candidates.find((entry) => entry.hid && entry.name === "Faceclaw Fixture HID");
++      if (!keyboard) throw new Error("simulated HID accessory was not discovered");
++      standaloneHidLog("scan passed");
++      await this.bridge.connect({ name: keyboard.name, address: keyboard.address, addressType: keyboard.addressType });
++      standaloneHidLog(`configured pointer=${this.bridge.snapshot().pointer}`);
++    } catch (error) {
++      standaloneHidLog(`failed ${String(error)}`);
++    }
++  }
++
+   /** A G2 session on firmware with the bridge is up. Idempotent. */
+   linkReady(): void {
+     const session = keyboardLinkSession();
+@@ -162,6 +193,10 @@ class KeyboardService {
+       this.offEvents = addKeyboardEventListener(session, (body) => this.bridge.accept(body));
+     }
+     this.bridge.linkReady();
++    if (!this.standaloneHidStarted && standaloneHidLabEnabled()) {
++      this.standaloneHidStarted = true;
++      void this.runStandaloneHidLab();
++    }
+   }
+ 
+   /**

@@ -10,6 +10,7 @@
 #include "accessory-link.h"
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
 #include "accessory-r1.h"
+#include "accessory-keyboard.h"
 #endif
 #endif
 #endif
@@ -540,6 +541,12 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+            if (!keyboard_poll((uint16_t)transport_report.handle, wake_clock_ms)) {
+                transport_report.error = 19;
+                return;
+            }
+#endif
 #ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
             if (transport_report.ready && !accessory_poll((uint16_t)transport_report.handle)) {
                 transport_report.error = 19;
@@ -685,6 +692,10 @@ void transport_run(void)
             if (assembled > 9 && u16(received + 7) == 6) {
                 cordio_session_smp((uint16_t)accessory_handle, received + 1, assembled - 9);
             } else if (assembled > 9 && u16(received + 7) == ATT_CID && cordio_accessory_secure()) {
+                if (accessory_keyboard_connected()) {
+                    keyboard_receive_att(received + 9, assembled - 9);
+                    continue;
+                }
                 const uint8_t *report = NULL;
                 if (!accessory_r1_att((uint16_t)accessory_handle, received + 9, assembled - 9, &report)
                     || (report && !route_ring((uint16_t)transport_report.handle, report))) {
@@ -702,6 +713,9 @@ void transport_run(void)
             cordio_session_disconnected((uint16_t)transport_report.handle, packet[6]);
 #elif defined(FACECLAW_CORDIO_PAIRING)
             cordio_pairing_finish((uint16_t)transport_report.handle);
+#endif
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+            keyboard_phone_disconnected();
 #endif
             transport_report.handle = 0;
             phone_acl.size = phone_acl.target = 0;
@@ -744,6 +758,9 @@ void transport_run(void)
             && u16(packet + 10) == BLE_WRITE_HANDLE && ble_notifications_enabled) {
             const uint8_t *tpl = packet + 12;
             size_t tpl_length = length - 12;
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+            if (ble_touch_source() != 0 && keyboard_control_frame(tpl, tpl_length)) continue;
+#endif
             uint8_t magic;
 #ifdef FACECLAW_PAIRING_PROBE
             if (ble_pairing_probe_auth(tpl, tpl_length)) {

@@ -1,5 +1,5 @@
 #include "accessory-r1.h"
-#include "ble-session.h"
+#include "accessory-link.h"
 
 /* R1 legacy glasses channel, in ATT byte order. */
 #define R1_UUID(short_id) {0x1f, 0x9d, 0x32, 0xf7, 0xf1, 0x3a, 0x65, 0x8e, \
@@ -20,22 +20,6 @@ static bool equal(const uint8_t *a, const uint8_t *b, size_t size)
     return true;
 }
 
-static bool send_att(uint16_t handle, const uint8_t *att, uint8_t size)
-{
-    uint8_t packet[16];
-    packet[0] = 2;
-    packet[1] = handle;
-    packet[2] = handle >> 8;
-    packet[3] = size + 4;
-    packet[4] = 0;
-    packet[5] = size;
-    packet[6] = 0;
-    packet[7] = 4;
-    packet[8] = 0;
-    for (unsigned i = 0; i < size; ++i) packet[9 + i] = att[i];
-    return transport_send(packet, size + 9u);
-}
-
 static bool discover(uint16_t link, uint8_t opcode, uint16_t start, uint16_t end, uint16_t uuid)
 {
     const uint8_t request[] = {opcode, start, start >> 8, end, end >> 8, uuid, uuid >> 8};
@@ -43,7 +27,7 @@ static bool discover(uint16_t link, uint8_t opcode, uint16_t start, uint16_t end
         phase = REJECTED;
         return true;
     }
-    return send_att(link, request, uuid ? sizeof(request) : 5);
+    return accessory_send_att(link, request, uuid ? sizeof(request) : 5);
 }
 
 void accessory_r1_reset(void)
@@ -138,7 +122,7 @@ static bool descriptors(uint16_t link, const uint8_t *att, size_t size)
                 if (att[1] == 1 && word(att + p + 2) == 0x2902) {
                     const uint8_t subscribe[] = {0x12, handle, handle >> 8, 1, 0};
                     phase = SUBSCRIBING;
-                    return send_att(link, subscribe, sizeof(subscribe));
+                    return accessory_send_att(link, subscribe, sizeof(subscribe));
                 }
                 cursor = (uint16_t)(handle + 1u);
                 if (!cursor) break;
@@ -177,7 +161,7 @@ bool accessory_r1_att(uint16_t link, const uint8_t *att, size_t size, const uint
         if (att[0] == 0x13 && size == 1) {
             const uint8_t auth[] = {0x52, write_handle, write_handle >> 8, 0, 0x35, 0x88, 0};
             phase = AUTHENTICATING;
-            return send_att(link, auth, sizeof(auth));
+            return accessory_send_att(link, auth, sizeof(auth));
         }
         phase = REJECTED;
         break;
