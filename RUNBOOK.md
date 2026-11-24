@@ -513,7 +513,7 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 ## 18.7. Android mixed microphone transport
 
-**Fixture checkpoint passed November 24, 2026.** Android called its ordinary G2 microphone start and stop methods from an app-private lab trigger. The right temple acknowledged both EvenHub audio-control requests. A host LC3 encoder supplied five 40-byte frames per packet at 16 kHz. The guest wrapped the frames in the 205-byte mixed-stream format and advanced the counter. Android received the packets on the render characteristic and its existing LC3 decoder produced two 800-sample buffers from counters 0 and 1. The guest suppressed a sample after disable. The fixture verifies transport and decoding. The Android voice dialog still needs a live transcript and submission check, and production microphone capture and encoding are open. [Fixture receipt](evidence/android-mixed-microphone.json)
+**Fixture checkpoint passed November 24, 2026.** Android called its ordinary G2 microphone start and stop methods from an app-private lab trigger. The right temple acknowledged both EvenHub audio-control requests. A host LC3 encoder supplied five 40-byte frames per packet at 16 kHz. The guest wrapped the frames in the 205-byte mixed-stream format and advanced the counter. Android received the packets on the render characteristic and its existing LC3 decoder produced two 800-sample buffers from counters 0 and 1. The guest suppressed a sample after disable. The fixture verifies transport and decoding. The Android voice dialog is exercised in 18.8. Production microphone capture and encoding are open. [Fixture receipt](evidence/android-mixed-microphone.json)
 
 Apply [the mixed microphone lab patch](firmware/standalone/android-mixed-mic-lab.patch) after the patches in 18.5, rebuild the disposable APK, and run with a host liblc3 installation:
 
@@ -521,6 +521,18 @@ Apply [the mixed microphone lab patch](firmware/standalone/android-mixed-mic-lab
 python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
   --apk "$apk" --zlib-source "$zlib" --mixed-mic-check \
   --output "$(mktemp -d)/mixed-mic"
+```
+
+## 18.8. Android phone voice dialog
+
+**Fixture checkpoint passed November 24, 2026.** The ordinary Android **Voice input** button started the right temple's mixed microphone stream. Fourteen modeled LC3 packets reached the Android voice app. A modeled temple tap ended capture, and the app uploaded a non-silent 16 kHz mono WAV to a local Whisper-compatible fixture. The fixture validated the uploaded audio and returned the fixed transcript `21 + 23`. The existing voice dialog displayed that transcript on both temples. A second temple tap selected **Type Into App** and Calculator displayed `44` on both temples. This exercises the Android capture, transcript display, and app submission path with modeled input and a fixed response. Speech recognition accuracy and microphone hardware capture are separate checks. [Fixture receipt](evidence/android-phone-voice-dialog.json)
+
+Reuse the mixed microphone lab APK from 18.7 with host liblc3 and Tesseract. The test starts a temporary transcription fixture bound to host loopback. The disposable Android emulator reaches it through its host alias.
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --phone-voice-check \
+  --output "$(mktemp -d)/phone-voice"
 ```
 
 ## 19. Virtual recovery at application scale

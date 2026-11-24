@@ -1,0 +1,38 @@
+{
+  "android_api": 37,
+  "apk_sha256": "9be4944c9617ea3ddb9207ef07e49f0a4f3300b8bf9750dd4bc39dd1b704e972",
+  "calculator_result": "44",
+  "firmware_sha256": "1957ceaf45a119973dccfb31aab2b333a5930554aeb9ff0eaa2ae7ae441f8faa",
+  "frames": {
+    "answer": {
+      "left": {
+        "file": "left-frame-8.raw",
+        "sha256": "91964975265e7777f7390a794f488f7dfcc11010f084b0ba1e5e56536ad2a1cd"
+      },
+      "right": {
+        "file": "right-frame-8.raw",
+        "sha256": "b9f7946f110632a791e4e25f6123d243e80f3bd79259b29bc0de67c30c2e20f2"
+      }
+    },
+    "transcript": {
+      "left": {
+        "file": "left-frame-6.raw",
+        "sha256": "a64d971674a7f7ef316fbb0c5eea5d36066d98665a6362ed7b90626c46774e6b"
+      },
+      "right": {
+        "file": "right-frame-6.raw",
+        "sha256": "622c1d867ae1c72ae64e2abc39b64d7c26d2a43e8c3db2a6bed97428dbdeea7a"
+      }
+    }
+  },
+  "local_transcription_fixture": true,
+  "phone_voice_button": true,
+  "stock_g2_capture": true,
+  "transcript": "21 + 23",
+  "uploaded_wav": {
+    "channels": 1,
+    "peak": 13036,
+    "sample_rate_hz": 16000,
+    "samples": 11200
+  }
+}

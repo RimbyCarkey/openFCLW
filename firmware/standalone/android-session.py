@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the real Faceclaw APK against two virtual temples in one Renode."""
 import argparse
+from contextlib import nullcontext
 import fcntl
 import hashlib
 import json
@@ -19,6 +20,7 @@ import android_long_display_check
 import android_reboot_check
 import android_battery_check
 import android_input_check
+import android_voice_check
 import sustained_display_check
 
 HERE = Path(__file__).resolve().parent
@@ -60,6 +62,8 @@ def main():
                         help="exercise the Android keyboard UI and check both standalone displays")
     mode.add_argument("--mixed-mic-check", action="store_true",
                         help="verify the stock Android G2 microphone controls and LC3 decoder")
+    mode.add_argument("--phone-voice-check", action="store_true",
+                        help="verify the Android voice dialog and rendered transcript with a local transcription fixture")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -67,7 +71,7 @@ def main():
         parser.error("--input-stream-check requires --input-check")
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
-    text_check = args.watch_message_check or args.phone_keyboard_check
+    text_check = args.watch_message_check or args.phone_keyboard_check or args.phone_voice_check
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
             or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
@@ -109,11 +113,12 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise SystemExit("Another Faceclaw Android test is already running")
-        with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch:
-            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock)
+        voice_fixture = android_voice_check.transcription_fixture() if args.phone_voice_check else nullcontext()
+        with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch, voice_fixture as voice:
+            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice)
 
 
-def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock):
+def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
     if args.reboot_check or args.battery_check:
@@ -129,7 +134,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
     controlled_session = (args.long_run or args.reboot_check or args.battery_check
                           or args.input_check or args.watch_message_check or args.neural_band_check
-                          or args.phone_keyboard_check or args.mixed_mic_check)
+                          or args.phone_keyboard_check or args.mixed_mic_check or args.phone_voice_check)
     env = dict(os.environ)
     env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
     env.setdefault("DOTNET_GCConserveMemory", "7")
@@ -141,7 +146,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
             *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
-              if args.input_check or args.mixed_mic_check else ()),
+              if args.input_check or args.mixed_mic_check or args.phone_voice_check else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
         try:
@@ -176,6 +181,10 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 xml.SubElement(settings, "string", name="notifications.newNotificationDisplay").text = "off"
                 if args.input_stream_check:
                     xml.SubElement(settings, "string", name="voice.wakeWordAction").text = "turn-screen-on"
+                if voice is not None:
+                    adb("shell", "pm", "grant", APP, "android.permission.RECORD_AUDIO")
+                    xml.SubElement(settings, "string", name="voice.provider").text = "whisper-server"
+                    xml.SubElement(settings, "string", name="voice.whisperServerUrl").text = f"http://10.0.2.2:{voice.server_port}"
                 adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/faceclaw_settings.xml'",
                     data=xml.tostring(settings, encoding="utf-8", xml_declaration=True))
                 android_long_display_check.set_command(adb, "idle")
@@ -234,6 +243,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_input_check.check_phone_keyboard(adb, radio, current_app_log, wait_for)
                 elif args.mixed_mic_check:
                     proof = android_input_check.check_mixed_microphone(adb, radio, get_log, current_app_log, wait_for)
+                elif args.phone_voice_check:
+                    proof = android_voice_check.exercise(adb, radio, get_log, current_app_log, wait_for, voice)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,

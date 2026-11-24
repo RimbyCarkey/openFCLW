@@ -323,30 +323,30 @@ def check_watch_messages(adb, radio, app_log, wait_for):
                 side_button_wake_frames={side: path.name for side, path in side_wake.items()})
 
 
+def tap_android_control(adb, wait_for, description, matches):
+    path = "/data/local/tmp/faceclaw-input-window.xml"
+
+    def locate():
+        adb("shell", "uiautomator", "dump", path)
+        root = xml.fromstring(adb("shell", "cat", path))
+        for node in root.iter("node"):
+            if node.get("package") == APP and node.get("enabled") == "true" and matches(node):
+                x0, y0, x1, y1 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+                if x1 > x0 and y1 > y0:
+                    return str((x0 + x1) // 2), str((y0 + y1) // 2)
+        return None
+
+    coordinates = wait_for(description, locate)
+    adb("shell", "input", "tap", *coordinates)
+
 def check_phone_keyboard(adb, radio, app_log, wait_for):
-    def tap_control(description, matches):
-        path = "/data/local/tmp/faceclaw-phone-keyboard.xml"
-
-        def locate():
-            adb("shell", "uiautomator", "dump", path)
-            root = xml.fromstring(adb("shell", "cat", path))
-            for node in root.iter("node"):
-                if node.get("package") == APP and node.get("enabled") == "true" and matches(node):
-                    x0, y0, x1, y1 = map(int, re.findall(r"\d+", node.get("bounds", "")))
-                    if x1 > x0 and y1 > y0:
-                        return str((x0 + x1) // 2), str((y0 + y1) // 2)
-            return None
-
-        coordinates = wait_for(description, locate)
-        adb("shell", "input", "tap", *coordinates)
-
     send_watch_message(adb, app_log, wait_for, "watch-calculator", 4)
     initial = first_stereo_frames(radio, wait_for)
-    tap_control("phone keyboard button", lambda node: node.get("content-desc") == "Keyboard input")
-    tap_control("phone keyboard editor", lambda node: node.get("class") == "android.widget.EditText")
+    tap_android_control(adb, wait_for, "phone keyboard button", lambda node: node.get("content-desc") == "Keyboard input")
+    tap_android_control(adb, wait_for, "phone keyboard editor", lambda node: node.get("class") == "android.widget.EditText")
     adb("shell", "input", "text", "13+29")
     draft = wait_for_display_text(radio, wait_for, initial, "13+29")
-    tap_control("To App button", lambda node: node.get("text", "").casefold() == "to app")
+    tap_android_control(adb, wait_for, "To App button", lambda node: node.get("text", "").casefold() == "to app")
     answer = wait_for_display_text(radio, wait_for, draft, "13+29", "42")
     return dict(phone_keyboard_ui=True, expression="13+29", result="42",
                 frames={stage: {side: dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
