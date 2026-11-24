@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -65,6 +66,8 @@ def main():
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
             or args.input_check or args.watch_message_check or args.neural_band_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
+    if args.watch_message_check and shutil.which("tesseract") is None:
+        parser.error("--watch-message-check needs tesseract to verify the rendered Calculator text")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     root = args.output.resolve()

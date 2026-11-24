@@ -475,9 +475,9 @@ The [input matrix](firmware/standalone/README.md#input-parity-baseline) records 
 
 ## 18.4. Android Wear input and accessory controller checks
 
-**Fixture checkpoint passed November 24, 2026.** The Android lab sends synthetic Wear Data Layer messages through the existing phone bridge and its JavaScript watch handler. The watch sleep and wake commands reached the shell and produced blank and visible frames on both virtual temples. A two-step crown-scroll message also received a successful reply from the JavaScript handler. The fixture supplies the message event and captures the reply at the Android adapter boundary. Play Services delivery from an actual paired watch and Apple Watch connectivity remain to be exercised.
+**Fixture checkpoint passed November 24, 2026.** The Android lab sends synthetic Wear Data Layer messages through the existing phone bridge and its JavaScript watch handler. The watch sleep and wake commands reached the shell and produced blank and visible frames on both virtual temples. A two-step crown-scroll message also received a successful reply from the JavaScript handler. In the expanded fixture, the watch launch request opened Calculator and the text message submitted `12 + 34`. OCR on both temple captures found the expression and the result `46`. After another sleep, the watch side button's double-click message woke both displays. The fixture supplies the message event and captures the reply at the Android adapter boundary. Play Services delivery from an actual paired watch and Apple Watch connectivity remain to be exercised.
 
-Apply [the watch-message lab patch](firmware/standalone/android-watch-message-lab.patch) after the patches in 18.3, prepare the Android platform, and run the read-only lab with the rebuilt APK:
+Apply [the watch-message lab patch](firmware/standalone/android-watch-message-lab.patch) after the patches in 18.3, prepare the Android platform, and run the read-only lab with the rebuilt APK and Tesseract on PATH:
 
 ```bash
 python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \

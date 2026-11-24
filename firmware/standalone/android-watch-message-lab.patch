@@ -21,7 +21,7 @@
      private var command = ""
      private var next = 1
      private var last = 0
-@@ -33,6 +35,21 @@
+@@ -33,6 +35,25 @@
          }
      }
 
@@ -30,6 +30,10 @@
 +            "watch-sleep" -> Triple(1, "/faceclaw/command", """{"seq":1,"command":"sleep"}""")
 +            "watch-wake" -> Triple(2, "/faceclaw/command", """{"seq":2,"command":"wake"}""")
 +            "watch-crown" -> Triple(3, "/faceclaw/input", """{"seq":3,"gesture":"scroll-down","steps":2}""")
++            "watch-calculator" -> Triple(4, "/faceclaw/command", """{"seq":4,"command":"launch-app","appId":"calculator"}""")
++            "watch-text" -> Triple(5, "/faceclaw/text", """{"seq":5,"text":"12 + 34"}""")
++            "watch-side-back" -> Triple(6, "/faceclaw/input", """{"seq":6,"gesture":"double-click"}""")
++            "watch-sleep-for-side" -> Triple(7, "/faceclaw/command", """{"seq":7,"command":"sleep"}""")
 +            else -> return
 +        }
 +        FaceclawWearBridge.getInstance(context).handleMessage(object : MessageEvent {
@@ -43,7 +47,7 @@
      private fun handleInputFixture(input: String) {
          when (input) {
              "mic-start" -> {
-@@ -59,6 +76,7 @@
+@@ -59,6 +80,7 @@
              if (input != command) {
                  command = input
                  handleInputFixture(input)

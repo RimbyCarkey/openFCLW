@@ -3,6 +3,7 @@ from binascii import crc_hqx
 import hashlib
 import json
 import re
+import subprocess
 import time
 
 from android_long_display_check import APP, COMMAND, frame_id, latest_frames, set_command
@@ -185,6 +186,22 @@ def changed_stereo_frames(radio, previous, *, blank):
     return frames
 
 
+def read_panel_text(path):
+    width, height, scale = 576, 288, 3
+    pixels = path.read_bytes()
+    peak = max(pixels)
+    palette = bytes(255 - min(255, 255 * value // peak) for value in range(256))
+    header = "\n".join(("P5", f"{width * scale} {height * scale}", "255", ""))
+    image = bytearray(header.encode())
+    for offset in range(0, len(pixels), width):
+        row = pixels[offset:offset + width].translate(palette)
+        enlarged = bytes(value for value in row for _ in range(scale))
+        image.extend(enlarged * scale)
+    result = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "11"], input=image,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=10)
+    return result.stdout.decode()
+
+
 def check_watch_messages(adb, radio, app_log, wait_for):
     def command(name, sequence):
         offset = len(app_log())
@@ -197,11 +214,40 @@ def check_watch_messages(adb, radio, app_log, wait_for):
     blank = wait_for("right and left blank frames after the watch sleep message",
                      lambda: changed_stereo_frames(radio, initial, blank=True))
     command("watch-wake", 2)
-    wait_for("right and left visible frames after the watch wake message",
-             lambda: changed_stereo_frames(radio, blank, blank=False))
+    awake = wait_for("right and left visible frames after the watch wake message",
+                     lambda: changed_stereo_frames(radio, blank, blank=False))
     command("watch-crown", 3)
+
+    command("watch-calculator", 4)
+    calculator = wait_for("new frames after the watch launch command",
+                          lambda: changed_stereo_frames(radio, awake, blank=False))
+    command("watch-text", 5)
+    checked = {}
+
+    def calculator_result():
+        frames = changed_stereo_frames(radio, calculator, blank=False)
+        if frames is None:
+            return None
+        for path in frames.values():
+            if path not in checked:
+                lines = {line.strip().replace(" ", "") for line in read_panel_text(path).splitlines()}
+                checked[path] = {"12+34", "46"}.issubset(lines)
+        return frames if all(checked[path] for path in frames.values()) else None
+
+    typed = wait_for("expression and result in both Calculator images", calculator_result)
+
+    command("watch-sleep-for-side", 7)
+    blank = wait_for("blank frames before exercising the watch side button",
+                     lambda: changed_stereo_frames(radio, typed, blank=True))
+    command("watch-side-back", 6)
+    side_wake = wait_for("watch side-button double-click to wake both temples",
+                         lambda: changed_stereo_frames(radio, blank, blank=False))
     return dict(android_wear_message_handler=True, sleep_blank_both=True, wake_visible_both=True,
-                crown_scroll_acknowledged=True)
+                crown_scroll_acknowledged=True, calculator_text_acknowledged=True,
+                calculator_expression="12 + 34", calculator_result="46",
+                calculator_text_frames={side: dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                                        for side, path in typed.items()},
+                side_button_wake_frames={side: path.name for side, path in side_wake.items()})
 
 
 def check_neural_band(adb, radio, app_log, wait_for):

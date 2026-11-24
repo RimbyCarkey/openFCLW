@@ -2,9 +2,26 @@
   "android_wear_message": {
     "android_api": 37,
     "android_wear_message_handler": true,
-    "apk_sha256": "75c485a505b0a72c7c3a7bf41b3d4d1c12de27fce8aea95715e1b26cd581ccf2",
+    "apk_sha256": "dd30568eec479d2d8c521bbcaf818e456b469c350c5d09777e4ca462bf36d6a4",
+    "calculator_expression": "12 + 34",
+    "calculator_result": "46",
+    "calculator_text_acknowledged": true,
+    "calculator_text_frames": {
+      "left": {
+        "file": "left-frame-6.raw",
+        "sha256": "89397237de4019915ccea1067d9cc82f1166358ec4293e5b2f2a5e91166a024a"
+      },
+      "right": {
+        "file": "right-frame-6.raw",
+        "sha256": "f3c097ba9e913d33a54a9f92a4cae91817347edd1e96c324d4b351665c156c42"
+      }
+    },
     "crown_scroll_acknowledged": true,
     "firmware_sha256": "70ac8efe58c8efbb3098b16649266e31f291e00b4c1d52cf7bbe5d736a377518",
+    "side_button_wake_frames": {
+      "left": "left-frame-8.raw",
+      "right": "right-frame-8.raw"
+    },
     "sleep_blank_both": true,
     "wake_visible_both": true
   },

@@ -41,4 +41,4 @@ cd platforms/android
 ./gradlew assembleDebug -x prepareFaceclawLlama --max-workers=2 --offline
 ```
 
-For the GPIO fixture, the transport runner uses the reusable IOM5 report peer from the pinned Blackwall tools alongside its stock board model. The live dual-temple run also needs pinned zlib and the Android AVD's localhost Netsim HCI port. Keep APKs, image binaries and full logs in local output directories.
+For the GPIO fixture, the transport runner uses the reusable IOM5 report peer from the pinned Blackwall tools alongside its stock board model. The live dual-temple run also needs pinned zlib and the Android AVD's localhost Netsim HCI port. The Wear text fixture uses Tesseract on PATH to read the Calculator result on both temple captures. Keep APKs, image binaries and full logs in local output directories.
