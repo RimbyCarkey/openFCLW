@@ -218,7 +218,7 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio"
 
 Add `--keep-running` to leave the two virtual temples in one Renode process and keep the disposable Android app connected. On success, the bridge stops writing the detailed proof trace and only keeps the latest live capture per temple. To stop the retained bridge, create `"$lab/radio/stop"`. Close the read-only Android emulator to discard its temporary settings.
 
-This test covered three complete stereo updates. See milestone 12 for ring reuse and a longer single-temple run. Synchronized presentation, left-side loss during a frame, and physical panel output remain open.
+This test covered three complete stereo updates. See milestone 12 for ring reuse on a single temple and milestone 16 for a longer stereo run and left-side loss. Synchronized presentation and physical panel output remain open.
 
 ## 12. Nema ring reuse and long-run virtual display
 
@@ -270,7 +270,7 @@ The current JBD4010 runner includes identification and setup before the transfer
 
 **Passed November 23, 2026.** The upstream profiler and private phone manifests exactly match the pinned g2flash source. All 50 operations are mapped to source and standalone dependencies. Applying them offline to the official 2.3.0.24 package reproduced the published Faceclaw/44 SHA-256. The inventory also identifies features compiled inside the single injected extension and the stock interfaces required to reuse them. [Compatibility inventory](docs/faceclaw-44-compatibility.md) · [Verification receipt](evidence/faceclaw-44-compatibility.json)
 
-The Android lab now accepts flat-display version 1 only when the acknowledged settings include a settings group and carry neither a patched extension nor a reported stock version. The host checks compiled the real standalone settings serializer and the pinned phone parser with the patch applied. Four firmware ACKs and twelve settings scenarios passed. All seven unchanged onboarding tests passed. The lab APK built successfully. The new APK's live Android check is part of milestone 16. Production standalone onboarding is still open.
+The Android lab now accepts flat-display version 1 only when the acknowledged settings include a settings group and carry neither a patched extension nor a reported stock version. The host checks compiled the real standalone settings serializer and the pinned phone parser with the patch applied. Four firmware ACKs and twelve settings scenarios passed. All seven unchanged onboarding tests passed. The lab APK built successfully and the live Android check passed in milestone 16. Production standalone onboarding is still open.
 
 Run with the three pinned repositories, the original Even 2.3.0.24 package, Kotlin/JVM with Java 17 or later, TypeScript, and Node 26. The stock package is an input and the checked patched image is assembled in memory. [Official base package](https://cdn.evenreal.co/firmware/1dbdf37b03a1169c384945e94d671371.bin)
 
@@ -283,3 +283,31 @@ python3 firmware/standalone/compatibility-check.py --phone "$phone" \
   --upstream "$upstream" --g2flash "$g2flash" --stock "$stock" \
   --tsc "$phone/node_modules/.bin/tsc" --output "$(mktemp -d)/compatibility.json"
 ```
+
+## 16. Long-running Android stereo display in Blackwall
+
+**Passed November 23, 2026.** The Android app negotiated the standalone capability from milestone 15 and submitted 340 changing stereo frames through its compositor and BLE connection to both virtual temples. Both links stayed connected throughout the burst, and both Nema command rings wrapped once. Android allowed one stereo frame in flight, and the peak was 20 display messages per frame across both eyes. The independent HCI decoder matched all 114,628,608 pixels across 345 left-eye and 346 right-eye captures, including setup, blanking, wake, and recovery. [Benchmark and recovery receipt](evidence/android-long-stereo-display.json)
+
+The app blanked both images to zero and restored the last scene pixel for pixel. The controller then disconnected each temple separately during a frame. The right link dropped at 256 of 288 rows and the left at 32 of 288 rows. The interrupted temple published no partial image. In both tests the other link stayed up, both framebuffer leases were acquired again, and the same Android process received both acknowledgments for the recovered scene.
+
+The burst took 119.0 seconds at 2.857 stereo frames per second. The 95th-percentile time from app submission to both acknowledgments was 342 ms. The 95th-percentile absolute skew between the two host framebuffer captures was 127.554 ms. Peak sampled Android app PSS was 475 MiB, Renode peak RSS was 490 MiB with both temples in one process, and the workstation's lowest observed available memory was 10.95 GiB. These timings cover the Android emulator, Netsim, and Blackwall framebuffer capture. Physical panel timing and a matched patched-build baseline remain open.
+
+Use the read-only AVD, Netsim port, and disposable phone checkout from milestones 7 and 10. Apply the following patch by itself at phone commit `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. It includes the settings check from milestone 15. The benchmark injects synthetic rectangles through the ordinary compositor and uses app-private controls for the workload. The runner disables inactivity blanking, background suspension on screen-off, and popups in the disposable profile so the only display transitions in the check come from its explicit blank and wake commands.
+
+```bash
+phone=/path/to/disposable-phone-checkout
+zlib=/path/to/zlib-at-99623ef7097352da7993ba614161fd6a311e046e
+patch="$PWD/firmware/standalone/android-long-display.patch"
+git -C "$phone" apply --check --unidiff-zero "$patch"
+git -C "$phone" apply --unidiff-zero "$patch"
+(cd "$phone" && bash build.sh --device emulator-5580)
+lab="$(mktemp -d)/android"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk" \
+  --zlib-source "$zlib" --long-run 340 --output "$lab"
+python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-audit.json"
+```
+
+For the recorded build, the lab reused the pinned phone build's unchanged SSH AAR and native llama library. After NativeScript prepared Android, Gradle ran `assembleDebug -x prepareFaceclawLlama --max-workers=2 --offline` with the dependencies already cached.
+
+Add `--keep-running` to leave Android connected after the check. Use one Renode process for both temples and keep at least 5 GiB of Linux `MemAvailable` during the run. The Q25 and physical glasses were outside this test.

@@ -1,0 +1,101 @@
+{
+  "android_api": 37,
+  "apk_sha256": "10aaf62e62f06d3ceab2072835e948ecd5a17656781140a3599c153d610b81c9",
+  "blank_and_wake": true,
+  "completed_stereo_fps": 2.857,
+  "consecutive_frames": 340,
+  "elapsed_ms": 119025,
+  "firmware_sha256": "ed225a619405bafdf9b1b05c29cfdbbac59b6c4dcef9d20c8e44db749e70f776",
+  "first_workload_capture": {
+    "left": 2,
+    "right": 2
+  },
+  "frame_age_ms": {
+    "max": 346,
+    "median": 328,
+    "p95": 342
+  },
+  "inter_eye_capture_skew_ms": {
+    "max": 130.596,
+    "median": 122.591,
+    "p95": 127.554
+  },
+  "left_recovery": {
+    "interrupted": {
+      "captures": 344,
+      "rows": 32
+    },
+    "recovered_serial": 347,
+    "surviving_link": "right"
+  },
+  "memory_samples_kib": [
+    {
+      "android_pss_kib": 432880,
+      "android_rss_kib": 578900,
+      "renode_peak_rss_kib": 476764,
+      "renode_rss_kib": 471364
+    },
+    {
+      "android_pss_kib": 412992,
+      "android_rss_kib": 562436,
+      "renode_peak_rss_kib": 502224,
+      "renode_rss_kib": 502224
+    },
+    {
+      "android_pss_kib": 432902,
+      "android_rss_kib": 576460,
+      "renode_peak_rss_kib": 500476,
+      "renode_rss_kib": 497044
+    },
+    {
+      "android_pss_kib": 461398,
+      "android_rss_kib": 605324,
+      "renode_peak_rss_kib": 500476,
+      "renode_rss_kib": 496632
+    },
+    {
+      "android_pss_kib": 485991,
+      "android_rss_kib": 630224,
+      "renode_peak_rss_kib": 502240,
+      "renode_rss_kib": 502240
+    },
+    {
+      "android_pss_kib": 417486,
+      "android_rss_kib": 562596,
+      "renode_peak_rss_kib": 500704,
+      "renode_rss_kib": 500408
+    }
+  ],
+  "minimum_workstation_available_kib": 11479916,
+  "peak_queued_display_messages_per_frame": 20,
+  "phone_source_commit": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "pixel_audit": {
+    "eye_captures": {
+      "left": 345,
+      "right": 346
+    },
+    "frame_size": [
+      576,
+      288
+    ],
+    "ordered_frame_digests_sha256": {
+      "left": "51c36eea67b2e7e13e0ec483163d12d99bcb5aea9cfdb798f0097e9907fd0077",
+      "right": "f44a9b3ba4a74cb972e9ecc9c83aef0306905a7d3341a0878d0040aa66da5f68"
+    },
+    "pixels_checked": 114628608
+  },
+  "right_recovery": {
+    "interrupted": {
+      "captures": 343,
+      "rows": 256
+    },
+    "recovered_serial": 345,
+    "surviving_link": "left"
+  },
+  "ring_reuses": {
+    "left": 1,
+    "right": 1
+  },
+  "same_process": true,
+  "zlib_source_commit": "99623ef7097352da7993ba614161fd6a311e046e"
+}

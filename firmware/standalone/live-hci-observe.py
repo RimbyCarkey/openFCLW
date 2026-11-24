@@ -46,6 +46,7 @@ class HciLink(object):
         self.capture_id = 0
         self.recording = True
         self.scene_rows = 0
+        self.gpu_epochs = 0
 
     def trace(self, tag, value):
         if self.recording:
@@ -92,6 +93,11 @@ class HciLink(object):
             path = OUTPUT + "/" + filename
             File.WriteAllBytes(path, self.observer.gpu.ScreenFrameBytes)
             self.trace("FRAME", str(self.capture_id))
+            self.trace("FRAME_TIME", "%d %d" % (self.capture_id, Stopwatch.GetTimestamp()))
+        epochs = int(self.observer.gpu.Epochs)
+        if epochs != self.gpu_epochs:
+            self.gpu_epochs = epochs
+            self.trace("RING_REUSE", str(epochs))
         if guest[0] and not self.read_address:
             write_h4(self.stream, [1, 9, 0x10, 0])
             self.read_address = True
@@ -114,7 +120,7 @@ def run_live():
     links = []
     addresses_written = False
     disconnect_sent = False
-    midframe_disconnect_sent = False
+    midframe_disconnects = set()
     clock = Stopwatch.StartNew()
     try:
         for name, machine in zip(("right", "left"), emulation.Machines):
@@ -122,6 +128,7 @@ def run_live():
         if len(links) != 2:
             raise ValueError("Live HCI requires two virtual temples")
 
+        print("FACECLAW_HCI_TICK_FREQUENCY %d" % Stopwatch.Frequency)
         recording = True
         while ((LIVE_SECONDS == 0 or clock.ElapsedMilliseconds < LIVE_SECONDS * 1000)
                and not File.Exists(OUTPUT + "/stop")):
@@ -142,13 +149,13 @@ def run_live():
                 for link in links:
                     disconnect(link)
                 disconnect_sent = True
-            if not midframe_disconnect_sent and File.Exists(OUTPUT + "/drop-right"):
-                right = links[0]
-                if right.handle and 0 < right.scene_rows < 288:
-                    right.trace("MIDFRAME_DROP", json.dumps(
-                        {"rows": right.scene_rows, "captures": right.capture_id}, sort_keys=True))
-                    disconnect(right)
-                    midframe_disconnect_sent = True
+            for link in links:
+                if (link.name not in midframe_disconnects and link.handle
+                        and 0 < link.scene_rows < 288 and File.Exists(OUTPUT + "/drop-" + link.name)):
+                    link.trace("MIDFRAME_DROP", json.dumps(
+                        {"rows": link.scene_rows, "captures": link.capture_id}, sort_keys=True))
+                    disconnect(link)
+                    midframe_disconnects.add(link.name)
             Thread.Sleep(1)
     finally:
         for link in links:

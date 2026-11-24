@@ -14,6 +14,7 @@ import tempfile
 import time
 from xml.etree import ElementTree as xml
 
+import android_long_display_check
 import sustained_display_check
 
 HERE = Path(__file__).resolve().parent
@@ -39,12 +40,16 @@ def main():
     parser.add_argument("--hci-port", type=int, required=True)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--zlib-source", type=Path, help="verify app-generated standalone frames")
-    parser.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--long-run", type=int, help="drive a controlled burst of 1–998 Android stereo frames")
+    mode.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.sustained and not args.zlib_source:
-        parser.error("--sustained needs --zlib-source")
+    if args.long_run is not None and not 1 <= args.long_run <= 998:
+        parser.error("--long-run needs a frame count between 1 and 998")
+    if (args.sustained or args.long_run) and not args.zlib_source:
+        parser.error("display verification needs --zlib-source")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     root = args.output.resolve()
@@ -104,7 +109,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
         process = subprocess.Popen([
             sys.executable, HERE / "transport-smoke.py", "--cold-start",
             "--live-hci-port", str(args.hci_port), "--live-seconds",
-            "0" if args.keep_running else "210", "--output", radio,
+            "0" if args.keep_running or args.long_run else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
@@ -131,6 +136,14 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             adb("shell", "svc", "bluetooth", "enable")
             adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
                 data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
+            if args.long_run:
+                settings = xml.Element("map")
+                xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
+                xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
+                xml.SubElement(settings, "string", name="notifications.newNotificationDisplay").text = "off"
+                adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/faceclaw_settings.xml'",
+                    data=xml.tostring(settings, encoding="utf-8", xml_declaration=True))
+                android_long_display_check.set_command(adb, "idle")
             launch()
             def latest_states():
                 states = {}
@@ -173,7 +186,18 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
             wait_for_session()
             wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
-            if args.sustained:
+            if args.long_run:
+                proof = android_long_display_check.exercise(
+                    args.device, args.long_run, adb, radio, get_log, current_app_log,
+                    wait_for, latest_states, process, root)
+                with args.apk.open("rb") as apk:
+                    apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
+                receipt = dict(
+                    android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
+                    apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
+                    **proof,
+                )
+            elif args.sustained:
                 frames = sustained_display_check.exercise(
                     adb, radio, get_log, current_app_log, wait_for, latest_states)
                 with args.apk.open("rb") as apk:

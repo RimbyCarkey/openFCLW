@@ -21,6 +21,7 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Virtual JBD4010 panel transfer | Passed in Blackwall. Staged, packed, transferred, and committed three frames, including a blank frame. The stalled-DMA control committed nothing. |
 | Virtual panel selection and initialization | Passed in Blackwall. Both supported board settings passed identity and setup checks and produced exact MSPI0 payloads. Invalid settings, identities, and setup responses produced no frames. |
 | Faceclaw/44 compatibility inventory | Passed. Mapped all 50 patch operations and tested the lab capability against patched, stock, legacy, and conflicting settings replies. |
+| Long-running Android stereo display | Passed in Blackwall. Android delivered 340 exact stereo frames, both command rings wrapped, and each temple recovered from a separate mid-frame disconnect. |
 
 The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
 

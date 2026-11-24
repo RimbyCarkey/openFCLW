@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after the Faceclaw/44 compatibility inventory and settings checks passed.
+Snapshot updated November 23, 2026 after the long-running Android stereo display and recovery checks passed.
 
 ## Start here
 
@@ -28,6 +28,7 @@ Snapshot updated November 23, 2026 after the Faceclaw/44 compatibility inventory
 | Virtual JBD4010 panel transfer | Packed 576 × 288 L8 content into a 640 × 480 A4 plane and transferred it through Blackwall's MSPI0 queue. All three captures matched, including the blank frame. With DMA completion disabled, the firmware timed out without sending a panel commit. |
 | Virtual panel selection and initialization | One binary validated board-selected JBD4010 and Hongshi A6N-G profiles, then sent three exact frames through each. Bad identity, failed setup, unknown mode, and stalled DMA each blocked frame completion. |
 | Faceclaw/44 compatibility inventory | All 50 operations match across the two phone pins and g2flash. The lab recognizes its own display capability and preserves the patched firmware classification. The [compatibility inventory](docs/faceclaw-44-compatibility.md) identifies source reuse and remaining dependencies. |
+| Long-running Android stereo display | Android delivered 340 consecutive pixel-exact stereo frames. Both command rings wrapped. Blanking, wake, and independent mid-frame recovery on each link passed in the same process. The runbook records timing and memory measurements and links to the independent pixel audit receipt. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -49,13 +50,12 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 ## Forward roadmap
 
-**Resume at milestone 16.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
+**Resume at milestone 17.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Start with long-running Android stereo display. Combine the actual Android compositor and BLE path from milestone 11 with the ring-reuse checks from milestone 12. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) to keep feature reuse and missing firmware interfaces visible. The lab settings check is covered by fixtures. Verify the updated APK in the long-running emulator session.
+Start with the live Android session lifecycle using the same two-temple lab from milestone 16. Verify identity and capabilities across both temples, then boot each guest independently while Android stays running. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) to identify existing phone operations and missing firmware handlers. Keep the patched build as the reference for a matched performance comparison in milestone 23.
 
 | Milestone | Pass condition |
 | --- | --- |
-| 16. Long-running Android stereo display | Run changing app-generated stereo scenes through Android → BLE → display capture past the guest's old ring limit. Record frame age, throughput, memory, and inter-eye skew. Check bounded queues, blanking and wake from the app, and automatic recovery after either link drops during a frame. Use the patched build as the baseline before setting performance targets. |
 | 17. Session and device lifecycle | Verify pairing, agreement between both temples' identities and capabilities, reconnect after either device reboots, and expected handling of stale bonds and interrupted sessions. Validate settings, sleep and wake controls, and battery and charging reporting against the Faceclaw interface. Confirm supported behavior with the phone app running in the foreground and background. |
 | 18. Input parity in fixtures | Exercise the ordinary app entry points for temple touch, Neural Band, R1, phone controls, Wear OS and Apple Watch, Bluetooth keyboard and pointer, and glasses audio and context events where supported by the baseline. Match gestures, source tags, actions, wake, release, and reconnect to the pinned reference. Record fixture and physical coverage per device in the [input matrix](firmware/standalone/README.md#input-parity-baseline). |
 | 19. Virtual recovery at application scale | Restore a complete known-good application after a corrupted or interrupted update. Verify the entire image by readback, confirm the recovery bootloader bytes are preserved, and boot the restored image. Exercise successful and interrupted recovery with both temple roles. |
@@ -65,7 +65,7 @@ Start with long-running Android stereo display. Combine the actual Android compo
 | 23. Power, memory, and stability | Compare the patched and standalone builds under matched use. Measure frame latency, static and peak RAM, idle and display-on power, battery runtime, wake-word standby, and continuous microphone streaming separately. Verify sleep and wake between sessions and record the conditions behind any battery-life claim. |
 | 24. Repeatable standalone release | Pin the builds and compatible components. Package a versioned application with checksums, documented install and restore steps, and a compatibility matrix. Demonstrate a complete install, normal use, update, and recovery on both development temples before calling it ready for wider use. |
 
-Milestones 16–19 can proceed in parallel where dependencies allow. Physical bring-up depends on proven development-pair recovery. All hardware work remains subject to the planned operation being authorized separately.
+Milestones 17–19 can proceed independently where dependencies allow. Physical bring-up depends on proven development-pair recovery. All hardware work remains subject to the planned operation being authorized separately.
 
 ## Workstation notes
 
