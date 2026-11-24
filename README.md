@@ -12,7 +12,8 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Display and wake | Passed in Blackwall. Pixel-exact pattern, blank frame, idle, and redraw after one synthetic interrupt. |
 | Virtual display transport | Passed in Blackwall. GPIO and SPI delivered an LE connection event and a Faceclaw `PRESENT`. The firmware rendered the expected pixels and sent a valid acknowledgment. |
 | Virtual BLE session bring-up | Passed in Blackwall. Cold-started the radio model, advertised the existing Faceclaw service UUID, and exercised ATT discovery, subscription, and an acknowledged display command. |
-| Faceclaw phone session and reconnect | Open. Exercise the app's session prelude and compressed transport, then verify reconnect and independent left and right sessions. |
+| Android app startup and reconnect | Passed with the fresh custom APK. Android connected to both virtual temples, accepted the startup prelude, and repeated the exchange after a forced disconnect and app relaunch. |
+| Faceclaw settings and compressed display | Open. Answer the real app's settings and lease requests, decode its persistent compression stream, and acknowledge display frames from both temples. |
 | Input parity | Open. Verify the pinned Faceclaw input matrix. Begin physical accessory testing with the Q25 and Neural Band. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
 | Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |

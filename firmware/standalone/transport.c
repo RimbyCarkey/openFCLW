@@ -14,7 +14,12 @@
 #define READY MMIO(0x40010410)
 #define IRQ_STATUS MMIO(0x40010564)
 #define IRQ_CLEAR MMIO(0x40010568)
-#define MAX_PACKET 32u
+#define TX_CHUNK 32u
+#ifdef FACECLAW_LIVE_HCI
+#define MAX_PACKET 255u
+#else
+#define MAX_PACKET TX_CHUNK
+#endif
 #define ATT_CID 4u
 #define PRESENT 28u
 #define SID 0xf0u
@@ -110,7 +115,7 @@ static bool write_packet(const uint8_t *bytes, size_t length)
 bool transport_send(const uint8_t *packet, size_t length)
 {
     while (length) {
-        size_t chunk = length > MAX_PACKET ? MAX_PACKET : length;
+        size_t chunk = length > TX_CHUNK ? TX_CHUNK : length;
         if (!write_packet(packet, chunk)) {
             return false;
         }
@@ -134,6 +139,51 @@ static bool accept_connection(const uint8_t *packet, size_t length)
     transport_report.handle = handle;
     return true;
 }
+
+#ifdef FACECLAW_LIVE_HCI
+/* RootCanal can split one L2CAP PDU across HCI ACL packets. */
+static uint8_t acl[MAX_PACKET];
+static size_t acl_size;
+static size_t acl_target;
+
+static size_t reassemble_acl(const uint8_t *packet, size_t length)
+{
+    if (length < 5) return 0;
+    uint16_t wire_handle = u16(packet + 1);
+    if ((wire_handle & 0xcfffu) != transport_report.handle
+        || !transport_report.handle || u16(packet + 3) != length - 5) {
+        return 0;
+    }
+
+    size_t offset;
+    if ((wire_handle & 0x3000u) == 0x2000u) {
+        acl_size = acl_target = 0;
+        if (length < 9) return 0;
+        acl_target = (size_t)u16(packet + 5) + 9;
+        if (acl_target > sizeof(acl)) {
+            acl_target = 0;
+            return 0;
+        }
+        offset = 0;
+    } else if ((wire_handle & 0x3000u) == 0x1000u && acl_size && acl_size < acl_target) {
+        offset = 5;
+    } else {
+        return 0;
+    }
+    if (length - offset > acl_target - acl_size) {
+        acl_size = acl_target = 0;
+        return 0;
+    }
+    for (size_t i = offset; i < length; ++i) {
+        acl[acl_size++] = packet[i];
+    }
+    if (acl_size != acl_target) return 0;
+    size_t assembled = acl_size;
+    acl_size = acl_target = 0;
+    set_u16(acl + 3, (uint16_t)(assembled - 5));
+    return assembled;
+}
+#endif
 
 static bool valid_att(const uint8_t *packet, size_t length)
 {
@@ -214,19 +264,26 @@ void transport_run(void)
     transport_report.ready = 1;
 #endif
 
+    uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {
         while (received == transport_report.interrupts) {
             __asm volatile("wfe" ::: "memory");
         }
         ++received;
-        uint8_t packet[MAX_PACKET];
-        size_t length = read_packet(packet);
+        uint8_t incoming[MAX_PACKET];
+        const uint8_t *packet = incoming;
+        size_t length = read_packet(incoming);
         if (!length) {
             transport_report.error = 3;
             return;
         }
 #ifdef FACECLAW_COLD_START
         if (!transport_report.ready) {
+#ifdef FACECLAW_LIVE_HCI
+            if (length < 2 || packet[0] != 4 || (packet[1] != 0x0e && packet[1] != 0xff)) {
+                continue;
+            }
+#endif
             if (!ble_startup_receive(packet, length)) {
                 transport_report.error = 5;
                 return;
@@ -234,6 +291,35 @@ void transport_run(void)
             transport_report.ready = ble_is_ready();
             continue;
         }
+#ifdef FACECLAW_LIVE_HCI
+        if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
+            && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
+            transport_report.handle = 0;
+            acl_size = acl_target = 0;
+            transport_report.rendered = 0;
+            transport_report.acknowledged = 0;
+            transport_report.ready = 0;
+            if (!ble_restart_advertising()) {
+                transport_report.error = 7;
+                return;
+            }
+            continue;
+        }
+        if (packet[0] == 2) {
+            length = reassemble_acl(packet, length);
+            if (!length) continue;
+            packet = acl;
+        }
+        if (valid_att(packet, length) && packet[9] == 0x52 && length >= 12
+            && u16(packet + 10) == BLE_WRITE_HANDLE && ble_notifications_enabled
+            && ble_is_prelude(packet + 12, length - 12)) {
+            if (!ble_reply_prelude((uint16_t)transport_report.handle, packet[14])) {
+                transport_report.error = 8;
+                return;
+            }
+            continue;
+        }
+#endif
         if (valid_att(packet, length) && packet[9] != 0x52) {
             if (!ble_att_receive((uint16_t)transport_report.handle, packet + 9, length - 9)) {
                 transport_report.error = 6;
@@ -253,7 +339,7 @@ void transport_run(void)
             ++transport_report.rejected;
             continue;
         }
-        display_submit(true, 1);
+        display_submit(true, ++frame_id);
         transport_report.rendered = 1;
         if (!acknowledge(packet[14], u16(packet + 24))) {
             transport_report.error = 4;

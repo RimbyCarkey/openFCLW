@@ -3,64 +3,68 @@ from System.IO import File
 from Antmicro.Renode.Core import EmulationManager
 from Antmicro.Renode.Time import TimeInterval
 
-machine = monitor.Machine
-bus = machine.SystemBus
-cpu = machine["sysbus.cpu"]
-owner = machine["sysbus.guard"]
-iom = machine["sysbus.iom6"]
-peer = iom.SpiWordTransfer.Peer
-gpio = owner.GpioInterrupts
-gpu = owner.GpuCommandDevice
 emulation = EmulationManager.Instance.CurrentEmulation
-peer.Bind(owner)
 
 
-def capture():
-    result = dict(
-        guest=[int(bus.ReadDoubleWord(REPORT + 4 * index)) for index in range(7)],
-        edges=int(gpio.RisingEdges),
-        irq_pending=bool(gpio.Pending117),
-        received=int(peer.Received),
-        sent=int(peer.Sent),
-        spi_exchanges=int(peer.Finished),
-        iom_commands=int(iom.Commands),
-        wire_output=str(peer.Outgoing),
-        gpu_completion_at_write=int(peer.GpuCompletionAtWrite),
-        frames=int(gpu.ScreenCaptures),
-        completions=int(gpu.CompletionEvents),
-        gpu_rejections=int(gpu.Rejections),
-        gpu_fault=str(gpu.Fault),
-        blocked_mmio=int(owner.AccessCount + iom.AccessCount),
-        size=[int(gpu.FrameWidth), int(gpu.FrameHeight)],
-        fault_exception=int(bus.ReadDoubleWord(0x2008000c)),
-        architectural_faults=[int(bus.ReadDoubleWord(addr)) for addr in (0xe000ed28, 0xe000ed2c)],
-        halted=bool(cpu.IsHalted),
-    )
-    if COLD_START:
-        result.update(
-            reset_us=int(peer.ResetMicroseconds),
-            hci_setup=str(peer.Commands).split(",") if peer.Commands else [],
-            advertising=bool(peer.Advertising),
-            connected=bool(peer.Connected),
-            startup_step=int(bus.ReadDoubleWord(STARTUP_STEP)),
-            subscribed=bool(bus.ReadByte(SUBSCRIBED)),
+class Observation(object):
+    def __init__(self, machine):
+        self.bus = machine.SystemBus
+        self.cpu = machine["sysbus.cpu"]
+        self.owner = machine["sysbus.guard"]
+        self.iom = machine["sysbus.iom6"]
+        self.peer = self.iom.SpiWordTransfer.Peer
+        self.gpio = self.owner.GpioInterrupts
+        self.gpu = self.owner.GpuCommandDevice
+        self.peer.Bind(self.owner)
+
+    def capture(self):
+        result = dict(
+            guest=[int(self.bus.ReadDoubleWord(REPORT + 4 * index)) for index in range(7)],
+            edges=int(self.gpio.RisingEdges),
+            irq_pending=bool(self.gpio.Pending117),
+            received=int(self.peer.Received),
+            sent=int(self.peer.Sent),
+            spi_exchanges=int(self.peer.Finished),
+            iom_commands=int(self.iom.Commands),
+            wire_output=str(self.peer.Outgoing),
+            gpu_completion_at_write=int(self.peer.GpuCompletionAtWrite),
+            frames=int(self.gpu.ScreenCaptures),
+            completions=int(self.gpu.CompletionEvents),
+            gpu_rejections=int(self.gpu.Rejections),
+            gpu_fault=str(self.gpu.Fault),
+            blocked_mmio=int(self.owner.AccessCount + self.iom.AccessCount),
+            size=[int(self.gpu.FrameWidth), int(self.gpu.FrameHeight)],
+            fault_exception=int(self.bus.ReadDoubleWord(0x2008000c)),
+            architectural_faults=[int(self.bus.ReadDoubleWord(addr)) for addr in (0xe000ed28, 0xe000ed2c)],
+            halted=bool(self.cpu.IsHalted),
         )
-    return result
+        if COLD_START:
+            result.update(
+                reset_us=int(self.peer.ResetMicroseconds),
+                hci_setup=str(self.peer.Commands).split(",") if self.peer.Commands else [],
+                advertising=bool(self.peer.Advertising),
+                connected=bool(self.peer.Connected),
+                startup_step=int(self.bus.ReadDoubleWord(STARTUP_STEP)),
+                subscribed=bool(self.bus.ReadByte(SUBSCRIBED)),
+            )
+        return result
 
 
 def run():
+    observation = Observation(monitor.Machine)
     records = {}
     emulation.RunFor(TimeInterval.FromMilliseconds(10))
-    records["initial"] = capture()
+    records["initial"] = observation.capture()
     for name, wire in INPUTS:
-        if records["initial"]["guest"][0] != 1 or cpu.IsHalted:
+        if records["initial"]["guest"][0] != 1 or observation.cpu.IsHalted:
             break
-        peer.Queue(wire)
+        observation.peer.Queue(wire)
         emulation.RunFor(TimeInterval.FromMilliseconds(10))
-        records[name] = capture()
-    if gpu.ScreenCaptures:
-        File.WriteAllBytes(OUTPUT + "/present.raw", gpu.ScreenFrameBytes)
+        records[name] = observation.capture()
+    if observation.gpu.ScreenCaptures:
+        File.WriteAllBytes(OUTPUT + "/present.raw", observation.gpu.ScreenFrameBytes)
     return records
 
 
-print("FACECLAW_TRANSPORT " + json.dumps(run()))
+if not LIVE_HCI_PORT:
+    print("FACECLAW_TRANSPORT " + json.dumps(run()))

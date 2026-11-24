@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after virtual BLE session bring-up passed.
+Snapshot updated November 23, 2026 after Android app startup and reconnect passed.
 
 ## Start here
 
@@ -19,6 +19,7 @@ Snapshot updated November 23, 2026 after virtual BLE session bring-up passed.
 | `5590ee3` display and wake | The optional display target issued its own commands to Blackwall's Nema model. It drew a 576 × 288 pattern, blanked it on a timer, ran zero instructions during a 30 ms quiet interval, and redrew the exact frame after one synthetic IRQ. Removing the IRQ failed the test. The minimal boot binary stayed byte-identical and the recovery test passed again. |
 | Virtual display transport | The standalone host received a modeled LE connection event and a Faceclaw `PRESENT` over GPIO117 and IOM6 SPI. It drew the test scene and returned a single-lens acknowledgment accepted by the phone codec. Four invalid requests produced neither a frame nor an acknowledgment. |
 | Virtual BLE cold start | The standalone host reset the modeled controller, completed six HCI setup commands, advertised the existing Faceclaw UUID, and processed a central fixture's ATT discovery, MTU exchange, and subscription. Removing the subscription blocked rendering. A controller refusal blocked the session. |
+| Android app startup and reconnect | API 37 Android running the fresh, unchanged custom APK connected to two Blackwall temples through Netsim. Firmware reassembled the actual fragmented prelude, and the app accepted its reply. Both links disconnected and returned to advertising, and the relaunched app repeated the startup exchange. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -40,7 +41,9 @@ The patched bootloader and writer are currently available under `/tmp/g2-revisio
 
 ## Next implementation
 
-Start with **Faceclaw session startup and reconnect in Blackwall**. Compare the phone's `GlassesSessionCore.connectArm`, session negotiation, and `CfwTransport` encoder against the fixture. The passing cold-start target implements one GATT service, a 23-byte ATT MTU, one connection, and one uncompressed command. Bring up the phone's session prelude, then fragmented persistent-zlib records and reconnect with connection-scoped state reset. Test both temples independently before claiming phone-session parity. Pairing, encryption, real EM9305 timing and startup, physical Q25 connectivity, and case recovery remain separate checks. The cold-start target loads our application alone at the main vector. The patched Even recovery bootloader remains a separate tested path with the minimal image. [Pinned Faceclaw profiler](https://github.com/jimrandomh/faceclaw/tree/2e4dd01677783826c582bd539341d579a7332b4e)
+Start with **the real app's settings, leases, and compressed display transport**. In the Android trace after `session ready`, the app wrote framebuffer lease op 5 to both temples, a settings/battery query to the right, then wake lease op 2 to both. Implement the smallest honest standalone compatibility response and enforce lease state. Add a standalone inflater for Faceclaw's persistent zlib records. The patched firmware's inflater calls into Even's application and cannot supply that dependency here. Prove a real app-generated frame and acknowledgment, then repeat after losing both links. Keep advertising, ACL reassembly, and prelude as regressions. Pairing, encryption, real EM9305 timing, physical Q25 connectivity, and case recovery remain separate checks. [Pinned Faceclaw profiler](https://github.com/jimrandomh/faceclaw/tree/2e4dd01677783826c582bd539341d579a7332b4e)
+
+Use the single-process Android runner from milestone 7. The earlier multi-process runs contributed to a workstation memory shortage. The capped reproduction failed inside Renode's redirected console input queue. Holding its input pipe open fixed that failure during the successful run. Do not overlap this test with other Renode runs on this workstation. Keep build artifacts and emulator preferences out of Git. The fresh APK used by the milestone is in the workspace `outputs` directory.
 
 Keep Neural Band paired to the Q25 for first hardware validation. Preserve the existing phone-side routes for touch controls, watches, and text input. Temple touch, R1, the glasses microphone and wake behavior, and the glasses-hosted keyboard bridge need transport or peripheral compatibility. Cover each baseline input with fixtures where physical hardware is unavailable and mark its physical status separately.
 

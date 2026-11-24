@@ -1,0 +1,123 @@
+"""Run inside Renode. Forward H4 between the SPI model and localhost Netsim."""
+import json
+import clr
+clr.AddReference("System.Net.Sockets")
+from System import Array, Byte
+from System.Diagnostics import Stopwatch
+from System.Net.Sockets import TcpClient
+from System.Threading import Thread
+
+
+def from_hex(value):
+    return [int(value[i:i + 2], 16) for i in range(0, len(value), 2)]
+
+
+def to_hex(values):
+    return "".join("%02x" % value for value in values)
+
+
+def write_h4(stream, values):
+    data = Array[Byte](values)
+    stream.Write(data, 0, data.Length)
+
+
+def packet_length(data):
+    if data[0] == 4:
+        return 3 + data[2] if len(data) >= 3 else None
+    if data[0] == 2:
+        return 5 + data[3] + (data[4] << 8) if len(data) >= 5 else None
+    raise ValueError("Unexpected controller H4 packet type %d" % data[0])
+
+
+class HciLink(object):
+    def __init__(self, name, machine):
+        self.observer = Observation(machine)
+        self.name = name
+        self.controller = TcpClient("127.0.0.1", LIVE_HCI_PORT)
+        self.controller.NoDelay = True
+        self.stream = self.controller.GetStream()
+        self.stream.ReadTimeout = 2000
+        self.inbox = []
+        self.buffer = Array.CreateInstance(Byte, 1024)
+        self.last_state = None
+        self.read_address = False
+        self.address = None
+        self.handle = 0
+
+    def trace(self, tag, value):
+        print("FACECLAW_HCI_%s %s %s" % (tag, self.name, value))
+
+    def receive(self):
+        while self.controller.Available > 0:
+            count = self.stream.Read(self.buffer, 0, min(self.buffer.Length, self.controller.Available))
+            if count == 0:
+                raise IOError("Controller socket closed")
+            self.inbox.extend(int(self.buffer[i]) for i in range(count))
+        if self.inbox and self.observer.peer.CanQueueExternal:
+            length = packet_length(self.inbox)
+            if length is not None and len(self.inbox) >= length:
+                packet = to_hex(self.inbox[:length])
+                del self.inbox[:length]
+                self.trace("RX", packet)
+                if packet.startswith("040e0a01091000"):
+                    address = from_hex(packet)[7:]
+                    self.address = ":".join("%02X" % byte for byte in reversed(address))
+                else:
+                    self.observer.peer.QueueExternal(packet)
+
+    def transmit(self):
+        while True:
+            outgoing = str(self.observer.peer.TakeOutbound())
+            if not outgoing:
+                break
+            self.trace("TX", outgoing)
+            write_h4(self.stream, from_hex(outgoing))
+        state = self.observer.capture()
+        guest = state["guest"]
+        self.handle = guest[2]
+        if guest[0] and not self.read_address:
+            write_h4(self.stream, [1, 9, 0x10, 0])
+            self.read_address = True
+        signature = (guest[0], guest[2], guest[4], guest[5], guest[6], state["subscribed"])
+        if signature != self.last_state:
+            self.trace("STATE", json.dumps(state, sort_keys=True))
+            self.last_state = signature
+        if state["blocked_mmio"] or state["fault_exception"] or any(state["architectural_faults"]) \
+                or state["gpu_fault"] or state["halted"] or guest[6]:
+            raise ValueError("Standalone failure during HCI bridge run")
+
+
+def run_live():
+    links = []
+    addresses_written = False
+    disconnect_sent = False
+    clock = Stopwatch.StartNew()
+    try:
+        for name, machine in zip(("right", "left"), emulation.Machines):
+            links.append(HciLink(name, machine))
+        if len(links) != 2:
+            raise ValueError("Live HCI requires two virtual temples")
+
+        while clock.ElapsedMilliseconds < LIVE_SECONDS * 1000 and not File.Exists(OUTPUT + "/stop"):
+            for link in links:
+                link.receive()
+            emulation.RunFor(TimeInterval.FromMilliseconds(2))
+            for link in links:
+                link.transmit()
+            if not addresses_written and all(link.address for link in links):
+                File.WriteAllText(OUTPUT + "/addresses.json",
+                                  json.dumps({link.name: link.address for link in links}, sort_keys=True))
+                addresses_written = True
+            if not disconnect_sent and all(link.handle for link in links) and File.Exists(OUTPUT + "/disconnect"):
+                for link in links:
+                    command = [1, 6, 4, 3, link.handle & 255, link.handle >> 8, 0x13]
+                    link.trace("CONTROL", to_hex(command))
+                    write_h4(link.stream, command)
+                disconnect_sent = True
+            Thread.Sleep(8)
+    finally:
+        for link in links:
+            link.controller.Close()
+
+
+run_live()

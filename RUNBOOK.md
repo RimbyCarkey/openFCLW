@@ -122,3 +122,24 @@ python3 firmware/standalone/transport-smoke.py --cold-start --fail-advertising -
 Main reset, display/wake, and the previous transport smoke test reproduced their earlier image hashes. Virtual UART recovery of the minimal image also passed again.
 
 Each cold-start run loads only our Cortex-M55 application image. Blackwall supplies the controller and central behavior, including the controller's command replies and the central's ATT requests. The patched Even bootloader is used in the separate recovery checks in milestones 2 and 3. The cold-start proof uses a single virtual temple and a bounded ATT exchange. It leaves actual controller firmware, physical timing, over-the-air pairing and encryption, the Q25 session prelude, compression, reconnect, and accessory input for later checks.
+
+## 7. Real Android app prelude and reconnect against both virtual temples
+
+**Passed November 23, 2026.** Built the unchanged custom app at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06` and installed it on the disposable Android API 37 emulator. Both Blackwall temples ran inside one Renode process and forwarded HCI to the emulator's localhost Netsim port. Android discovered both protocol and render notification characteristics and subscribed. The right temple assembled the prelude split across HCI ACL packets, validated its CRC, and sent the acknowledgment. The actual app logged acceptance and `session ready`. Each link was then explicitly disconnected at the virtual controller. Both standalone guests received the disconnection event, cleared their connection state, and advertised again. Relaunching the same app established both links, repeated the subscriptions, and reached `session ready` again. [Verification receipt](evidence/android-prelude-reconnect.json) · [Android emulator networking](https://developer.android.com/studio/run/emulator-networking-advanced?authuser=22)
+
+Start the disposable emulator in a separate shell with its HCI socket. Installed emulator 37.2.12 expects the argument after `-netsim-args` as a separate token.
+
+```bash
+emulator -avd Medium_Phone_API_37.0 -port 5580 -read-only -no-snapshot-load \
+  -no-snapshot-save -no-window -no-audio -netsim-args "--hci-port 18893" -gpu swiftshader_indirect
+```
+
+Build the debug APK from the pinned phone checkout with `bash build.sh --device emulator-5580` using the project's SDK, NDK 28.2, and JDK 21. Run the following from the standalone repository with an existing debug install of Faceclaw on the disposable emulator. The runner backs up and verifies preferences, installs the fresh build, temporarily configures the virtual pair, and restores the preferences when it finishes.
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk ../faceclaw-0.9.1-update/platforms/android/app/build/outputs/apk/debug/app-debug.apk \
+  --output "$(mktemp -d)/android"
+```
+
+Use one Renode process for both temples. The harness takes a workstation lock and caps Renode's managed heap. A capped diagnostic run with console input redirected from EOF exhausted that heap in Renode's console input queue. Keeping the input pipe open eliminated that failure in the repeat. The controller-forced disconnect and relaunch verify reopening from clean guest connection state. Background automatic reconnection, bonding, the settings response, lease handling, and compressed display frames from the actual app remain open.

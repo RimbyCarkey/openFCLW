@@ -1,0 +1,18 @@
+{
+  "android_api": 37,
+  "apk_sha256": "cccdeb08766968ce44b3c254a65bbb384e401e5c6e67607591ffa4dae81dfd98",
+  "firmware_sha256": "9645c43fc5dfc5beed3023ffa3b1f025e5c68e03520691753aff90d458af5f5c",
+  "first_session_ready": true,
+  "prelude_acks_accepted": 2,
+  "second_session_ready": true,
+  "sides": {
+    "left": {
+      "connections": 2,
+      "protocol_cccd_enables": 2
+    },
+    "right": {
+      "connections": 2,
+      "protocol_cccd_enables": 2
+    }
+  }
+}

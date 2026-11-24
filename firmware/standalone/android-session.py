@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Exercise the real Faceclaw APK against two virtual temples in one Renode."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from xml.etree import ElementTree as xml
+
+HERE = Path(__file__).resolve().parent
+APP = "com.faceclaw.app"
+READY = "FaceclawComm: session ready"
+ACK = "Got ACK for prelude(sid=1, id=156)"
+
+
+def wait_for(description, check, seconds=50):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        result = check()
+        if result:
+            return result
+        time.sleep(0.5)
+    raise SystemExit(f"Timed out waiting for {description}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--device", default="emulator-5580")
+    parser.add_argument("--hci-port", type=int, required=True)
+    parser.add_argument("--apk", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"emulator-\d+", args.device):
+        parser.error("Use a disposable Android emulator serial")
+    root = args.output.resolve()
+    root.mkdir(parents=True)
+    radio = root / "radio"
+    trace = radio / "transport.log"
+
+    def adb(*command, data=None, check=True):
+        return subprocess.run(["adb", "-s", args.device, *command], input=data,
+                              check=check, stdout=subprocess.PIPE, timeout=45).stdout
+
+    def get_log():
+        return trace.read_text() if trace.exists() else ""
+
+    def current_app_log():
+        pid = adb("shell", "pidof", APP, check=False).strip().decode()
+        return adb("logcat", "-d", "--pid", pid, "-s", "FaceclawComm", "FaceclawBle").decode() if pid else ""
+
+    def wait_for_session():
+        def complete():
+            log = current_app_log()
+            return [line for line in log.splitlines() if ACK in line or READY in line] if READY in log else []
+
+        return wait_for("Faceclaw session-ready and prelude ACK", complete)
+
+    def launch():
+        adb("shell", "am", "force-stop", APP)
+        adb("shell", "am", "start", "-n", APP + "/com.tns.NativeScriptActivity")
+
+    with Path("/tmp/faceclaw-android-renode.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Another Faceclaw Android test is already running")
+        with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch:
+            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch)
+
+
+def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch):
+    if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
+        raise SystemExit("Selected device did not identify itself as an Android emulator")
+    adb("shell", "am", "force-stop", APP)
+    backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
+    if not backup:
+        raise SystemExit("Installed Faceclaw preferences could not be backed up")
+    (scratch / "preferences.tar").write_bytes(backup)
+    adb("install", "-r", str(args.apk.resolve()))
+    if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
+        raise SystemExit("Preferences changed during APK install")
+
+    env = dict(os.environ)
+    env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
+    env.setdefault("DOTNET_GCConserveMemory", "7")
+    with (root / "runner.log").open("w") as runner_log:
+        process = subprocess.Popen([
+            sys.executable, HERE / "transport-smoke.py", "--cold-start",
+            "--live-hci-port", str(args.hci_port), "--live-seconds", "210", "--output", radio,
+        ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
+        try:
+            def read_addresses():
+                if process.poll() is not None:
+                    raise SystemExit(f"Renode exited early. See {trace}")
+                path = radio / "addresses.json"
+                if path.exists():
+                    return json.loads(path.read_text())
+                return None
+
+            addresses = wait_for("both virtual addresses", read_addresses)
+            if set(addresses) != {"right", "left"} or len(set(addresses.values())) != 2:
+                raise SystemExit("Expected two distinct virtual addresses")
+            prefs = xml.Element("map")
+            for name, value in {"onboarding.complete": "true", "onboarding.previewOnly": "false"}.items():
+                xml.SubElement(prefs, "boolean", name=name, value=value)
+            for name, value in {"deviceAddress.right": addresses["right"],
+                                "deviceAddress.left": addresses["left"], "deviceType": "g2"}.items():
+                xml.SubElement(prefs, "string", name=name).text = value
+            for perm in ("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS"):
+                adb("shell", "pm", "grant", APP, "android.permission." + perm)
+            adb("shell", "svc", "bluetooth", "enable")
+            adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
+                data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
+            launch()
+            first = wait_for_session()
+            (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
+            (radio / "disconnect").touch()
+
+            def returned_to_advertising():
+                if process.poll() is not None:
+                    raise SystemExit(f"Renode stopped before reconnect. See {trace}")
+                log = get_log()
+                return all(f"FACECLAW_HCI_RX {side} 04050400" in log
+                           and log.count(f"FACECLAW_HCI_TX {side} 010a200101") >= 2
+                           for side in addresses)
+
+            wait_for("both temples to restart advertising", returned_to_advertising)
+            launch()
+            second = wait_for_session()
+            (root / "second.png").write_bytes(adb("exec-out", "screencap", "-p"))
+            wire = get_log()
+            summary = {}
+            for side in ("right", "left"):
+                connections = wire.count(f"FACECLAW_HCI_RX {side} 043e130100")
+                data = re.findall(rf"FACECLAW_HCI_RX {side} ([0-9a-f]+)", wire)
+                cccds = sum(packet[18:] == "1246000100" for packet in data if packet.startswith("02"))
+                if connections < 2 or cccds < 2:
+                    raise SystemExit(f"{side} did not repeat connection and subscriptions")
+                summary[side] = {"connections": connections, "protocol_cccd_enables": cccds}
+            if any(not any(ACK in line for line in result) for result in (first, second)):
+                raise SystemExit("Android did not explicitly acknowledge the prelude in both sessions")
+            with args.apk.open("rb") as apk:
+                apk_hash = hashlib.file_digest(apk, "sha256").hexdigest()
+            receipt = dict(
+                android_api=int(adb("shell", "getprop", "ro.build.version.sdk").strip()),
+                apk_sha256=apk_hash, firmware_sha256=hashlib.sha256((radio / "faceclaw.bin").read_bytes()).hexdigest(),
+                sides=summary, first_session_ready=True, second_session_ready=True, prelude_acks_accepted=2,
+            )
+        finally:
+            if radio.exists():
+                (radio / "stop").touch()
+            try:
+                try:
+                    process.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+            finally:
+                adb("shell", "am", "force-stop", APP)
+                adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
+                if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
+                    raise SystemExit("The emulator preferences could not be verified after restore")
+        if process.returncode:
+            raise SystemExit(f"Renode exited with status {process.returncode}. See {trace}")
+    evidence = root / "android-session.json"
+    evidence.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+    print(evidence)
+
+
+if __name__ == "__main__":
+    main()

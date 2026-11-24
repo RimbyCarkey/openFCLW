@@ -14,11 +14,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const uint ReadyPin = 1u << 21;
         private enum Phase { Idle, Header, Payload, Transferring, AwaitRelease }
 
-        public FaceclawTransportPeer(IMachine machine, bool coldStart = false, int failedOpcode = 0)
+        public FaceclawTransportPeer(IMachine machine, bool coldStart = false, int failedOpcode = 0, bool externalController = false)
         {
             this.machine = machine;
             this.coldStart = coldStart;
             this.failedOpcode = failedOpcode;
+            this.externalController = externalController;
         }
 
         public void Attach(BlackwallGpioOutputLatch output)
@@ -51,6 +52,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
+        public bool CanQueueExternal => externalController && phase == Phase.Idle && csHigh && incoming == null;
+
+        public void QueueExternal(string hex)
+        {
+            if (!CanQueueExternal || hex.Length == 0 || hex.Length > 510 || hex.Length % 2 != 0)
+                throw new ArgumentException("External HCI packet exceeds the SPI ingress boundary");
+            QueuePacket(Parse(hex));
+        }
+
+        public string TakeOutbound() => outbound.Count == 0 ? "" : outbound.Dequeue();
+
         private static byte[] Parse(string hex) => Enumerable.Range(0, hex.Length / 2)
             .Select(i => Convert.ToByte(hex.Substring(i * 2, 2), 16)).ToArray();
 
@@ -60,7 +72,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 || !board.GpioConfig.Values.TryGetValue(0x400101d4, out var config) || config != 0x93
                 || (board.GpioInterrupts.EnableWords[3] & ReadyPin) == 0)
                 throw new InvalidOperationException("Radio ingress requires idle CS and configured IRQ");
-            if (packet.Length == 0 || packet.Length > Capacity)
+            if (packet.Length == 0 || packet.Length > (externalController ? 255 : Capacity))
                 throw new ArgumentException("Unsupported radio ingress length");
             incoming = packet;
             SetReady(true);
@@ -113,7 +125,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 AcceptCommandChunk();
                 return;
             }
-            if (coldStart && !Connected)
+            if (externalController)
+                outbound.Enqueue(Hex(written));
+            else if (coldStart && !Connected)
                 throw new InvalidOperationException("Host ACL sent without virtual connection");
             Outgoing = Hex(written);
             GpuCompletionAtWrite = board.GpuCommandDevice.CompletedId;
@@ -122,12 +136,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void AcceptCommandChunk()
         {
-            if (ResetMicroseconds == 0 || commands.Count >= StartupOpcodes.Length)
+            if (ResetMicroseconds == 0 || (!externalController && commands.Count >= StartupOpcodes.Length))
                 throw new InvalidOperationException("HCI setup command out of sequence");
             command.AddRange(written);
             if (command.Count < 4 || command.Count > command[3] + 4)
                 throw new InvalidOperationException("HCI command length mismatch");
             if (command.Count < command[3] + 4) return;
+            if (externalController)
+            {
+                outbound.Enqueue(Hex(command));
+                command.Clear();
+                return;
+            }
             int opcode = command[1] | command[2] << 8;
             if (command[0] != 1 || opcode != StartupOpcodes[commands.Count])
                 throw new InvalidOperationException("Unexpected HCI setup opcode");
@@ -206,6 +226,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetAsserted = Advertising = Connected = false;
             ResetMicroseconds = resetAt = 0;
             commands.Clear();
+            outbound.Clear();
             command.Clear();
             csHigh = false;
             incoming = null;
@@ -233,6 +254,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly IMachine machine;
         private readonly bool coldStart;
         private readonly int failedOpcode;
+        private readonly bool externalController;
+        private readonly Queue<string> outbound = new Queue<string>();
         private ulong resetAt;
         private readonly List<byte> command = new List<byte>();
         private readonly List<string> commands = new List<string>();

@@ -103,7 +103,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cold-start", action="store_true", help="exercise radio reset and GATT setup")
     parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
+    parser.add_argument("--live-hci-port", type=int, help="use the Android emulator localhost H4 controller")
+    parser.add_argument("--live-seconds", type=int, default=120)
     args = parser.parse_args()
+    if args.live_hci_port is not None and not (
+            args.cold_start and not args.fail_advertising and 1 <= args.live_hci_port <= 65535
+            and 1 <= args.live_seconds <= 600):
+        parser.error("live HCI requires --cold-start, a valid port, and 1–600 seconds")
     if args.fail_advertising and not args.cold_start:
         parser.error("--fail-advertising requires --cold-start")
     blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
@@ -125,6 +131,8 @@ def main():
     if args.cold_start:
         sources.append(HERE / "ble-session.c")
         flags.append("-DFACECLAW_COLD_START")
+        if args.live_hci_port:
+            flags.append("-DFACECLAW_LIVE_HCI")
     flat, ram = build(destination, sources, flags)
     inputs = [
         ("before_connect", present()),
@@ -155,6 +163,8 @@ def main():
         board += "\ntransport_peer: Miscellaneous.FaceclawTransportPeer @ none\n"
         if args.cold_start:
             board += "    coldStart: true\n"
+            if args.live_hci_port:
+                board += "    externalController: true\n"
             if args.fail_advertising:
                 board += "    failedOpcode: 0x200a\n"
         (scratch / "board.repl").write_text(board)
@@ -172,21 +182,44 @@ def main():
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
             f"COLD_START = {args.cold_start}\n" + cold_symbols +
-            f"INPUTS = {wire_inputs!r}\n" + (HERE / "transport-observe.py").read_text()
+            f"INPUTS = {wire_inputs!r}\n"
+            f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
+            f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
+            + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )
         recipe = scratch / "transport.resc"
-        recipe.write_text(f"""include @{scratch}/strict.cs
-mach create "faceclaw-transport"
+        machines = ("right", "left") if args.live_hci_port else ("faceclaw-transport",)
+        configuration = "".join(f"""mach create "{name}"
 machine LoadPlatformDescription @{scratch}/board.repl
 sysbus LoadBinary @{scratch}/image.bin 0x438000
 cpu VectorTableOffset 0x438000
+""" for name in machines)
+        recipe.write_text(f"""include @{scratch}/strict.cs
+{configuration}{"logLevel 3" if args.live_hci_port else ""}
 include @{scratch}/observe.py
 quit
 """)
-        with log.open("w") as handle:
-            subprocess.run([renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"],
-                           env=env, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT,
-                           timeout=60, check=True)
+        command = [renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"]
+        with log.open("w") as handle, subprocess.Popen(
+            command, env=env, stdin=subprocess.PIPE, stdout=handle, stderr=subprocess.STDOUT,
+        ) as process:
+            # Redirecting the Renode console to EOF makes its input thread
+            # repeatedly enqueue empty lines while a long script runs.
+            try:
+                status = process.wait(timeout=args.live_seconds + 30 if args.live_hci_port else 60)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise
+            if status:
+                raise subprocess.CalledProcessError(status, command)
+
+    if args.live_hci_port:
+        trace = log.read_text()
+        if not (destination / "addresses.json").exists() or "There was an error executing command" in trace:
+            raise SystemExit(f"Live HCI bridge failed. See {log}")
+        print(log)
+        return
 
     matches = re.findall(r"^FACECLAW_TRANSPORT (.+)$", log.read_text(), re.M)
     if len(matches) != 1:

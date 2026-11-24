@@ -13,6 +13,11 @@ extern bool ble_notifications_enabled;
 bool ble_is_ready(void);
 bool ble_startup_receive(const uint8_t *packet, size_t length);
 bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length);
+#ifdef FACECLAW_LIVE_HCI
+bool ble_restart_advertising(void);
+bool ble_is_prelude(const uint8_t *tpl, size_t length);
+bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
+#endif
 bool transport_send(const uint8_t *packet, size_t length);
 
 #endif

@@ -3,19 +3,26 @@
 /* Bounded session fixture. The controller and air link live in Blackwall. */
 #define CCCD_HANDLE 0x0046u
 #define SERVICE_HANDLE 0x0040u
-#define ATT_MTU 23u
-#define UUID(tail) 0x##tail, 0x54, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
+#define RESPONSE_LIMIT 23u
+#ifdef FACECLAW_LIVE_HCI
+#define ATT_MTU 64u
+#define EVENT_MASK_LOW 16u /* Disconnection Complete */
+#else
+#define ATT_MTU RESPONSE_LIMIT
+#define EVENT_MASK_LOW 0u
+#endif
+#define UUID(tail, group) 0x##tail, 0x##group, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
 
 static const uint8_t reset[] = {1, 0x03, 0x0c, 0};
 /* Enable LE Meta at the controller and Connection Complete in its LE mask. */
-static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, 0, 0, 0, 0, 0, 0, 0, 0x20};
+static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW, 0, 0, 0, 0, 0, 0, 0x20};
 static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1, 0, 0, 0, 0, 0, 0, 0};
 static const uint8_t adv_parameters[] = {
     1, 0x06, 0x20, 15, 0xa0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0,
 };
 static const uint8_t adv_data[36] = {
-    1, 0x08, 0x20, 32, 21, 2, 1, 6, 17, 7, UUID(50),
+    1, 0x08, 0x20, 32, 21, 2, 1, 6, 17, 7, UUID(50, 54),
 };
 static const uint8_t adv_enable[] = {1, 0x0a, 0x20, 1, 1};
 static const struct {
@@ -67,7 +74,7 @@ static uint16_t u16(const uint8_t *bytes)
 
 static bool reply(uint16_t connection, const uint8_t *att, size_t length)
 {
-    uint8_t packet[9 + ATT_MTU];
+    uint8_t packet[9 + RESPONSE_LIMIT];
     packet[0] = 2;
     packet[1] = (uint8_t)connection;
     packet[2] = (uint8_t)(connection >> 8);
@@ -92,25 +99,35 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
 
     switch (op) {
     case 0x02: /* Exchange MTU */
-        if (length == 3 && first >= ATT_MTU) {
+        if (length == 3 && first >= RESPONSE_LIMIT) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
             return reply(connection, mtu, sizeof(mtu));
         }
         break;
     case 0x10: /* Read By Group Type (primary service). */
-        if (length == 7 && range && u16(att + 5) == 0x2800
-            && first <= SERVICE_HANDLE && last >= SERVICE_HANDLE) {
-            static const uint8_t service[] = {
-                0x11, 20, SERVICE_HANDLE, 0, CCCD_HANDLE, 0, UUID(50),
+        if (length == 7 && range && u16(att + 5) == 0x2800) {
+            static const uint8_t services[][22] = {
+                {0x11, 20, SERVICE_HANDLE, 0, CCCD_HANDLE, 0, UUID(50, 54)},
+#ifdef FACECLAW_LIVE_HCI
+                {0x11, 20, 0x48, 0, 0x4b, 0, UUID(50, 64)},
+#endif
             };
-            return reply(connection, service, sizeof(service));
+            for (size_t i = 0; i < sizeof(services) / sizeof(services[0]); ++i) {
+                uint16_t handle = services[i][2];
+                if (first <= handle && handle <= last) {
+                    return reply(connection, services[i], sizeof(services[i]));
+                }
+            }
         }
         break;
     case 0x08: /* Read By Type (one characteristic declaration fits at MTU 23). */
         if (length == 7 && range && u16(att + 5) == 0x2803) {
             static const uint8_t declarations[][23] = {
-                {9, 21, 0x41, 0, 0x04, BLE_WRITE_HANDLE, 0, UUID(01)},
-                {9, 21, 0x44, 0, 0x10, BLE_NOTIFY_HANDLE, 0, UUID(02)},
+                {9, 21, 0x41, 0, 0x04, BLE_WRITE_HANDLE, 0, UUID(01, 54)},
+                {9, 21, 0x44, 0, 0x10, BLE_NOTIFY_HANDLE, 0, UUID(02, 54)},
+#ifdef FACECLAW_LIVE_HCI
+                {9, 21, 0x49, 0, 0x10, 0x4a, 0, UUID(02, 64)},
+#endif
             };
             for (size_t i = 0; i < sizeof(declarations) / sizeof(declarations[0]); ++i) {
                 uint16_t handle = declarations[i][2];
@@ -125,11 +142,21 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
             static const uint8_t descriptor[] = {5, 1, CCCD_HANDLE, 0, 2, 0x29};
             return reply(connection, descriptor, sizeof(descriptor));
         }
+#ifdef FACECLAW_LIVE_HCI
+        if (length == 5 && range && first <= 0x4b && 0x4b <= last) {
+            static const uint8_t render_descriptor[] = {5, 1, 0x4b, 0, 2, 0x29};
+            return reply(connection, render_descriptor, sizeof(render_descriptor));
+        }
+#endif
         break;
     case 0x12: /* Write Request (CCCD). */
-        if (length == 5 && first == CCCD_HANDLE && last <= 1) {
+        if (length == 5 && last <= 1 && (first == CCCD_HANDLE
+#ifdef FACECLAW_LIVE_HCI
+            || first == 0x4b
+#endif
+        )) {
             static const uint8_t written[] = {0x13};
-            ble_notifications_enabled = last == 1;
+            if (first == CCCD_HANDLE) ble_notifications_enabled = last == 1;
             return reply(connection, written, sizeof(written));
         }
         break;
@@ -145,3 +172,51 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
                        discovery ? 0x0a : op == 0x12 ? 0x13 : 0x06};
     return reply(connection, error, sizeof(error));
 }
+
+#ifdef FACECLAW_LIVE_HCI
+bool ble_restart_advertising(void)
+{
+    ble_notifications_enabled = false;
+    ble_startup_step = COMMAND_COUNT;
+    return transport_send(adv_enable, sizeof(adv_enable));
+}
+
+static uint16_t prelude_crc(const uint8_t *bytes, size_t length)
+{
+    uint16_t state = 0xffff;
+    for (size_t i = 0; i < length; ++i) {
+        state ^= (uint16_t)(bytes[i] << 8);
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            state = (uint16_t)((state << 1) ^ ((state & 0x8000) ? 0x1021 : 0));
+        }
+    }
+    return state;
+}
+
+bool ble_is_prelude(const uint8_t *tpl, size_t length)
+{
+    static const uint8_t body[] = {
+        8, 2, 0x10, 0x9c, 1, 0x22, 0x0a, 0x1a, 8, 0x12, 6, 0x12, 4, 8, 0, 0x10, 0,
+    };
+    if (length != 8 + sizeof(body) + 2 || tpl[0] != 0xaa || tpl[1] != 0x21
+        || tpl[3] != sizeof(body) + 2 || tpl[4] != 1 || tpl[5] != 1 || tpl[6] != 1 || tpl[7] != 0x20) {
+        return false;
+    }
+    for (size_t i = 0; i < sizeof(body); ++i) {
+        if (body[i] != tpl[8 + i]) return false;
+    }
+    return u16(tpl + 8 + sizeof(body)) == prelude_crc(body, sizeof(body));
+}
+
+bool ble_reply_prelude(uint16_t connection, uint8_t sequence)
+{
+    uint8_t value[] = {
+        0x1b, BLE_NOTIFY_HANDLE, 0, 0xaa, 0x12, sequence, 7, 1, 1, 1, 0,
+        8, 2, 0x10, 0x9c, 1, 0, 0,
+    };
+    uint16_t crc = prelude_crc(value + 11, 5);
+    value[16] = (uint8_t)crc;
+    value[17] = (uint8_t)(crc >> 8);
+    return reply(connection, value, sizeof(value));
+}
+#endif
