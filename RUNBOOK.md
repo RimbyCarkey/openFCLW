@@ -218,4 +218,19 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio"
 
 Add `--keep-running` to leave the two virtual temples in one Renode process and keep the disposable Android app connected. On success, the bridge stops writing the detailed proof trace and only keeps the latest live capture per temple. To stop the retained bridge, create `"$lab/radio/stop"`. Close the read-only Android emulator to discard its temporary settings.
 
-The current Nema ring has a finite publication budget. Ring reuse, long-run throughput, synchronized presentation between temples, left-side loss during a frame, and physical panel output remain open.
+This test covered three complete stereo updates. See milestone 12 for ring reuse and a longer single-temple run. Synchronized presentation, left-side loss during a frame, and physical panel output remain open.
+
+## 12. Nema ring reuse and long-run virtual display
+
+**Passed November 23, 2026.** One standalone guest rendered 1,024 distinct 576 × 288 L8 scenes. Blackwall compared the SHA-256 of each complete GPU capture against independently generated pixels. All 169,869,312 pixels matched. Every frame had exactly one GPU completion and one acknowledged interrupt. The run recorded zero faults, blocked accesses, or pending submissions at the capture boundaries. [Ring reuse receipt](evidence/display-ring-reuse.json)
+
+The pinned Nema model requires increasing write pointers within a power epoch. At the last usable slot, the firmware waits for completion before reusing command or surface memory. Before the next publication, it powers the GPU domain down, reinitializes it, and starts again at the beginning of the same ring. The firmware reused the ring at frames 334, 667, and 1,000. The app-facing path sends its present acknowledgment only after completion.
+
+The guest supplied three RLE bands per frame at a fixed 125 ms cadence. Measured with Blackwall's virtual SysTick, staging plus present took 66.429 ms at the median and 66.512 ms at worst. Present alone took 20 µs normally and 103 µs at each reuse. These figures describe the 10 MIPS virtual CPU and the synthetic workload. The benchmark leaves Android composition, BLE transfer, and panel timing outside its measurement.
+
+```bash
+python3 firmware/standalone/display-smoke.py --ring-frames 1024 \
+  --output "$(mktemp -d)/ring-reuse"
+```
+
+The runner uses one temporary Renode process with a 768 MiB managed-heap limit by default. It leaves the existing Android lab session available.

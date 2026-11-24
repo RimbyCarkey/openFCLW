@@ -33,7 +33,7 @@
 #define LENS 1u
 
 bool display_start(void);
-void display_submit(bool visible, uint32_t id);
+bool display_submit(bool visible, uint32_t id);
 
 struct TransportReport {
     uint32_t ready;
@@ -173,17 +173,21 @@ int transport_tick_irq(void)
     return 1;
 }
 
-static void blank_released_frame(uint32_t *frame_id)
+static bool blank_released_frame(uint32_t *frame_id)
 {
-    if (control_state.framebuffer_active) return;
+    if (control_state.framebuffer_active) return true;
 #ifdef FACECLAW_APP_DISPLAY
     scene_next_row = 0;
 #endif
     if (transport_report.rendered) {
-        display_submit(false, ++*frame_id);
+        if (!display_submit(false, ++*frame_id)) {
+            transport_report.error = 9;
+            return false;
+        }
         transport_report.rendered = 0;
         transport_report.acknowledged = 0;
     }
+    return true;
 }
 
 static size_t reassemble_acl(const uint8_t *packet, size_t length)
@@ -320,7 +324,7 @@ void transport_run(void)
         while (received == transport_report.interrupts) {
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
-            blank_released_frame(&frame_id);
+            if (!blank_released_frame(&frame_id)) return;
 #endif
             __asm volatile("wfe" ::: "memory");
         }
@@ -359,7 +363,7 @@ void transport_run(void)
             scene_next_row = 0;
             cfw_record_reset();
 #endif
-            blank_released_frame(&frame_id);
+            if (!blank_released_frame(&frame_id)) return;
             transport_report.ready = 0;
             if (!ble_restart_advertising()) {
                 transport_report.error = 7;
@@ -379,7 +383,7 @@ void transport_run(void)
             uint8_t magic;
             enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
             if (settings == SETTINGS_LEASE) {
-                blank_released_frame(&frame_id);
+                if (!blank_released_frame(&frame_id)) return;
                 continue;
             }
             bool prelude = settings == SETTINGS_IGNORED && ble_is_prelude(tpl, tpl_length);
@@ -395,7 +399,7 @@ void transport_run(void)
             }
         }
         session_expire(&control_state, lease_tick);
-        blank_released_frame(&frame_id);
+        if (!blank_released_frame(&frame_id)) return;
 #endif
         if (valid_att(packet, length) && packet[9] != 0x52) {
             if (!ble_att_receive((uint16_t)transport_report.handle, packet + 9, length - 9)) {
@@ -440,7 +444,10 @@ void transport_run(void)
             }
 #else
             if (message.length == 1 && message.body[0] == PRESENT && !transport_report.rendered) {
-                display_submit(true, ++frame_id);
+                if (!display_submit(true, ++frame_id)) {
+                    transport_report.error = 9;
+                    return;
+                }
                 transport_report.rendered = 1;
             } else if (message.length < 2 || message.body[0] != 7 || message.body[1] != 0x7f) {
                 ++transport_report.rejected;
@@ -463,7 +470,10 @@ void transport_run(void)
             ++transport_report.rejected;
             continue;
         }
-        display_submit(true, ++frame_id);
+        if (!display_submit(true, ++frame_id)) {
+            transport_report.error = 9;
+            return;
+        }
         transport_report.rendered = 1;
         if (!acknowledge(packet[14], u16(packet + 24), 1, LENS)) {
             transport_report.error = 4;

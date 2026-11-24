@@ -14,6 +14,7 @@
 #define WIDTH 576u
 #define HEIGHT 288u
 #define XY(x, y) ((x) | ((y) << 16))
+#define SUBMISSION_WORDS 12u
 #define COUNT(array) (sizeof(array) / sizeof(*(array)))
 
 #ifdef FACECLAW_APP_DISPLAY
@@ -30,6 +31,10 @@ static uint32_t cursor;
 static uint8_t staging[WIDTH * HEIGHT] __attribute__((section(".staging"), aligned(16)));
 static uint8_t *front;
 static uint8_t *back;
+static uint32_t completion_id;
+#define GPU_IRQ (1u << 28)
+#define NVIC_PENDING MMIO(0xe000e200u)
+#define NVIC_CLEAR_PENDING MMIO(0xe000e280u)
 #endif
 
 volatile uint32_t display_phase;
@@ -38,6 +43,61 @@ volatile uint32_t display_wakes;
 static void field(uint32_t address, uint32_t mask, uint32_t value)
 {
     MMIO(address) = (MMIO(address) & ~mask) | value;
+}
+
+static void set_gpu_voltage(bool active)
+{
+    uint32_t core = MMIO(0x40020080) & 1023u;
+    field(0x40020080, 1023, core > 1011 ? 1023 : core + 12);
+    field(0x40020088, 63, 5);
+    static const uint32_t switch_bits[] = {1u << 29, 1u << 28, 1u << 31, 1u << 30};
+    for (size_t i = 0; i < COUNT(switch_bits); ++i) {
+        field(0x40020380, switch_bits[i], switch_bits[i]);
+    }
+    field(0x40020344, 0x3e000000, 6u << 25);
+    field(0x40020344, 0xf800, 6u << 11);
+    field(0x4002034c, 0x3e000000, 5u << 25);
+    field(0x4002034c, 0xf800, 5u << 11);
+    field(0x40020358, 0x1f00, (active ? 13u : 7u) << 8);
+    field(0x40020354, 0x3e0000, (active ? 19u : 10u) << 17);
+    if (!active) {
+        field(0x40020080, 1023, core);
+        field(0x40020088, 63, 1);
+    }
+    for (size_t i = 0; i < COUNT(switch_bits); ++i) {
+        field(0x40020380, switch_bits[i], 0);
+    }
+    if (active) {
+        field(0x40020080, 1023, core);
+        field(0x40020088, 63, 1);
+    }
+}
+
+static bool initialize_ring(void)
+{
+    field(POWER_ENABLE, GPU_POWER, GPU_POWER);
+    if (!(MMIO(POWER_STATUS) & GPU_POWER)) return false;
+
+    GPU_REG(0xf8) = 0;
+    GPU_REG(0x148) = 0;
+    GPU_REG(0xec) = (uint32_t)(uintptr_t)ring | 6u;
+    GPU_REG(0xf0) = (uint32_t)(uintptr_t)ring;
+    GPU_REG(0xf4) = sizeof(ring);
+    if (GPU_REG(0x1ec) != 0x86362000) {
+        return false;
+    }
+    GPU_REG(0xe8) = 0;
+    GPU_REG(0xfc) = 0;
+    GPU_REG(0x388) = 1;
+    cursor = 0;
+#ifdef FACECLAW_APP_DISPLAY
+    NVIC_CLEAR_PENDING = GPU_IRQ;
+    completion_id = 0;
+#endif
+    for (size_t i = 0; i < COUNT(nema_prologue); ++i) {
+        ring[cursor++] = nema_prologue[i];
+    }
+    return true;
 }
 
 static bool start_gpu(void)
@@ -76,48 +136,27 @@ static bool start_gpu(void)
     MMIO(0x40021090) = 1;
     MMIO(0x4002108c) = 3;
 
-    core = MMIO(0x40020080) & 1023u;
-    field(0x40020080, 1023, core > 1011 ? 1023 : core + 12);
-    field(0x40020088, 63, 5);
-    static const uint32_t switch_bits[] = {1u << 29, 1u << 28, 1u << 31, 1u << 30};
-    for (size_t i = 0; i < COUNT(switch_bits); ++i) {
-        field(0x40020380, switch_bits[i], switch_bits[i]);
-    }
-    field(0x40020344, 0x3e000000, 6u << 25);
-    field(0x40020344, 0xf800, 6u << 11);
-    field(0x4002034c, 0x3e000000, 5u << 25);
-    field(0x4002034c, 0xf800, 5u << 11);
-    field(0x40020358, 0x1f00, 13u << 8);
-    field(0x40020354, 0x3e0000, 19u << 17);
-    for (size_t i = 0; i < COUNT(switch_bits); ++i) {
-        field(0x40020380, switch_bits[i], 0);
-    }
-    field(0x40020080, 1023, core);
-    field(0x40020088, 63, 1);
-    field(POWER_ENABLE, GPU_POWER, GPU_POWER);
-    if (!(MMIO(POWER_STATUS) & GPU_POWER)) {
-        return false;
-    }
-
-    GPU_REG(0xf8) = 0;
-    GPU_REG(0x148) = 0;
-    GPU_REG(0xec) = (uint32_t)(uintptr_t)ring | 6u;
-    GPU_REG(0xf0) = (uint32_t)(uintptr_t)ring;
-    GPU_REG(0xf4) = sizeof(ring);
-    if (GPU_REG(0x1ec) != 0x86362000) {
-        return false;
-    }
-    GPU_REG(0xe8) = 0;
-    GPU_REG(0xfc) = 0;
-    GPU_REG(0x388) = 1;
-    for (size_t i = 0; i < COUNT(nema_prologue); ++i) {
-        ring[cursor++] = nema_prologue[i];
-    }
-    return true;
+    set_gpu_voltage(true);
+    return initialize_ring();
 }
 
-static void submit_frame(uint8_t *pixels, bool visible, uint32_t id, bool scene)
+#ifdef FACECLAW_APP_DISPLAY
+static bool recycle_ring(void)
 {
+    field(POWER_ENABLE, GPU_POWER, 0);
+    if (MMIO(POWER_STATUS) & GPU_POWER) return false;
+    set_gpu_voltage(false);
+    set_gpu_voltage(true);
+    return initialize_ring();
+}
+#endif
+
+static bool submit_frame(uint8_t *pixels, bool visible, uint32_t id, bool scene)
+{
+#ifdef FACECLAW_APP_DISPLAY
+    if (cursor + SUBMISSION_WORDS >= COUNT(ring) && !recycle_ring()) return false;
+    id = ++completion_id;
+#endif
     size_t length = 0;
     static const uint32_t surface[] = {
         4, 0x09000000u | WIDTH, 8, XY(WIDTH, HEIGHT), 0x110, 0, 0x114, XY(WIDTH, HEIGHT),
@@ -155,9 +194,6 @@ static void submit_frame(uint8_t *pixels, bool visible, uint32_t id, bool scene)
         }
     }
 
-#ifdef FACECLAW_APP_DISPLAY
-    if (cursor + 12 >= COUNT(ring)) return;
-#endif
     ring[cursor++] = 0xf0;
     ring[cursor++] = (uint32_t)(uintptr_t)commands;
     ring[cursor++] = 0x200f4;
@@ -173,7 +209,17 @@ static void submit_frame(uint8_t *pixels, bool visible, uint32_t id, bool scene)
     ring[cursor++] = sizeof(ring);
     __asm volatile("dsb" ::: "memory");
     GPU_REG(0xec) = end | 4u;
+#ifdef FACECLAW_APP_DISPLAY
+    /* The command list and DMA surface stay owned by the GPU until IRQ 28. */
+    unsigned remaining = 100000;
+    while (!(NVIC_PENDING & GPU_IRQ) && --remaining) {}
+    if (!remaining) return false;
+#endif
     GPU_REG(0xf8) = 0;
+#ifdef FACECLAW_APP_DISPLAY
+    NVIC_CLEAR_PENDING = GPU_IRQ;
+#endif
+    return true;
 }
 
 #ifdef FACECLAW_DISPLAY_SMOKE
@@ -212,7 +258,9 @@ void display_run(const volatile uint32_t *timer_interrupts)
     submit_frame(frame, true, 3, false);
     display_phase = 3;
 }
-#elif defined(FACECLAW_TRANSPORT_SMOKE)
+#endif
+
+#if defined(FACECLAW_TRANSPORT_SMOKE) || defined(FACECLAW_DISPLAY_RING_TEST)
 bool display_start(void)
 {
 #ifdef FACECLAW_APP_DISPLAY
@@ -222,12 +270,12 @@ bool display_start(void)
     return start_gpu();
 }
 
-void display_submit(bool visible, uint32_t id)
+bool display_submit(bool visible, uint32_t id)
 {
 #ifdef FACECLAW_APP_DISPLAY
-    submit_frame(front, visible, id, false);
+    return submit_frame(front, visible, id, false);
 #else
-    submit_frame(frame, visible, id, false);
+    return submit_frame(frame, visible, id, false);
 #endif
 }
 #endif
@@ -266,8 +314,7 @@ bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned 
 
 bool display_present_scene(uint32_t id)
 {
-    if (cursor + 12 >= COUNT(ring)) return false;
-    submit_frame(back, false, id, true);
+    if (!submit_frame(back, false, id, true)) return false;
     uint8_t *old_front = front;
     front = back;
     back = old_front;

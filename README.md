@@ -17,7 +17,8 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Standalone compressed display | Passed in Blackwall. The firmware decoded fragmented persistent-zlib records and rendered an acknowledged `PRESENT` from the scripted sender. |
 | Android-generated display on both temples | Passed in Blackwall. The lab APK negotiated the flat-display capability. Both temples rendered pixel-exact stereo frames from the app before and after reconnect. |
 | Successive frames and single-temple recovery | Passed in Blackwall. A mirror swipe changed both displays on the original connection. The right temple discarded a partial frame and rejoined while the left stayed connected. |
-| Long-running display and physical panel path | Open. Verify Nema ring reuse, sustained throughput, and MSPI0 output. |
+| Long-running virtual display | Passed in Blackwall. Published 1,024 different frames with three command ring reuses and no pixel differences. |
+| Physical panel path | Open. Model the MSPI0 transfer, verify packed output, and qualify both physical temples. |
 | Input parity | Open. Verify the pinned Faceclaw input matrix. Begin physical accessory testing with the Q25 and Neural Band. |
 | Development-pair recovery | Open. Restore a known-good application on both temples before a persistent standalone install. |
 | Physical compatibility and power | Open. Validate Neural Band first, then the other input devices as they become available. Measure RAM and battery use under matched workloads. |

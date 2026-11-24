@@ -6,7 +6,9 @@ void reset_handler(void);
 static void start_application(void);
 static void fault_handler(void);
 static void systick_handler(void);
-#ifdef FACECLAW_DISPLAY_SMOKE
+#if defined(FACECLAW_DISPLAY_RING_TEST)
+void display_ring_test(const volatile uint32_t *timer_interrupts);
+#elif defined(FACECLAW_DISPLAY_SMOKE)
 void display_run(const volatile uint32_t *timer_interrupts);
 void display_wake_irq(void);
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
@@ -114,7 +116,9 @@ static void start_application(void)
     SYSTICK_CURRENT = 0;
     SYSTICK_CONTROL = 7; /* Core clock, interrupt enabled, counter enabled. */
     __asm volatile("cpsie i" ::: "memory");
-#ifdef FACECLAW_DISPLAY_SMOKE
+#if defined(FACECLAW_DISPLAY_RING_TEST)
+    display_ring_test(&report.timer_interrupts);
+#elif defined(FACECLAW_DISPLAY_SMOKE)
     display_run(&report.timer_interrupts);
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
     transport_run();

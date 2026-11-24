@@ -1,0 +1,47 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "image_sha256": "456f19e12e7d714aedf5cd16ec9cf25ac9cc0998fb563963c537e0601bdabba3",
+  "static_ram_bytes": 348472,
+  "exception": 0,
+  "power_cycles": 3,
+  "gpu_rejections": 0,
+  "gpu_fault": "",
+  "blocked_mmio": 0,
+  "frames": 1024,
+  "completions": 1024,
+  "interrupt_acks": 1024,
+  "reuse_frames": [
+    334,
+    667,
+    1000
+  ],
+  "host_elapsed_ms": 128241,
+  "halted": false,
+  "architectural_faults": [
+    0,
+    0
+  ],
+  "guest_error": 0,
+  "error": "",
+  "ring_capacity_frames": 333,
+  "interval_us": 125000,
+  "pixels_compared": 169869312,
+  "stage_and_present_us": {
+    "min": 66429,
+    "median": 66429,
+    "p95": 66429,
+    "max": 66512
+  },
+  "present_us": {
+    "min": 20,
+    "median": 20,
+    "p95": 20,
+    "max": 103
+  },
+  "present_at_reuse_us": [
+    103,
+    103,
+    103
+  ]
+}

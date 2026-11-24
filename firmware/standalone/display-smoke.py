@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -66,12 +67,60 @@ def validate(records, destination):
         raise ValueError("CPU executed instructions during the quiet idle interval")
 
 
+RING_FRAME_INTERVAL_US = 125_000
+
+
+def ring_observation(elf, frames):
+    symbols = {
+        "FRAMES": "ring_test_frames",
+        "STAGE_AND_PRESENT": "ring_test_stage_and_present_us",
+        "PRESENT": "ring_test_present_us",
+        "ERROR": "ring_test_error",
+    }
+    expected = [
+        hashlib.sha256(b"".join(bytes([((index >> shift) & 15) * 17]) * (WIDTH * HEIGHT // 3)
+                                for shift in (0, 4, 8))).hexdigest()
+        for index in range(frames)
+    ]
+    return (f"INTERVAL_US = {RING_FRAME_INTERVAL_US}\nEXPECTED_HASHES = {expected!r}\n"
+            + "".join(f"{key} = {symbol(elf, name)}\n" for key, name in symbols.items())
+            + (HERE / "display-ring-observe.py").read_text())
+
+
+def validate_ring(record, frames, capacity):
+    expected_reuse = list(range(capacity + 1, frames + 1, capacity))
+    if (record["frames"] != frames or record["completions"] != frames or record["interrupt_acks"] != frames
+            or record["reuse_frames"] != expected_reuse or record["power_cycles"] != len(expected_reuse)
+            or any(record[key] for key in ("gpu_rejections", "gpu_fault", "halted", "blocked_mmio",
+                                            "exception", "guest_error", "error"))
+            or any(record["architectural_faults"])):
+        diagnostic = {k: v for k, v in record.items() if k not in ("stage_and_present_us", "present_us")}
+        raise ValueError(f"Display ring did not match the completion contract: {diagnostic}")
+    present = record.pop("present_us")
+    if any(latency <= 0 or latency > total or total >= RING_FRAME_INTERVAL_US
+           for latency, total in zip(present, record["stage_and_present_us"], strict=True)):
+        raise ValueError("Inconsistent virtual SysTick measurements")
+    record["ring_capacity_frames"] = capacity
+    record["interval_us"] = RING_FRAME_INTERVAL_US
+    record["pixels_compared"] = frames * WIDTH * HEIGHT
+    for key, values in (("stage_and_present_us", record.pop("stage_and_present_us")),
+                        ("present_us", present)):
+        ordered = sorted(values)
+        record[key] = {"min": ordered[0], "median": ordered[math.ceil(frames / 2) - 1],
+                       "p95": ordered[math.ceil(frames * 0.95) - 1], "max": ordered[-1]}
+    record["present_at_reuse_us"] = [present[count - 1] for count in expected_reuse]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blackwall", type=Path)
     parser.add_argument("--renode", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--ring-frames", type=int, help="verify up to 4096 distinct scenes, including ring reuse")
     args = parser.parse_args()
+    frames = args.ring_frames
+    if frames is not None and not 1 <= frames <= 4096:
+        parser.error("--ring-frames must be between 1 and 4096")
     blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
     if output("git", "-C", str(blackwall), "rev-parse", "HEAD").strip() != BLACKWALL_COMMIT:
         raise SystemExit(f"Expected Blackwall {BLACKWALL_COMMIT}")
@@ -80,12 +129,23 @@ def main():
     destination = args.output.resolve()
     destination.mkdir(parents=True)
     env = dict(os.environ, XDG_CONFIG_HOME=str(destination / "config"))
+    env.setdefault("DOTNET_GCHeapHardLimit", "0x30000000")
+    env.setdefault("DOTNET_GCConserveMemory", "7")
     if f"Renode v{RENODE_VERSION}" not in output_env_version(renode, env):
         raise SystemExit(f"Expected Renode {RENODE_VERSION}")
 
     model = blackwall / "models/stock24"
-    (destination / "nema-prologue.h").write_text(model_prologue((model / "strict.cs").read_text()))
-    flat, ram = build(destination, (HERE / "display.c",), ("-DFACECLAW_DISPLAY_SMOKE", "-I", str(destination)))
+    prologue = model_prologue((model / "strict.cs").read_text())
+    (destination / "nema-prologue.h").write_text(prologue)
+    sources = (HERE / "display.c",)
+    flags = ("-I", str(destination))
+    if frames:
+        sources += (HERE / "flat-scene.c", HERE / "display-ring-test.c")
+        flags += ("-DFACECLAW_DISPLAY_RING_TEST", "-DFACECLAW_APP_DISPLAY",
+                  f"-DRING_TEST_FRAMES={frames}", f"-DRING_TEST_INTERVAL_US={RING_FRAME_INTERVAL_US}")
+    else:
+        flags += ("-DFACECLAW_DISPLAY_SMOKE",)
+    flat, ram = build(destination, sources, flags)
     elf = destination / "faceclaw.elf"
     log = destination / "display.log"
     with tempfile.TemporaryDirectory(prefix="faceclaw-display-", dir="/tmp") as temporary:
@@ -96,11 +156,11 @@ def main():
         (scratch / "model").symlink_to(model, target_is_directory=True)
         (scratch / "image.bin").symlink_to(flat)
         (scratch / "output").symlink_to(destination, target_is_directory=True)
-        (scratch / "observe.py").write_text(
+        observer = ring_observation(elf, frames) if frames else (
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"PHASE = {symbol(elf, 'display_phase')}\n"
-            f"WAKES = {symbol(elf, 'display_wakes')}\n" + (HERE / "display-observe.py").read_text()
-        )
+            f"WAKES = {symbol(elf, 'display_wakes')}\n" + (HERE / "display-observe.py").read_text())
+        (scratch / "observe.py").write_text(observer)
         recipe = scratch / "display.resc"
         recipe.write_text(f"""include @{scratch}/model/strict.cs
 mach create "faceclaw-display"
@@ -110,20 +170,36 @@ cpu VectorTableOffset 0x438000
 include @{scratch}/observe.py
 quit
 """)
-        with log.open("w") as handle:
-            subprocess.run([renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"],
-                           env=env, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT,
-                           timeout=60, check=True)
+        with log.open("w") as handle, subprocess.Popen(
+            [renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"],
+            env=env, stdin=subprocess.PIPE, stdout=handle, stderr=subprocess.STDOUT,
+        ) as process:
+            try:
+                status = process.wait(timeout=max(60, frames or 0))
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise
+            if status:
+                raise subprocess.CalledProcessError(status, process.args)
 
-    matches = re.findall(r"^FACECLAW_DISPLAY (.+)$", log.read_text(), re.M)
+    marker = "FACECLAW_RING" if frames else "FACECLAW_DISPLAY"
+    matches = re.findall(rf"^{marker} (.+)$", log.read_text(), re.M)
     if len(matches) != 1:
         raise SystemExit(f"Missing display observation. See {log}")
     records = json.loads(matches[0])
-    validate(records, destination)
+    receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
+                   image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram)
+    if frames:
+        # The pinned consumer requires the end pointer to be strictly inside the ring.
+        capacity = (4096 - len(re.findall(r"0x[0-9a-f]+", prologue)) - 1) // 12
+        validate_ring(records, frames, capacity)
+        receipt.update(records)
+    else:
+        validate(records, destination)
+        receipt.update(idle_interval_ms=30, phases=records)
     evidence = destination / "display.json"
-    evidence.write_text(json.dumps(dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
-                                        image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(),
-                                        static_ram_bytes=ram, idle_interval_ms=30, phases=records), indent=2) + "\n")
+    evidence.write_text(json.dumps(receipt, indent=2) + "\n")
     print(evidence)
 
 
