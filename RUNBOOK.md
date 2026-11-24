@@ -248,3 +248,20 @@ python3 firmware/standalone/display-smoke.py --panel stalled --output "$scratch/
 ```
 
 The normal run saves the raw DMA payload and a grayscale preview for each frame. Both profiles run the same standalone binary against the pinned model. The stalled profile changes only the model's DMA completion setting.
+
+## 14. Panel selection and initialization in Blackwall
+
+**Passed November 23, 2026.** The same standalone binary accepted two board settings. Mode `0x00` selects the JBD4010 lab profile. It checks that the diagnostic identity is plausible, sends the four setup commands seen in the stock trace, and checks both status replies. Mode `0x06` selects the Hongshi A6N-G, verifies bank-0 chip ID `0x06 = 0x01`, sends the documented register writes, and checks the final `0xF0` readback. The runner compared the PIO commands and replies and the variant-specific DMA metadata. The JBD4010 path sends a separate `0x97` commit after each transfer. The Hongshi path sends the write with address word `0x32002C00` and completes with the DMA queue. [Panel selection and transfer receipt](evidence/panel-selection.json)
+
+Both variants rendered two patterns and a blank frame. The independent reference matched all **1,843,200 pixels** across the six captures and all tail bytes. Six controls exercised an unknown board mode, an invalid identity on each variant, a failed initialization check on each variant, and stalled DMA after valid JBD4010 initialization. Every control produced zero completed frames and no commit.
+
+The runner supplies the board mode and slave responses as fixtures. It adds only the two addressed Hongshi PIO replies to the pinned Blackwall MSPI model. The guest performs the reads, writes, queue submissions, and timeouts. This verifies the logical initialization and transfer paths. It leaves retail board-mode discovery, actual panel identities, physical GPIO and power sequencing, command spacing, optical output, and hardware startup open. The lab allowlists board modes `0x00` and `0x06`. [OpenCFW panel reference](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md)
+
+```bash
+scratch=$(mktemp -d)
+for profile in normal hongshi unknown bad-id hongshi-bad-id bad-init hongshi-bad-init stalled; do
+    python3 firmware/standalone/display-smoke.py --panel "$profile" --output "$scratch/$profile"
+done
+```
+
+The current JBD4010 runner includes identification and setup before the transfer check from milestone 13. The earlier ready-panel fixture can be reproduced from commit `336cf4c`.

@@ -1,0 +1,599 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "failure_controls": {
+    "bad-id": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 0,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": false,
+      "dma_completed": 0,
+      "dma_descriptors": 0,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 0,
+      "error": 1,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 0,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [],
+      "pio_completions": 0,
+      "pio_replies": [
+        {
+          "address": 0,
+          "control": 263233,
+          "instruction": 159,
+          "payload": "00000000"
+        }
+      ],
+      "profile": "bad-id",
+      "variant": 1
+    },
+    "bad-init": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 0,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": false,
+      "dma_completed": 0,
+      "dma_descriptors": 0,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 0,
+      "error": 1,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 0,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [
+        {
+          "control": 193,
+          "instruction": 102,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 153,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 6,
+          "payload": ""
+        },
+        {
+          "control": 65729,
+          "instruction": 1,
+          "payload": "10"
+        }
+      ],
+      "pio_completions": 4,
+      "pio_replies": [
+        {
+          "address": 0,
+          "control": 263233,
+          "instruction": 159,
+          "payload": "12345678"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 5,
+          "payload": "5a"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 53,
+          "payload": "00"
+        }
+      ],
+      "profile": "bad-init",
+      "variant": 1
+    },
+    "hongshi-bad-id": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 6,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": false,
+      "dma_completed": 0,
+      "dma_descriptors": 0,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 0,
+      "error": 1,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 0,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [],
+      "pio_completions": 0,
+      "pio_replies": [
+        {
+          "address": 30982,
+          "control": 66593,
+          "instruction": 0,
+          "payload": "00"
+        }
+      ],
+      "profile": "hongshi-bad-id",
+      "variant": 2
+    },
+    "hongshi-bad-init": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 6,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": false,
+      "dma_completed": 0,
+      "dma_descriptors": 0,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 0,
+      "error": 1,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 0,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7a5500"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78be84"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7a7e02"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7aa540"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f13f"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78e2ff"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f7fc"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78780a"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "787c12"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78b780"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78b080"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f028"
+        }
+      ],
+      "pio_completions": 12,
+      "pio_replies": [
+        {
+          "address": 30982,
+          "control": 66593,
+          "instruction": 0,
+          "payload": "01"
+        },
+        {
+          "address": 31216,
+          "control": 66593,
+          "instruction": 0,
+          "payload": "00"
+        }
+      ],
+      "profile": "hongshi-bad-init",
+      "variant": 2
+    },
+    "stalled": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 0,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": true,
+      "dma_completed": 0,
+      "dma_descriptors": 6,
+      "dma_enabled": true,
+      "dma_fault": "",
+      "dma_started": 1,
+      "error": 3,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 1,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [
+        {
+          "control": 193,
+          "instruction": 102,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 153,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 6,
+          "payload": ""
+        },
+        {
+          "control": 65729,
+          "instruction": 1,
+          "payload": "10"
+        }
+      ],
+      "pio_completions": 4,
+      "pio_replies": [
+        {
+          "address": 0,
+          "control": 263233,
+          "instruction": 159,
+          "payload": "12345678"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 5,
+          "payload": "5a"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 53,
+          "payload": "01"
+        }
+      ],
+      "profile": "stalled",
+      "variant": 1
+    },
+    "unknown": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 255,
+      "completed": 0,
+      "consumed_bytes": 0,
+      "dma_active": false,
+      "dma_completed": 0,
+      "dma_descriptors": 0,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 0,
+      "error": 1,
+      "fault_exception": 0,
+      "frames": [],
+      "gpu_completions": 0,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [],
+      "pio_completions": 0,
+      "pio_replies": [],
+      "profile": "unknown",
+      "variant": 0
+    }
+  },
+  "image_sha256": "a9b65b5db6d639cc686609617d969c9b5989321cf04f09012b9a2078a684245d",
+  "opencfw_commit": "9c54a6b8a06e9ceaf279af62fe88ebe6652ed785",
+  "panels": {
+    "hongshi": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 6,
+      "completed": 3,
+      "consumed_bytes": 460806,
+      "dma_active": false,
+      "dma_completed": 3,
+      "dma_descriptors": 27,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 3,
+      "error": 0,
+      "fault_exception": 0,
+      "frames": [
+        {
+          "destination": 838872064,
+          "device_configuration": 393313,
+          "instruction_configuration": 0,
+          "mixed_mode": 5,
+          "sha256": "5b38a868c7188a1126b2c24f07e68425f0ec847cc1dc094e0a0a0c0a8175da22",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 1356
+        },
+        {
+          "destination": 838872064,
+          "device_configuration": 393313,
+          "instruction_configuration": 0,
+          "mixed_mode": 5,
+          "sha256": "07eff4f3d2ab55e40bb8e2d5106c329e39efede25c18677caf08f32ea4f38392",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 1356
+        },
+        {
+          "destination": 838872064,
+          "device_configuration": 393313,
+          "instruction_configuration": 0,
+          "mixed_mode": 5,
+          "sha256": "d1e614c9777cf4de3ea1f3fdcdf9d68282c6c212c07792fb46ffd2e0873b742d",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 1356
+        }
+      ],
+      "gpu_completions": 3,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7a5500"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78be84"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7a7e02"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "7aa540"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f13f"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78e2ff"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f7fc"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78780a"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "787c12"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78b780"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78b080"
+        },
+        {
+          "control": 196737,
+          "instruction": 0,
+          "payload": "78f028"
+        }
+      ],
+      "pio_completions": 12,
+      "pio_replies": [
+        {
+          "address": 30982,
+          "control": 66593,
+          "instruction": 0,
+          "payload": "01"
+        },
+        {
+          "address": 31216,
+          "control": 66593,
+          "instruction": 0,
+          "payload": "28"
+        }
+      ],
+      "pixels_compared": 921600,
+      "profile": "hongshi",
+      "variant": 2,
+      "zero_tail_bytes_per_frame": 2
+    },
+    "normal": {
+      "architectural_faults": [
+        0,
+        0
+      ],
+      "blocked_mmio": 0,
+      "board_mode": 0,
+      "completed": 3,
+      "consumed_bytes": 460806,
+      "dma_active": false,
+      "dma_completed": 3,
+      "dma_descriptors": 27,
+      "dma_enabled": false,
+      "dma_fault": "",
+      "dma_started": 3,
+      "error": 0,
+      "fault_exception": 0,
+      "frames": [
+        {
+          "destination": 0,
+          "device_configuration": 262497,
+          "instruction_configuration": 6488162,
+          "mixed_mode": 5,
+          "sha256": "5b38a868c7188a1126b2c24f07e68425f0ec847cc1dc094e0a0a0c0a8175da22",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 17900
+        },
+        {
+          "destination": 0,
+          "device_configuration": 262497,
+          "instruction_configuration": 6488162,
+          "mixed_mode": 5,
+          "sha256": "07eff4f3d2ab55e40bb8e2d5106c329e39efede25c18677caf08f32ea4f38392",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 17900
+        },
+        {
+          "destination": 0,
+          "device_configuration": 262497,
+          "instruction_configuration": 6488162,
+          "mixed_mode": 5,
+          "sha256": "d1e614c9777cf4de3ea1f3fdcdf9d68282c6c212c07792fb46ffd2e0873b742d",
+          "size": 153602,
+          "source": 537870336,
+          "xip_configuration": 17900
+        }
+      ],
+      "gpu_completions": 3,
+      "gpu_fault": "",
+      "halted": false,
+      "irq_status": 0,
+      "pio_commands": [
+        {
+          "control": 193,
+          "instruction": 102,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 153,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 6,
+          "payload": ""
+        },
+        {
+          "control": 65729,
+          "instruction": 1,
+          "payload": "10"
+        },
+        {
+          "control": 193,
+          "instruction": 151,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 151,
+          "payload": ""
+        },
+        {
+          "control": 193,
+          "instruction": 151,
+          "payload": ""
+        }
+      ],
+      "pio_completions": 7,
+      "pio_replies": [
+        {
+          "address": 0,
+          "control": 263233,
+          "instruction": 159,
+          "payload": "12345678"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 5,
+          "payload": "5a"
+        },
+        {
+          "address": 0,
+          "control": 66625,
+          "instruction": 53,
+          "payload": "01"
+        }
+      ],
+      "pixels_compared": 921600,
+      "profile": "normal",
+      "variant": 1,
+      "zero_tail_bytes_per_frame": 2
+    }
+  },
+  "pixels_compared": 1843200,
+  "renode": "1.17.0",
+  "static_ram_bytes": 502156
+}

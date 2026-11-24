@@ -13,6 +13,7 @@ import tempfile
 import zlib
 
 import panel_check
+import panel_fixture
 
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
 
@@ -119,7 +120,7 @@ def main():
     parser.add_argument("--renode", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--panel", choices=("normal", "stalled"), help="verify JBD4010 panel transfer or its timeout")
+    mode.add_argument("--panel", choices=tuple(panel_fixture.MODES), help="verify panel selection, transfer, or a failure fixture")
     mode.add_argument("--ring-frames", type=int, help="verify up to 4096 distinct scenes, including ring reuse")
     args = parser.parse_args()
     frames = args.ring_frames
@@ -139,13 +140,14 @@ def main():
         raise SystemExit(f"Expected Renode {RENODE_VERSION}")
 
     model = blackwall / "models/stock24"
-    prologue = model_prologue((model / "strict.cs").read_text())
+    strict_source = (model / "strict.cs").read_text()
+    prologue = model_prologue(strict_source)
     (destination / "nema-prologue.h").write_text(prologue)
     sources = (HERE / "display.c",)
     flags = ("-I", str(destination))
     if args.panel:
-        sources += (HERE / "flat-scene.c", HERE / "panel-jbd4010.c", HERE / "display-panel-test.c")
-        flags += ("-DFACECLAW_DISPLAY_PANEL_TEST", "-DFACECLAW_APP_DISPLAY", "-DFACECLAW_JBD4010_PANEL")
+        sources += (HERE / "flat-scene.c", HERE / "panel.c", HERE / "display-panel-test.c")
+        flags += ("-DFACECLAW_DISPLAY_PANEL_TEST", "-DFACECLAW_APP_DISPLAY", "-DFACECLAW_PANEL_OUTPUT")
     elif frames:
         sources += (HERE / "flat-scene.c", HERE / "display-ring-test.c")
         flags += ("-DFACECLAW_DISPLAY_RING_TEST", "-DFACECLAW_APP_DISPLAY",
@@ -166,14 +168,16 @@ def main():
         board = scratch / "model/board.repl"
         common = f"OUTPUT = {str(scratch / 'output')!r}\n"
         if args.panel:
-            if args.panel == "stalled":
-                board_source = board.read_text()
-                if board_source.count("completeDma: true") != 1:
-                    raise ValueError("Expected exactly one MSPI0 DMA completion fixture")
-                board = scratch / "board.repl"
-                board.write_text(board_source.replace("completeDma: true", "completeDma: false"))
+            configured_board = panel_fixture.board_source(board.read_text(), args.panel)
+            board = scratch / "board.repl"
+            board.write_text(configured_board)
+            strict = panel_fixture.model_source(strict_source, args.panel)
+            (scratch / "strict.cs").write_text(strict)
             observer = (common + f"FRAMES = {symbol(elf, 'panel_test_frames')}\n"
                         f"ERROR = {symbol(elf, 'panel_test_error')}\n"
+                        f"VARIANT = {symbol(elf, 'panel_variant')}\n"
+                        f"MODE = {symbol(elf, 'panel_test_mode')}\n"
+                        f"MODE_VALUE = {panel_fixture.MODES[args.panel]}\n"
                         + (HERE / "display-panel-observe.py").read_text())
         elif frames:
             observer = ring_observation(elf, frames)
@@ -182,7 +186,8 @@ def main():
                         f"WAKES = {symbol(elf, 'display_wakes')}\n" + (HERE / "display-observe.py").read_text())
         (scratch / "observe.py").write_text(observer)
         recipe = scratch / "display.resc"
-        recipe.write_text(f"""include @{scratch}/model/strict.cs
+        strict_file = scratch / ("strict.cs" if args.panel else "model/strict.cs")
+        recipe.write_text(f"""include @{strict_file}
 mach create "faceclaw-display"
 machine LoadPlatformDescription @{board}
 sysbus LoadBinary @{scratch}/image.bin 0x438000
@@ -211,7 +216,7 @@ quit
     receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
                    image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram)
     if args.panel:
-        panel_check.validate(records, destination, args.panel == "stalled", symbol(elf, 'transfer'))
+        panel_check.validate(records, destination, args.panel, symbol(elf, 'transfer'))
         receipt.update(profile=args.panel, **records)
     elif frames:
         # The pinned consumer requires the end pointer to be strictly inside the ring.

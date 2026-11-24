@@ -3,8 +3,8 @@
 #include <stdint.h>
 
 #include "nema-prologue.h"
-#ifdef FACECLAW_JBD4010_PANEL
-#include "panel-jbd4010.h"
+#ifdef FACECLAW_PANEL_OUTPUT
+#include "panel.h"
 #endif
 
 /* This target exercises the pinned Blackwall board's Nema DMA model.
@@ -270,7 +270,7 @@ bool display_start(void)
     front = frame;
     back = staging;
 #endif
-#ifdef FACECLAW_JBD4010_PANEL
+#ifdef FACECLAW_PANEL_OUTPUT
     return start_gpu() && panel_start();
 #else
     return start_gpu();
@@ -281,7 +281,7 @@ bool display_submit(bool visible, uint32_t id)
 {
 #ifdef FACECLAW_APP_DISPLAY
     if (!submit_frame(front, visible, id, false)) return false;
-#ifdef FACECLAW_JBD4010_PANEL
+#ifdef FACECLAW_PANEL_OUTPUT
     return panel_present(front);
 #else
     return true;
@@ -327,7 +327,7 @@ bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned 
 bool display_present_scene(uint32_t id)
 {
     if (!submit_frame(back, false, id, true)) return false;
-#ifdef FACECLAW_JBD4010_PANEL
+#ifdef FACECLAW_PANEL_OUTPUT
     if (!panel_present(back)) return false;
 #endif
     uint8_t *old_front = front;

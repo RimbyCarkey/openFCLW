@@ -28,27 +28,66 @@ def preview(packed):
             + chunk(b"IDAT", zlib.compress(scanlines)) + chunk(b"IEND", b""))
 
 
-def validate(record, destination, stalled, source):
+def expected_pio(profile):
+    if profile == "unknown":
+        return [], []
+    if profile.startswith("hongshi"):
+        if profile == "hongshi-bad-id":
+            return [], [(0, 0x7906, 0x10421, "00")]
+        writes = [
+            "7a5500", "78be84", "7a7e02", "7aa540", "78f13f", "78e2ff",
+            "78f7fc", "78780a", "787c12", "78b780", "78b080", "78f028",
+        ]
+        reads = [(0, 0x7906, 0x10421, "01"),
+                 (0, 0x79f0, 0x10421, "00" if profile.endswith("bad-init") else "28")]
+        return [(0, 0x30081, payload) for payload in writes], reads
+
+    reads = [(0x9f, 0, 0x40441, "00000000" if profile == "bad-id" else "12345678")]
+    if profile == "bad-id":
+        return [], reads
+    reads += [(0x05, 0, 0x10441, "5a"),
+              (0x35, 0, 0x10441, "00" if profile == "bad-init" else "01")]
+    writes = [(0x66, 0xc1, ""), (0x99, 0xc1, ""), (0x06, 0xc1, ""), (0x01, 0x100c1, "10")]
+    if profile == "normal":
+        writes += [(0x97, 0xc1, "")] * 3
+    return writes, reads
+
+
+def validate(record, destination, profile, source):
+    hongshi = profile.startswith("hongshi")
+    variant = 0 if profile == "unknown" else 2 if hongshi else 1
+    if record["variant"] != variant:
+        raise ValueError(f"Unexpected panel selection: {record}")
     if (any(record[field] for field in ("gpu_fault", "dma_fault", "blocked_mmio", "halted", "fault_exception"))
             or any(record["architectural_faults"])):
         raise ValueError(f"Panel test encountered a peripheral or CPU fault: {record}")
-    if stalled:
-        if (record["completed"], record["error"], record["gpu_completions"],
-                record["dma_started"], record["dma_descriptors"]) != (0, 3, 1, 1, 6):
-            raise ValueError(f"Expected a timed-out first frame: {record}")
-        if (not record["dma_active"] or not record["dma_enabled"]
-                or any(record[key] for key in ("frames", "pio_commands", "pio_completions",
-                                              "consumed_bytes", "irq_status", "dma_completed"))):
-            raise ValueError(f"Timed-out DMA triggered a false completion: {record}")
+    writes, reads = expected_pio(profile)
+    commands = [(entry["instruction"], entry["control"], entry["payload"])
+                for entry in record["pio_commands"]]
+    replies = [(entry["instruction"], entry["address"], entry["control"], entry["payload"])
+               for entry in record["pio_replies"]]
+    if commands != writes or replies != reads or record["pio_completions"] != len(writes):
+        raise ValueError(f"Unexpected MSPI initialization or commit commands: {record}")
+
+    if profile == "stalled":
+        expected = (0, 3, 1, 1, 6, True)
+    elif profile not in ("normal", "hongshi"):
+        expected = (0, 1, 0, 0, 0, False)
+    else:
+        expected = None
+    if expected is not None:
+        actual = (record["completed"], record["error"], record["gpu_completions"],
+                  record["dma_started"], record["dma_descriptors"], record["dma_active"])
+        if (actual != expected or record["dma_enabled"] != record["dma_active"]
+                or any(record[key] for key in ("frames", "consumed_bytes", "irq_status", "dma_completed"))):
+            raise ValueError(f"Failed panel setup or timeout triggered a frame: {record}")
         return
 
     if (record["completed"], record["gpu_completions"], record["dma_started"], record["dma_completed"],
-            record["dma_descriptors"], record["pio_completions"], record["consumed_bytes"]) != (3, 3, 3, 3, 27, 3, 460806):
+            record["dma_descriptors"], record["consumed_bytes"]) != (3, 3, 3, 3, 27, 460806):
         raise ValueError(f"Unexpected frame or command counts: {record}")
     if any(record[key] for key in ("dma_active", "dma_enabled", "irq_status", "error")):
         raise ValueError(f"Completed transfer left pending work: {record}")
-    if record["pio_commands"] != [{"instruction": 0x97, "control": 0xc1, "payload": ""}] * 3:
-        raise ValueError(f"Unexpected panel commit sequence: {record}")
     if len(record["frames"]) != 3:
         raise ValueError("Missing panel captures")
 
@@ -59,7 +98,8 @@ def validate(record, destination, stalled, source):
         expected = pixels + b"\x00\x00"
         metadata = (frame["source"], frame["size"], frame["destination"], frame["device_configuration"],
                     frame["instruction_configuration"], frame["mixed_mode"], frame["xip_configuration"])
-        if metadata != (source, 153602, 0, 0x40161, 0x630062, 5, 0x45ec):
+        transfer = (0x32002c00, 0x60061, 0, 5, 0x054c) if hongshi else (0, 0x40161, 0x630062, 5, 0x45ec)
+        if metadata != (source, 153602, *transfer):
             raise ValueError(f"Unexpected DMA address, format or instruction: {frame}")
         if raw != expected or frame["sha256"] != hashlib.sha256(expected).hexdigest():
             raise ValueError(f"Packed pixel or tail mismatch in frame {phase}")

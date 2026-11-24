@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after the standalone display passed the virtual JBD4010 MSPI0 transfer check.
+Snapshot updated November 23, 2026 after both panel profiles passed selection, initialization, and transfer checks in Blackwall.
 
 ## Start here
 
@@ -26,6 +26,7 @@ Snapshot updated November 23, 2026 after the standalone display passed the virtu
 | Successive frames and single-temple recovery | The same Android process rendered two changing stereo frames, recovered automatically after the right link dropped with 96 rows staged, and rendered the original scene again. The left link stayed up. The independent decoder matched all six complete eye captures. |
 | Long-running virtual display | The firmware reused the 4,096-word ring at frames 334, 667, and 1,000. All 1,024 completions had matching pixels and acknowledged interrupts. |
 | Virtual JBD4010 panel transfer | Packed 576 × 288 L8 content into a 640 × 480 A4 plane and transferred it through Blackwall's MSPI0 queue. All three captures matched, including the blank frame. With DMA completion disabled, the firmware timed out without sending a panel commit. |
+| Virtual panel selection and initialization | One binary validated board-selected JBD4010 and Hongshi A6N-G profiles, then sent three exact frames through each. Bad identity, failed setup, unknown mode, and stalled DMA each blocked frame completion. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -47,20 +48,19 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 ## Forward roadmap
 
-**Resume at milestone 14.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
+**Resume at milestone 15.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Start with OpenCFW's panel identification and initialization sequence. The latest Blackwall fixture starts with a selected, ready JBD4010. Reuse Faceclaw's source-level protocol, rendering, and input code where standalone firmware can supply its dependencies. Use the binary patch sites to inventory the stock calls and state that need standalone implementations or adapters. [OpenCFW hardware notes](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md)
+Start with the Faceclaw compatibility inventory. Reuse Faceclaw's source-level protocol, rendering, and input code where standalone firmware can supply its dependencies. Use the binary patch sites to inventory the stock calls and state that need standalone implementations or adapters. Keep the patched and standalone app paths usable throughout.
 
 | Milestone | Pass condition |
 | --- | --- |
-| **14. Panel selection and initialization** | Fixtures identify JBD4010 and Hongshi A6N-G, take the correct initialization and transfer path, and verify exact packed output for each. Unknown identity or failed initialization produces no frame commit. |
 | 15. Faceclaw compatibility inventory | Map the pinned patch sites and supported capabilities to reused source, a standalone adapter, a hardware driver, or an explicit outstanding dependency. Check version negotiation so the existing phone app paths for patched and standalone firmware remain usable. Use this inventory to track any missing resource, diagnostics, or rendering behavior. |
 | 16. Long-running Android stereo display | Run changing app-generated stereo scenes through Android → BLE → display capture past the guest's old ring limit. Record frame age, throughput, memory, and inter-eye skew. Check bounded queues, blanking and wake from the app, and automatic recovery after either link drops during a frame. Use the patched build as the baseline before setting performance targets. |
 | 17. Session and device lifecycle | Verify pairing, reconnect after either device reboots, and expected handling of stale bonds and interrupted sessions. Validate settings, sleep and wake controls, and battery and charging reporting against the Faceclaw interface. Confirm supported behavior with the phone app running in the foreground and background. |
 | 18. Input parity in fixtures | Exercise the ordinary app entry points for temple touch, Neural Band, R1, phone controls, Wear OS and Apple Watch, Bluetooth keyboard and pointer, and glasses audio and context events where supported by the baseline. Match gestures, source tags, actions, wake, release, and reconnect to the pinned reference. Record fixture and physical coverage per device in the [input matrix](firmware/standalone/README.md#input-parity-baseline). |
 | 19. Virtual recovery at application scale | Restore a complete known-good application after a corrupted or interrupted update. Verify the entire image by readback, confirm the recovery bootloader bytes are preserved, and boot the restored image. Exercise successful and interrupted recovery with both temple roles. |
 | 20. Development-pair recovery | Before a persistent standalone install, establish a known stock baseline and record case and temple compatibility. With separately authorized hardware work, prove case recovery and application readback on one development temple at a time and confirm normal boot on both. Record the stock restoration route and what it restores. |
-| 21. Physical standalone bring-up | After milestone 20, boot a temporary standalone image where the recovery interface supports it, then validate a reversible development install separately. Confirm physical panel orientation, blank and wake, charging, reconnect, and display on each temple before operating both together. |
+| 21. Physical standalone bring-up | After milestone 20, boot a temporary standalone image where the recovery interface supports it, then validate a reversible development install separately. Confirm board-mode provisioning, panel power-up and reset, physical orientation, blank and wake, charging, reconnect, and display on each temple before operating both together. |
 | 22. Physical input qualification | Start with the Q25 and Neural Band. Verify gestures, wake, and reconnect through real Faceclaw app flows. Add temple touch, microphone and context events, and the other supported accessories as hardware becomes available. Publish which inputs passed on hardware and which have fixture coverage. |
 | 23. Power, memory, and stability | Compare the patched and standalone builds under matched use. Measure frame latency, static and peak RAM, idle and display-on power, battery runtime, wake-word standby, and continuous microphone streaming separately. Verify sleep and wake between sessions and record the conditions behind any battery-life claim. |
 | 24. Repeatable standalone release | Pin the builds and compatible components. Package a versioned application with checksums, documented install and restore steps, and a compatibility matrix. Demonstrate a complete install, normal use, update, and recovery on both development temples before calling it ready for wider use. |

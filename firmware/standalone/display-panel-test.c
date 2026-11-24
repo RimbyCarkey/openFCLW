@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "panel.h"
+
 bool display_start(void);
 bool display_submit(bool visible, uint32_t id);
 bool display_present_scene(uint32_t id);
@@ -9,6 +11,7 @@ bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *n
 
 volatile uint32_t panel_test_frames;
 volatile uint32_t panel_test_error;
+volatile uint32_t panel_test_mode __attribute__((section(".panel"), aligned(4)));
 
 static bool stage_pattern(unsigned phase)
 {
@@ -33,6 +36,7 @@ static bool stage_pattern(unsigned phase)
 
 void display_panel_test(void)
 {
+    panel_configure(panel_test_mode);
     if (!display_start()) {
         panel_test_error = 1;
         return;
