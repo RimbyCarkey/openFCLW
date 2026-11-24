@@ -28,7 +28,7 @@ CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
 CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13"
 
 
-def build_transport(destination, sources, flags, archive, crypto_probe):
+def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session):
     if archive is None:
         return build(destination, sources, flags)
     with archive.open("rb") as stream:
@@ -55,6 +55,14 @@ def build_transport(destination, sources, flags, archive, crypto_probe):
             options.extend(("-DFACECLAW_CORDIO_CRYPTO_PROBE", "-DuECC_CURVE=uECC_secp256r1", "-DuECC_ASM=0"))
             source_flags = {path: ("-Wno-unused-parameter",) for path in
                             (security / "sec_cmac_hci.c", ecc / "uECC.c")}
+        if pairing_session:
+            sources = [*sources, HERE / "cordio-session.c"]
+            smp_sources = [host / "smp" / (name + ".c") for name in
+                           ("smp_act", "smp_db", "smp_main", "smp_sc_act", "smp_sc_main", "smpr_sc_act", "smpr_sc_sm")]
+            runtime.extend((*smp_sources, cordio / "wsf/sources/util/bda.c"))
+            source_flags.update({path: ("-Wno-unused-parameter",) for path in smp_sources})
+            headers.append(host / "dm")
+            options.append("-DFACECLAW_CORDIO_SESSION")
         return build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
                                   host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
                      [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",), source_flags)
@@ -145,6 +153,7 @@ def main():
     parser.add_argument("--pairing-probe", action="store_true", help="trace real Android SMP initiation without bonding")
     parser.add_argument("--cordio-archive", type=Path, help="run the pairing probe through pinned Cordio scheduling")
     parser.add_argument("--cordio-crypto-probe", action="store_true", help="verify controller random and AES via Cordio")
+    parser.add_argument("--cordio-session", action="store_true", help="exercise a volatile Cordio Secure Connections session")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
@@ -152,6 +161,8 @@ def main():
         parser.error("--cordio-archive requires --pairing-probe")
     if args.cordio_crypto_probe and not args.cordio_archive:
         parser.error("--cordio-crypto-probe requires --cordio-archive")
+    if args.cordio_session and not args.cordio_crypto_probe:
+        parser.error("--cordio-session requires --cordio-crypto-probe")
     if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
         parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
@@ -210,7 +221,8 @@ def main():
             sources.append(HERE / "session-controls.c")
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
-    flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe)
+    flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe,
+                                args.cordio_session)
     inputs = [
         ("before_connect", present()),
         ("connected", CONNECTION),
@@ -279,6 +291,7 @@ def main():
             f"BATTERY_SAMPLE = {battery_symbol}\n"
             f"CORDIO_REPORT = {cordio_symbol}\n"
             f"CRYPTO_REPORT = {crypto_symbol}\n"
+            f"CORDIO_SESSION = {args.cordio_session}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )

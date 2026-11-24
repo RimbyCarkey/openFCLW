@@ -11,6 +11,9 @@
 #include "pal_rtc.h"
 #include "pal_sys.h"
 #include <string.h>
+#ifdef FACECLAW_CORDIO_SESSION
+#include "cordio-session.h"
+#endif
 
 /* This profile exercises the upstream request action. The complete SMP
  * state machine is a subsequent integration. */
@@ -29,7 +32,11 @@ struct CordioObservation {
 
 volatile struct CordioObservation cordio_observation;
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+#ifdef FACECLAW_CORDIO_SESSION
+static _Alignas(8) uint8_t pool[2304];
+#else
 static _Alignas(8) uint8_t pool[768];
+#endif
 #else
 static _Alignas(8) uint8_t pool[512];
 #endif
@@ -39,8 +46,10 @@ static uint32_t interrupt_mask;
 static wsfHandlerId_t handler;
 static wsfTimer_t start_timer;
 static wsfTimer_t pair_timer;
+#ifndef FACECLAW_CORDIO_SESSION
 static smpCcb_t connection;
 static uint16_t active_handle;
+#endif
 static bool failure;
 
 void *memset(void *destination, int value, size_t size)
@@ -111,6 +120,7 @@ void WsfHeapAlloc(uint32_t size)
     free_bytes -= size;
 }
 
+#ifndef FACECLAW_CORDIO_SESSION
 void SmpDmMsgSend(smpDmMsg_t *message)
 {
     ++cordio_observation.queued_requests;
@@ -141,6 +151,7 @@ void smpStartRspTimer(smpCcb_t *state)
     (void)state;
     WsfTimerStartSec(&pair_timer, 30);
 }
+#endif
 
 static void dispatch(wsfEventMask_t events, wsfMsgHdr_t *message)
 {
@@ -148,18 +159,24 @@ static void dispatch(wsfEventMask_t events, wsfMsgHdr_t *message)
     if (!message) return;
     if (message == &start_timer.msg) {
         ++cordio_observation.timer_callbacks;
+#ifndef FACECLAW_CORDIO_SESSION
     } else if (message == &pair_timer.msg) {
         ++cordio_observation.pairing_timeouts;
         active_handle = 0;
     } else if (message->event == SMP_MSG_API_SECURITY_REQ) {
         smprActSendSecurityReq(&connection, (smpMsg_t *)message);
+#endif
     }
 }
 
 bool cordio_pairing_init(void)
 {
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+#ifdef FACECLAW_CORDIO_SESSION
+    wsfBufPoolDesc_t buffers[] = {{32, 8}, {64, 5}, {128, 5}, {224, 4}};
+#else
     wsfBufPoolDesc_t buffers[] = {{32, 4}, {64, 2}, {128, 2}};
+#endif
 #else
     wsfBufPoolDesc_t buffers[] = {{32, 4}, {64, 2}};
 #endif
@@ -173,6 +190,9 @@ bool cordio_pairing_init(void)
     pair_timer.handlerId = handler;
     pair_timer.msg.event = PORT_PAIR_TIMER;
     WsfTimerStartMs(&start_timer, 20);
+#ifdef FACECLAW_CORDIO_SESSION
+    cordio_session_init();
+#endif
     return true;
 }
 
@@ -189,6 +209,7 @@ bool cordio_pairing_poll(uint32_t ticks)
     return !failure;
 }
 
+#ifndef FACECLAW_CORDIO_SESSION
 bool cordio_pairing_request(uint16_t handle)
 {
     active_handle = handle;
@@ -204,3 +225,4 @@ void cordio_pairing_finish(uint16_t handle)
     active_handle = 0;
     ++cordio_observation.finished_requests;
 }
+#endif

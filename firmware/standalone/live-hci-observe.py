@@ -70,7 +70,8 @@ class HciLink(object):
             if length is not None and len(self.inbox) >= length:
                 packet = to_hex(self.inbox[:length])
                 del self.inbox[:length]
-                self.trace("RX", packet)
+                sensitive = CORDIO_SESSION and packet.startswith(("040e14011720", "040e0c011820"))
+                self.trace("RX", packet[:14] + " [crypto bytes omitted]" if sensitive else packet)
                 if packet.startswith("04050400") and SCENE_ROWS:
                     self.trace("DISCONNECTED", json.dumps(
                         {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
@@ -110,7 +111,8 @@ class HciLink(object):
             outgoing = str(self.observer.peer.TakeOutbound())
             if not outgoing:
                 break
-            self.trace("TX", outgoing)
+            sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "01172020"))
+            self.trace("TX", outgoing[:8] + " [crypto bytes omitted]" if sensitive else outgoing)
             write_h4(self.stream, from_hex(outgoing))
         state = self.observer.capture()
         guest = state["guest"]

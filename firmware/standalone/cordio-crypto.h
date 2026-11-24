@@ -8,5 +8,6 @@
 void cordio_crypto_init(void);
 bool cordio_crypto_poll(void);
 bool cordio_crypto_event(const uint8_t *packet, size_t size);
+bool cordio_crypto_ready(void);
 
 #endif

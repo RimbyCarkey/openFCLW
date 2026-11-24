@@ -1,13 +1,15 @@
 #include "ble-pairing-probe.h"
 #include "ble-session.h"
 #include "session-controls.h"
-#ifdef FACECLAW_CORDIO_PAIRING
+#if defined(FACECLAW_CORDIO_PAIRING) && !defined(FACECLAW_CORDIO_SESSION)
 #include "cordio-pairing.h"
 #endif
 
 /* Opt-in diagnostic. A live bond is the responsibility of the security
  * manager that replaces this probe. */
+#ifndef FACECLAW_CORDIO_SESSION
 static bool requested;
+#endif
 
 bool ble_pairing_probe_auth(const uint8_t *frame, size_t length)
 {
@@ -27,6 +29,7 @@ bool ble_pairing_probe_auth(const uint8_t *frame, size_t length)
         == (uint16_t)(frame[length - 2] | frame[length - 1] << 8);
 }
 
+#ifndef FACECLAW_CORDIO_SESSION
 bool ble_pairing_probe_send(uint16_t handle, uint8_t opcode, uint8_t value)
 {
     const uint8_t packet[] = {
@@ -59,3 +62,4 @@ bool ble_pairing_probe_smp(uint16_t handle, const uint8_t *message, size_t lengt
      * key exchange and never acknowledges application authentication. */
     return ble_pairing_probe_send(handle, 5, 5);
 }
+#endif

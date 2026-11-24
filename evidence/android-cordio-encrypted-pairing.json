@@ -1,0 +1,21 @@
+{
+  "android_bonds_observed": 2,
+  "firmware_sha256": "9efa5e91e40fe1d9c1530f5f2a5459ae8399a06099118c9a5191b7f976d0c25e",
+  "minimum_sampled_workstation_available_kib": 8388740,
+  "sample_available_kib": 8434512,
+  "temple_bonds_persisted": false,
+  "temples": {
+    "left": {
+      "android_pairing_request": "0104002d100f0f",
+      "auth_acknowledged": true,
+      "encrypted": true,
+      "encryption_before_auth_ack": true
+    },
+    "right": {
+      "android_pairing_request": "0104002d100f0f",
+      "auth_acknowledged": true,
+      "encrypted": true,
+      "encryption_before_auth_ack": true
+    }
+  }
+}

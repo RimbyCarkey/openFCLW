@@ -21,13 +21,14 @@ def main():
     parser.add_argument("--pairing-trace", type=Path, help="continue into the opt-in SMP initiation diagnostic")
     parser.add_argument("--expect-cordio", action="store_true", help="verify Cordio dispatch and timers in the guests")
     parser.add_argument("--expect-cordio-crypto", action="store_true", help="also verify Cordio controller crypto")
+    parser.add_argument("--expect-encrypted", action="store_true", help="require encrypted Android sessions on both temples")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     if args.pairing_trace and (len(set(args.serials)) != 1 or not args.pairing_trace.is_file()):
         parser.error("--pairing-trace requires matching serials and the running transport log")
-    if (args.expect_cordio or args.expect_cordio_crypto) and not args.pairing_trace:
+    if (args.expect_cordio or args.expect_cordio_crypto or args.expect_encrypted) and not args.pairing_trace:
         parser.error("Cordio observations require --pairing-trace")
 
     def adb(*command, data=None):
@@ -128,8 +129,9 @@ def main():
             addresses = json.loads(args.pairing_trace.with_name("addresses.json").read_text())
             confirmed = set()
 
-            def confirm(side):
-                if side in confirmed:
+            def confirm(side, stage="start"):
+                key = (side, stage)
+                if key in confirmed:
                     return
                 suffix = addresses[side].replace(":", "")[-6:]
                 name = f"Even G2_0_{side[0].upper()}_{suffix}"
@@ -146,13 +148,14 @@ def main():
                     if sharing is not None and sharing.get("checked") == "true":
                         click(sharing.get("bounds"))
                     click(nodes["Pair"].get("bounds"))
-                    confirmed.add(side)
+                    confirmed.add(key)
                 adb("shell", "cmd", "statusbar", "collapse")
 
             tap("Continue", "Pair Your Glasses")
             receipt["pairing"] = wait_for(
-                "Android's SMP request and the guest's diagnostic response on both temples",
-                lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm), seconds=110)
+                "Android's pairing exchange on both temples",
+                lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm, args.expect_encrypted),
+                seconds=110)
             if args.expect_cordio or args.expect_cordio_crypto:
                 receipt["pairing"]["cordio"] = wait_for(
                     "one dispatched Cordio request and timer callback per temple",
@@ -167,7 +170,7 @@ def main():
         adb("shell", "am", "start", "-n", activity)
 
 
-def pairing_observation(trace, start, adb, pid, confirm):
+def pairing_observation(trace, start, adb, pid, confirm, encrypted):
     memory_kib = available_memory_kib()
     wire = trace.read_bytes()[start:].decode(errors="replace")
     app = adb("logcat", "-d", "--pid", pid, "-s", "FaceclawDeviceInfo").decode()
@@ -176,11 +179,26 @@ def pairing_observation(trace, start, adb, pid, confirm):
         packets = [(direction, bytes.fromhex(data)) for direction, data in re.findall(
             rf"FACECLAW_HCI_(RX|TX) {side} (02[0-9a-f]+)", wire)]
         events = []
+        pending = {}
         for direction, packet in packets:
-            if (len(packet) >= 10 and packet[7:9] == b"\x06\x00"
-                    and int.from_bytes(packet[3:5], "little") == len(packet) - 5
-                    and int.from_bytes(packet[5:7], "little") == len(packet) - 9):
-                event = (direction, packet[9:])
+            if len(packet) < 5 or int.from_bytes(packet[3:5], "little") != len(packet) - 5:
+                continue
+            handle = int.from_bytes(packet[1:3], "little")
+            key = (direction, handle & 0xfff)
+            if handle & 0x3000 == 0x1000:
+                if key not in pending:
+                    continue
+                packet_data = pending[key] + packet[5:]
+            else:
+                packet_data = packet[5:]
+            pending.pop(key, None)
+            if len(packet_data) < 4 or packet_data[2:4] != b"\x06\x00":
+                continue
+            length = int.from_bytes(packet_data[:2], "little") + 4
+            if len(packet_data) < length:
+                pending[key] = packet_data
+            elif len(packet_data) == length:
+                event = (direction, packet_data[4:])
                 if event not in events:
                     events.append(event)
         request = next((payload for direction, payload in events if direction == "RX"
@@ -188,6 +206,20 @@ def pairing_observation(trace, start, adb, pid, confirm):
         if request is None and ("TX", b"\x0b\x09") in events and (
                 f"the OS is pairing with the {side} lens" in app):
             confirm(side)
+        if encrypted:
+            encryption = re.search(rf"FACECLAW_HCI_RX {side} 04080400[0-9a-f]{{4}}01\b", wire)
+            key_exchange = {(direction, payload[0]) for direction, payload in events if payload}
+            if not encryption and ("TX", 0x04) in key_exchange and ("RX", 0x0d) not in key_exchange:
+                confirm(side, "secure-connections")
+            authenticated = f"security auth complete: {side} lens" in app
+            reply = re.search(rf"FACECLAW_HCI_TX {side} 02[0-9a-f]*1b4500aa12[0-9a-f]{{8}}8000", wire)
+            if (not encryption or not reply or reply.start() <= encryption.end()
+                    or not authenticated or request is None
+                    or not {("TX", 0x0c), ("RX", 0x0c), ("TX", 0x0d), ("RX", 0x0d)} <= key_exchange):
+                return None
+            results[side] = dict(android_pairing_request=request.hex(), encrypted=True, auth_acknowledged=True,
+                                 encryption_before_auth_ack=True)
+            continue
         if (request is None or ("TX", b"\x0b\x09") not in events or ("TX", b"\x05\x05") not in events
                 or f"security auth: {side} lens, bond state none" not in app):
             return None

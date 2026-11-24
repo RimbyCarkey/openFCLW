@@ -1,0 +1,227 @@
+#include "cordio-session.h"
+#include "cordio-crypto.h"
+#include "ble-session.h"
+#include "wsf_types.h"
+#include "dm_api.h"
+#include "hci_api.h"
+#include "l2c_api.h"
+#include "smp_api.h"
+#include "smp_handler.h"
+#include "dm_main.h"
+#include "dm_conn.h"
+#include "uECC.h"
+#include "wsf_msg.h"
+#include "wsf_os.h"
+#include <string.h>
+
+enum { CONNECTION_ID = 1, AUTH_REQ = SMP_AUTH_SC_FLAG | SMP_AUTH_BOND_FLAG };
+static const smpCfg_t config = {500, SMP_IO_NO_IN_NO_OUT, 16, 16, 1, SMP_AUTH_SC_FLAG, 64000, 64000, 2};
+smpCfg_t *pSmpCfg = (smpCfg_t *)&config;
+
+/* The lab listens on one link per temple. Keys in this profile are volatile. */
+static dmConnCcb_t link;
+static dmCback_t smp_connection;
+static l2cDataCback_t smp_ingress;
+static secEccKey_t local_key;
+static uint8_t address[6];
+static uint16_t connection_handle;
+static uint8_t level;
+static uint8_t sequence;
+static uint8_t magic;
+static bool key_ready;
+static bool encrypted;
+static bool failed;
+
+void cordio_session_init(void)
+{
+    SmpHandlerInit(WsfOsSetNextHandler(SmpHandler));
+    SmprScInit();
+}
+
+void cordio_session_address(const uint8_t *bytes)
+{
+    memcpy(address, bytes, sizeof(address));
+}
+
+void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer)
+{
+    connection_handle = handle;
+    memcpy(link.localAddr, address, sizeof(address));
+    memcpy(link.peerAddr, peer, sizeof(address));
+    link.localAddrType = DM_ADDR_PUBLIC;
+    link.peerAddrType = peer_type;
+    dmEvt_t event;
+    event.hdr.event = DM_CONN_OPEN_IND;
+    event.hdr.param = CONNECTION_ID;
+    event.hdr.status = 0;
+    event.connOpen.handle = handle;
+    smp_connection(&event);
+}
+
+void cordio_session_disconnected(uint16_t handle, uint8_t reason)
+{
+    if (handle != connection_handle) return;
+    dmEvt_t event;
+    event.hdr.event = DM_CONN_CLOSE_IND;
+    event.hdr.param = CONNECTION_ID;
+    event.hdr.status = 0;
+    event.connClose.reason = reason;
+    smp_connection(&event);
+    connection_handle = level = sequence = magic = 0;
+    encrypted = false;
+    volatile uint8_t *secret = local_key.privKey;
+    for (size_t i = 0; i < SEC_ECC_KEY_LEN; ++i) secret[i] = 0;
+    key_ready = false;
+}
+
+bool cordio_session_auth(const uint8_t *frame)
+{
+    if (!cordio_crypto_ready()) return true;
+    uint8_t request = frame[11];
+    if (encrypted) return ble_reply_authentication(connection_handle, frame[2], request);
+    if (magic) return true;
+    if (!key_ready) {
+        uint8_t point[64];
+        SecRand(local_key.privKey, SEC_ECC_KEY_LEN);
+        if (!uECC_compute_public_key(local_key.privKey, point)) return false;
+        memcpy(local_key.pubKey_x, point, SEC_ECC_KEY_LEN);
+        memcpy(local_key.pubKey_y, point + SEC_ECC_KEY_LEN, SEC_ECC_KEY_LEN);
+        key_ready = true;
+    }
+    sequence = frame[2];
+    magic = request;
+    DmSecSlaveReq(CONNECTION_ID, AUTH_REQ);
+    return true;
+}
+
+void cordio_session_smp(uint16_t handle, uint8_t *acl, size_t payload_size)
+{
+    if (key_ready && smp_ingress && payload_size) smp_ingress(handle, (uint16_t)payload_size, acl);
+}
+
+static uint16_t word(const uint8_t *bytes)
+{
+    return (uint16_t)(bytes[0] | bytes[1] << 8);
+}
+
+bool cordio_session_event(const uint8_t *packet, size_t length)
+{
+    if (length == 16 && packet[0] == 4 && packet[1] == 0x3e && packet[2] == 13 && packet[3] == 5
+        && connection_handle && word(packet + 4) == connection_handle) {
+        uint8_t key_id = 0;
+        for (size_t i = 6; i < length; ++i) key_id |= packet[i];
+        /* Secure Connections uses an all-zero Rand and EDIV. */
+        uint8_t *key = !key_id && SmpDmLescEnabled(CONNECTION_ID)
+            ? SmpDmGetStk(CONNECTION_ID, &level) : NULL;
+        uint8_t command[22];
+        command[0] = 1;
+        command[1] = key ? 0x1a : 0x1b;
+        command[2] = 0x20;
+        command[3] = key ? 18 : 2;
+        command[4] = packet[4];
+        command[5] = packet[5];
+        if (key) memcpy(command + 6, key, 16);
+        if (!transport_send(command, key ? 22 : 6)) failed = true;
+        return true;
+    }
+    if (length == 7 && packet[0] == 4 && packet[1] == 8 && packet[2] == 4
+        && connection_handle && word(packet + 4) == connection_handle) {
+        encrypted = !packet[3] && packet[6] != 0 && SmpDmLescEnabled(CONNECTION_ID);
+        wsfMsgHdr_t event = { .param = CONNECTION_ID, .status = encrypted ? HCI_SUCCESS : HCI_ERR_AUTH_FAILURE };
+        SmpDmEncryptInd(&event);
+        if (!encrypted) level = 0;
+        return true;
+    }
+    return false;
+}
+
+bool cordio_session_ok(void)
+{
+    return !failed;
+}
+
+void L2cRegister(uint16_t cid, l2cDataCback_t ingress, l2cCtrlCback_t control)
+{
+    (void)control;
+    if (cid == L2C_CID_SMP) smp_ingress = ingress;
+}
+
+void L2cDataReq(uint16_t cid, uint16_t handle, uint16_t length, uint8_t *data)
+{
+    uint8_t packet[9 + 65];
+    if (cid != L2C_CID_SMP || handle != connection_handle || length > 65) {
+        failed = true;
+    } else {
+        packet[0] = 2;
+        packet[1] = (uint8_t)handle;
+        packet[2] = (uint8_t)(handle >> 8);
+        packet[3] = (uint8_t)(length + 4);
+        packet[4] = 0;
+        packet[5] = (uint8_t)length;
+        packet[6] = 0;
+        packet[7] = (uint8_t)cid;
+        packet[8] = 0;
+        memcpy(packet + 9, data + L2C_PAYLOAD_START, length);
+        if (!transport_send(packet, length + 9)) failed = true;
+    }
+    WsfMsgFree(data);
+}
+
+void DmConnRegister(uint8_t client, dmCback_t callback)
+{
+    if (client == DM_CLIENT_ID_SMP) smp_connection = callback;
+}
+
+void DmSmpCbackExec(dmEvt_t *event)
+{
+    switch (event->hdr.event) {
+    case DM_SEC_PAIR_IND:
+        DmSecPairRsp(CONNECTION_ID, FALSE, AUTH_REQ, 0, 0);
+        break;
+    case DM_SEC_PAIR_CMPL_IND:
+        if (encrypted && magic && !ble_reply_authentication(connection_handle, sequence, magic)) failed = true;
+        magic = 0;
+        break;
+    case DM_SEC_PAIR_FAIL_IND:
+        magic = 0;
+        break;
+    default:
+        break;
+    }
+}
+
+bool_t SecEccGenSharedSecret(secEccKey_t *key, wsfHandlerId_t handler, uint16_t param, uint8_t event)
+{
+    secEccMsg_t *message = WsfMsgAlloc(sizeof(*message));
+    if (!message) return FALSE;
+    uint8_t point[64];
+    memcpy(point, key->pubKey_x, SEC_ECC_KEY_LEN);
+    memcpy(point + SEC_ECC_KEY_LEN, key->pubKey_y, SEC_ECC_KEY_LEN);
+    if (uECC_valid_public_key(point) != 1
+        || !uECC_shared_secret(point, key->privKey, message->data.sharedSecret.secret)) {
+        WsfMsgFree(message);
+        return FALSE;
+    }
+    message->hdr.param = param;
+    message->hdr.event = event;
+    message->hdr.status = HCI_SUCCESS;
+    WsfMsgSend(handler, message);
+    return TRUE;
+}
+
+dmConnCcb_t *dmConnCcbById(dmConnId_t id) { return id == CONNECTION_ID ? &link : NULL; }
+dmConnId_t DmConnIdByHandle(uint16_t handle) { return handle == connection_handle ? CONNECTION_ID : DM_CONN_ID_NONE; }
+uint8_t DmConnRole(dmConnId_t id) { (void)id; return DM_ROLE_SLAVE; }
+uint8_t DmConnPeerAddrType(dmConnId_t id) { (void)id; return link.peerAddrType; }
+uint8_t DmConnLocalAddrType(dmConnId_t id) { (void)id; return link.localAddrType; }
+uint8_t *DmConnPeerAddr(dmConnId_t id) { (void)id; return link.peerAddr; }
+uint8_t *DmConnLocalAddr(dmConnId_t id) { (void)id; return link.localAddr; }
+uint8_t *DmConnPeerRpa(dmConnId_t id) { (void)id; return link.peerRpa; }
+uint8_t *DmConnLocalRpa(dmConnId_t id) { (void)id; return link.localRpa; }
+uint8_t DmConnSecLevel(dmConnId_t id) { (void)id; return encrypted ? level : DM_SEC_LEVEL_NONE; }
+uint8_t DmHostAddrType(uint8_t type) { return type & 1u; }
+uint8_t *HciGetBdAddr(void) { return address; }
+secEccKey_t *DmSecGetEccKey(void) { return &local_key; }
+uint8_t *DmSecGetLocalCsrk(void) { failed = true; return NULL; }
+uint8_t *DmSecGetLocalIrk(void) { failed = true; return NULL; }
+void DmConnSetIdle(dmConnId_t id, uint16_t mask, uint8_t idle) { (void)id; (void)mask; (void)idle; }

@@ -12,6 +12,9 @@
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
 #include "cordio-crypto.h"
 #endif
+#ifdef FACECLAW_CORDIO_SESSION
+#include "cordio-session.h"
+#endif
 #if defined(FACECLAW_LIVE_HCI) || defined(FACECLAW_COMPRESSED)
 #include "session-controls.h"
 #endif
@@ -156,6 +159,9 @@ static bool accept_connection(const uint8_t *packet, size_t length)
         return false;
     }
     transport_report.handle = handle;
+#ifdef FACECLAW_CORDIO_SESSION
+    cordio_session_connected(handle, packet[8], packet + 9);
+#endif
     return true;
 }
 
@@ -366,6 +372,12 @@ void transport_run(void)
                 return;
             }
 #endif
+#ifdef FACECLAW_CORDIO_SESSION
+            if (!cordio_session_ok()) {
+                transport_report.error = 14;
+                return;
+            }
+#endif
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
@@ -387,6 +399,9 @@ void transport_run(void)
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
         if (cordio_crypto_event(packet, length)) continue;
 #endif
+#ifdef FACECLAW_CORDIO_SESSION
+        if (cordio_session_event(packet, length)) continue;
+#endif
         if (!transport_report.ready) {
 #ifdef FACECLAW_LIVE_HCI
             if (length < 2 || packet[0] != 4 || (packet[1] != 0x0e && packet[1] != 0xff)) {
@@ -403,7 +418,9 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
         if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
-#ifdef FACECLAW_CORDIO_PAIRING
+#ifdef FACECLAW_CORDIO_SESSION
+            cordio_session_disconnected((uint16_t)transport_report.handle, packet[6]);
+#elif defined(FACECLAW_CORDIO_PAIRING)
             cordio_pairing_finish((uint16_t)transport_report.handle);
 #endif
             transport_report.handle = 0;
@@ -428,10 +445,14 @@ void transport_run(void)
         }
 #ifdef FACECLAW_PAIRING_PROBE
         if (length > 9 && packet[0] == 2 && u16(packet + 7) == BLE_SMP_CID) {
+#ifdef FACECLAW_CORDIO_SESSION
+            cordio_session_smp((uint16_t)transport_report.handle, acl + 1, length - 9);
+#else
             if (!ble_pairing_probe_smp((uint16_t)transport_report.handle, packet + 9, length - 9)) {
                 transport_report.error = 11;
                 return;
             }
+#endif
             continue;
         }
 #endif
@@ -442,7 +463,11 @@ void transport_run(void)
             uint8_t magic;
 #ifdef FACECLAW_PAIRING_PROBE
             if (ble_pairing_probe_auth(tpl, tpl_length)) {
+#ifdef FACECLAW_CORDIO_SESSION
+                if (!cordio_session_auth(tpl)) {
+#else
                 if (!ble_pairing_probe_request((uint16_t)transport_report.handle)) {
+#endif
                     transport_report.error = 11;
                     return;
                 }

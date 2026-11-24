@@ -26,7 +26,7 @@ class Observation(object):
             sent=int(self.peer.Sent),
             spi_exchanges=int(self.peer.Finished),
             iom_commands=int(self.iom.Commands),
-            wire_output=str(self.peer.Outgoing),
+            wire_output="" if CORDIO_SESSION else str(self.peer.Outgoing),
             gpu_completion_at_write=int(self.peer.GpuCompletionAtWrite),
             frames=int(self.gpu.ScreenCaptures),
             completions=int(self.gpu.CompletionEvents),

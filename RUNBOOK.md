@@ -408,3 +408,9 @@ python3 firmware/standalone/cordio-controller-check.py --hci-port 18893
 **Passed November 23, 2026.** Both Cortex-M55 guests computed a P-256 public point and shared secret using the pinned software backend and rejected an invalid public point. Cordio's upstream CMAC callback matched the 16-byte AES-CMAC reference through the virtual controller. Android still reached the Secure Connections Pairing Request on both temples with the two new checks enabled. The software P-256 check uses public fixture inputs, and this run ends before pairing key exchange. [P-256 and CMAC receipt](evidence/android-cordio-p256-cmac.json)
 
 Run milestone 17.6 with the same flags. The Android checker now also requires a passing P-256 and CMAC result on each temple.
+
+## 17.8. Encrypted Android pairing on both virtual temples
+
+**Passed November 23, 2026.** Fresh Faceclaw onboarding prompted for Android consent and completed the Cordio Secure Connections public-key, nonce, and DHKey-check exchanges independently on each temple. Each guest generated its software P-256 key from the virtual controller's random bytes. Each controller reported successful encryption before the firmware acknowledged Faceclaw authentication. The app accepted both acknowledgments, and Android listed two LE bonds for the virtual pair after onboarding. The guest uses volatile pairing state. [Encrypted pairing receipt](evidence/android-cordio-encrypted-pairing.json)
+
+Use milestone 17.6 with `--cordio-session` on the bridge and `--expect-encrypted` in place of `--expect-cordio-crypto` on the Android checker. The lab follows both Android consent prompts for each matching virtual device and omits controller key and crypto values from the trace. Start a fresh bridge and use a new output directory for each pairing run.

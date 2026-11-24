@@ -172,3 +172,8 @@ bool cordio_crypto_event(const uint8_t *packet, size_t size)
     security_callback(&event);
     return true;
 }
+
+bool cordio_crypto_ready(void)
+{
+    return !failure && cordio_crypto_observation.cmac_verified && !pending_random && !outstanding && !pending_encrypt;
+}

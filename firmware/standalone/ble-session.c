@@ -1,4 +1,7 @@
 #include "ble-session.h"
+#ifdef FACECLAW_CORDIO_SESSION
+#include "cordio-session.h"
+#endif
 #ifdef FACECLAW_LIVE_HCI
 #include "session-controls.h"
 #endif
@@ -34,8 +37,13 @@ static bool battery_sample(uint8_t *percentage, uint8_t *charging)
 
 static const uint8_t reset[] = {1, 0x03, 0x0c, 0};
 /* Enable LE Meta at the controller and Connection Complete in its LE mask. */
+#ifdef FACECLAW_CORDIO_SESSION
+static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW | 128, 0, 0, 0, 0, 0, 0, 0x20};
+static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 17, 0, 0, 0, 0, 0, 0, 0};
+#else
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW, 0, 0, 0, 0, 0, 0, 0x20};
 static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1, 0, 0, 0, 0, 0, 0, 0};
+#endif
 static const uint8_t adv_parameters[] = {
     1, 0x06, 0x20, 15, 0xa0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0,
 };
@@ -51,6 +59,9 @@ static uint8_t scan_response[36];
 
 static bool prepare_identity(const uint8_t *address)
 {
+#ifdef FACECLAW_CORDIO_SESSION
+    cordio_session_address(address);
+#endif
     const uint8_t role = board_identity.role;
     if (role != 'L' && role != 'R') return false;
     const uint8_t prefix[] = {1, 8, 0x20, 32, 28, 2, 1, 6, 24, 0xff, 'E', 'R'};
@@ -297,6 +308,18 @@ bool ble_reply_prelude(uint16_t connection, uint8_t sequence)
     static const uint8_t body[] = {8, 2, 0x10, 0x9c, 1};
     return reply_tpl(connection, sequence, 1, body, sizeof(body));
 }
+
+#ifdef FACECLAW_CORDIO_SESSION
+bool ble_reply_authentication(uint16_t connection, uint8_t sequence, uint8_t magic)
+{
+    uint8_t body[7] = {8, 4, 0x10, magic};
+    size_t length = 4;
+    if (magic >= 128) body[length++] = 1;
+    body[length++] = 0x1a;
+    body[length++] = 0;
+    return reply_tpl(connection, sequence, 0x80, body, length);
+}
+#endif
 
 bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
 {
