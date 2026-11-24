@@ -31,6 +31,7 @@ def packet_length(data):
 
 class HciLink(object):
     def __init__(self, name, machine):
+        self.machine = machine
         self.observer = Observation(machine)
         self.name = name
         self.controller = TcpClient("127.0.0.1", LIVE_HCI_PORT)
@@ -44,9 +45,11 @@ class HciLink(object):
         self.address = None
         self.handle = 0
         self.capture_id = 0
+        self.capture_offset = 0
         self.recording = True
         self.scene_rows = 0
         self.gpu_epochs = 0
+        self.reboot_pending = False
 
     def trace(self, tag, value):
         if self.recording:
@@ -70,9 +73,24 @@ class HciLink(object):
                 if packet.startswith("04050400") and SCENE_ROWS:
                     self.trace("DISCONNECTED", json.dumps(
                         {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
+                if (self.reboot_pending and packet.startswith("04050400")
+                        and from_hex(packet)[4:6] == [self.handle & 255, self.handle >> 8]):
+                    self.reboot_pending = False
+                    self.machine.Reset()
+                    self.observer.cpu.VectorTableOffset = 0x438000
+                    self.capture_offset = self.capture_id
+                    self.last_state = None
+                    self.gpu_epochs = 0
+                    self.read_address = False
+                    self.trace("REBOOT", str(self.handle))
+                    return
                 if packet.startswith("040e0a01091000"):
                     address = from_hex(packet)[7:]
-                    self.address = ":".join("%02X" % byte for byte in reversed(address))
+                    address = ":".join("%02X" % byte for byte in reversed(address))
+                    if self.address and self.address != address:
+                        raise ValueError("Virtual controller address changed after reset")
+                    self.address = address
+                    self.trace("ADDRESS", address)
                 else:
                     self.observer.peer.QueueExternal(packet)
 
@@ -87,8 +105,9 @@ class HciLink(object):
         guest = state["guest"]
         self.handle = guest[2]
         self.scene_rows = int(self.observer.bus.ReadDoubleWord(SCENE_ROWS)) if SCENE_ROWS else 0
-        if guest[4] and state["frames"] > self.capture_id:
-            self.capture_id = state["frames"]
+        capture = self.capture_offset + state["frames"]
+        if guest[4] and capture > self.capture_id:
+            self.capture_id = capture
             filename = "%s-frame-%d.raw" % (self.name, self.capture_id) if self.recording else "%s-live.raw" % self.name
             path = OUTPUT + "/" + filename
             File.WriteAllBytes(path, self.observer.gpu.ScreenFrameBytes)
@@ -150,6 +169,11 @@ def run_live():
                     disconnect(link)
                 disconnect_sent = True
             for link in links:
+                reboot_marker = OUTPUT + "/reboot-" + link.name
+                if link.handle and not link.reboot_pending and File.Exists(reboot_marker):
+                    File.Delete(reboot_marker)
+                    link.reboot_pending = True
+                    disconnect(link)
                 if (link.name not in midframe_disconnects and link.handle
                         and 0 < link.scene_rows < 288 and File.Exists(OUTPUT + "/drop-" + link.name)):
                     link.trace("MIDFRAME_DROP", json.dumps(

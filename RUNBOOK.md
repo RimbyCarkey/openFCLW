@@ -311,3 +311,23 @@ python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-aud
 For the recorded build, the lab reused the pinned phone build's unchanged SSH AAR and native llama library. After NativeScript prepared Android, Gradle ran `assembleDebug -x prepareFaceclawLlama --max-workers=2 --offline` with the dependencies already cached.
 
 Add `--keep-running` to leave Android connected after the check. Use one Renode process for both temples and keep at least 5 GiB of Linux `MemAvailable` during the run. The Q25 and physical glasses were outside this test.
+
+## 17.1. Independent temple reboot recovery in Blackwall
+
+**Passed November 23, 2026.** The right temple restarted while Faceclaw was in the foreground. The left restarted while the Android home screen was in the foreground. The lab sent a controller disconnect for the selected temple and reset that guest before delivering the event to its firmware, so the guest followed the cold-start path. In each case all six controller startup commands ran again, the old subscription and lease state cleared, and the Bluetooth address remained stable. Android completed a fresh connection and both framebuffer leases became active. The other temple stayed connected and the Android process stayed alive. [Reboot receipt](evidence/android-temple-reboot.json)
+
+Each restart was followed by a fresh scene and both display acknowledgments. The independent wire decoder matched all 1,990,656 pixels across 12 eye captures. Link and lease recovery took 10.5 seconds for the foreground right-temple case and 14.0 seconds for the background left-temple case on the test workstation. The controller allocator reused connection handle 512, so the check uses a new connection event and its cleared guest state to prove reconnection. Available workstation memory stayed above 10.4 GiB at sampled points.
+
+Reuse the disposable emulator, debug APK, and pinned zlib build from milestone 16. Stop any earlier virtual-temple bridge before starting this one.
+
+```bash
+phone=/path/to/disposable-phone-checkout
+zlib=/path/to/zlib-at-99623ef7097352da7993ba614161fd6a311e046e
+lab="$(mktemp -d)/android"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk" \
+  --zlib-source "$zlib" --reboot-check --output "$lab"
+python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-audit.json"
+```
+
+The test starts from saved virtual Bluetooth addresses and uses a modeled main-application reset. New pairing and stale bonds, pair identity and capability agreement, and battery and charging reporting remain open in milestone 17. The background case leaves the phone awake and the app process resident.

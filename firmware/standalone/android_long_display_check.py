@@ -72,7 +72,7 @@ def check_pattern_frames(radio, before_ids, count):
 def available_memory_kib():
     available = int(re.search(r"^MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text(), re.M)[1])
     if available < MEMORY_HEADROOM_KIB:
-        raise SystemExit(f"Stopped the stereo benchmark below 5 GiB available memory ({available} KiB)")
+        raise SystemExit(f"Stopped the Android lab below 5 GiB available memory ({available} KiB)")
     return available
 
 

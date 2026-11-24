@@ -1,0 +1,66 @@
+{
+  "android_api": 37,
+  "apk_sha256": "10aaf62e62f06d3ceab2072835e948ecd5a17656781140a3599c153d610b81c9",
+  "firmware_sha256": "ed225a619405bafdf9b1b05c29cfdbbac59b6c4dcef9d20c8e44db749e70f776",
+  "left_background_reboot": {
+    "cold_start_opcodes": [
+      "030c",
+      "010c",
+      "0120",
+      "0620",
+      "0820",
+      "0a20"
+    ],
+    "controller_address_unchanged": true,
+    "rebooted_handle": 512,
+    "reconnect_ms": 14036,
+    "reconnected_handle": 512,
+    "reset_cleared_session": true,
+    "retained_handle": 512,
+    "stereo_frame": 6
+  },
+  "minimum_workstation_available_kib": 10940004,
+  "pixel_audit": {
+    "captures_sha256": {
+      "left": [
+        "b258705cbb8f6807834c46d35813b2574350e85e49e6710c461fa576dc0c7246",
+        "9ad8b7d2a75cb24421b268ce6c3922ad422c7c787c7777957f1830f10662f17d",
+        "9ad8b7d2a75cb24421b268ce6c3922ad422c7c787c7777957f1830f10662f17d",
+        "c01934c565b553605c6321ace336215fc63316a9357cb72437cd7f1296eee3a4",
+        "c01934c565b553605c6321ace336215fc63316a9357cb72437cd7f1296eee3a4",
+        "c834936f0f4564c30fd82f0493aa1a79014bb922303d89b8ac6d566d757454f1"
+      ],
+      "right": [
+        "23b81fbc0fa519387340ae64e6f666695e35efe34cd0b5763bb880d40afc06dd",
+        "90ae0e358785b0e7dd8f78360307f584c6e0a6dd913aa5a9dabe6cd0eb432802",
+        "90ae0e358785b0e7dd8f78360307f584c6e0a6dd913aa5a9dabe6cd0eb432802",
+        "e6e02d94d6aa11bb61678b6843a6b8f1c0b27ced1927fa5f4c4b71448d16aae9",
+        "e6e02d94d6aa11bb61678b6843a6b8f1c0b27ced1927fa5f4c4b71448d16aae9",
+        "1e8acbe196a45338b91faca58618d84ad6b9011dac17dbb29c6a176bc8586167"
+      ]
+    },
+    "frame_size": [
+      576,
+      288
+    ],
+    "pixels_checked": 1990656
+  },
+  "right_foreground_reboot": {
+    "cold_start_opcodes": [
+      "030c",
+      "010c",
+      "0120",
+      "0620",
+      "0820",
+      "0a20"
+    ],
+    "controller_address_unchanged": true,
+    "rebooted_handle": 512,
+    "reconnect_ms": 10518,
+    "reconnected_handle": 512,
+    "reset_cleared_session": true,
+    "retained_handle": 512,
+    "stereo_frame": 4
+  },
+  "same_android_process": true
+}

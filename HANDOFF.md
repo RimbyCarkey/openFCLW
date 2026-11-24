@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after the long-running Android stereo display and recovery checks passed.
+Snapshot updated November 23, 2026 after the independent temple reboot checks passed.
 
 ## Start here
 
@@ -29,6 +29,7 @@ Snapshot updated November 23, 2026 after the long-running Android stereo display
 | Virtual panel selection and initialization | One binary validated board-selected JBD4010 and Hongshi A6N-G profiles, then sent three exact frames through each. Bad identity, failed setup, unknown mode, and stalled DMA each blocked frame completion. |
 | Faceclaw/44 compatibility inventory | All 50 operations match across the two phone pins and g2flash. The lab recognizes its own display capability and preserves the patched firmware classification. The [compatibility inventory](docs/faceclaw-44-compatibility.md) identifies source reuse and remaining dependencies. |
 | Long-running Android stereo display | Android delivered 340 consecutive pixel-exact stereo frames. Both command rings wrapped. Blanking, wake, and independent mid-frame recovery on each link passed in the same process. The runbook records timing and memory measurements and links to the independent pixel audit receipt. |
+| Independent temple reboot | The right temple restarted with Faceclaw in the foreground and the left restarted with the app in the background. Each restored its BLE session and pixel-exact stereo output while the other link stayed connected. Milestone 17 remains in progress. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -52,7 +53,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 **Resume at milestone 17.** The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Start with the live Android session lifecycle using the same two-temple lab from milestone 16. Verify identity and capabilities across both temples, then boot each guest independently while Android stays running. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) to identify existing phone operations and missing firmware handlers. Keep the patched build as the reference for a matched performance comparison in milestone 23.
+Resume with normal Android discovery and onboarding. The lab still injects saved addresses, and the current firmware advertises the Faceclaw service UUID without the left/right identity and shared serial that the existing pairing screen uses to group the temples. Verify matching identities and capabilities, reject a mixed pair, then cover new and stale bonds. Use the [Faceclaw/44 inventory](docs/faceclaw-44-compatibility.md) to identify existing phone operations and missing firmware handlers. Blackwall's PMIC model offers charger-state and ADC fixtures for the subsequent battery reporting work. Keep the patched build as the reference for a matched performance comparison in milestone 23.
 
 | Milestone | Pass condition |
 | --- | --- |
