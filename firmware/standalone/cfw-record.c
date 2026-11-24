@@ -2,7 +2,6 @@
 #include "session-controls.h"
 #include "zlib.h"
 
-#define LENS 1u
 #define COMPRESSED 4u
 #define RESET_CONTEXT 8u
 #define START_PACKET 0x80u
@@ -18,6 +17,7 @@ static uint8_t decoded[MAX_DECODED + 1] INFLATE_STORAGE;
 static size_t used;
 static size_t assembled;
 static uint8_t first_sequence;
+static uint8_t record_lens;
 static uint8_t next_sequence;
 static bool assembling;
 static bool initialized;
@@ -53,11 +53,16 @@ static void reset_context(void)
     used = 0;
 }
 
-static enum RecordResult reject_record(void)
+void cfw_record_reset(void)
 {
     reset_context();
     assembling = false;
     assembled = 0;
+}
+
+static enum RecordResult reject_record(void)
+{
+    cfw_record_reset();
     return RECORD_REJECTED;
 }
 
@@ -99,18 +104,19 @@ enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct C
 {
     if (length < 12 || length > 263 || tpl[0] != 0xaa || tpl[1] != 0x21
         || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1 || tpl[6] != 0xf0
-        || tpl[7] != 0 || (tpl[8] & 0x3fu) != LENS
+        || tpl[7] != 0 || (tpl[8] & 0x3fu) == 0 || (tpl[8] & 0x3fu) > 2
         || u16(tpl + length - 2) != faceclaw_crc(tpl + 8, length - 10)) {
         return reject_record();
     }
     uint8_t sequence = tpl[2];
     if (tpl[8] & START_PACKET) {
         first_sequence = next_sequence = sequence;
+        record_lens = tpl[8] & 3u;
         assembled = 0;
         assembling = true;
     }
     size_t count = length - 11;
-    if (!assembling || sequence != next_sequence || count > sizeof(record) - assembled) {
+    if (!assembling || sequence != next_sequence || (tpl[8] & 3u) != record_lens || count > sizeof(record) - assembled) {
         return reject_record();
     }
     ++next_sequence;
@@ -120,7 +126,7 @@ enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct C
     assembling = false;
 
     if (assembled < RECORD_HEADER || u16(record + 1) != assembled - RECORD_HEADER
-        || (record[0] & ~RESET_CONTEXT) != (LENS | COMPRESSED)) {
+        || (record[0] & ~RESET_CONTEXT) != (record_lens | COMPRESSED)) {
         return reject_record();
     }
 
@@ -131,6 +137,7 @@ enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct C
         return reject_record();
     }
     message->stream = first_sequence;
+    message->lens = record_lens;
     message->length = decoded_length;
     message->checksum = checksum;
     message->body = decoded;

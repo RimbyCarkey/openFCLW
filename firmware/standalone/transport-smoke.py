@@ -108,8 +108,8 @@ def main():
     parser.add_argument("--live-seconds", type=int, default=120)
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
-    if args.zlib_source and (args.live_hci_port or args.cold_start):
-        parser.error("the compressed-record fixture has its own already-ready controller profile")
+    if args.zlib_source and args.cold_start and not args.live_hci_port:
+        parser.error("the compressed-record fixture requires an already-ready or live controller")
     if args.live_hci_port is not None and not (
             args.cold_start and not args.fail_advertising and 1 <= args.live_hci_port <= 65535
             and 1 <= args.live_seconds <= 600):
@@ -144,7 +144,12 @@ def main():
         if revision != compressed.REVISION:
             parser.error(f"expected zlib at {compressed.REVISION}")
         subprocess.run(["git", "-C", zlib, "diff", "--quiet", "HEAD"], check=True)
-        sources.extend((HERE / "cfw-record.c", HERE / "session-controls.c"))
+        sources.append(HERE / "cfw-record.c")
+        if args.live_hci_port:
+            sources.append(HERE / "flat-scene.c")
+            flags.append("-DFACECLAW_APP_DISPLAY")
+        else:
+            sources.append(HERE / "session-controls.c")
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build(destination, sources, flags)
@@ -159,7 +164,7 @@ def main():
     expected = {}
     if args.cold_start:
         inputs, expected = cold.scenario(acl, present(), expected_ack(), CONNECTION, args.fail_advertising)
-    if args.zlib_source:
+    if args.zlib_source and not args.live_hci_port:
         inputs, expected = compressed.scenario(acl, CONNECTION)
     wire_inputs = [(name, packet.hex()) for name, packet in inputs]
     log = destination / "transport.log"
@@ -196,7 +201,10 @@ def main():
             )
         control_symbol = ""
         if args.live_hci_port:
-            control_symbol = f"CONTROL_STATE = {display.symbol(elf, 'control_state')}\n"
+            control_symbol = (
+                f"CONTROL_STATE = {display.symbol(elf, 'control_state')}\n"
+                f"INGRESS_READY = {display.symbol(elf, 'transport_accepting_ingress')}\n"
+            )
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
@@ -214,7 +222,7 @@ sysbus LoadBinary @{scratch}/image.bin 0x438000
 cpu VectorTableOffset 0x438000
 """ for name in machines)
         recipe.write_text(f"""include @{scratch}/strict.cs
-{configuration}{"logLevel 3" if args.live_hci_port else ""}
+{configuration}{"logLevel 2" if args.live_hci_port else ""}
 include @{scratch}/observe.py
 quit
 """)

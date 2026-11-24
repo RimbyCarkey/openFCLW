@@ -231,11 +231,17 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
 {
     /* An empty settings group acknowledges the query without inventing a
      * battery measurement or advertising an unsupported firmware revision. */
-    uint8_t body[7] = {8, 2, 0x10, magic};
+    uint8_t body[10] = {8, 2, 0x10, magic};
     size_t length = 4;
     if (magic >= 128) body[length++] = 1;
     body[length++] = 0x22;
     body[length++] = 0;
+#ifdef FACECLAW_APP_DISPLAY
+    /* Settings field 132, varint 1: bounded standalone flat-frame display. */
+    body[length++] = 0xa0;
+    body[length++] = 8;
+    body[length++] = 1;
+#endif
     return reply_tpl(connection, sequence, 9, body, length);
 }
 #endif

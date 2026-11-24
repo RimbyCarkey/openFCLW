@@ -171,3 +171,29 @@ python3 firmware/standalone/transport-smoke.py --zlib-source "$scratch/zlib" --o
 ```
 
 The runner checks zlib commit `99623ef7097352da7993ba614161fd6a311e046e` and records the host zlib version that generated the fixture. The standalone inflater has a 44 KiB allocation arena, accepts up to 2 KiB on the wire and 2 KiB decoded, and uses no Even application code. The total static allocation was 216,460 bytes including the display buffers. This target uses one virtual temple and a prepared test scene. Connecting the same decoder to the Android session, negotiating standalone capabilities, and applying real app scene commands remain open. [Pinned zlib source](https://github.com/madler/zlib/tree/99623ef7097352da7993ba614161fd6a311e046e)
+
+## 10. Android-generated stereo display and reconnect in Blackwall
+
+**Passed November 23, 2026.** The lab APK negotiated standalone flat-display version 1 through settings field 132. It composed the app's settings scene independently for each eye and sent a centered 576 × 288 region from the G2 canvas. Each temple received real Faceclaw `DRAW` bands and `PRESENT` using the app's persistent-zlib transport and acknowledged its own records. The standalone guest decoded each band's RLE into an L8 surface and published it through Blackwall's Nema model. The app checked acknowledgments from both temples. An independent audit reassembled each eye's HCI and TPL records and compared all 663,552 pixels across four captures. The left and right hashes differed from each other and were reproduced after both virtual links disconnected and the app relaunched. [Display receipt](evidence/android-flat-display.json)
+
+The app uses 20-byte display writes in this Netsim profile. Earlier larger writes stalled when controller fragmentation interleaved incoming ACL packets. After reducing those writes, a separate SPI conflict surfaced while the guest processed a band and was about to send an ACK. The live bridge now waits until the guest can accept another packet. Both temples ran in a single memory-bounded Renode process.
+
+Apply the lab patch to a disposable phone checkout at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. Build a debug APK using the phone repo's dependencies and the SDK setup from milestone 7. The standalone capability and the lab patch leave the existing Q25 phone branch and its APK outside this change.
+
+```bash
+phone=/path/to/disposable-phone-checkout
+zlib=/path/to/zlib-v1.4
+patch="$PWD/firmware/standalone/android-flat-display.patch"
+git -C "$phone" apply --check --unidiff-zero "$patch"
+git -C "$phone" apply --unidiff-zero "$patch"
+(cd "$phone" && bash build.sh --device emulator-5580)
+lab="$(mktemp -d)/android"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk" \
+  --zlib-source "$zlib" --output "$lab"
+python3 firmware/standalone/flat-display-audit.py "$lab/radio"
+```
+
+Use the read-only Android emulator and Netsim port setup from milestone 7. The initial isolated build reused the unchanged SSH AAR and native llama library from the pinned phone build. The lab sends the first nonblank frame per connection. The capability does not advertise the patched firmware revision. Continuous frame updates, arbitrary retained scene commands, and physical panel transfer are separate checks.
+
+OpenCFW at `9c54a6b8a06e9ceaf279af62fe88ebe6652ed785` supplied the reference for the application render area and the distinction between L8 rendering and physical A4 panel output. Its MSPI0 and panel-variant work is a reference for the later physical transfer milestone. [OpenCFW hardware notes](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md) · [OpenCFW licensing notice](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/NOTICE)

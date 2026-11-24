@@ -1,0 +1,119 @@
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+index 6326455d..ab4175d7 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -329,0 +330,2 @@ class GlassesSessionCore(
++    internal var standaloneDisplayLab = false
++    internal var standaloneFrameQueued = false
+@@ -2593,0 +2596,2 @@ class GlassesSessionCore(
++                standaloneDisplayLab = false
++                standaloneFrameQueued = false
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+index 1ccd97b3..83d1b8eb 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -174 +174 @@ internal fun GlassesSessionCore.driveSession(): Long {
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+@@ -181 +181 @@ internal fun GlassesSessionCore.driveSession(): Long {
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+@@ -189 +189 @@ internal fun GlassesSessionCore.driveSession(): Long {
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+@@ -349 +349 @@ internal fun GlassesSessionCore.heartbeatStepLocked(imageWaiting: Boolean): Hear
+-    if (!isG2) return HeartbeatStep.NONE
++    if (!isG2 || standaloneDisplayLab) return HeartbeatStep.NONE
+@@ -477,2 +477,4 @@ internal fun GlassesSessionCore.writeMessage(message: OutboundMessage): Boolean
+-                message.message, message.magic, CfwTransport.BOTH,
+-                link.negotiatedMtu(writeAddress))
++                message.message, message.magic, if (standaloneDisplayLab) message.cfwRequiredLenses else CfwTransport.BOTH,
++                // Netsim's default HCI ACL payload is 27 bytes. Keep lab
++                // writes within one L2CAP PDU per HCI packet.
++                if (standaloneDisplayLab) 23 else link.negotiatedMtu(writeAddress))
+@@ -925,0 +928,5 @@ internal fun GlassesSessionCore.enqueueDesiredImageLocked() {
++    if (standaloneDisplayLab) {
++        enqueueStandaloneLabFrame(packedFrame, width, height, scene, frameId)
++        lastEnqueuedFingerprint = fingerprint
++        return
++    }
+@@ -1248,0 +1256,6 @@ internal fun GlassesSessionCore.createBatteryQueryMessageLocked(): OutboundMessa
++        val settingsBody = BleProtocol.stripTrailingCrc(message.ackPayload)
++        if (BleProtocol.readVarintFieldValue(settingsBody, 132, 0) == 1) {
++            standaloneDisplayLab = true
++            fixedLayoutCreated = true
++            logLine("standalone flat display profile selected")
++        }
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+new file mode 100644
+index 00000000..c94950ad
+--- /dev/null
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -0,0 +1,67 @@
++package com.faceclaw.app
++
++/** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
++internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
++    packed: ByteArray, width: Int, height: Int, scene: ShellScene, frameId: Int,
++) {
++    if (standaloneFrameQueued || packed.isEmpty() || width < 576 || height < 288) return
++    val stride = (width + 1) / 2
++    val cropX = ((width - 576) / 2) and 1.inv()
++    val cropY = (height - 288) / 2
++    val eyes = listOf(false, true).map { left ->
++        val composed = scene.composed(packed, width, height, rightLens = !left)
++        val pixels = ByteArray(288 * 288)
++        for (y in 0 until 288) {
++            val at = (cropY + y) * stride + cropX / 2
++            composed.copyInto(pixels, y * 288, at, at + 288)
++        }
++        pixels
++    }
++    if (eyes.all { eye -> eye.all { it == 0.toByte() } }) return
++
++    val bands = eyes.map { pixels ->
++        val all = ArrayList<ByteArray>()
++        var row = 0
++        while (row < 288) {
++            var rows = minOf(32, 288 - row)
++            while (true) {
++                val band = DrawProtocol.message(listOf(DrawProtocol.bbox(pixels, 288, 0, row, 576, rows)))
++                // Leave space for record framing and zlib's expansion overhead.
++                if (band.size <= 1980) {
++                    all.add(band)
++                    row += rows
++                    break
++                }
++                rows = maxOf(2, (rows / 4) * 2)
++            }
++        }
++        all
++    }
++    if (bands.sumOf { it.size + 1 } > 96) {
++        standaloneFrameQueued = true
++        finishFrame(frameId, "discarded: standalone lab frame exceeds the message budget")
++        logLine("standalone lab frame exceeds message budget")
++        return
++    }
++    standaloneFrameQueued = true
++    for ((index, pixels) in eyes.withIndex()) {
++        val left = index == 1
++        val name = if (left) "left" else "right"
++        var hash = 0x811c9dc5u
++        for (pixel in pixels) {
++            hash = (hash xor (((pixel.toInt() ushr 4) and 15) * 17).toUInt()) * 0x01000193u
++            hash = (hash xor ((pixel.toInt() and 15) * 17).toUInt()) * 0x01000193u
++        }
++        logLine("standalone expected $name ${hash.toString(16).padStart(8, '0')}")
++        for (band in bands[index]) {
++            val msg = messageBuilder.customMessage("standalone-band", band, "standalone band $name", -1, left)
++            msg.cfwRequiredLenses = if (left) 1 else 2
++            pendingMessages.addLast(msg)
++        }
++        val present = messageBuilder.customMessage("standalone-present",
++            byteArrayOf(DrawProtocol.PRESENT.toByte()), "standalone present $name", -1, left)
++        present.cfwRequiredLenses = if (left) 1 else 2
++        present.onAck = MessageCallback { logLine("standalone rendered $name") }
++        pendingMessages.addLast(present)
++    }
++}

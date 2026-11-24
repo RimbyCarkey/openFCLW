@@ -1,0 +1,68 @@
+{
+  "android_api": 37,
+  "apk_sha256": "ed3b846e671dd3e23b21e3aa9d1994f592d267b0cfb2b592e657afd87be73449",
+  "compared_pixels": 663552,
+  "firmware_sha256": "8db5d87715fe2c2e289426e2b5fb290dddf4a975b49ba3a815df59f703efe687",
+  "first_session_ready": true,
+  "frames": {
+    "first": {
+      "left": {
+        "checksum": "301de9ab",
+        "nonzero_pixels": 17098,
+        "sha256": "525ca3e3e6d8c297a0e290b94f2d28b4a8139d12355ae5d4bdd001e50aec73a6"
+      },
+      "right": {
+        "checksum": "b3988ac4",
+        "nonzero_pixels": 16708,
+        "sha256": "b7df0a035f30d6047279f55e6ddeb51873b58f9a5c80361c05f43a8aacca396b"
+      }
+    },
+    "second": {
+      "left": {
+        "checksum": "301de9ab",
+        "nonzero_pixels": 17098,
+        "sha256": "525ca3e3e6d8c297a0e290b94f2d28b4a8139d12355ae5d4bdd001e50aec73a6"
+      },
+      "right": {
+        "checksum": "b3988ac4",
+        "nonzero_pixels": 16708,
+        "sha256": "b7df0a035f30d6047279f55e6ddeb51873b58f9a5c80361c05f43a8aacca396b"
+      }
+    }
+  },
+  "leases_cleared_on_disconnect": true,
+  "opencfw_reference_commit": "9c54a6b8a06e9ceaf279af62fe88ebe6652ed785",
+  "phone_base_commit": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "prelude_acks_accepted": 2,
+  "second_session_ready": true,
+  "settings_acks_accepted": 2,
+  "sides": {
+    "left": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 0,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    },
+    "right": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 2,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    }
+  },
+  "wire_pixel_comparison_passed": true
+}

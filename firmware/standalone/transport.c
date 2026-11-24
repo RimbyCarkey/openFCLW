@@ -155,9 +155,15 @@ static bool accept_connection(const uint8_t *packet, size_t length)
 static uint8_t acl[MAX_PACKET];
 static size_t acl_size;
 static size_t acl_target;
+#ifdef FACECLAW_APP_DISPLAY
+bool scene_draw_band(const uint8_t *payload, size_t length, unsigned *next_row);
+bool display_present_scene(uint32_t id);
+static unsigned scene_next_row;
+#endif
 struct SessionControls control_state;
 static volatile uint32_t lease_tick;
 static volatile bool clock_running;
+volatile uint32_t transport_accepting_ingress;
 
 int transport_tick_irq(void)
 {
@@ -237,13 +243,14 @@ static bool parse_present(const uint8_t *packet, size_t length)
         && u16(tpl + 12) == faceclaw_crc(tpl + 14, 1) && u16(tpl + 15) == faceclaw_crc(tpl + 8, 7);
 }
 
-static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size)
+static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_t lens)
 {
     uint8_t packet[31] = {
         2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, BLE_NOTIFY_HANDLE, 0,
         0xaa, 0x12, 0, 11, 1, 1, SID, 0, 1, stream, 0, 0, LENS, 1, 0, 0, 0, 0, 0,
     };
     set_u16(packet + 1, (uint16_t)transport_report.handle);
+    packet[24] = lens;
     set_u16(packet + 25, size);
     set_u16(packet + 27, checksum);
     set_u16(packet + 29, faceclaw_crc(packet + 20, 9));
@@ -303,6 +310,9 @@ void transport_run(void)
 
     uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {
+#ifdef FACECLAW_LIVE_HCI
+        transport_accepting_ingress = 1;
+#endif
         while (received == transport_report.interrupts) {
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
@@ -310,6 +320,9 @@ void transport_run(void)
 #endif
             __asm volatile("wfe" ::: "memory");
         }
+#ifdef FACECLAW_LIVE_HCI
+        transport_accepting_ingress = 0;
+#endif
         ++received;
         uint8_t incoming[MAX_PACKET];
         const uint8_t *packet = incoming;
@@ -338,6 +351,10 @@ void transport_run(void)
             transport_report.handle = 0;
             acl_size = acl_target = 0;
             session_disconnect(&control_state);
+#ifdef FACECLAW_APP_DISPLAY
+            scene_next_row = 0;
+            cfw_record_reset();
+#endif
             blank_released_frame(&frame_id);
             transport_report.ready = 0;
             if (!ble_restart_advertising()) {
@@ -358,6 +375,9 @@ void transport_run(void)
             uint8_t magic;
             enum SettingsResult settings = session_settings(&control_state, tpl, tpl_length, lease_tick, &magic);
             if (settings == SETTINGS_LEASE) {
+#ifdef FACECLAW_APP_DISPLAY
+                if (!control_state.framebuffer_active) scene_next_row = 0;
+#endif
                 blank_released_frame(&frame_id);
                 continue;
             }
@@ -401,6 +421,23 @@ void transport_run(void)
                 ++transport_report.rejected;
                 continue;
             }
+#ifdef FACECLAW_APP_DISPLAY
+            if (!control_state.framebuffer_active) {
+                ++transport_report.rejected;
+                continue;
+            }
+            if (message.length == 1 && message.body[0] == PRESENT && scene_next_row == 288) {
+                if (!display_present_scene(++frame_id)) {
+                    transport_report.error = 9;
+                    return;
+                }
+                transport_report.rendered = 1;
+                scene_next_row = 0;
+            } else if (!scene_draw_band(message.body, message.length, &scene_next_row)) {
+                ++transport_report.rejected;
+                continue;
+            }
+#else
             if (message.length == 1 && message.body[0] == PRESENT && !transport_report.rendered) {
                 display_submit(true, ++frame_id);
                 transport_report.rendered = 1;
@@ -408,7 +445,8 @@ void transport_run(void)
                 ++transport_report.rejected;
                 continue;
             }
-            if (!acknowledge(message.stream, message.checksum, message.length)) {
+#endif
+            if (!acknowledge(message.stream, message.checksum, message.length, message.lens)) {
                 transport_report.error = 4;
                 return;
             }
@@ -426,7 +464,7 @@ void transport_run(void)
         }
         display_submit(true, ++frame_id);
         transport_report.rendered = 1;
-        if (!acknowledge(packet[14], u16(packet + 24), 1)) {
+        if (!acknowledge(packet[14], u16(packet + 24), 1, LENS)) {
             transport_report.error = 4;
             return;
         }

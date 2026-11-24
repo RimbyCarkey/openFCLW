@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--device", default="emulator-5580")
     parser.add_argument("--hci-port", type=int, required=True)
     parser.add_argument("--apk", type=Path, required=True)
+    parser.add_argument("--zlib-source", type=Path, help="verify app-generated standalone frames")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.device):
@@ -60,7 +61,7 @@ def main():
         def complete():
             log = current_app_log()
             if all(marker in log for marker in (ACK, READY, SETTINGS_ACK)):
-                return True
+                return log
             return None
 
         return wait_for("Faceclaw prelude, session-ready and settings ACK", complete)
@@ -75,10 +76,10 @@ def main():
         except BlockingIOError:
             raise SystemExit("Another Faceclaw Android test is already running")
         with tempfile.TemporaryDirectory(prefix="faceclaw-android-backup-") as scratch:
-            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch)
+            run_locked(args, root, Path(scratch), radio, trace, adb, get_log, wait_for_session, launch, current_app_log)
 
 
-def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch):
+def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
     adb("shell", "am", "force-stop", APP)
@@ -97,6 +98,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
         process = subprocess.Popen([
             sys.executable, HERE / "transport-smoke.py", "--cold-start",
             "--live-hci-port", str(args.hci_port), "--live-seconds", "210", "--output", radio,
+            *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
         try:
             def read_addresses():
@@ -140,8 +142,30 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     and not state["controls"]["wake_active"]
                     for state in states.values())
 
+            def frames_seen(previous):
+                if process.poll() is not None:
+                    raise SystemExit(f"Renode stopped while rendering. See {trace}")
+                log = current_app_log()
+                panels = {}
+                for side in addresses:
+                    match = re.search(rf"standalone expected {side} ([0-9a-f]{{8}})", log)
+                    frames = sorted(radio.glob(f"{side}-frame-*.raw"),
+                                    key=lambda path: int(path.stem.rsplit("-", 1)[1]))
+                    if not match or f"standalone rendered {side}" not in log or len(frames) <= previous:
+                        return None
+                    data = frames[-1].read_bytes()
+                    digest = 0x811c9dc5
+                    for value in data:
+                        digest = ((digest ^ value) * 0x01000193) & 0xffffffff
+                    if len(data) != 576 * 288 or not any(data) or f"{digest:08x}" != match[1]:
+                        raise SystemExit(f"{side} frame mismatched the app checksum: expected {match[1]}, got {digest:08x}")
+                    panels[side] = {"checksum": match[1], "sha256": hashlib.sha256(data).hexdigest(),
+                                    "nonzero_pixels": sum(bool(value) for value in data)}
+                return panels
+
             wait_for_session()
             wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
+            first_frames = wait_for("first app-generated frame on both temples", lambda: frames_seen(0)) if args.zlib_source else None
             (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
             (radio / "disconnect").touch()
 
@@ -159,6 +183,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             launch()
             wait_for_session()
             wait_for("reacquired framebuffer leases and fresh settings query", lambda: controls_seen(2))
+            second_frames = wait_for("new app-generated frame on both temples", lambda: frames_seen(1)) if args.zlib_source else None
             (root / "second.png").write_bytes(adb("exec-out", "screencap", "-p"))
             wire = get_log()
             summary = {}
@@ -178,6 +203,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 sides=summary, first_session_ready=True, second_session_ready=True, prelude_acks_accepted=2,
                 settings_acks_accepted=2, leases_cleared_on_disconnect=True,
             )
+            if first_frames and second_frames:
+                receipt["frames"] = {"first": first_frames, "second": second_frames}
         finally:
             if radio.exists():
                 (radio / "stop").touch()

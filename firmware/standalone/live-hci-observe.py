@@ -43,6 +43,7 @@ class HciLink(object):
         self.read_address = False
         self.address = None
         self.handle = 0
+        self.capture_id = 0
 
     def trace(self, tag, value):
         print("FACECLAW_HCI_%s %s %s" % (tag, self.name, value))
@@ -53,7 +54,10 @@ class HciLink(object):
             if count == 0:
                 raise IOError("Controller socket closed")
             self.inbox.extend(int(self.buffer[i]) for i in range(count))
-        if self.inbox and self.observer.peer.CanQueueExternal:
+        # SPI may be idle while the guest is still applying a record and
+        # owes a controller write. Hold the next RX packet until it can read.
+        if (self.inbox and self.observer.peer.CanQueueExternal
+                and self.observer.bus.ReadDoubleWord(INGRESS_READY)):
             length = packet_length(self.inbox)
             if length is not None and len(self.inbox) >= length:
                 packet = to_hex(self.inbox[:length])
@@ -75,6 +79,11 @@ class HciLink(object):
         state = self.observer.capture()
         guest = state["guest"]
         self.handle = guest[2]
+        if guest[4] and state["frames"] > self.capture_id:
+            self.capture_id = state["frames"]
+            path = "%s/%s-frame-%d.raw" % (OUTPUT, self.name, self.capture_id)
+            File.WriteAllBytes(path, self.observer.gpu.ScreenFrameBytes)
+            self.trace("FRAME", str(self.capture_id))
         if guest[0] and not self.read_address:
             write_h4(self.stream, [1, 9, 0x10, 0])
             self.read_address = True
@@ -114,7 +123,7 @@ def run_live():
                     link.trace("CONTROL", to_hex(command))
                     write_h4(link.stream, command)
                 disconnect_sent = True
-            Thread.Sleep(8)
+            Thread.Sleep(1)
     finally:
         for link in links:
             link.controller.Close()

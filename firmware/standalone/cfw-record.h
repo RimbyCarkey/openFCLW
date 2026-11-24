@@ -12,10 +12,13 @@ enum RecordResult {
 
 struct CfwRecord {
     uint8_t stream;
+    uint8_t lens;
     uint16_t length;
     uint16_t checksum;
     const uint8_t *body;
 };
+
+void cfw_record_reset(void);
 
 enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct CfwRecord *message);
 

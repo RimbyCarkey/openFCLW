@@ -16,7 +16,12 @@
 #define XY(x, y) ((x) | ((y) << 16))
 #define COUNT(array) (sizeof(array) / sizeof(*(array)))
 
-static uint32_t ring[256] __attribute__((section(".display"), aligned(16)));
+#ifdef FACECLAW_APP_DISPLAY
+#define RING_WORDS 4096u
+#else
+#define RING_WORDS 256u
+#endif
+static uint32_t ring[RING_WORDS] __attribute__((section(".display"), aligned(16)));
 static uint32_t commands[64] __attribute__((section(".display"), aligned(16)));
 static uint8_t frame[WIDTH * HEIGHT] __attribute__((section(".display"), aligned(16)));
 static uint32_t cursor;
@@ -105,7 +110,7 @@ static bool start_gpu(void)
     return true;
 }
 
-static void submit_frame(bool visible, uint32_t id)
+static void submit_frame(bool visible, uint32_t id, bool scene)
 {
     size_t length = 0;
     static const uint32_t surface[] = {
@@ -115,9 +120,24 @@ static void submit_frame(bool visible, uint32_t id)
     };
     commands[length++] = 0;
     commands[length++] = (uint32_t)(uintptr_t)frame;
-    for (size_t i = 0; i < COUNT(surface); ++i) {
+    size_t setup_words = scene ? COUNT(surface) - 8 : COUNT(surface);
+    for (size_t i = 0; i < setup_words; ++i) {
         commands[length++] = surface[i];
     }
+#ifdef FACECLAW_APP_DISPLAY
+    if (scene) {
+        /* Publish the CPU-written L8 surface through the existing Nema path.
+         * Touch one pixel with its current value so the model captures L8. */
+        commands[length++] = 0x12c;
+        commands[length++] = 0xff000000u | frame[0] * 0x010101u;
+        commands[length++] = 0x104;
+        commands[length++] = 0;
+        commands[length++] = 0x108;
+        commands[length++] = XY(1, 1);
+        commands[length++] = 0xff000100;
+        commands[length++] = 2;
+    }
+#endif
     if (visible) {
         static const uint32_t pattern[] = {
             0x12c, 0xffffffff,
@@ -129,6 +149,9 @@ static void submit_frame(bool visible, uint32_t id)
         }
     }
 
+#ifdef FACECLAW_APP_DISPLAY
+    if (cursor + 12 >= COUNT(ring)) return;
+#endif
     ring[cursor++] = 0xf0;
     ring[cursor++] = (uint32_t)(uintptr_t)commands;
     ring[cursor++] = 0x200f4;
@@ -160,7 +183,7 @@ void display_run(const volatile uint32_t *timer_interrupts)
         display_phase = UINT32_MAX;
         return;
     }
-    submit_frame(true, 1);
+    submit_frame(true, 1, false);
     display_phase = 1;
 
     /* Re-arm the one-shot SysTick used by the standalone startup test. */
@@ -173,14 +196,14 @@ void display_run(const volatile uint32_t *timer_interrupts)
     while (*timer_interrupts < 2) {
         __asm volatile("wfi");
     }
-    submit_frame(false, 2);
+    submit_frame(false, 2, false);
     /* External IRQ 0 is the synthetic wake input in this profile. */
     MMIO(0xe000e100) = 1;
     display_phase = 2;
     while (!display_wakes) {
         __asm volatile("wfi");
     }
-    submit_frame(true, 3);
+    submit_frame(true, 3, false);
     display_phase = 3;
 }
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
@@ -191,6 +214,46 @@ bool display_start(void)
 
 void display_submit(bool visible, uint32_t id)
 {
-    submit_frame(visible, id);
+    submit_frame(visible, id, false);
+}
+#endif
+
+#ifdef FACECLAW_APP_DISPLAY
+static bool expand_band(const uint8_t *rle, size_t length, uint8_t *destination, size_t pixels)
+{
+    size_t written = 0;
+    for (size_t offset = 0; offset < length;) {
+        uint8_t entry = rle[offset++];
+        unsigned count = entry >> 4;
+        if (!count) {
+            if (offset == length) return false;
+            count = rle[offset++];
+            if (!count) {
+                if (length - offset < 2) return false;
+                count = rle[offset] | ((unsigned)rle[offset + 1] << 8);
+                offset += 2;
+            }
+        }
+        if (!count || count > pixels - written) return false;
+        if (destination) {
+            for (unsigned i = 0; i < count; ++i) destination[written + i] = (entry & 15u) * 17u;
+        }
+        written += count;
+    }
+    return written == pixels;
+}
+
+bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned rows)
+{
+    size_t pixels = rows * WIDTH;
+    return expand_band(rle, length, 0, pixels)
+        && expand_band(rle, length, frame + y * WIDTH, pixels);
+}
+
+bool display_present_scene(uint32_t id)
+{
+    if (cursor + 12 >= COUNT(ring)) return false;
+    submit_frame(false, id, true);
+    return true;
 }
 #endif
