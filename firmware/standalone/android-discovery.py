@@ -20,14 +20,15 @@ def main():
     parser.add_argument("--serials", required=True, nargs=2, metavar=("RIGHT", "LEFT"))
     parser.add_argument("--pairing-trace", type=Path, help="continue into the opt-in SMP initiation diagnostic")
     parser.add_argument("--expect-cordio", action="store_true", help="verify Cordio dispatch and timers in the guests")
+    parser.add_argument("--expect-cordio-crypto", action="store_true", help="also verify Cordio controller crypto")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     if args.pairing_trace and (len(set(args.serials)) != 1 or not args.pairing_trace.is_file()):
         parser.error("--pairing-trace requires matching serials and the running transport log")
-    if args.expect_cordio and not args.pairing_trace:
-        parser.error("--expect-cordio requires --pairing-trace")
+    if (args.expect_cordio or args.expect_cordio_crypto) and not args.pairing_trace:
+        parser.error("Cordio observations require --pairing-trace")
 
     def adb(*command, data=None):
         return subprocess.run(["adb", "-s", args.device, *command], input=data,
@@ -152,10 +153,10 @@ def main():
             receipt["pairing"] = wait_for(
                 "Android's SMP request and the guest's diagnostic response on both temples",
                 lambda: pairing_observation(args.pairing_trace, start, adb, pid, confirm), seconds=110)
-            if args.expect_cordio:
+            if args.expect_cordio or args.expect_cordio_crypto:
                 receipt["pairing"]["cordio"] = wait_for(
                     "one dispatched Cordio request and timer callback per temple",
-                    lambda: cordio_observation(args.pairing_trace), seconds=10)
+                    lambda: cordio_observation(args.pairing_trace, args.expect_cordio_crypto), seconds=10)
             receipt["minimum_workstation_available_kib"] = min(minimum_memory, available_memory_kib())
         (args.output / "discovery.json").write_text(json.dumps(receipt, indent=2) + "\n")
         print(args.output / "discovery.json")
@@ -200,11 +201,18 @@ def pairing_observation(trace, start, adb, pid, confirm):
     return dict(temples=results, sample_available_kib=memory_kib)
 
 
-def cordio_observation(trace):
-    latest = {side: json.loads(payload).get("cordio") for side, payload in re.findall(
+def cordio_observation(trace, expect_crypto):
+    latest = {side: json.loads(payload) for side, payload in re.findall(
         r"FACECLAW_HCI_STATE (right|left) (.+)", trace.read_text())}
     expected = dict(timer_callbacks=1, queued_requests=1, sent_requests=1, finished_requests=1, pairing_timeouts=0)
-    return latest if latest == {"right": expected, "left": expected} else None
+    if latest.keys() != {"right", "left"} or any(state.get("cordio") != expected for state in latest.values()):
+        return None
+    if expect_crypto:
+        crypto = dict(random_completions=5, random_received=1, aes_verified=1)
+        if any(state.get("crypto") != crypto for state in latest.values()):
+            return None
+        return {side: {key: state[key] for key in ("cordio", "crypto")} for side, state in latest.items()}
+    return {side: state["cordio"] for side, state in latest.items()}
 
 
 if __name__ == "__main__":

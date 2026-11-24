@@ -56,6 +56,10 @@ class Observation(object):
             names = ("timer_callbacks", "queued_requests", "sent_requests", "finished_requests", "pairing_timeouts")
             result["cordio"] = {name: int(self.bus.ReadDoubleWord(CORDIO_REPORT + 4 * index))
                                 for index, name in enumerate(names)}
+        if CRYPTO_REPORT:
+            names = ("random_completions", "random_received", "aes_verified")
+            result["crypto"] = {name: int(self.bus.ReadDoubleWord(CRYPTO_REPORT + 4 * index))
+                                for index, name in enumerate(names)}
         return result
 
 

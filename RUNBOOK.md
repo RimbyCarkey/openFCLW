@@ -390,3 +390,15 @@ Separately, nine upstream Cordio responder sources compiled for Cortex-M55 Thumb
 **Passed November 23, 2026.** The virtual firmware linked the pinned upstream Cordio WSF dispatcher, buffer pools, and timers. Faceclaw's authentication request queued Cordio's `DmSecSlaveReq`, and the upstream responder action sent the Security Request over the existing H4/SPI path. Android consented and returned a Secure Connections Pairing Request on each temple. Each guest recorded one boot timer callback, one queued request, and one transmitted request. The diagnostic still ends before key exchange. [Cordio dispatch receipt](evidence/android-cordio-dispatch.json)
 
 Repeat milestone 17.4 with `--cordio-archive /path/to/cordio.tar.gz` on the bridge and `--expect-cordio` on the Android checker. The runner verifies the archive's SHA-256 before extraction. [Pinned source archive](https://codeload.github.com/packetcraft-inc/stacks/tar.gz/3656312d)
+
+## 17.6. Cordio controller random and AES on both temples
+
+**Passed November 23, 2026.** Each virtual temple filled Cordio's random buffer through LE Rand, consumed controller bytes through `SecRand`, and received an AES-128 known-answer callback through the upstream scheduler. The guest verified the ciphertext. Android then completed the same pairing-initiation check as milestone 17.5 on both temples. The run stopped before key exchange. [Crypto and pairing receipt](evidence/android-cordio-crypto.json)
+
+Use milestone 17.5 with `--cordio-crypto-probe` on the bridge and `--expect-cordio-crypto` on the Android checker. The earliest sampled available memory in the successful check was 7.53 GiB. The lab verifies command delivery and callback behavior. Physical RNG quality is outside this test.
+
+The separate command below creates a disposable controller on the same localhost Netsim port. It received a P-256 public key but both DHKey command versions returned status `0x01` (Unknown HCI Command). A guest-side P-256 implementation can bypass this emulator dependency. The micro-ecc source included in the pinned Cordio archive compiled for Cortex-M55 and matched three P-256 shared-secret controls in a host comparison against Python cryptography. The host check also rejected the all-zero public point. The comparison leaves the guest software backend and its pairing integration open. [RootCanal HCI architecture](https://android.googlesource.com/platform/tools/rootcanal/%2B/refs/heads/emu-main-next) · [Pinned micro-ecc source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/thirdparty/uecc)
+
+```bash
+python3 firmware/standalone/cordio-controller-check.py --hci-port 18893
+```

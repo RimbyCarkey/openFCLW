@@ -28,7 +28,7 @@ CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
 CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13"
 
 
-def build_transport(destination, sources, flags, archive):
+def build_transport(destination, sources, flags, archive, crypto_probe):
     if archive is None:
         return build(destination, sources, flags)
     with archive.open("rb") as stream:
@@ -44,6 +44,12 @@ def build_transport(destination, sources, flags, archive):
         headers = [HERE / "cordio-port", cordio / "wsf/include", cordio / "platform/include",
                    cordio / "ble-host/include", host / "cfg", host / "smp"]
         options = ["-DFACECLAW_CORDIO_PAIRING", "-DWSF_ASSERT_ENABLED=1", "-ffunction-sections", "-fdata-sections"]
+        if crypto_probe:
+            security = cordio / "ble-host/sources/sec/common"
+            runtime.extend((HERE / "cordio-crypto.c", security / "sec_main.c", security / "sec_aes.c",
+                            cordio / "wsf/sources/util/wstr.c", cordio / "wsf/sources/util/calc128.c"))
+            headers.append(security)
+            options.append("-DFACECLAW_CORDIO_CRYPTO_PROBE")
         return build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
                                   host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
                      [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",))
@@ -133,11 +139,14 @@ def main():
                         help="provision the two virtual temples for Android discovery")
     parser.add_argument("--pairing-probe", action="store_true", help="trace real Android SMP initiation without bonding")
     parser.add_argument("--cordio-archive", type=Path, help="run the pairing probe through pinned Cordio scheduling")
+    parser.add_argument("--cordio-crypto-probe", action="store_true", help="verify controller random and AES via Cordio")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
     if args.cordio_archive and not args.pairing_probe:
         parser.error("--cordio-archive requires --pairing-probe")
+    if args.cordio_crypto_probe and not args.cordio_archive:
+        parser.error("--cordio-crypto-probe requires --cordio-archive")
     if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
         parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
@@ -196,7 +205,7 @@ def main():
             sources.append(HERE / "session-controls.c")
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
-    flat, ram = build_transport(destination, sources, flags, args.cordio_archive)
+    flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe)
     inputs = [
         ("before_connect", present()),
         ("connected", CONNECTION),
@@ -252,6 +261,7 @@ def main():
         scene_symbol = display.symbol(elf, 'scene_next_row') if args.live_hci_port and args.zlib_source else 0
         battery_symbol = display.symbol(elf, "battery_fixture") if args.battery_fixture else 0
         cordio_symbol = display.symbol(elf, "cordio_observation") if args.cordio_archive else 0
+        crypto_symbol = display.symbol(elf, "cordio_crypto_observation") if args.cordio_crypto_probe else 0
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
@@ -263,6 +273,7 @@ def main():
             f"PAIR_DISCOVERY = {bool(args.pair_serials)}\n"
             f"BATTERY_SAMPLE = {battery_symbol}\n"
             f"CORDIO_REPORT = {cordio_symbol}\n"
+            f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )

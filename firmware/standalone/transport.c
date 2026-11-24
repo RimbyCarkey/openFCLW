@@ -9,6 +9,9 @@
 #ifdef FACECLAW_CORDIO_PAIRING
 #include "cordio-pairing.h"
 #endif
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+#include "cordio-crypto.h"
+#endif
 #if defined(FACECLAW_LIVE_HCI) || defined(FACECLAW_COMPRESSED)
 #include "session-controls.h"
 #endif
@@ -330,6 +333,9 @@ void transport_run(void)
         transport_report.error = 12;
         return;
     }
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+    cordio_crypto_init();
+#endif
     MMIO(0xe000e014) = 9999;
 #else
     MMIO(0xe000e014) = 999999;
@@ -354,6 +360,12 @@ void transport_run(void)
                 return;
             }
 #endif
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+            if (transport_report.ready && !cordio_crypto_poll()) {
+                transport_report.error = 13;
+                return;
+            }
+#endif
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
@@ -372,6 +384,9 @@ void transport_run(void)
             return;
         }
 #ifdef FACECLAW_COLD_START
+#ifdef FACECLAW_CORDIO_CRYPTO_PROBE
+        if (cordio_crypto_event(packet, length)) continue;
+#endif
         if (!transport_report.ready) {
 #ifdef FACECLAW_LIVE_HCI
             if (length < 2 || packet[0] != 4 || (packet[1] != 0x0e && packet[1] != 0xff)) {
