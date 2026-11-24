@@ -35,7 +35,15 @@ static bool key_ready;
 static bool encrypted;
 static bool failed;
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
-static bool pairing_complete;
+static bool pairing_complete, accessory_restoring, accessory_encryption_pending;
+static uint8_t accessory_pair_error;
+static uint8_t accessory_candidate_ltk[16];
+static struct {
+    bool valid;
+    uint8_t type;
+    uint8_t address[6];
+    uint8_t ltk[16];
+} accessory_bond;
 #endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
 static bool restoring, captured_ltk, captured_irk;
@@ -86,7 +94,9 @@ void cordio_session_disconnected(uint16_t handle, uint8_t reason)
     level = sequence = magic = 0;
     encrypted = false;
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
-    pairing_complete = false;
+    pairing_complete = accessory_restoring = accessory_encryption_pending = false;
+    accessory_pair_error = 0;
+    memset(accessory_candidate_ltk, 0, sizeof(accessory_candidate_ltk));
 #endif
     volatile uint8_t *secret = local_key.privKey;
     for (size_t i = 0; i < SEC_ECC_KEY_LEN; ++i) secret[i] = 0;
@@ -112,9 +122,18 @@ static bool prepare_key(void)
 }
 
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+static bool accessory_start_encryption(uint16_t handle, const uint8_t *random, uint16_t ediv, const uint8_t *key);
+
 bool cordio_accessory_pair(void)
 {
-    if (key_ready || !cordio_crypto_ready()) return true;
+    if (!connection_handle || key_ready || accessory_restoring || accessory_pair_error || !cordio_crypto_ready())
+        return true;
+    if (accessory_bond.valid && accessory_bond.type == link.peerAddrType
+        && !memcmp(accessory_bond.address, link.peerAddr, sizeof(accessory_bond.address))) {
+        static const uint8_t random[8] = {0};
+        accessory_restoring = true;
+        return accessory_start_encryption(connection_handle, random, 0, accessory_bond.ltk);
+    }
     if (!prepare_key()) return false;
     DmSecPairReq(CONNECTION_ID, FALSE, AUTH_REQ, 0, 0);
     return true;
@@ -125,9 +144,13 @@ bool cordio_accessory_secure(void)
     return encrypted && pairing_complete;
 }
 
-void HciLeStartEncryptionCmd(uint16_t handle, uint8_t *random, uint16_t ediv, uint8_t *key)
+uint8_t cordio_accessory_error(void)
 {
-    if (!SmpDmLescEnabled(CONNECTION_ID)) return;
+    return accessory_pair_error;
+}
+
+static bool accessory_start_encryption(uint16_t handle, const uint8_t *random, uint16_t ediv, const uint8_t *key)
+{
     uint8_t command[32];
     const uint8_t header[] = {1, 0x19, 0x20, 28, handle, handle >> 8};
     memcpy(command, header, sizeof(header));
@@ -135,7 +158,15 @@ void HciLeStartEncryptionCmd(uint16_t handle, uint8_t *random, uint16_t ediv, ui
     command[14] = ediv;
     command[15] = ediv >> 8;
     memcpy(command + 16, key, 16);
-    if (!transport_send(command, sizeof(command))) failed = true;
+    accessory_encryption_pending = true;
+    return transport_send(command, sizeof(command));
+}
+
+void HciLeStartEncryptionCmd(uint16_t handle, uint8_t *random, uint16_t ediv, uint8_t *key)
+{
+    if (!SmpDmLescEnabled(CONNECTION_ID)) return;
+    memcpy(accessory_candidate_ltk, key, sizeof(accessory_candidate_ltk));
+    if (!accessory_start_encryption(handle, random, ediv, key)) failed = true;
 }
 #endif
 
@@ -172,6 +203,14 @@ static uint16_t word(const uint8_t *bytes)
 
 bool cordio_session_event(const uint8_t *packet, size_t length)
 {
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    if (accessory_encryption_pending && length == 7 && packet[0] == 4 && packet[1] == 0x0f
+        && packet[2] == 4 && packet[5] == 0x19 && packet[6] == 0x20) {
+        accessory_encryption_pending = false;
+        accessory_pair_error = packet[3];
+        return true;
+    }
+#endif
     if (length == 16 && packet[0] == 4 && packet[1] == 0x3e && packet[2] == 13 && packet[3] == 5
         && connection_handle && word(packet + 4) == connection_handle) {
         uint8_t key_id = 0;
@@ -202,6 +241,14 @@ bool cordio_session_event(const uint8_t *packet, size_t length)
     }
     if (length == 7 && packet[0] == 4 && packet[1] == 8 && packet[2] == 4
         && connection_handle && word(packet + 4) == connection_handle) {
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+        if (accessory_restoring) {
+            encrypted = !packet[3] && packet[6] != 0;
+            pairing_complete = encrypted;
+            if (!encrypted) accessory_pair_error = packet[3] ? packet[3] : HCI_ERR_AUTH_FAILURE;
+            return true;
+        }
+#endif
         bool secure_connections = SmpDmLescEnabled(CONNECTION_ID);
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
         secure_connections |= restoring;
@@ -281,6 +328,13 @@ void DmSmpCbackExec(dmEvt_t *event)
     case DM_SEC_PAIR_CMPL_IND:
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
         pairing_complete = encrypted;
+        if (encrypted) {
+            accessory_bond.type = link.peerAddrType;
+            memcpy(accessory_bond.address, link.peerAddr, sizeof(accessory_bond.address));
+            memcpy(accessory_bond.ltk, accessory_candidate_ltk, sizeof(accessory_bond.ltk));
+            accessory_bond.valid = true;
+        }
+        memset(accessory_candidate_ltk, 0, sizeof(accessory_candidate_ltk));
 #endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
         if (encrypted && captured_ltk && captured_irk) {
@@ -292,6 +346,9 @@ void DmSmpCbackExec(dmEvt_t *event)
         magic = 0;
         break;
     case DM_SEC_PAIR_FAIL_IND:
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+        accessory_pair_error = event->hdr.status ? event->hdr.status : HCI_ERR_AUTH_FAILURE;
+#endif
         magic = 0;
         break;
     default:

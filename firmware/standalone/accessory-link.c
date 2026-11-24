@@ -15,6 +15,7 @@ static uint8_t candidate[6];
 static uint8_t candidate_type;
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
 static bool keyboard_scanning, keyboard_owned, keyboard_pairing, keyboard_secured;
+static bool rejected_ring;
 #endif
 
 enum { SCAN_IDLE, SCAN_CONFIGURING, SCAN_STARTING, SCAN_ACTIVE, SCAN_STOPPING };
@@ -160,6 +161,19 @@ bool accessory_poll(uint16_t phone_handle)
 {
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
     if (accessory_handle) {
+        uint8_t error = cordio_accessory_error();
+        if (error) {
+            if (keyboard_owned && keyboard_pairing) {
+                keyboard_pairing = false;
+                keyboard_connection_event(0x2b, error);
+            } else if (!keyboard_owned && !rejected_ring) {
+                rejected_ring = true;
+                uint16_t handle = (uint16_t)accessory_handle;
+                const uint8_t disconnect[] = {1, 0x06, 0x04, 3, handle, handle >> 8, 0x13};
+                return transport_send(disconnect, sizeof(disconnect));
+            }
+            return true;
+        }
         if (keyboard_owned) {
             if (keyboard_pairing && cordio_accessory_secure()) {
                 keyboard_pairing = false;
@@ -268,7 +282,7 @@ bool accessory_event(const uint8_t *packet, size_t length)
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
         cordio_session_disconnected((uint16_t)accessory_handle, packet[6]);
         if (keyboard_owned) keyboard_connection_event(0x28, 0);
-        keyboard_owned = keyboard_pairing = keyboard_secured = false;
+        keyboard_owned = keyboard_pairing = keyboard_secured = rejected_ring = false;
         accessory_r1_reset();
 #endif
         accessory_handle = 0;

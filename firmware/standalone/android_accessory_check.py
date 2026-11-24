@@ -98,7 +98,6 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
                        phone_handles, initial_log, initial, bumble_python, ring_reports):
     fixture_log = stack.enter_context((radio.parent / "accessory.log").open("w"))
     proof = radio.parent / "accessory-proof.json"
-    address = "ring:902547"
     process = subprocess.Popen([bumble_python, Path(__file__).with_name("bumble-accessory.py"),
                                 str(port), str(proof), *(("--ring-reports",) if ring_reports else ())],
                                stdout=fixture_log, stderr=subprocess.STDOUT)
@@ -109,9 +108,7 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
             process.wait(timeout=5)
 
     stack.callback(stop)
-    target = radio / "accessory-target.tmp"
-    target.write_text(address)
-    target.replace(radio / "accessory-target")
+    request_ring_scan(radio)
 
     def fixture_proof():
         if process.poll() is not None:
@@ -141,6 +138,15 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
     wait_for("both displays to wake while the accessory is encrypted",
              lambda: changed_stereo_frames(radio, blank, blank=False))
 
+    if ring_reports:
+        before_reconnect = request_reconnect(radio, get_log, wait_for)
+        request_ring_scan(radio)
+        receipt.update(verify_reconnect(radio, get_log, wait_for, before_reconnect, process))
+        send_ring_report(radio, "000961000a0aa722430000")
+        wait_for("Android R1 release after reconnect", lambda:
+                 ("14", "2", "17186", "10", "10", "167") in RING_CALLBACK.findall(app_log()))
+        receipt["ring_report_after_reconnect"] = True
+
     if ({side: state["guest"][2] for side, state in latest_states().items()} != phone_handles
             or re.search(r"FACECLAW_HCI_DISCONNECTED (?:right|left) ", get_log()[len(initial_log):])):
         raise SystemExit("Phone sessions did not survive accessory pairing")
@@ -150,6 +156,39 @@ def exercise_encrypted(stack, port, adb, radio, get_log, app_log, wait_for, late
 
 RING_CALLBACK = re.compile(r"standalone ring input type=(\d+) source=(\d+) tick=(\d+) "
                            r"raw=(\d+) aux=(\d+) speed=(\d+)")
+
+
+def request_ring_scan(radio):
+    pending = radio / "accessory-target.tmp"
+    pending.write_text("ring:902547")
+    pending.replace(radio / "accessory-target")
+
+
+def request_reconnect(radio, get_log, wait_for):
+    start = len(get_log())
+    (radio.parent / "accessory-disconnect").touch()
+    wait_for("accessory disconnection without a phone disconnect", lambda:
+             "FACECLAW_HCI_ACCESSORY_HANDLE right 0" in get_log()[start:])
+    return start
+
+
+def verify_reconnect(radio, get_log, wait_for, start, process):
+    path = radio.parent / "accessory-reconnect.json"
+
+    def get_proof():
+        if process.poll() is not None:
+            raise SystemExit(f"Accessory reconnect fixture exited with {process.returncode}")
+        return json.loads(path.read_text()) if path.exists() else None
+
+    proof = wait_for("retained accessory encryption and notification subscription", get_proof)
+    trace = get_log()[start:]
+    handle = int(re.search(r"FACECLAW_HCI_ACCESSORY_HANDLE right ([1-9]\d*)", trace)[1])
+    wire_handle = handle.to_bytes(2, "little").hex()
+    if (not proof["encrypted"] or not proof["resubscribed"]
+            or f"FACECLAW_HCI_RX right 04080400{wire_handle}01" not in trace
+            or re.search(r"FACECLAW_HCI_TX right 02[0-9a-f]{12}060001", trace)):
+        raise SystemExit("Accessory did not restore encryption without fresh pairing")
+    return dict(accessory_reconnected=True, encrypted_without_fresh_pairing=True, reconnect_handle=handle)
 
 
 def send_ring_report(radio, wire):
@@ -234,24 +273,30 @@ def exercise_hid(adb, radio, get_log, app_log, wait_for, latest_states, process)
     secure = json.loads((radio.parent / "accessory-proof.json").read_text())
     if not (secure["secure_connections"] and secure["encrypted"]):
         raise SystemExit("HID fixture did not verify Secure Connections encryption")
-    before_reports = len(app_log())
-    (radio.parent / "hid-send").touch()
-    expected = ("key 7 81 true", "key 7 81 false", "pointer 1 5 -3 -1 0", "pointer 0 0 0 0 0")
-    wait_for("Android key press, release, and pointer reports", lambda:
-             all("standalone HID " + item in app_log()[before_reports:] for item in expected))
-    observed = re.findall(r"standalone HID ((?:key|pointer) [^\r\n]+)", app_log()[before_reports:])
-    if tuple(observed) != expected:
-        raise SystemExit(f"Unexpected HID report order or duplication: {observed!r}")
+    def input_reports(expected):
+        before_reports = len(app_log())
+        (radio.parent / "hid-send").touch()
+        wait_for("Android key press, release, and pointer reports", lambda:
+                 all("standalone HID " + item in app_log()[before_reports:] for item in expected))
+        observed = re.findall(r"standalone HID ((?:key|pointer) [^\r\n]+)", app_log()[before_reports:])
+        if tuple(observed) != expected:
+            raise SystemExit(f"Unexpected HID report order or duplication: {observed!r}")
+        return observed
 
+    observed = input_reports(("key 7 81 true", "key 7 81 false", "pointer 1 5 -3 -1 0", "pointer 0 0 0 0 0"))
     send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
     blank = wait_for("both temples to blank with HID connected",
                      lambda: changed_stereo_frames(radio, initial, blank=True))
     send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
     wait_for("both temples to wake with HID connected",
              lambda: changed_stereo_frames(radio, blank, blank=False))
+    start = request_reconnect(radio, get_log, wait_for)
+    reconnect = verify_reconnect(radio, get_log, wait_for, start, process)
+    after_reconnect = input_reports(("key 7 82 true", "key 7 82 false", "pointer 2 2 -1 1 0", "pointer 0 0 0 0 0"))
     if ({side: state["guest"][2] for side, state in latest_states().items()} != phone_handles
             or re.search(r"FACECLAW_HCI_DISCONNECTED (?:right|left) ", get_log()[len(initial_log):])):
         raise SystemExit("Phone sessions did not survive HID reports")
-    return dict(secure, **handles, phone_handles=phone_handles, phone_sessions_preserved=True,
+    return dict(secure, **handles, **reconnect, android_reports_after_reconnect=after_reconnect,
+                phone_handles=phone_handles, phone_sessions_preserved=True,
                 scan_via_phone_keyboard_client=True, dynamic_hid_configuration=True,
                 android_input_reports=observed, bilateral_display_with_encrypted_hid=True)

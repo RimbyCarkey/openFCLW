@@ -571,6 +571,14 @@ Add `--accessory-input-check` to the command from 18.11. Bumble models the R1 se
 
 Apply [the HID lab patch](firmware/standalone/android-hid-lab.patch) to the disposable Android phone checkout from 18.7 and rebuild the JavaScript bundle and APK. The patch automatically selects the lab peripheral and records calls to the existing keyboard and pointer handlers when the runner creates an emulator-only marker. Reuse the command from 18.11 with the new APK and add `--accessory-hid-check`.
 
+## 18.14. Encrypted accessory reconnect and Android fixture acceptance
+
+**Android emulator milestone passed.** Both the R1 and HID checks disconnected the accessory while preserving the original Android links. The right temple re-established encryption with a cached key on a new controller handle. The HCI trace showed no new SMP Pairing Request. The ring subscribed and reauthorized its legacy channel, then Android received a release with the original tick and source. The Android keyboard client reconfigured both HID reports and received an Up Arrow press and release plus a second pointer sample and release. The two tests run independently and retain one accessory bond in guest RAM for the life of that boot. [Reconnect receipts](evidence/android-standalone-accessory-reconnect.json)
+
+The Android fixture matrix covers both temple touch paths, Neural Band gestures, R1, Wear OS message handling, the phone keyboard and controls, Bluetooth HID, and modeled voice, audio and context events. The matrix records the remaining device and scenario coverage, including interactive HID pairing, cold-boot accessory bond storage, paired-watch delivery and additional gestures. Apple Watch and the iOS adapter are deferred. [Input parity matrix](firmware/standalone/README.md#input-parity-baseline)
+
+Run 18.12 and 18.13 separately with the current runner. Both checks now verify encrypted accessory reconnect and fresh input delivery.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)

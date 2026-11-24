@@ -1,0 +1,84 @@
+{
+  "hid": {
+    "accessory_reconnected": true,
+    "android_api": 37,
+    "android_input_reports": [
+      "key 7 81 true",
+      "key 7 81 false",
+      "pointer 1 5 -3 -1 0",
+      "pointer 0 0 0 0 0"
+    ],
+    "android_reports_after_reconnect": [
+      "key 7 82 true",
+      "key 7 82 false",
+      "pointer 2 2 -1 1 0",
+      "pointer 0 0 0 0 0"
+    ],
+    "apk_sha256": "798fef6b9578477df10c22a30164570c40cd7f345d464c0747b7f797d76772b4",
+    "bilateral_display_with_encrypted_hid": true,
+    "bumble_version": "0.0.226",
+    "dynamic_hid_configuration": true,
+    "encrypted": true,
+    "encrypted_without_fresh_pairing": true,
+    "firmware_sha256": "2e4e66144124211a431cf5766ba36277176ecc18d1bdcaf5e452453ce71fb956",
+    "key_handle": 5,
+    "ltk_derived": true,
+    "phone_handles": {
+      "left": 512,
+      "right": 512
+    },
+    "phone_sessions_preserved": true,
+    "pointer_handle": 9,
+    "reconnect_handle": 514,
+    "scan_via_phone_keyboard_client": true,
+    "secure_connections": true
+  },
+  "r1": {
+    "accepted_reports": [
+      {
+        "aux": 10,
+        "event": 2,
+        "raw": 5,
+        "speed": 167,
+        "tick": 8010
+      },
+      {
+        "aux": 10,
+        "event": 11,
+        "raw": 9,
+        "speed": 167,
+        "tick": 8011
+      },
+      {
+        "aux": 10,
+        "event": 14,
+        "raw": 10,
+        "speed": 167,
+        "tick": 8012
+      }
+    ],
+    "accessory_reconnected": true,
+    "android_api": 37,
+    "apk_sha256": "9be4944c9617ea3ddb9207ef07e49f0a4f3300b8bf9750dd4bc39dd1b704e972",
+    "bilateral_display_with_encrypted_accessory": true,
+    "bumble_version": "0.0.226",
+    "encrypted": true,
+    "encrypted_cccd": true,
+    "encrypted_without_fresh_pairing": true,
+    "firmware_sha256": "4cf60cb625fbed026048cce950cf3ea50ef9bba1b7a40cf615f4c71fdeba6135",
+    "glass_role_auth": true,
+    "guest_accessory_handle": 513,
+    "ltk_derived": true,
+    "phone_handles": {
+      "left": 512,
+      "right": 512
+    },
+    "phone_sessions_preserved": true,
+    "pre_authorization_and_malformed_reports_rejected": true,
+    "reconnect_handle": 514,
+    "report_handle": 8,
+    "ring_report_after_reconnect": true,
+    "ring_report_woke_both_displays": true,
+    "secure_connections": true
+  }
+}

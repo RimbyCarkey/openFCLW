@@ -54,7 +54,7 @@ def add_ring_service(device):
             # A valid-looking report on the right handle before legacy authorization.
             asyncio.create_task(device.notify_subscriber(connection, notify, bytes.fromhex("00096100020aa7d1070000")))
 
-    return notify, authorized
+    return notify, authorized, subscribed
 
 
 # HID Report Protocol. Report 1 is a keyboard with a modifier byte and six keys.
@@ -92,7 +92,29 @@ def add_hid_service(device):
         Characteristic(UUID("2a4b"), Characteristic.Properties.READ, read_encrypted, HID_REPORT_MAP),
         key, pointer,
     ]))
-    return key, pointer, configured
+    return key, pointer, configured, subscribed
+
+
+async def wait_for_file(path):
+    while not path.exists():
+        await asyncio.sleep(0.05)
+    path.unlink()
+
+
+async def send_hid_reports(device, connection, keyboard, pointer, samples):
+    for characteristic, sample in zip((keyboard, keyboard, pointer, pointer), samples, strict=True):
+        await device.notify_subscriber(connection, characteristic, bytes.fromhex(sample))
+        await asyncio.sleep(0.2)
+
+
+async def relay_ring_samples(device, connection, notify, directory, disconnect):
+    request = directory / "r1-notify.hex"
+    while not disconnect.exists():
+        if request.exists():
+            report = bytes.fromhex(request.read_text())
+            request.unlink()
+            await device.notify_subscriber(connection, notify, report)
+        await asyncio.sleep(0.05)
 
 
 async def run(port, proof, ring_reports, hid):
@@ -109,17 +131,30 @@ async def run(port, proof, ring_reports, hid):
                                      local_responder_key_distribution=0),
         )
         if hid:
-            keyboard, pointer, configured = add_hid_service(device)
+            keyboard, pointer, configured, subscribed = add_hid_service(device)
         elif ring_reports:
-            notify, authorized = add_ring_service(device)
-        paired = asyncio.get_running_loop().create_future()
+            notify, authorized, subscribed = add_ring_service(device)
+        loop = asyncio.get_running_loop()
+        paired = loop.create_future()
+        reconnected = loop.create_future()
+        connections = 0
 
         @device.on(device.EVENT_CONNECTION)
         def on_connection(connection):
+            nonlocal connections
+            connections += 1
+
+            @connection.on(connection.EVENT_CONNECTION_ENCRYPTION_CHANGE)
+            def on_encryption():
+                if connections > 1 and connection.is_encrypted and not reconnected.done():
+                    reconnected.set_result(connection)
+
             @connection.on(connection.EVENT_PAIRING)
             def on_pairing(keys):
                 if not paired.done():
                     paired.set_result((connection, keys))
+                elif not reconnected.done():
+                    reconnected.set_exception(RuntimeError("Accessory started fresh pairing after reconnect"))
 
             @connection.on(connection.EVENT_PAIRING_FAILURE)
             def on_failure(reason):
@@ -139,34 +174,40 @@ async def run(port, proof, ring_reports, hid):
             raise RuntimeError("Expected an encrypted Secure Connections session with an LTK")
         write_receipt(proof, dict(bumble_version=version("bumble"), secure_connections=True,
                                   encrypted=True, ltk_derived=True))
-        if hid:
-            await asyncio.wait_for(configured.wait(), 45)
-            write_receipt(proof.parent / "hid-gatt.json", dict(key_handle=keyboard.handle, pointer_handle=pointer.handle))
-            trigger = proof.parent / "hid-send"
-            while not trigger.exists():
-                await asyncio.sleep(0.05)
-            for characteristic, sample in (
-                (keyboard, "0000510000000000"), (keyboard, "0000000000000000"),
-                (pointer, "0105fdff"), (pointer, "00000000"),
-            ):
-                await device.notify_subscriber(connection, characteristic, bytes.fromhex(sample))
-                await asyncio.sleep(0.2)
-            await asyncio.Event().wait()
-            return
-        if not ring_reports:
+        if not (hid or ring_reports):
             await asyncio.Event().wait()
             return
 
-        await asyncio.wait_for(authorized.wait(), 20)
-        write_receipt(proof.parent / "r1-gatt.json", dict(
-            encrypted_cccd=True, glass_role_auth=True, report_handle=notify.handle))
-        request = proof.parent / "r1-notify.hex"
-        while True:
-            if request.exists():
-                report = bytes.fromhex(request.read_text())
-                request.unlink()
-                await device.notify_subscriber(connection, notify, report)
-            await asyncio.sleep(0.05)
+        disconnect = proof.parent / "accessory-disconnect"
+        if hid:
+            await asyncio.wait_for(configured.wait(), 45)
+            write_receipt(proof.parent / "hid-gatt.json", dict(key_handle=keyboard.handle, pointer_handle=pointer.handle))
+            await wait_for_file(proof.parent / "hid-send")
+            await send_hid_reports(device, connection, keyboard, pointer,
+                                   ("0000510000000000", "0000000000000000", "0105fdff", "00000000"))
+            await wait_for_file(disconnect)
+            configured.clear()
+        else:
+            await asyncio.wait_for(authorized.wait(), 20)
+            write_receipt(proof.parent / "r1-gatt.json", dict(
+                encrypted_cccd=True, glass_role_auth=True, report_handle=notify.handle))
+            await relay_ring_samples(device, connection, notify, proof.parent, disconnect)
+            disconnect.unlink()
+            authorized.clear()
+        subscribed.clear()
+        await connection.disconnect()
+        await device.start_advertising(advertising_data=advertising)
+
+        connection = await asyncio.wait_for(reconnected, 55)
+        await asyncio.wait_for((configured if hid else authorized).wait(), 25)
+        write_receipt(proof.parent / "accessory-reconnect.json", dict(encrypted=True, resubscribed=True))
+        if hid:
+            await wait_for_file(proof.parent / "hid-send")
+            await send_hid_reports(device, connection, keyboard, pointer,
+                                   ("0000520000000000", "0000000000000000", "0202ff01", "00000000"))
+        else:
+            await relay_ring_samples(device, connection, notify, proof.parent, disconnect)
+        await asyncio.Event().wait()
 
 
 if __name__ == "__main__":

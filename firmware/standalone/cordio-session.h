@@ -16,5 +16,6 @@ bool cordio_session_ok(void);
 
 bool cordio_accessory_pair(void);
 bool cordio_accessory_secure(void);
+uint8_t cordio_accessory_error(void);
 
 #endif
