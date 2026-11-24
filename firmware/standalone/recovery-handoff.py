@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+from recovery_support import run_renode
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, output, output_env_version
 
 BOOT_SHA = "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e"
@@ -75,6 +76,9 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="faceclaw-handoff-", dir="/tmp") as work:
         scratch = Path(work)
+        temp = scratch / "renode-temp"
+        temp.mkdir()
+        env["TMPDIR"] = str(temp)
         (scratch / "board.repl").write_text(specialize_board((model / "board.repl").read_text()))
         (scratch / "strict.cs").write_text(bind_b0_ton(bind_trim_profile((model / "strict.cs").read_text())))
         (scratch / "boot.bin").write_bytes(boot)
@@ -120,10 +124,7 @@ include @{scratch}/observe.py
 quit
 """)
         log = destination / "handoff.log"
-        with log.open("w") as handle:
-            subprocess.run([renode, "--disable-gui", "--console", "-p", "-e", f"include @{recipe}"],
-                           env=env, stdin=subprocess.DEVNULL, stdout=handle,
-                           stderr=subprocess.STDOUT, timeout=75, check=True)
+        run_renode(renode, recipe, log, env, timeout=75)
 
     prefix = "RECOVERY_HANDOFF "
     observations = [json.loads(line[len(prefix):]) for line in log.read_text().splitlines() if line.startswith(prefix)]

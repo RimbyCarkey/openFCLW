@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recover one damaged application vector block through Blackwall's virtual UART."""
+"""Verify vector or full-application recovery through Blackwall’s virtual UART."""
 import argparse
 import ast
 import hashlib
@@ -13,16 +13,82 @@ import sys
 import tempfile
 import zlib
 
+from recovery_support import run_renode
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, output, output_env_version
 
 HERE = Path(__file__).resolve().parent
 HANDOFF = HERE / "recovery-handoff.py"
+MAIN_BASE = 0x438000
+BLOCK_BYTES = 256
+PAIR_SERIAL = "FC19BLACKWALL1"
+MAIN_RESTORE_LIMIT = 3700080  # Pinned Blackwall full-application MRAM range.
 handoff = runpy.run_path(str(HANDOFF))
 
 def replace_exact(text, old, new):
     if text.count(old) != 1:
         raise ValueError(f"Unreviewed Blackwall model anchor: {old}")
     return text.replace(old, new)
+
+
+def stream_peer(peer, bind_peer, plan, blocks, ack):
+    program = bind_peer(peer, {**plan, "mode": "application"})
+    program = replace_exact(program, "in ('checksum','recover16')", "in ('checksum','application')")
+    program = replace_exact(
+        program, " if peer_stage!='recovery':return",
+        " if peer_stage!='recovery':return\n"
+        " if RECOVERY_INDEX==len(RECOVERY_PLAN['packets'])-1 and stream_index<len(STREAM_BLOCKS):\n"
+        "  advance_block(tx);return",
+    )
+    program = replace_exact(program, "def advance_peer():",
+                            "STREAM_BLOCKS=" + repr(blocks) + "\nSTREAM_ACK=" + repr(ack) + "\n"
+                            + (HERE / "recovery-application-peer.py").read_text() + "\ndef advance_peer():")
+    program = replace_exact(program, "  n=len(peer_queue)", "  n=min(len(peer_queue), 32-int(uart.RxPending))")
+    program = replace_exact(program, "Array[Byte](peer_queue),", "Array[Byte](peer_queue[:n]),")
+    program = replace_exact(program, " advance_recovery(tx)\n",
+                            " advance_recovery(tx)\n"
+                            " if peer_stage=='recovery' and RECOVERY_CURSOR>=2048:\n"
+                            "  uart.TxBytes.RemoveRange(0,RECOVERY_CURSOR)\n"
+                            "  RECOVERY_CURSOR=0\n")
+    program = replace_exact(program, "global peer_stage,peer_queue,queued_kind,sent_tick,challenge,peer_accepted,held_snapshot",
+                            "global peer_stage,peer_queue,queued_kind,sent_tick,challenge,peer_accepted,held_snapshot,RECOVERY_CURSOR")
+    return program
+
+
+def step_peer(peer):
+    # Small virtual intervals service the bounded UART FIFO without advancing a
+    # stock watchdog by a wall-clock-dependent amount between host frames.
+    loop = peer.index("start=int(m.ElapsedVirtualTime")
+    return peer[:loop] + """start=int(m.ElapsedVirtualTime.TimeElapsed.Ticks)
+def main_hit():
+    return any(str(point.Label) == 'main-reset' and int(point.Hits) > 0 for point in observer.Points)
+
+emulation = EmulationManager.Instance.CurrentEmulation
+deadline = time.time() + 145
+while not cpu.IsHalted and not m.IsAborted and time.time() < deadline:
+    emulation.RunFor(TimeInterval.FromMicroseconds(1000))
+    if cpu.IsHalted or m.IsAborted or (not FRESH_BOOT and main_hit()):
+        break
+    advance_peer()
+    if peer_stage == 'recovery-error' or (PEER_CASE != 'silent' and RECOVERY_COMPLETED):
+        break
+"""
+
+
+def application_symbols(application, image, scratch):
+    elf = application.with_suffix(".elf")
+    check = scratch / "elf-image.bin"
+    subprocess.run(["llvm-objcopy", "-O", "binary", elf, check], check=True)
+    if check.read_bytes() != image:
+        raise ValueError("Transport ELF does not match the supplied application")
+    names = ("transport_run", "report", "board_identity")
+    symbols = {fields[2]: int(fields[0], 16)
+               for line in output("llvm-nm", str(elf)).splitlines()
+               if len(fields := line.split()) == 3 and fields[2] in names}
+    entry, report, identity = (symbols[name] for name in names)
+    if not (MAIN_BASE <= entry < MAIN_BASE + len(image) and 0x20080000 <= report < 0x20082000
+            and identity == 0x20082000):
+        raise ValueError("Unexpected transport, boot report or board identity address")
+    return entry, report
 
 
 def restore(args, scratch, destination, env):
@@ -43,6 +109,11 @@ def restore(args, scratch, destination, env):
     from same_board_recovery_peer import request, reply, block, bind_peer
 
     model = root / 'models/stock24'
+    image = fixed
+    report_address = 0x20080000
+    if args.application_scale:
+        entry, report_address = application_symbols(args.application, image, scratch)
+        fixed += b"\xa5" * (-len(fixed) % 16)
     broken = bytes(16) + fixed[16:]
     payload_sha = hashlib.sha256(code).hexdigest()
     if payload_sha != 'f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732':
@@ -71,6 +142,8 @@ def restore(args, scratch, destination, env):
                            'main.WriteDoubleWord(i,BitConverter.ToUInt32(Payload,i))')
     strict = replace_exact(strict, 'new IntPtr(0x438010),new IntPtr(0x438020)',
                            'new IntPtr(0x438000),new IntPtr(0x438010)')
+    if args.application_scale:
+        strict += "\n" + (HERE / "recovery-application-rom.cs").read_text()
     board=specialize_board((model/'board.repl').read_text())
     for old,new in [
      ('uart2_adapter: Miscellaneous.BlackwallUartAdapter\n','uart2_adapter: Miscellaneous.BlackwallUartAdapter\n    receiveFifo: true\n'),
@@ -98,12 +171,7 @@ policy.BindBootImage(m['sysbus.boot'],159744)
 policy.BindSramPayload(Array[Byte]({list(code)}),0)
 g.RecoveryMramControl=BlackwallRecoveryMramControl()
 m['sysbus.bounded_rom'].WriteWord(0xf20,0xbe00)
-main_rom=BlackwallBoundedMainRom(m,cpu,m['sysbus.main'],g.MemoryStartup,Array[Byte]({list(fixed[:16])}),0)
-policy.BindFunctionalRomEntry(main_rom.CheckEntry)
-policy.Attach()
-control=BlackwallSystemControl(m,cpu,m['sysbus.nvic'],True,True,True)
-control.Attach()
-control.DataCache.ApprovedMramInvalidation=main_rom.AllowInvalidation
+ROM_SETUP
 g.Mspi1Config.AttachRetentionPower(g.Mspi1Power)
 observer=BlackwallExecutionObserver(cpu,128)
 for name,address in [('boot-reset',0x432ca2),('patched-manager',0x4354a8),('patched-worker',0x434e64),('handoff',0x42dfd8),('main-reset',{reset})]:
@@ -116,26 +184,69 @@ if not q.Timer.Running or not q.Timer.ConfigKnown or not q.Timer.TargetKnown or 
  raise ValueError('Invalid modeled case watchdog state')
 """
 
-    def run(case):
+    binding = """policy.BindFunctionalRomEntry(main_rom.CheckEntry)
+policy.Attach()
+control=BlackwallSystemControl(m,cpu,m['sysbus.nvic'],True,True,True)
+control.Attach()
+control.DataCache.ApprovedMramInvalidation=main_rom.AllowInvalidation
+"""
+
+    def run(case, before=broken, offset=0, temple=None, interrupt=-1, fresh_entry=None):
+        span = fixed[16:] if offset else fixed[:16]
+        role = temple[0].upper() if temple else None
         d = scratch / case
-        d.mkdir(exist_ok=True)
+        d.mkdir()
+        if role:
+            (d / "identity.bin").write_bytes((role + PAIR_SERIAL).encode("ascii"))
+            (d / "transfer.bin").write_bytes(span)
+            rom = ("from Antmicro.Renode.Peripherals.Miscellaneous import BlackwallApplicationRecoveryRom\n"
+                   f"main_rom=BlackwallApplicationRecoveryRom(m,cpu,m['sysbus.main'],g.MemoryStartup,"
+                   f"{MAIN_BASE + offset},File.ReadAllBytes('{d}/transfer.bin'),{interrupt})\n")
+            extra = ("result['progress']=stream_progress if 'stream_progress' in globals() else []\n"
+                     "result['interrupted']=bool(main_rom.Interrupted)\n"
+                     f"result['identity']=[int(v) for v in bus.ReadBytes(0x20082000,{1 + len(PAIR_SERIAL)},True)]\n")
+        else:
+            rom = (f"main_rom=BlackwallBoundedMainRom(m,cpu,m['sysbus.main'],g.MemoryStartup,"
+                   f"Array[Byte]({list(fixed[:16])}),0)\n")
+            extra = ""
+        boot_stop = ""
+        if fresh_entry is not None:
+            boot_stop = f"main_rom.BootWithIdentity({reset}, {fresh_entry}, File.ReadAllBytes('{d}/identity.bin'))\n"
+            extra += ("result['transport_entered']=bool(main_rom.ApplicationEntered)\n"
+                      f"result['boot_report']=[int(bus.ReadDoubleWord({report_address}+n)) for n in (0,4,8,12)]\n")
         epilogue=f"""
-result=dict(pc=hex(int(cpu.PC.RawValue)),points={{str(p.Label):int(p.Hits) for p in observer.Points}},policy=int(policy.Violations),stage=peer_stage,accepted=peer_accepted,rom_calls=int(main_rom.Calls),rom_bytes=int(main_rom.ProgrammedBytes),rom_violation=bool(main_rom.Violation),rom_failure=str(main_rom.Failure),marker=int(bus.ReadDoubleWord(0x20080000)),main_hit=main_hit(),faults=[int(bus.ReadDoubleWord(address)) for address in (0xe000ed28,0xe000ed2c)])
+result=dict(pc=hex(int(cpu.PC.RawValue)),points={{str(p.Label):int(p.Hits) for p in observer.Points}},policy=int(policy.Violations),stage=peer_stage,accepted=peer_accepted,rom_calls=int(main_rom.Calls),rom_bytes=int(main_rom.ProgrammedBytes),rom_violation=bool(main_rom.Violation),rom_failure=str(main_rom.Failure),marker=int(bus.ReadDoubleWord({report_address})),main_hit=main_hit(),faults=[int(bus.ReadDoubleWord(address)) for address in (0xe000ed28,0xe000ed2c)])
 result['machine_aborted']=bool(m.IsAborted)
-result['peer_log']=peer_log
+{extra}result['peer_log']=peer_log
 boot_offset=0x410000
 File.WriteAllBytes('{d}/boot-readback.bin',bus.ReadBytes(boot_offset,{len(boot)},True))
 File.WriteAllText('{d}/result.json',json.dumps(result))
 File.WriteAllBytes('{d}/readback.bin',bus.ReadBytes(0x438000,{len(fixed)},True))
 print('RESTORE '+json.dumps(dict((k,v) for k,v in result.items() if k!='peer_log')))
 """
-        program=init+'\nPEER_CASE='+repr(case)+'\n'+peer+'\n'+epilogue
-        if case!='silent':
-            program=bind_peer(program,plan)
-        (d/'observe.py').write_text(program)
-        (d/'strict.cs').write_text(strict)
-        (d/'board.repl').write_text(board)
-        (d/'main.bin').write_bytes(broken)
+        silent = case == "silent" or fresh_entry is not None
+        peer_case = "silent" if silent else "good-cont"
+        program = init.replace("ROM_SETUP", rom + binding + boot_stop)
+        program += f"\nPEER_CASE={peer_case!r}\nFRESH_BOOT={fresh_entry is not None}\n"
+        peer_code = step_peer(peer) if role else peer
+        program += peer_code + "\n" + epilogue
+        if role and not silent:
+            stream_header = struct.pack("<HHIII", len(code), 0, MAIN_BASE + offset, len(span), zlib.crc32(code))
+            stream_plan = {**plan, "packets": [request(1, stream_header), *packets[1:]]}
+            blocks = []
+            for start in range(0, len(span), BLOCK_BYTES):
+                chunk = span[start:start + BLOCK_BYTES]
+                written = start + len(chunk)
+                blocks.append(dict(request=block(4, struct.pack("<H", len(chunk))),
+                                   input=block(2, chunk), output=block(1, struct.pack("<I", written)),
+                                   written=written))
+            program = stream_peer(program, bind_peer, stream_plan, blocks, block(3))
+        elif not silent:
+            program = bind_peer(program, plan)
+        (d / "observe.py").write_text(program)
+        (d / "strict.cs").write_text(strict)
+        (d / "board.repl").write_text(board)
+        (d / "main.bin").write_bytes(before)
         script=f"""include @{d}/strict.cs
 mach create "{case}"
 machine LoadPlatformDescription @{d}/board.repl
@@ -149,10 +260,7 @@ quit
 """
         (d/'run.resc').write_text(script)
         log = destination / f"{case}.log"
-        with log.open("w") as handle:
-            subprocess.run([args.renode, "--disable-gui", "--console", "-p", "-e", f"include @{d}/run.resc"],
-                           env=env, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT,
-                           timeout=170, check=True)
+        run_renode(args.renode, d / "run.resc", log, env, timeout=170)
         if not (d / "result.json").exists():
             raise ValueError(f"Emulation ended without an observation. See {log}")
         result = json.loads((d / "result.json").read_text())
@@ -163,6 +271,8 @@ quit
     for name, size in (("itcm", 262144), ("sram", 3670016)):
         (scratch / f"{name}.bin").write_bytes(b"\xa5" * size)
     (scratch / "boot.bin").write_bytes(boot)
+    if args.application_scale:
+        return restore_application(run, image, fixed, boot, payload_sha, entry)
     silent, unchanged, boot_before = run("silent")
     if (silent["main_hit"] or silent["marker"] or silent["accepted"] or silent["rom_calls"]
             or silent["points"].get("patched-worker") != 1 or unchanged != broken or boot_before != boot):
@@ -195,11 +305,85 @@ quit
     }
 
 
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def restore_application(run, image, fixed, boot, payload_sha, entry):
+    damaged = bytes(16) + bytes(value ^ 0xff for value in image[16:]) + fixed[len(image):]
+    body_size = len(fixed) - 16
+    body_calls = (body_size + BLOCK_BYTES - 1) // BLOCK_BYTES
+    body_progress = [min(size, body_size) for size in range(BLOCK_BYTES, body_size + BLOCK_BYTES, BLOCK_BYTES)]
+    verified = {}
+    for temple, cut in (("left", BLOCK_BYTES + 4), ("right", BLOCK_BYTES * 2 + 12)):
+        if cut >= body_size:
+            raise ValueError("Application image must span both interruption points")
+        identity = (temple[0].upper() + PAIR_SERIAL).encode("ascii")
+
+        def observe(phase, before, **options):
+            name = f"{temple}-{phase}"
+            result, readback, boot_readback = run(name, before, temple=temple, **options)
+            if (boot_readback != boot or result["machine_aborted"]
+                    or result["policy"] or result["rom_violation"] or any(result["faults"])):
+                raise ValueError(f"{name} failed the bootloader or fault checks")
+            return result, readback
+
+        def finish(label, initial):
+            body, body_readback = observe(f"{label}-body", initial, offset=16)
+            if (body_readback != bytes(16) + fixed[16:] or body["main_hit"] or body["interrupted"]
+                    or body["marker"] or body["rom_calls"] != body_calls or body["rom_bytes"] != body_size
+                    or body["progress"] != body_progress or not body["accepted"]
+                    or not body["recovery_command"]["completed"]):
+                raise ValueError(f"{temple} {label} body failed complete verified readback")
+            vectors, restored = observe(f"{label}-vectors", body_readback)
+            if (restored != fixed or vectors["main_hit"] or vectors["interrupted"] or vectors["rom_calls"] != 1
+                    or vectors["rom_bytes"] != 16 or vectors["progress"] != [16]
+                    or not vectors["accepted"] or not vectors["recovery_command"]["completed"]):
+                raise ValueError(f"{temple} {label} vectors failed final image readback")
+
+            fresh, persisted = observe(f"{label}-boot", restored, fresh_entry=entry)
+            if (persisted != fixed or not fresh["transport_entered"] or not fresh["main_hit"]
+                    or fresh["accepted"] or fresh["rom_calls"]
+                    or any(fresh["points"].get(point) != 1 for point in
+                           ("boot-reset", "patched-manager", "handoff", "main-reset"))
+                    or fresh["boot_report"][0] != 0x46434c57
+                    or fresh["boot_report"][3] or bytes(fresh["identity"]) != identity):
+                raise ValueError(f"{temple} {label} failed fresh application boot")
+            return dict(body_rom_calls=body["rom_calls"], vector_rom_calls=vectors["rom_calls"],
+                        body_progress_blocks=len(body["progress"]), sha256=digest(persisted[:len(image)]),
+                        boot_points=fresh["points"], boot_report=fresh["boot_report"],
+                        transport_entered=fresh["transport_entered"])
+
+        direct = finish("direct", damaged)
+        interrupted, partial = observe("interrupted", damaged, offset=16, interrupt=cut)
+        if (not interrupted["accepted"] or not interrupted["interrupted"] or interrupted["main_hit"]
+                or interrupted["rom_bytes"] != cut or interrupted["marker"] or interrupted["rom_calls"] != cut // BLOCK_BYTES + 1
+                or interrupted["progress"] != body_progress[:cut // BLOCK_BYTES]
+                or interrupted["recovery_command"]["protocol_completed"]
+                or partial != bytes(16) + fixed[16:16 + cut] + damaged[16 + cut:]):
+            raise ValueError(f"{temple} did not persist the exact interrupted body prefix")
+        restarted = finish("restarted", partial)
+        verified[temple] = dict(role=identity.decode(), direct=direct, restarted=restarted,
+                                interrupted_body_bytes=cut, interrupted_acknowledged_bytes=interrupted["progress"][-1],
+                                interrupted_sha256=digest(partial), vectors_uncommitted_at_cut=True,
+                                bootloader_unchanged_in_all_phases=True)
+    return dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
+                bootloader_commit=handoff["BOOT_COMMIT"], bootloader_sha256=digest(boot),
+                bootloader_bytes=len(boot), writer_sha256=payload_sha, application_sha256=digest(image),
+                application_bytes=len(image), aligned_transfer_bytes=len(fixed),
+                initial_corruption_sha256=digest(damaged), temples=verified)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("blackwall", "renode", "bootloader", "application", "writer", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--application-scale", action="store_true",
+                        help="restore the complete transport image and test interrupted recovery on both roles")
     args = parser.parse_args()
+    if args.application_scale and not args.application.with_suffix(".elf").is_file():
+        parser.error("application-scale recovery requires the matching transport ELF next to the flat binary")
     root = args.blackwall.resolve()
     args.renode = args.renode.resolve()
     if output("git", "-C", str(root), "rev-parse", "HEAD").strip() != BLACKWALL_COMMIT:
@@ -209,7 +393,8 @@ def main():
     if len(boot) != 159744 or hashlib.sha256(boot).hexdigest() != handoff["BOOT_SHA"]:
         raise SystemExit("Expected the reviewed recovery bootloader")
     app = args.application.read_bytes()
-    if not 16 <= len(app) <= 0x3c0000:
+    limit = MAIN_RESTORE_LIMIT if args.application_scale else 0x3c0000
+    if not 16 <= len(app) <= limit:
         raise SystemExit("Application is outside the modeled main slot")
     stack, reset = struct.unpack_from("<II", app)
     if stack != 0x20082000 or not reset & 1 or not 0x438400 <= reset < 0x438000 + len(app):
@@ -220,7 +405,11 @@ def main():
     if f"Renode v{RENODE_VERSION}" not in output_env_version(args.renode, env):
         raise SystemExit(f"Expected Renode {RENODE_VERSION}")
     with tempfile.TemporaryDirectory(prefix="faceclaw-restore-", dir="/tmp") as temporary:
-        receipt = restore(args, Path(temporary), destination, env)
+        scratch = Path(temporary)
+        temp = scratch / "renode-temp"
+        temp.mkdir()
+        env["TMPDIR"] = str(temp)
+        receipt = restore(args, scratch, destination, env)
     path = destination / "restore.json"
     path.write_text(json.dumps(receipt, indent=2) + "\n")
     print(path)

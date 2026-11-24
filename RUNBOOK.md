@@ -452,3 +452,27 @@ Use the pinned phone checkout and `android-long-display.patch` from milestone 16
 The pinned Apple Watch native Swift fixture passed on macOS using `node tests/apple-watch-native.cjs`. The Wear OS debug app built with `./wear/gradlew -p wear :app:assembleDebug`. The pinned g2flash `patches/host/run_keyboard_tests.py` C harness passed under ASan/UBSan, covering pairing state, command isolation, encrypted reports, and queue behavior. These supplement the phone fixture coverage. Standalone keyboard central pairing, end-to-end watch adapter delivery, and the standalone microphone and wake-word route remain open. [Pinned keyboard host runner](https://github.com/jimrandomh/g2flash/blob/e42c34b9505c73f06498ebf8fb451cf649a775b5/patches/host/run_keyboard_tests.py) · [Wear OS lab pairing requirements](https://developer.android.com/training/wearables/get-started/connect-phone)
 
 The standalone guest accepts classified fixture events and raw R1 records. Touch GPIO27/IOM5 production, genuine left-to-right R1 transport, and deferred wake fallback remain separate from this transport proof. Blackwall's pinned source documents the GPIO27/IOM5 contract by stock version and supplies a starting point for the touch event producer. [Blackwall touch ingress](https://github.com/hmmhmmhm/blackwall/blob/0f6c94fbbb7681b48faecfa8566e692f874e8dd4/docs/hardware/sensors-input/touch-runtime-irq-ingress.md)
+
+## 19. Virtual recovery at application scale
+
+**Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
+
+The bootloader authenticated the virtual UART peer and executed the pinned recovery writer. The harness follows the upstream install order. It streams the body in up-to-256-byte blocks, checks the writer's verified progress, compares the complete body readback, and then writes the first 16 vector bytes. The interruption model stopped inside a programming call after 260 body bytes on the left and 524 on the right. Readback showed exactly the written prefix, an untouched corrupted suffix, and zeroed startup vectors. A new recovery session rewrote the application from the start in each case. The modeled word boundary and the UART peer exercise virtual recovery. Hardware case communication, MRAM behavior under power loss, and physical role provisioning belong to later milestones. [Pinned upstream installer](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/tools/g2patch/recovery.py)
+
+Build the pinned bootloader and writer as in milestones 2 and 3. Use the pinned zlib checkout and Cordio archive from milestones 9 and 17.5. The transport build uses the same features as the Milestone 17 retained-bond image. The build-only mode skips the emulator and opens no radio port.
+
+```bash
+scratch=$(mktemp -d)
+serial=FC19BLACKWALL1
+python3 firmware/standalone/transport-smoke.py --build-only --cold-start \
+  --live-hci-port 18893 --pair-serials "$serial" "$serial" \
+  --pairing-probe --cordio-archive "$cordio_archive" --cordio-crypto-probe \
+  --cordio-session --cordio-bond-fixture --zlib-source "$zlib" \
+  --output "$scratch/application"
+python3 firmware/standalone/recovery-restore.py --application-scale \
+  --blackwall ../blackwall --renode ../blackwall/.git/local/runtime/renode \
+  --bootloader /path/to/bootloader.bin --writer /path/to/recover.bin \
+  --application "$scratch/application/faceclaw.bin" --output "$scratch/recovery"
+```
+
+The runner checks that the adjacent ELF matches the flat image and uses its transport entry symbol to stop the fresh-boot check before radio setup. Keep raw images and full emulator logs local. The runner writes the portable acceptance receipt to the recovery output directory.

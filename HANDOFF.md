@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after encrypted Android pairing passed on both virtual temples.
+Snapshot updated November 24, 2026 after application-scale virtual recovery passed on both temple roles.
 
 ## Start here
 
@@ -38,6 +38,7 @@ Snapshot updated November 23, 2026 after encrypted Android pairing passed on bot
 | Guest-side P-256 and Cordio CMAC | Both guests passed public-point and shared-secret comparisons and rejected an invalid point. The upstream CMAC callback matched the known answer. |
 | Encrypted Android pairing | Both virtual temples completed fresh Secure Connections with Android. Faceclaw received authentication acknowledgments after encryption and Android created both OS bonds. |
 | Encrypted bond restoration | Both virtual temples restored Android's peer identity and LTK after reset and reconnected with encryption without fresh pairing. This uses test-only retained memory. |
+| Application-scale virtual recovery | Both temple roles restored, read back, and booted the complete 37,068-byte standalone transport image after corruption and a modeled interruption. All 159,744 bootloader bytes matched in every phase. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -59,7 +60,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 ## Forward roadmap
 
-**Resume at milestone 18.** Milestone 17 passed in the Android and Blackwall lab. The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
+**Milestones 17 and 19 passed.** Continue the input fixture work in milestone 18 or prepare development-pair hardware recovery in milestone 20. The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
 Android and both virtual temples passed pairing, bilateral standalone capability agreement, encrypted reconnect after reset, stale-key rejection, and fresh pairing after Android bond removal. The [Milestone 17 acceptance entry](RUNBOOK.md#1710-standalone-session-and-device-lifecycle-acceptance) links the prior session, reboot, settings, battery, and wake evidence. The normal display runner still injects saved addresses. Physical bond storage and real PMIC telemetry remain open for hardware qualification. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Pinned Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
 
@@ -74,7 +75,7 @@ Android and both virtual temples passed pairing, bilateral standalone capability
 | 23. Power, memory, and stability | Compare the patched and standalone builds under matched use. Measure frame latency, static and peak RAM, idle and display-on power, battery runtime, wake-word standby, and continuous microphone streaming separately. Verify sleep and wake between sessions and record the conditions behind any battery-life claim. |
 | 24. Repeatable standalone release | Pin the builds and compatible components. Package a versioned application with checksums, documented install and restore steps, and a compatibility matrix. Demonstrate a complete install, normal use, update, and recovery on both development temples before calling it ready for wider use. |
 
-Milestones 17–19 can proceed independently where dependencies allow. Physical bring-up depends on proven development-pair recovery. All hardware work remains subject to the planned operation being authorized separately.
+The [milestone 19 runbook](RUNBOOK.md#19-virtual-recovery-at-application-scale) records the bilateral virtual recovery and restart evidence. Physical bring-up depends on proven development-pair recovery. All hardware work remains subject to the planned operation being authorized separately.
 
 ## Workstation notes
 
@@ -84,7 +85,7 @@ Milestone 18 has a [phone fixture baseline](RUNBOOK.md#181-phone-input-fixture-b
 
 ## Physical gates and open questions
 
-- No standalone hardware flash or case recovery test has been run. The virtual repair modeled the ROM programming call for one 16-byte fixture. Physical case transport, actual MRAM writes, interrupted restore, and verification on both temples are open.
+- No standalone hardware flash or case recovery test has been run. The virtual recovery used a bounded model of the MRAM programming call. Physical case transport, MRAM behavior under interruption, and recovery verification on both physical temples are open.
 - The project pair's charging case reported `1.2.57` over USB. The installed temple bootloaders are still unverified. As a future stock baseline, the WebFlasher catalog offers the complete Even `2.3.2.14` bundle over direct Bluetooth. Offline, its package SHA-256 `26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2` matched the recovery project's pin and the upstream parser accepted its embedded bootloader by CRC and exact SHA-256. The case-USB main-application reinstall omits the bootloader. This establishes a candidate stock install route. Physical installation, readback, and recovery are untested. The verified local copy is in the workspace at `outputs/G2 Stock Firmware/Even G2 Stock 2.3.2.14.bin`, with an adjacent `SHA256SUMS`. [WebFlasher Bluetooth path](https://github.com/AM-Guru/evenRealities-webflasher#direct-bluetooth-update) · [Recovery parser](https://github.com/drdaeman/g2-bootloader-patch/blob/main/tools/g2patch/firmware.py)
 - Virtual display blanking means zero pixels in the modeled framebuffer. Panel output, GPU power-off, touch wake, and battery life are separate milestones. Longer-term, compare patched and standalone static RAM, peak heap, stacks, cache, and retained SRAM under the same workloads. Test wake-word standby separately from continuous audio streaming.
 - A local Ollama installation has `qwen3.5:2b` and other sizes available on disk. The user permits its use. It has not been needed for milestone checks. Consider it for extracting signals from long non-sensitive logs. Verify any claims against the raw log, and keep acceptance decisions based on explicit emulator observations and hashes.

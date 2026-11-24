@@ -147,6 +147,7 @@ def main():
     parser.add_argument("--blackwall", type=Path)
     parser.add_argument("--renode", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--build-only", action="store_true", help="build the transport image without starting Renode")
     parser.add_argument("--cold-start", action="store_true", help="exercise radio reset and GATT setup")
     parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
     parser.add_argument("--live-hci-port", type=int, help="use the Android emulator localhost H4 controller")
@@ -195,7 +196,7 @@ def main():
     destination = args.output.resolve()
     destination.mkdir(parents=True)
     env = dict(os.environ, XDG_CONFIG_HOME=str(destination / "config"))
-    if f"Renode v{RENODE_VERSION}" not in output_env_version(renode, env):
+    if not args.build_only and f"Renode v{RENODE_VERSION}" not in output_env_version(renode, env):
         raise SystemExit(f"Expected Renode {RENODE_VERSION}")
 
     model = blackwall / "models/stock24"
@@ -234,6 +235,9 @@ def main():
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe,
                                 args.cordio_session, args.cordio_bond_fixture)
+    if args.build_only:
+        print(flat)
+        return
     inputs = [
         ("before_connect", present()),
         ("connected", CONNECTION),

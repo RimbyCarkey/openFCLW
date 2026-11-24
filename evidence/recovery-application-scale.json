@@ -1,0 +1,114 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "bootloader_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "bootloader_bytes": 159744,
+  "writer_sha256": "f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732",
+  "application_sha256": "95473e9e7c71705cbdd9b8f82a8dc163a180ccd3074b3b19b91acbf983203045",
+  "application_bytes": 37068,
+  "aligned_transfer_bytes": 37072,
+  "initial_corruption_sha256": "c72dd179d5906ef1f20cf4189a4a7bf7780d30a4881a20d3a5b271a75eefd43b",
+  "temples": {
+    "left": {
+      "role": "LFC19BLACKWALL1",
+      "direct": {
+        "body_rom_calls": 145,
+        "vector_rom_calls": 1,
+        "body_progress_blocks": 145,
+        "sha256": "95473e9e7c71705cbdd9b8f82a8dc163a180ccd3074b3b19b91acbf983203045",
+        "boot_points": {
+          "main-reset": 1,
+          "handoff": 1,
+          "peer-receive": 1,
+          "patched-manager": 1,
+          "boot-reset": 1,
+          "patched-worker": 1
+        },
+        "boot_report": [
+          1178815575,
+          0,
+          0,
+          0
+        ],
+        "transport_entered": true
+      },
+      "restarted": {
+        "body_rom_calls": 145,
+        "vector_rom_calls": 1,
+        "body_progress_blocks": 145,
+        "sha256": "95473e9e7c71705cbdd9b8f82a8dc163a180ccd3074b3b19b91acbf983203045",
+        "boot_points": {
+          "boot-reset": 1,
+          "peer-receive": 1,
+          "patched-manager": 1,
+          "main-reset": 1,
+          "patched-worker": 1,
+          "handoff": 1
+        },
+        "boot_report": [
+          1178815575,
+          0,
+          0,
+          0
+        ],
+        "transport_entered": true
+      },
+      "interrupted_body_bytes": 260,
+      "interrupted_acknowledged_bytes": 256,
+      "interrupted_sha256": "7b4cebc2f1fdc971c29e9f66717149c639fc75a117642a942b0b5e0908c7048c",
+      "vectors_uncommitted_at_cut": true,
+      "bootloader_unchanged_in_all_phases": true
+    },
+    "right": {
+      "role": "RFC19BLACKWALL1",
+      "direct": {
+        "body_rom_calls": 145,
+        "vector_rom_calls": 1,
+        "body_progress_blocks": 145,
+        "sha256": "95473e9e7c71705cbdd9b8f82a8dc163a180ccd3074b3b19b91acbf983203045",
+        "boot_points": {
+          "handoff": 1,
+          "main-reset": 1,
+          "peer-receive": 1,
+          "patched-worker": 1,
+          "patched-manager": 1,
+          "boot-reset": 1
+        },
+        "boot_report": [
+          1178815575,
+          0,
+          0,
+          0
+        ],
+        "transport_entered": true
+      },
+      "restarted": {
+        "body_rom_calls": 145,
+        "vector_rom_calls": 1,
+        "body_progress_blocks": 145,
+        "sha256": "95473e9e7c71705cbdd9b8f82a8dc163a180ccd3074b3b19b91acbf983203045",
+        "boot_points": {
+          "patched-worker": 1,
+          "peer-receive": 1,
+          "boot-reset": 1,
+          "patched-manager": 1,
+          "main-reset": 1,
+          "handoff": 1
+        },
+        "boot_report": [
+          1178815575,
+          0,
+          0,
+          0
+        ],
+        "transport_entered": true
+      },
+      "interrupted_body_bytes": 524,
+      "interrupted_acknowledged_bytes": 512,
+      "interrupted_sha256": "e90a09d7e10f67d7e61def7c4df6063028fd4cdd606fe4a17b379ed261fbb52b",
+      "vectors_uncommitted_at_cut": true,
+      "bootloader_unchanged_in_all_phases": true
+    }
+  }
+}
