@@ -485,7 +485,7 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --output "$(mktemp -d)/watch"
 ```
 
-With the lab bridge idle, the [accessory controller probe](firmware/standalone/accessory-controller-check.py) takes three disposable localhost Netsim controllers. The virtual glasses controller retained its peripheral connection to the phone controller while opening a separate central connection to the accessory controller. This establishes that the emulator can represent both link roles. The standalone HCI dispatcher still needs the accessory central connection, GATT discovery, security and report subscription. [Wear and controller receipt](evidence/android-wear-accessory-controller.json)
+With the lab bridge idle, the [accessory controller probe](firmware/standalone/accessory-controller-check.py) takes three disposable localhost Netsim controllers. The virtual glasses controller retained its peripheral connection to the phone controller while opening a separate central connection to the accessory controller. This establishes that the emulator can represent both link roles. The standalone guest then exercised the accessory central connection directly in 18.9. GATT discovery, security, and report subscription remain open. [Wear and controller receipt](evidence/android-wear-accessory-controller.json)
 
 ## 18.5. Android Neural Band display actions
 
@@ -533,6 +533,18 @@ Reuse the mixed microphone lab APK from 18.7 with host liblc3 and Tesseract. The
 python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
   --apk "$apk" --zlib-source "$zlib" --phone-voice-check \
   --output "$(mktemp -d)/phone-voice"
+```
+
+## 18.9. Standalone accessory link alongside Android
+
+**Fixture checkpoint passed November 24, 2026.** The right standalone guest issued LE Create Connection to a disposable Netsim accessory while both G2 temples were connected to Android. The fixture supplied the accessory's public address. The right guest tracked its central handle separately from the phone handle and cleared it on accessory disconnect. It connected to the accessory a second time and cleared the replacement handle as well. Android blanked and woke both virtual displays before the first accessory disconnect and again after the second. Both original phone connections stayed active without a disconnect or new peripheral-role completion. This covers the guest's HCI link lifecycle. Accessory discovery, pairing, GATT setup, input reports, and profile wake remain open. [Fixture receipt](evidence/android-standalone-accessory-link.json)
+
+Reuse the Android lab APK from 18.7:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --accessory-link-check \
+  --output "$(mktemp -d)/accessory-link"
 ```
 
 ## 19. Virtual recovery at application scale

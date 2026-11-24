@@ -6,6 +6,9 @@
 #ifdef FACECLAW_INPUT_FIXTURE
 #include "input-peer.h"
 #include "mic-stream.h"
+#ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
+#include "accessory-link.h"
+#endif
 #endif
 #ifdef FACECLAW_TOUCH_GPIO
 #include "touch-input.h"
@@ -527,6 +530,12 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
+#ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
+            if (transport_report.ready && !accessory_poll((uint16_t)transport_report.handle)) {
+                transport_report.error = 19;
+                return;
+            }
+#endif
 #ifdef FACECLAW_INPUT_FIXTURE
             if (!show_wake_fallback(&frame_id)) return;
 #ifdef FACECLAW_TOUCH_GPIO
@@ -651,6 +660,9 @@ void transport_run(void)
             continue;
         }
 #ifdef FACECLAW_LIVE_HCI
+#ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
+        if (accessory_event(packet, length)) continue;
+#endif
         if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
 #ifdef FACECLAW_CORDIO_SESSION

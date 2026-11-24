@@ -162,6 +162,7 @@ def main():
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--touch-gpio", action="store_true", help="exercise GPIO27 and IOM5 touch ingress")
     parser.add_argument("--input-fixture", action="store_true", help="inject modeled idle gestures")
+    parser.add_argument("--accessory-link-fixture", action="store_true", help="exercise an independent central link")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
     if args.cordio_archive and not args.pairing_probe:
@@ -176,6 +177,8 @@ def main():
         parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
         parser.error("--battery-fixture requires live HCI")
+    if args.accessory_link_fixture and not args.input_fixture:
+        parser.error("--accessory-link-fixture requires --input-fixture")
     if args.input_fixture and not (args.live_hci_port and args.pair_serials):
         parser.error("--input-fixture requires live HCI and --pair-serials")
     if args.pair_serials and (not args.live_hci_port or
@@ -223,6 +226,9 @@ def main():
             if args.input_fixture:
                 flags.append("-DFACECLAW_INPUT_FIXTURE")
                 sources.extend((HERE / "input-peer.c", HERE / "mic-stream.c"))
+            if args.accessory_link_fixture:
+                flags.append("-DFACECLAW_ACCESSORY_LINK_FIXTURE")
+                sources.append(HERE / "accessory-link.c")
             sources.append(HERE / "session-controls.c")
     if args.zlib_source:
         zlib = args.zlib_source.resolve()
@@ -317,6 +323,8 @@ def main():
         input_sample_symbol = display.symbol(elf, "input_sample") if args.input_fixture else 0
         ring_input_symbol = display.symbol(elf, "ring_input_fixture") if args.input_fixture else 0
         mic_input_symbol = display.symbol(elf, "mic_input_fixture") if args.input_fixture else 0
+        accessory_target = display.symbol(elf, "accessory_target") if args.accessory_link_fixture else 0
+        accessory_handle = display.symbol(elf, "accessory_handle") if args.accessory_link_fixture else 0
         cordio_symbol = display.symbol(elf, "cordio_observation") if args.cordio_archive else 0
         crypto_symbol = display.symbol(elf, "cordio_crypto_observation") if args.cordio_crypto_probe else 0
         (scratch / "observe.py").write_text(
@@ -333,6 +341,8 @@ def main():
             f"INPUT_SAMPLE = {input_sample_symbol}\n"
             f"RING_INPUT = {ring_input_symbol}\n"
             f"MIC_INPUT = {mic_input_symbol}\n"
+            f"ACCESSORY_TARGET = {accessory_target}\n"
+            f"ACCESSORY_HANDLE = {accessory_handle}\n"
             f"CORDIO_REPORT = {cordio_symbol}\n"
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"

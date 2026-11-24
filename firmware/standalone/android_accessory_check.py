@@ -1,0 +1,75 @@
+"""Verify that the guest owns an independent central link while Android renders."""
+from contextlib import ExitStack
+import re
+
+from accessory_controller import Controller
+from android_input_check import changed_stereo_frames, first_stereo_frames, send_watch_message
+
+
+def exercise(port, adb, radio, get_log, app_log, wait_for, latest_states):
+    initial = first_stereo_frames(radio, wait_for)
+    phone_handles = {side: state["guest"][2] for side, state in latest_states().items()}
+    if set(phone_handles) != {"left", "right"} or not all(phone_handles.values()):
+        raise SystemExit("Android state did not have two established phone links")
+    def phone_connections(log, side):
+        return len(re.findall(rf"FACECLAW_HCI_RX {side} 043e130100[0-9a-f]{{4}}01", log))
+
+    initial_log = get_log()
+    connection_counts = {side: phone_connections(initial_log, side) for side in phone_handles}
+    if any(count != 1 for count in connection_counts.values()):
+        raise SystemExit("Expected one original peripheral-role HCI connection per temple")
+
+    def guest_handle(after, connected):
+        handles = re.findall(r"FACECLAW_HCI_ACCESSORY_HANDLE right (\d+)", get_log()[after:])
+        if handles and (int(handles[-1]) != 0) == connected:
+            return int(handles[-1]) if connected else True
+        return None
+
+    with ExitStack() as stack:
+        accessory = Controller(stack, port)
+
+        def connect():
+            accessory.advertise()
+            pending = radio / "accessory-target.tmp"
+            pending.write_text(accessory.address.hex())
+            after = len(get_log())
+            pending.replace(radio / "accessory-target")
+            peer_handle = accessory.connection(1)
+            handle = wait_for("guest central link", lambda: guest_handle(after, True))
+            if handle == phone_handles["right"]:
+                raise SystemExit("Guest used the phone handle for its accessory")
+            return handle, peer_handle
+
+        def disconnect(peer_handle):
+            after = len(get_log())
+            accessory.disconnect(peer_handle)
+            wait_for("guest central link cleanup", lambda: guest_handle(after, False))
+
+        first_handle, peer_handle = connect()
+        send_watch_message(adb, app_log, wait_for, "watch-sleep", 1)
+        blank = wait_for("both displays to blank with the central link up",
+                         lambda: changed_stereo_frames(radio, initial, blank=True))
+        send_watch_message(adb, app_log, wait_for, "watch-wake", 2)
+        awake = wait_for("both displays to wake with the central link up",
+                         lambda: changed_stereo_frames(radio, blank, blank=False))
+        disconnect(peer_handle)
+
+        second_handle, peer_handle = connect()
+        disconnect(peer_handle)
+        send_watch_message(adb, app_log, wait_for, "watch-sleep-for-side", 7)
+        blank = wait_for("both displays to blank after the central link closes",
+                         lambda: changed_stereo_frames(radio, awake, blank=True))
+        send_watch_message(adb, app_log, wait_for, "watch-side-back", 6)
+        wait_for("both displays to wake after the central link closes",
+                 lambda: changed_stereo_frames(radio, blank, blank=False))
+
+    end_handles = {side: state["guest"][2] for side, state in latest_states().items()}
+    final_log = get_log()
+    if end_handles != phone_handles or any(
+            phone_connections(final_log, side) != count
+            or f"FACECLAW_HCI_DISCONNECTED {side} " in final_log[len(initial_log):]
+            for side, count in connection_counts.items()):
+        raise SystemExit("An Android link changed during the accessory lifecycle")
+    return dict(phone_handles=phone_handles, accessory_handles=[first_handle, second_handle],
+                central_disconnects=2, bilateral_display_with_accessory=True,
+                bilateral_display_after_accessory=True, phone_sessions_preserved=True)

@@ -21,6 +21,7 @@ import android_reboot_check
 import android_battery_check
 import android_input_check
 import android_voice_check
+import android_accessory_check
 import sustained_display_check
 
 HERE = Path(__file__).resolve().parent
@@ -64,6 +65,8 @@ def main():
                         help="verify the stock Android G2 microphone controls and LC3 decoder")
     mode.add_argument("--phone-voice-check", action="store_true",
                         help="verify the Android voice dialog and rendered transcript with a local transcription fixture")
+    mode.add_argument("--accessory-link-check", action="store_true",
+                        help="verify a guest-initiated accessory link beside live Android")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -73,7 +76,7 @@ def main():
         parser.error("--long-run needs a frame count between 1 and 998")
     text_check = args.watch_message_check or args.phone_keyboard_check or args.phone_voice_check
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
-            or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check) and not args.zlib_source:
+            or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check or args.accessory_link_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if text_check and shutil.which("tesseract") is None:
         parser.error("text verification needs tesseract to read the rendered Calculator text")
@@ -134,7 +137,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
     controlled_session = (args.long_run or args.reboot_check or args.battery_check
                           or args.input_check or args.watch_message_check or args.neural_band_check
-                          or args.phone_keyboard_check or args.mixed_mic_check or args.phone_voice_check)
+                          or args.phone_keyboard_check or args.mixed_mic_check or args.phone_voice_check
+                          or args.accessory_link_check)
     env = dict(os.environ)
     env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
     env.setdefault("DOTNET_GCConserveMemory", "7")
@@ -146,7 +150,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
             *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
-              if args.input_check or args.mixed_mic_check or args.phone_voice_check else ()),
+              if args.input_check or args.mixed_mic_check or args.phone_voice_check or args.accessory_link_check else ()),
+            *(("--accessory-link-fixture",) if args.accessory_link_check else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
         try:
@@ -245,6 +250,9 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_input_check.check_mixed_microphone(adb, radio, get_log, current_app_log, wait_for)
                 elif args.phone_voice_check:
                     proof = android_voice_check.exercise(adb, radio, get_log, current_app_log, wait_for, voice)
+                elif args.accessory_link_check:
+                    proof = android_accessory_check.exercise(
+                        args.hci_port, adb, radio, get_log, current_app_log, wait_for, latest_states)
                 elif args.input_check:
                     proof = android_input_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process,

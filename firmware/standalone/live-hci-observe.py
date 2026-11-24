@@ -52,6 +52,7 @@ class HciLink(object):
         self.gpu_epochs = 0
         self.reboot_pending = False
         self.last_battery = None
+        self.accessory_handle = 0
 
     def trace(self, tag, value):
         if self.recording:
@@ -74,11 +75,12 @@ class HciLink(object):
                 sensitive = CORDIO_SESSION and (packet.startswith(("040e14011720", "040e0c011820"))
                                                 or (packet.startswith("02") and packet[14:20] == "060008"))
                 self.trace("RX", packet[:14] + " [crypto bytes omitted]" if sensitive else packet)
-                if packet.startswith("04050400") and SCENE_ROWS:
+                phone_disconnected = (packet.startswith("04050400")
+                                      and from_hex(packet)[4:6] == [self.handle & 255, self.handle >> 8])
+                if phone_disconnected and SCENE_ROWS:
                     self.trace("DISCONNECTED", json.dumps(
                         {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
-                if (self.reboot_pending and packet.startswith("04050400")
-                        and from_hex(packet)[4:6] == [self.handle & 255, self.handle >> 8]):
+                if self.reboot_pending and phone_disconnected:
                     self.reboot_pending = False
                     self.machine.Reset()
                     self.observer.cpu.VectorTableOffset = 0x438000
@@ -107,6 +109,20 @@ class HciLink(object):
             self.observer.bus.WriteDoubleWord(BATTERY_SAMPLE, sample)
             self.last_battery = sample
             self.trace("BATTERY_FIXTURE", "%05x" % sample)
+
+    def update_accessory_target(self):
+        path = OUTPUT + "/accessory-target"
+        bus = self.observer.bus
+        if not File.Exists(path) or bus.ReadDoubleWord(ACCESSORY_TARGET + 4) or self.accessory_handle:
+            return
+        wire = File.ReadAllText(path).strip()
+        address = from_hex(wire)
+        if len(address) != 6:
+            raise ValueError("Expected a six-byte accessory address")
+        bus.WriteDoubleWord(ACCESSORY_TARGET, sum(byte << (8 * i) for i, byte in enumerate(address[:4])))
+        bus.WriteDoubleWord(ACCESSORY_TARGET + 4, 0x80000000 | address[4] | (address[5] << 8))
+        File.Delete(path)
+        self.trace("ACCESSORY_TARGET", wire)
 
     def update_input_sample(self):
         path = OUTPUT + "/input-sample-" + self.name
@@ -196,6 +212,11 @@ class HciLink(object):
         state = self.observer.capture()
         guest = state["guest"]
         self.handle = guest[2]
+        if ACCESSORY_HANDLE:
+            handle = int(self.observer.bus.ReadDoubleWord(ACCESSORY_HANDLE))
+            if handle != self.accessory_handle:
+                self.accessory_handle = handle
+                self.trace("ACCESSORY_HANDLE", str(handle))
         self.scene_rows = int(self.observer.bus.ReadDoubleWord(SCENE_ROWS)) if SCENE_ROWS else 0
         capture = self.capture_offset + state["frames"]
         if guest[4] and capture > self.capture_id:
@@ -255,6 +276,8 @@ def run_live():
                 # A queued controller packet owns the SPI peer until the guest drains it.
                 if (INPUT_SAMPLE and link.handle and not link.inbox
                         and link.observer.peer.CanQueueExternal):
+                    if ACCESSORY_TARGET and link.name == "right":
+                        link.update_accessory_target()
                     link.update_input_sample()
                     link.update_ring_input()
                     link.update_microphone()
