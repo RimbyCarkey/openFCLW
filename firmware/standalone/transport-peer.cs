@@ -120,16 +120,28 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 SetReady(false);
                 return;
             }
-            if (coldStart && (command.Count != 0 || written[0] == 1))
+            if (coldStart && acl.Count == 0 && (command.Count != 0 || written[0] == 1))
             {
                 AcceptCommandChunk();
                 return;
             }
             if (externalController)
-                outbound.Enqueue(Hex(written));
+            {
+                acl.AddRange(written);
+                if (acl.Count < 5 || acl[0] != 2)
+                    throw new InvalidOperationException("Invalid outbound HCI ACL header");
+                int length = 5 + (acl[3] | acl[4] << 8);
+                if (length > 255 || acl.Count > length)
+                    throw new InvalidOperationException("Outbound HCI ACL length mismatch");
+                if (acl.Count < length) return;
+                Outgoing = Hex(acl);
+                outbound.Enqueue(Outgoing);
+                acl.Clear();
+            }
             else if (coldStart && !Connected)
                 throw new InvalidOperationException("Host ACL sent without virtual connection");
-            Outgoing = Hex(written);
+            else
+                Outgoing = Hex(written);
             GpuCompletionAtWrite = board.GpuCommandDevice.CompletedId;
             Sent++;
         }
@@ -227,6 +239,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ResetMicroseconds = resetAt = 0;
             commands.Clear();
             outbound.Clear();
+            acl.Clear();
             command.Clear();
             csHigh = false;
             incoming = null;
@@ -256,6 +269,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly int failedOpcode;
         private readonly bool externalController;
         private readonly Queue<string> outbound = new Queue<string>();
+        private readonly List<byte> acl = new List<byte>();
         private ulong resetAt;
         private readonly List<byte> command = new List<byte>();
         private readonly List<string> commands = new List<string>();

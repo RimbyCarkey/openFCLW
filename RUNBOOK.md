@@ -356,3 +356,23 @@ wait "$bridge"
 ```
 
 Repeat with `serial_left=S211GBBC180305` and a fresh output directory for the mixed-pair control. The emulator supplies the board identity; retail identity provisioning, bilateral firmware capability negotiation, and Android bonding remain open.
+
+## 17.3. Modeled charging, undocking, and display wake
+
+**Passed November 23, 2026.** The standalone guest returned a modeled 61% charging sample through the existing settings protocol and reported the modeled dock state through the case query. Android entered charging mode and sent no frames when the test requested a scene. A 62% noncharging sample reached Android on its regular charging poll. Android rebuilt the Faceclaw session, acquired both framebuffer leases again, and displayed the waiting scene. Both BLE links and the Android process stayed up. [Charging and wake receipt](evidence/android-modeled-charging.json)
+
+The app then blanked both displays and restored the scene pixel for pixel on wake. The independent HCI decoder matched all 1,658,880 pixels across 10 eye captures. The test also exercised a settings acknowledgment spanning two SPI writes. The bridge now reassembles a complete HCI ACL packet before handing it to Netsim.
+
+Reuse the emulator, debug APK, and pinned zlib from milestone 16. Stop any earlier virtual-temple bridge first.
+
+```bash
+phone=/path/to/disposable-phone-checkout
+zlib=/path/to/zlib-at-99623ef7097352da7993ba614161fd6a311e046e
+lab="$(mktemp -d)/android"
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk" \
+  --zlib-source "$zlib" --battery-check --output "$lab"
+python3 firmware/standalone/flat-display-audit.py "$lab/radio" > "$lab/pixel-audit.json"
+```
+
+The optional lab profile supplies explicit battery samples and reports them after ATT MTU negotiation. Physical PMIC sampling, real case telemetry, and hardware sleep or power transitions remain open.

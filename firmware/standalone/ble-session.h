@@ -18,6 +18,10 @@ bool ble_restart_advertising(void);
 bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
 bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic);
+#ifdef FACECLAW_BATTERY_FIXTURE
+bool ble_case_info(const uint8_t *tpl, size_t length, uint8_t *magic);
+bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic);
+#endif
 #endif
 bool transport_send(const uint8_t *packet, size_t length);
 

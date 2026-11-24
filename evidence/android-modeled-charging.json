@@ -1,0 +1,43 @@
+{
+  "android_api": 37,
+  "apk_sha256": "10aaf62e62f06d3ceab2072835e948ecd5a17656781140a3599c153d610b81c9",
+  "blank_and_wake": true,
+  "bluetooth_connections_after": {
+    "left": 1,
+    "right": 1
+  },
+  "bluetooth_connections_before": {
+    "left": 1,
+    "right": 1
+  },
+  "charging_percentage": 61,
+  "display_paused": true,
+  "firmware_sha256": "53ef3c9a4a1f85afda346e4b0567a46ccd207a8865812fe552f0044405f5da69",
+  "minimum_workstation_available_kib": 8938184,
+  "pixel_audit": {
+    "captures_sha256": {
+      "left": [
+        "22eef5b1a19476e3ca5bd755bcbbbf1ee2eaa85e1a1ee1483260c167b3c58125",
+        "876c8bbafe01692888fedbd34a2d62591439299b068e1dcfdcfe916be5f2ef43",
+        "9ad8b7d2a75cb24421b268ce6c3922ad422c7c787c7777957f1830f10662f17d",
+        "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede",
+        "9ad8b7d2a75cb24421b268ce6c3922ad422c7c787c7777957f1830f10662f17d"
+      ],
+      "right": [
+        "383b3023d252d9fedbc65a00fce16e99c833ea59e19d7f95b30d7c749507f5d9",
+        "888f389b2ccd813ba82ba99b634eb04181d75a43b248d897f1854ea35a1306f2",
+        "90ae0e358785b0e7dd8f78360307f584c6e0a6dd913aa5a9dabe6cd0eb432802",
+        "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede",
+        "90ae0e358785b0e7dd8f78360307f584c6e0a6dd913aa5a9dabe6cd0eb432802"
+      ]
+    },
+    "frame_size": [
+      576,
+      288
+    ],
+    "pixels_checked": 1658880
+  },
+  "same_android_process": true,
+  "stereo_display_resumed": true,
+  "undocked_percentage": 62
+}

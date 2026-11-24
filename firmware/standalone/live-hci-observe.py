@@ -50,6 +50,7 @@ class HciLink(object):
         self.scene_rows = 0
         self.gpu_epochs = 0
         self.reboot_pending = False
+        self.last_battery = None
 
     def trace(self, tag, value):
         if self.recording:
@@ -93,6 +94,16 @@ class HciLink(object):
                     self.trace("ADDRESS", address)
                 if not packet.startswith("040e0a01091000") or PAIR_DISCOVERY:
                     self.observer.peer.QueueExternal(packet)
+
+    def update_battery(self):
+        path = OUTPUT + "/battery-" + self.name
+        if not File.Exists(path):
+            return
+        sample = int(File.ReadAllText(path).strip(), 16)
+        if sample != self.last_battery:
+            self.observer.bus.WriteDoubleWord(BATTERY_SAMPLE, sample)
+            self.last_battery = sample
+            self.trace("BATTERY_FIXTURE", "%05x" % sample)
 
     def transmit(self):
         while True:
@@ -156,6 +167,8 @@ def run_live():
                 for link in links:
                     link.recording = False
             for link in links:
+                if BATTERY_SAMPLE and link.handle:
+                    link.update_battery()
                 link.receive()
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
             for link in links:

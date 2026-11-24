@@ -108,8 +108,11 @@ def main():
     parser.add_argument("--live-seconds", type=int, default=120)
     parser.add_argument("--pair-serials", nargs=2, metavar=("RIGHT", "LEFT"),
                         help="provision the two virtual temples for Android discovery")
+    parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
+    if args.battery_fixture and not args.live_hci_port:
+        parser.error("--battery-fixture requires live HCI")
     if args.pair_serials and (not args.live_hci_port or
                              not all(re.fullmatch(r"[A-Z0-9]{14}", serial) for serial in args.pair_serials)):
         parser.error("--pair-serials requires live HCI and two 14-character uppercase alphanumeric serials")
@@ -144,6 +147,8 @@ def main():
             flags.append("-DFACECLAW_LIVE_HCI")
             if args.pair_serials:
                 flags.append("-DFACECLAW_PAIR_DISCOVERY")
+            if args.battery_fixture:
+                flags.append("-DFACECLAW_BATTERY_FIXTURE")
             sources.append(HERE / "session-controls.c")
     if args.zlib_source:
         zlib = args.zlib_source.resolve()
@@ -213,14 +218,17 @@ def main():
                 f"INGRESS_READY = {display.symbol(elf, 'transport_accepting_ingress')}\n"
             )
         scene_symbol = display.symbol(elf, 'scene_next_row') if args.live_hci_port and args.zlib_source else 0
+        battery_symbol = display.symbol(elf, "battery_fixture") if args.battery_fixture else 0
         (scratch / "observe.py").write_text(
             f"OUTPUT = {str(scratch / 'output')!r}\n"
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
+            f"BOOT_REPORT = {display.symbol(elf, 'report')}\n"
             f"COLD_START = {args.cold_start}\n" + cold_symbols + control_symbol +
             f"INPUTS = {wire_inputs!r}\n"
             f"SCENE_ROWS = {scene_symbol}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
             f"PAIR_DISCOVERY = {bool(args.pair_serials)}\n"
+            f"BATTERY_SAMPLE = {battery_symbol}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )

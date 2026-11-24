@@ -16,6 +16,7 @@ from xml.etree import ElementTree as xml
 
 import android_long_display_check
 import android_reboot_check
+import android_battery_check
 import sustained_display_check
 
 HERE = Path(__file__).resolve().parent
@@ -45,12 +46,13 @@ def main():
     mode.add_argument("--long-run", type=int, help="drive a controlled burst of 1–998 Android stereo frames")
     mode.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
     mode.add_argument("--reboot-check", action="store_true", help="verify recovery after independent virtual temple resets")
+    mode.add_argument("--battery-check", action="store_true", help="verify charging pause and undock with modeled telemetry")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
-    if (args.sustained or args.long_run or args.reboot_check) and not args.zlib_source:
+    if (args.sustained or args.long_run or args.reboot_check or args.battery_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
@@ -95,7 +97,7 @@ def main():
 def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
-    if args.reboot_check:
+    if args.reboot_check or args.battery_check:
         android_long_display_check.available_memory_kib()
     adb("shell", "am", "force-stop", APP)
     backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
@@ -115,6 +117,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             "--live-hci-port", str(args.hci_port), "--live-seconds",
             "0" if args.keep_running or args.long_run else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
+            *(("--battery-fixture",) if args.battery_check else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
         try:
@@ -127,6 +130,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 return None
 
             addresses = wait_for("both virtual addresses", read_addresses)
+            if args.battery_check:
+                android_battery_check.set_sample(radio, 61, True)
             if set(addresses) != {"right", "left"} or len(set(addresses.values())) != 2:
                 raise SystemExit("Expected two distinct virtual addresses")
             prefs = xml.Element("map")
@@ -140,7 +145,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             adb("shell", "svc", "bluetooth", "enable")
             adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
                 data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
-            if args.long_run or args.reboot_check:
+            if args.long_run or args.reboot_check or args.battery_check:
                 settings = xml.Element("map")
                 xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
                 xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
@@ -189,9 +194,13 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 return panels
 
             wait_for_session()
-            wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
-            if args.reboot_check or args.long_run:
-                if args.reboot_check:
+            if not args.battery_check:
+                wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
+            if args.reboot_check or args.long_run or args.battery_check:
+                if args.battery_check:
+                    proof = android_battery_check.exercise(
+                        adb, radio, get_log, current_app_log, wait_for, latest_states, process)
+                elif args.reboot_check:
                     proof = android_reboot_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)
                 else:

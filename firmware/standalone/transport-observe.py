@@ -34,7 +34,7 @@ class Observation(object):
             gpu_fault=str(self.gpu.Fault),
             blocked_mmio=int(self.owner.AccessCount + self.iom.AccessCount),
             size=[int(self.gpu.FrameWidth), int(self.gpu.FrameHeight)],
-            fault_exception=int(self.bus.ReadDoubleWord(0x2008000c)),
+            fault_exception=int(self.bus.ReadDoubleWord(BOOT_REPORT + 12)),
             architectural_faults=[int(self.bus.ReadDoubleWord(addr)) for addr in (0xe000ed28, 0xe000ed2c)],
             halted=bool(self.cpu.IsHalted),
         )

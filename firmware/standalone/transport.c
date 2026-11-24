@@ -387,6 +387,15 @@ void transport_run(void)
                 continue;
             }
             bool prelude = settings == SETTINGS_IGNORED && ble_is_prelude(tpl, tpl_length);
+#ifdef FACECLAW_BATTERY_FIXTURE
+            if (settings == SETTINGS_IGNORED && !prelude && ble_case_info(tpl, tpl_length, &magic)) {
+                if (!ble_reply_case_info((uint16_t)transport_report.handle, tpl[2], magic)) {
+                    transport_report.error = 10;
+                    return;
+                }
+                continue;
+            }
+#endif
             if (settings == SETTINGS_READ || prelude) {
                 uint16_t handle = (uint16_t)transport_report.handle;
                 bool replied = prelude ? ble_reply_prelude(handle, tpl[2])

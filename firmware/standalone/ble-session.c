@@ -6,13 +6,28 @@
 /* Bounded session fixture. The controller and air link live in Blackwall. */
 #define CCCD_HANDLE 0x0046u
 #define SERVICE_HANDLE 0x0040u
-#define RESPONSE_LIMIT 23u
+#define ATT_DEFAULT_MTU 23u
 #ifdef FACECLAW_LIVE_HCI
 #define ATT_MTU 64u
 #define EVENT_MASK_LOW 16u /* Disconnection Complete */
 #else
-#define ATT_MTU RESPONSE_LIMIT
+#define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
+#endif
+#ifdef FACECLAW_BATTERY_FIXTURE
+#define RESPONSE_LIMIT ATT_MTU
+static volatile uint32_t battery_fixture;
+static uint16_t peer_mtu;
+
+static bool battery_sample(uint8_t *percentage, uint8_t *charging)
+{
+    uint32_t sample = battery_fixture;
+    *percentage = (uint8_t)sample;
+    *charging = (uint8_t)((sample >> 8) & 1u);
+    return (sample & 0x10000u) && !(sample & ~0x101ffu) && *percentage <= 100;
+}
+#else
+#define RESPONSE_LIMIT ATT_DEFAULT_MTU
 #endif
 #define UUID(tail, group) 0x##tail, 0x##group, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
@@ -152,8 +167,11 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
 
     switch (op) {
     case 0x02: /* Exchange MTU */
-        if (length == 3 && first >= RESPONSE_LIMIT) {
+        if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
+#ifdef FACECLAW_BATTERY_FIXTURE
+            peer_mtu = first < ATT_MTU ? first : ATT_MTU;
+#endif
             return reply(connection, mtu, sizeof(mtu));
         }
         break;
@@ -229,6 +247,9 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
 #ifdef FACECLAW_LIVE_HCI
 bool ble_restart_advertising(void)
 {
+#ifdef FACECLAW_BATTERY_FIXTURE
+    peer_mtu = 0;
+#endif
     ble_notifications_enabled = false;
     ble_startup_step = COMMAND_COUNT;
     return transport_send(adv_enable, sizeof(adv_enable));
@@ -281,11 +302,23 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
 {
     /* An empty settings group acknowledges the query without inventing a
      * battery measurement or advertising an unsupported firmware revision. */
-    uint8_t body[10] = {8, 2, 0x10, magic};
+    uint8_t body[14] = {8, 2, 0x10, magic};
     size_t length = 4;
     if (magic >= 128) body[length++] = 1;
     body[length++] = 0x22;
-    body[length++] = 0;
+#ifdef FACECLAW_BATTERY_FIXTURE
+    uint8_t percentage, charging;
+    if (peer_mtu >= 27 && battery_sample(&percentage, &charging)) {
+        body[length++] = 4;
+        body[length++] = 0x60;
+        body[length++] = percentage;
+        body[length++] = 0x68;
+        body[length++] = charging;
+    } else
+#endif
+    {
+        body[length++] = 0;
+    }
 #ifdef FACECLAW_APP_DISPLAY
     /* Settings field 132, varint 1: bounded standalone flat-frame display. */
     body[length++] = 0xa0;
@@ -294,4 +327,36 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
 #endif
     return reply_tpl(connection, sequence, 9, body, length);
 }
+
+#ifdef FACECLAW_BATTERY_FIXTURE
+bool ble_case_info(const uint8_t *tpl, size_t length, uint8_t *magic)
+{
+    if (length < 16 || length > 17 || tpl[0] != 0xaa || tpl[1] != 0x21
+        || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1
+        || tpl[6] != 0x81 || tpl[7] != 0x20) return false;
+    const uint8_t *body = tpl + 8;
+    *magic = body[3];
+    size_t group = *magic >= 128 ? 5 : 4;
+    return length == 12 + group && body[0] == 8 && body[1] == 1 && body[2] == 0x10
+        && *magic && (group == 4 || body[4] == 1) && body[group] == 0x1a && body[group + 1] == 0
+        && u16(tpl + length - 2) == faceclaw_crc(body, length - 10);
+}
+
+bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic)
+{
+    uint8_t body[9] = {8, 1, 0x10, magic};
+    size_t length = 4;
+    if (magic >= 128) body[length++] = 1;
+    body[length++] = 0x1a;
+    uint8_t percentage, charging;
+    if (battery_sample(&percentage, &charging) && charging) {
+        body[length++] = 2;
+        body[length++] = 0x20; /* inCaseStatus */
+        body[length++] = 1;
+    } else {
+        body[length++] = 0;
+    }
+    return reply_tpl(connection, sequence, 0x81, body, length);
+}
+#endif
 #endif
