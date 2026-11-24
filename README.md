@@ -16,6 +16,6 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 
 [Build and rerun the Blackwall test](firmware/standalone/README.md) · [Verified boot receipt](evidence/standalone-main-reset.json)
 [Set up the pinned emulator and toolchain](TOOLCHAIN.md)
-[Milestone runbook](RUNBOOK.md)
+[Milestone runbook](RUNBOOK.md) · [Current handoff](HANDOFF.md)
 
 The initial source was imported from Faceclaw commit `8daa61dc`. This milestone starts at main reset in Blackwall. Physical bootloader handoff and hardware operation are future milestones.
