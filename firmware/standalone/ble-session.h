@@ -18,6 +18,13 @@ bool ble_restart_advertising(void);
 bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
 bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic);
+#ifdef FACECLAW_INPUT_FIXTURE
+bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
+bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11]);
+bool ble_notify_wear(uint16_t connection, uint8_t wearing);
+bool ble_notify_head_motion(uint16_t connection, uint8_t subtype);
+bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t event);
+#endif
 #ifdef FACECLAW_CORDIO_SESSION
 bool ble_reply_authentication(uint16_t connection, uint8_t sequence, uint8_t magic);
 #endif

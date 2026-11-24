@@ -17,6 +17,7 @@ from xml.etree import ElementTree as xml
 import android_long_display_check
 import android_reboot_check
 import android_battery_check
+import android_input_check
 import sustained_display_check
 
 HERE = Path(__file__).resolve().parent
@@ -47,12 +48,13 @@ def main():
     mode.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
     mode.add_argument("--reboot-check", action="store_true", help="verify recovery after independent virtual temple resets")
     mode.add_argument("--battery-check", action="store_true", help="verify charging pause and undock with modeled telemetry")
+    mode.add_argument("--input-check", action="store_true", help="verify modeled idle gestures through Android BLE")
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
-    if (args.sustained or args.long_run or args.reboot_check or args.battery_check) and not args.zlib_source:
+    if (args.sustained or args.long_run or args.reboot_check or args.battery_check or args.input_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
@@ -118,6 +120,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             "0" if args.keep_running or args.long_run else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
+            *(("--input-fixture", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
+              if args.input_check else ()),
         ], stdout=runner_log, stderr=subprocess.STDOUT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
         keep_live = False
         try:
@@ -145,7 +149,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             adb("shell", "svc", "bluetooth", "enable")
             adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
                 data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
-            if args.long_run or args.reboot_check or args.battery_check:
+            if args.long_run or args.reboot_check or args.battery_check or args.input_check:
                 settings = xml.Element("map")
                 xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
                 xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
@@ -196,10 +200,33 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             wait_for_session()
             if not args.battery_check:
                 wait_for("settings query and both temples' lease controls", lambda: controls_seen(1))
-            if args.reboot_check or args.long_run or args.battery_check:
+            if args.reboot_check or args.long_run or args.battery_check or args.input_check:
                 if args.battery_check:
                     proof = android_battery_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)
+                elif args.input_check:
+                    proof = android_input_check.exercise(
+                        adb, radio, get_log, current_app_log, wait_for, latest_states, process)
+                    (radio / "disconnect").touch()
+
+                    def leases_cleared():
+                        states = latest_states()
+                        return (len(states) == 2 and all(
+                            not state["controls"]["wake_active"] and not state["controls"]["framebuffer_active"]
+                            for state in states.values())
+                            and all(f"FACECLAW_HCI_RX {side} 04050400" in get_log() for side in states))
+
+                    wait_for("both input-session leases to clear on disconnect", leases_cleared)
+                    try:
+                        android_long_display_check.set_command(adb, "idle")
+                        launch()
+                        wait_for_session()
+                        wait_for("both framebuffer leases to recover", lambda: controls_seen(2))
+                        proof["ring_after_reconnect"] = android_input_check.check_ring_reports(
+                            radio, get_log, current_app_log, wait_for, reconnect=True)
+                        proof["leases_cleared_on_disconnect"] = True
+                    finally:
+                        adb("shell", "run-as", APP, "rm", "-f", android_long_display_check.COMMAND)
                 elif args.reboot_check:
                     proof = android_reboot_check.exercise(
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)

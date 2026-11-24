@@ -1,0 +1,31 @@
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -21,6 +21,11 @@
+             val input = runCatching { control.readText().trim() }.getOrDefault(command)
+             if (input != command) {
+                 command = input
++                if (input == "arm-idle-touch") {
++                    Thread({
++                        if (core.setFaceclawWakeLeaseEnabled(true)) core.suspendEvenHubSession()
++                    }, "standalone-idle-touch").start()
++                }
+                 val parts = input.split(' ')
+                 val start = parts.getOrNull(1)?.toIntOrNull()
+                 val finish = parts.getOrNull(2)?.toIntOrNull()
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
+@@ -652,6 +652,12 @@
+         try {
+             current.onRingEvent(event.kind, containerNameSnapshot, event.eventType, event.eventSource, event.systemExitReasonCode, frameId,
+                     event.ringTick, event.ringType, event.ringAux, event.ringSpeed)
++            if (standaloneDisplayLab && event.ringTick >= 0) {
++                logLine("standalone ring input type=${event.eventType} source=${event.eventSource}" +
++                    " tick=${event.ringTick} raw=${event.ringType} aux=${event.ringAux} speed=${event.ringSpeed}")
++            } else if (standaloneDisplayLab && event.kind == "sys-event") {
++                logLine("standalone sys input type=${event.eventType} source=${event.eventSource}")
++            }
+         } catch (t: Throwable) {
+             logWarn("listener onRingEvent failed", t)
+             frameTimings.finishFrame(frameId, "discarded: listener onRingEvent failed")

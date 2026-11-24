@@ -107,6 +107,32 @@ class HciLink(object):
             self.last_battery = sample
             self.trace("BATTERY_FIXTURE", "%05x" % sample)
 
+    def update_input_sample(self):
+        path = OUTPUT + "/input-sample-" + self.name
+        if not File.Exists(path) or self.observer.bus.ReadDoubleWord(INPUT_SAMPLE):
+            return
+        record = int(File.ReadAllText(path).strip(), 16)
+        if not 0x10000 <= record <= 0x4ffff:
+            raise ValueError("Input fixture requires a kind and sample")
+        File.Delete(path)
+        self.observer.bus.WriteDoubleWord(INPUT_SAMPLE, record)
+        self.trace("INPUT_SAMPLE", "%05x" % record)
+
+    def update_ring_input(self):
+        path = OUTPUT + "/ring-input-" + self.name
+        if not File.Exists(path) or self.observer.bus.ReadDoubleWord(RING_INPUT):
+            return
+        wire = File.ReadAllText(path).strip()
+        raw = from_hex(wire)
+        if len(raw) != 11 or not any(raw[:4]):
+            raise ValueError("Ring input fixture requires one 11-byte record")
+        words = [raw[:4], raw[4:7], raw[7:]]
+        for index in (1, 2, 0):
+            word = sum(byte << (8 * i) for i, byte in enumerate(words[index]))
+            self.observer.bus.WriteDoubleWord(RING_INPUT + 4 * index, word)
+        File.Delete(path)
+        self.trace("RING_INPUT", wire)
+
     def transmit(self):
         while True:
             outgoing = str(self.observer.peer.TakeOutbound())
@@ -174,6 +200,11 @@ def run_live():
                 if BATTERY_SAMPLE and link.handle:
                     link.update_battery()
                 link.receive()
+                # A queued controller packet owns the SPI peer until the guest drains it.
+                if (INPUT_SAMPLE and link.handle and not link.inbox
+                        and link.observer.peer.CanQueueExternal):
+                    link.update_input_sample()
+                    link.update_ring_input()
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
             for link in links:
                 link.transmit()

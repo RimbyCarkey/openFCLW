@@ -18,14 +18,14 @@ A pass requires two fresh Renode instances to see the startup marker, exactly on
 
 Use upstream [Faceclaw profiler revision `2e4dd016`](https://github.com/jimrandomh/faceclaw/tree/2e4dd01677783826c582bd539341d579a7332b4e) as the compatibility baseline for the project's Faceclaw/44 build. Record implementation, automated validation, and physical validation independently. The Neural Band is the first accessory for physical testing. Use protocol and event fixtures for accessories we do not have.
 
-| Input path | Parity checks |
-| --- | --- |
-| Left and right temple touchpads | Source tag, taps, scrolling, hold and release, and tap-then-hold as supported by the reference. |
-| Even R1 | Ring press, interpreted gestures, supported raw reports and ring time, wake, and reconnect. |
-| Wear OS and Apple Watch | Touchpad, directional and crown input, side controls and supported gestures, text and voice remote actions, and platform-specific routing. |
-| Phone controls and mirror | Touch, directional navigation, software keyboard and text entry, and supported phone-side voice and handwriting paths. |
-| Bluetooth keyboard and pointer | Pairing, key reports and bindings, modifiers, pointer reports, release, and reconnect on supported platforms. |
-| G2 microphone and context events | Wake word, audio stream start/stop, head or wear events used by current behavior, and display wake. |
-| Neural Band | Existing Q25 pairing and gestures, wake, explicit app and system menus, and reconnect. |
+| Input path | Verified fixtures | Remaining fixture work |
+| --- | --- | --- |
+| Left and right temple touchpads | Android and Blackwall passed modeled foreground and idle gestures on both source tags, including scrolling, tap-then-hold, and release. Deferred wake CLAIM/READY passed on both phone host pins. | GPIO27/IOM5 input producer and deferred wake fallback in the guest. |
+| Even R1 | Android and Blackwall passed modeled right-link raw R1 reports with the original tick, release, and metadata, including a report after reconnect. | R1 peer ingress and left-to-right transport, plus accessory-side wake. |
+| Wear OS and Apple Watch | Shared remote protocol, control routing, text actions, and iOS remote state passed in phone host fixtures. The Apple Watch Swift fixture and Wear OS debug build passed. | Paired device adapter delivery, including crown, side controls and voice actions. |
+| Phone controls and mirror | Phone gesture, directional and keyboard controls, text, handwriting and voice finalization passed in host fixtures. The Android mirror swipe changed both standalone displays and recovered after an interrupted frame. | Live phone keyboard, text, voice and handwriting actions with standalone connected. |
+| Bluetooth keyboard and pointer | Phone host fixtures cover HID reports, modifiers, pointer reports, bindings, gaps, and simulated rediscovery. The pinned keyboard C harness passed pairing-state and encrypted-report checks. | Standalone-hosted HID central adapter, pairing and reconnect, and platform adapter coverage. |
+| G2 microphone and context events | Phone host fixtures cover microphone protocol and recorder behavior. Android and Blackwall delivered modeled head-up, head-down, and both wear transitions. | Standalone microphone stream start/stop, wake word and idle display wake fallback. |
+| Neural Band | Project host fixtures cover native pinch classification, binding and release, handwriting, connection setup, and motion-stream restart. | Verify wake and menu dispatch with the standalone display session. |
 
-For each case exercise the existing app entry point and compare the events and resulting action to the pinned reference. Phone-owned inputs continue to use the phone's routing. Glasses-owned paths need corresponding events or controls from the standalone firmware. This table defines coverage for future milestones. The startup smoke test exercises the CPU and SysTick only.
+For each case exercise the existing app entry point and compare the events and resulting action to the pinned reference. Phone-owned inputs continue to use the phone's routing. Glasses-owned paths need corresponding events or controls from the standalone firmware. The [phone fixture receipt](../../evidence/input-parity-phone-baseline.json) and the [Android and Blackwall receipt](../../evidence/android-modeled-touch-ring-input.json) record Milestone 18 progress. Physical input coverage for these checks remains open in Milestone 22.

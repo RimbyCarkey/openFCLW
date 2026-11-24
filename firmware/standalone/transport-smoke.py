@@ -159,6 +159,7 @@ def main():
     parser.add_argument("--cordio-session", action="store_true", help="exercise a volatile Cordio Secure Connections session")
     parser.add_argument("--cordio-bond-fixture", action="store_true", help="retain a Cordio bond in emulated storage")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
+    parser.add_argument("--input-fixture", action="store_true", help="inject modeled idle gestures")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
     args = parser.parse_args()
     if args.cordio_archive and not args.pairing_probe:
@@ -173,6 +174,8 @@ def main():
         parser.error("--pairing-probe requires two matching --pair-serials")
     if args.battery_fixture and not args.live_hci_port:
         parser.error("--battery-fixture requires live HCI")
+    if args.input_fixture and not (args.live_hci_port and args.pair_serials):
+        parser.error("--input-fixture requires live HCI and --pair-serials")
     if args.pair_serials and (not args.live_hci_port or
                              not all(re.fullmatch(r"[A-Z0-9]{14}", serial) for serial in args.pair_serials)):
         parser.error("--pair-serials requires live HCI and two 14-character uppercase alphanumeric serials")
@@ -212,6 +215,8 @@ def main():
                 sources.append(HERE / "ble-pairing-probe.c")
             if args.battery_fixture:
                 flags.append("-DFACECLAW_BATTERY_FIXTURE")
+            if args.input_fixture:
+                flags.append("-DFACECLAW_INPUT_FIXTURE")
             sources.append(HERE / "session-controls.c")
     if args.zlib_source:
         zlib = args.zlib_source.resolve()
@@ -285,6 +290,8 @@ def main():
             )
         scene_symbol = display.symbol(elf, 'scene_next_row') if args.live_hci_port and args.zlib_source else 0
         battery_symbol = display.symbol(elf, "battery_fixture") if args.battery_fixture else 0
+        input_sample_symbol = display.symbol(elf, "input_sample") if args.input_fixture else 0
+        ring_input_symbol = display.symbol(elf, "ring_input_fixture") if args.input_fixture else 0
         cordio_symbol = display.symbol(elf, "cordio_observation") if args.cordio_archive else 0
         crypto_symbol = display.symbol(elf, "cordio_crypto_observation") if args.cordio_crypto_probe else 0
         (scratch / "observe.py").write_text(
@@ -297,6 +304,8 @@ def main():
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
             f"PAIR_DISCOVERY = {bool(args.pair_serials)}\n"
             f"BATTERY_SAMPLE = {battery_symbol}\n"
+            f"INPUT_SAMPLE = {input_sample_symbol}\n"
+            f"RING_INPUT = {ring_input_symbol}\n"
             f"CORDIO_REPORT = {cordio_symbol}\n"
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"

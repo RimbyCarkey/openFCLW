@@ -187,6 +187,11 @@ static uint8_t lease_subticks;
 #endif
 static volatile bool clock_running;
 volatile uint32_t transport_accepting_ingress;
+#ifdef FACECLAW_INPUT_FIXTURE
+/* The lab writes one modeled idle record and waits for the guest to consume it. */
+static volatile uint32_t input_sample;
+static volatile uint32_t ring_input_fixture[3];
+#endif
 
 int transport_tick_irq(void)
 {
@@ -385,6 +390,53 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
+#ifdef FACECLAW_INPUT_FIXTURE
+            uint32_t header = ring_input_fixture[0];
+            if (header) {
+                const uint32_t tail = ring_input_fixture[1], tick = ring_input_fixture[2];
+                ring_input_fixture[0] = 0;
+                const uint8_t report[] = {
+                    (uint8_t)header, (uint8_t)(header >> 8), (uint8_t)(header >> 16), (uint8_t)(header >> 24),
+                    (uint8_t)tail, (uint8_t)(tail >> 8), (uint8_t)(tail >> 16),
+                    (uint8_t)tick, (uint8_t)(tick >> 8), (uint8_t)(tick >> 16), (uint8_t)(tick >> 24),
+                };
+                if (control_state.framebuffer_active
+                    && !ble_notify_ring_report((uint16_t)transport_report.handle, report)) {
+                    transport_report.error = 15;
+                    return;
+                }
+            }
+            uint32_t input = input_sample;
+            if (input) {
+                input_sample = 0;
+                const uint16_t connection = (uint16_t)transport_report.handle;
+                bool sent = true;
+                switch (input >> 16) {
+                case 1:
+                    if (control_state.wake_active) {
+                        sent = ble_notify_idle_input(connection, (uint8_t)(input >> 8), (uint8_t)input);
+                    }
+                    break;
+                case 2:
+                    sent = ble_notify_wear(connection, (uint8_t)input);
+                    break;
+                case 3:
+                    if (control_state.framebuffer_active) {
+                        sent = ble_notify_head_motion(connection, (uint8_t)input);
+                    }
+                    break;
+                case 4:
+                    if (control_state.framebuffer_active) {
+                        sent = ble_notify_foreground_touch(connection, (uint8_t)(input >> 8), (uint8_t)input);
+                    }
+                    break;
+                }
+                if (!sent) {
+                    transport_report.error = 15;
+                    return;
+                }
+            }
+#endif
 #endif
             __asm volatile("wfe" ::: "memory");
         }

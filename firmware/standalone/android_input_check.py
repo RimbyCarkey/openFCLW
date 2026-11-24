@@ -1,0 +1,182 @@
+"""Check modeled field-102 gestures through the Android BLE session."""
+from binascii import crc_hqx
+import re
+import time
+
+from android_long_display_check import APP, COMMAND, set_command
+
+
+def notifications(log):
+    for side, data in re.findall(r"FACECLAW_HCI_TX (right|left) (02[0-9a-f]+)", log):
+        packet = bytes.fromhex(data)
+        if packet[9:14] != bytes.fromhex("1b4500aa12") or packet[18:20] != bytes((9, 1)):
+            continue
+        body = packet[20:-2]
+        if (body[:10] != bytes.fromhex("08031000b20606464301") or len(body) != 13
+                or packet[15] != len(body) + 2 or body[-1] != 0
+                or int.from_bytes(packet[-2:], "little") != crc_hqx(body, 0xffff)):
+            raise SystemExit("Invalid field-102 notification from the standalone guest")
+        yield side, body[10], body[11]
+
+
+def events(log):
+    return [(int(kind), int(source)) for kind, source in re.findall(
+        r"idle gesture forwarded by CFW: type=(\d+) source=(\d+)", log)]
+
+
+def check_ring_reports(radio, get_log, app_log, wait_for, *, reconnect=False):
+    pattern = (r"standalone ring input type=(\d+) source=(\d+) tick=(\d+) "
+               r"raw=(\d+) aux=(\d+) speed=(\d+)")
+
+    def notifications_for(log):
+        for side, data in re.findall(r"FACECLAW_HCI_TX (right|left) (02[0-9a-f]+)", log):
+            packet = bytes.fromhex(data)
+            body = packet[20:-2]
+            if packet[18:20] != bytes((0xe0, 1)) or body[13:17] != bytes((82, 73, 1, 1)):
+                continue
+            if (packet[9:14] != bytes.fromhex("1b4500aa12") or len(body) != 25
+                    or packet[15] != len(body) + 2
+                    or int.from_bytes(packet[-2:], "little") != crc_hqx(body, 0xffff)):
+                raise SystemExit("Invalid raw R1 notification from the standalone guest")
+            yield side, body
+
+    def inject(side, report):
+        before_wire = len(get_log())
+        before_app = len(re.findall(pattern, app_log()))
+        target = radio / f"ring-input-{side}"
+        pending = target.with_suffix(".tmp")
+        pending.write_text(report.hex() + chr(10))
+        pending.replace(target)
+        wait_for(f"{side} raw R1 input", lambda:
+                 f"FACECLAW_HCI_RING_INPUT {side} {report.hex()}" in get_log()[before_wire:])
+        return before_wire, before_app
+
+    # This is the input report used by the pinned Blackwall ring wake scenario.
+    reference = bytes.fromhex("00096100020aa7e8030000")
+    controls = () if reconnect else (("left", reference), ("right", bytes((1,)) + reference[1:]))
+    for side, report in controls:
+        before_wire, before_app = inject(side, report)
+        time.sleep(0.6)
+        if list(notifications_for(get_log()[before_wire:])) or len(re.findall(pattern, app_log())) != before_app:
+            raise SystemExit(f"Unexpected raw notification for {side} report {report.hex()}")
+
+    observed = []
+    cases = ((2, 3),) if reconnect else ((2, 3), (0, 9), (8, 10), (4, 1), (5, 2), (9, 11),
+                                         (10, 14), (1, 0), (99, 127))
+    for raw, event in cases:
+        report = reference[:4] + bytes((raw,)) + reference[5:]
+        tick = 1000 if raw == 2 else 0xfffffff0 + len(observed)
+        report = report[:7] + tick.to_bytes(4, "little")
+        before_wire, before_app = inject("right", report)
+        callback = tuple(map(str, (event, 2, tick, raw, report[5], report[6])))
+        wait_for(f"Android raw R1 callback {callback}",
+                 lambda: callback in re.findall(pattern, app_log())[before_app:])
+        body = bytes((8, 2, 0x6a, 21, 0x1a, 19, 8, event, 16, 2, 0xa2, 6, 12, 82, 73, 1, 1))
+        body += report[4:7] + bytes(1) + report[7:]
+        if (list(notifications_for(get_log()[before_wire:])) != [("right", body)]
+                or re.findall(pattern, app_log())[before_app:] != [callback]):
+            raise SystemExit(f"Raw R1 metadata duplicated or changed: {report.hex()}")
+        observed.append(dict(event_type=event, ring_type=raw, ring_tick=tick,
+                             ring_aux=report[5], ring_speed=report[6]))
+    return observed
+
+
+def has_context_notification(log, sid, payload):
+    checksum = crc_hqx(payload, 0xffff).to_bytes(2, "little")
+    for wire in re.findall(r"FACECLAW_HCI_TX right (02[0-9a-f]+)", log):
+        packet = bytes.fromhex(wire)
+        if (packet[9:14] == bytes.fromhex("1b4500aa12") and packet[18:20] == bytes((sid, 1))
+                and packet[20:] == payload + checksum):
+            return True
+    return False
+
+
+def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process):
+    def inject(side, source, subtype, kind=1):
+        if process.poll() is not None:
+            raise SystemExit("The idle input bridge stopped")
+        record = kind << 16 | source << 8 | subtype
+        before_wire = len(get_log())
+        before_app = len(events(app_log()))
+        target = radio / f"input-sample-{side}"
+        pending = target.with_suffix(".tmp")
+        pending.write_text(f"{record:x}\n")
+        pending.replace(target)
+        wait_for(f"the {side} fixture record to reach the guest mailbox", lambda:
+                 f"FACECLAW_HCI_INPUT_SAMPLE {side} {record:05x}" in get_log()[before_wire:])
+        return before_wire, before_app
+
+    def ignored(side, source, subtype):
+        before_wire, before_app = inject(side, source, subtype)
+        time.sleep(0.6)
+        if list(notifications(get_log()[before_wire:])) or len(events(app_log())) != before_app:
+            raise SystemExit(f"Unexpected idle notification for {side} source {source} subtype {subtype}")
+
+    def foreground_touch():
+        observed = []
+        for source, mapped in ((0, 3), (1, 1)):
+            for event in (9, 10, 11, 0, 1, 2, 3):
+                before = len(app_log())
+                wire, _ = inject("right", source, event, kind=4)
+                marker = f"standalone sys input type={event} source={mapped}"
+                wait_for(marker, lambda: marker in app_log()[before:])
+                body = bytes((8, 2, 0x6a, 6, 0x1a, 4, 8, event, 16, mapped))
+                if not has_context_notification(get_log()[wire:], 0xe0, body):
+                    raise SystemExit(f"Missing foreground touch notification: {marker}")
+                observed.append(dict(source=source, event_source=mapped, event_type=event))
+        return observed
+
+    def context_events():
+        observed = []
+        for kind, subtype, sid, body, marker in (
+            (2, 0, 0x10, "080310002a0408011000", "wear state OFF_HEAD"),
+            (2, 1, 0x10, "080310002a0408011001", "wear state ON_HEAD"),
+            (3, 6, 0xe0, "08026a061a04080c1000", "head-up forwarded by CFW while page on screen"),
+            (3, 7, 0xe0, "08026a061a04080f1000", "head-down forwarded by CFW"),
+        ):
+            before_app = len(app_log())
+            before_wire, _ = inject("right", 0, subtype, kind)
+            wait_for(marker, lambda: marker in app_log()[before_app:])
+            payload = bytes.fromhex(body)
+            if not has_context_notification(get_log()[before_wire:], sid, payload):
+                raise SystemExit(f"Missing expected standalone context notification: {marker}")
+            observed.append(marker)
+        return observed
+
+    try:
+        ignored("right", 0, 0)
+        ring_reports = check_ring_reports(radio, get_log, app_log, wait_for)
+        foreground = foreground_touch()
+        context = context_events()
+        set_command(adb, "arm-idle-touch")
+
+        def armed():
+            states = latest_states()
+            return (len(states) == 2 and all(state["controls"]["wake_active"] for state in states.values())
+                    and "queue shutdown" in app_log())
+
+        wait_for("both guest wake leases and Android's suspended session", armed)
+        ignored("left", 1, 0)
+        ignored("right", 0, 17)
+        ignored("right", 2, 0)
+        observed = []
+        for source, event_source in ((0, 3), (1, 1), (4, 2)):
+            for subtype, code, event_type in ((0, 2, 0), (3, 3, 9), (14, 4, 10)):
+                before_wire, before_app = inject("right", source, subtype)
+                expected_wire = ("right", code, source)
+                expected_event = (event_type, event_source)
+                wait_for(f"Android idle event {expected_event}",
+                         lambda: expected_event in events(app_log())[before_app:])
+                if (list(notifications(get_log()[before_wire:])) != [expected_wire]
+                        or events(app_log())[before_app:] != [expected_event]):
+                    raise SystemExit(f"Idle input duplicated or changed: {expected_wire}, {expected_event}")
+                observed.append(dict(source=source, subtype=subtype, event_source=event_source,
+                                     event_type=event_type))
+
+        return dict(idle_inputs=observed, ring_reports=ring_reports, context_events=context,
+                    foreground_touch=foreground,
+                    source_roles_preserved=True,
+                    ring_callback_metadata_preserved=True, right_link_only=True,
+                    suppressed_before_wake_lease=True, unsupported_records_suppressed=True)
+    finally:
+        adb("shell", "run-as", APP, "rm", "-f", COMMAND)

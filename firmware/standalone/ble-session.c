@@ -20,10 +20,14 @@
 #define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
 #endif
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
 #define RESPONSE_LIMIT ATT_MTU
+static uint16_t peer_mtu = ATT_DEFAULT_MTU;
+#else
+#define RESPONSE_LIMIT ATT_DEFAULT_MTU
+#endif
+#ifdef FACECLAW_BATTERY_FIXTURE
 static volatile uint32_t battery_fixture;
-static uint16_t peer_mtu;
 
 static bool battery_sample(uint8_t *percentage, uint8_t *charging)
 {
@@ -32,8 +36,6 @@ static bool battery_sample(uint8_t *percentage, uint8_t *charging)
     *charging = (uint8_t)((sample >> 8) & 1u);
     return (sample & 0x10000u) && !(sample & ~0x101ffu) && *percentage <= 100;
 }
-#else
-#define RESPONSE_LIMIT ATT_DEFAULT_MTU
 #endif
 #define UUID(tail, group) 0x##tail, 0x##group, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
@@ -203,7 +205,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
     case 0x02: /* Exchange MTU */
         if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
 #endif
             return reply(connection, mtu, sizeof(mtu));
@@ -281,8 +283,8 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
 #ifdef FACECLAW_LIVE_HCI
 bool ble_restart_advertising(void)
 {
-#ifdef FACECLAW_BATTERY_FIXTURE
-    peer_mtu = 0;
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
+    peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;
     ble_startup_step = COMMAND_COUNT;
@@ -304,8 +306,8 @@ bool ble_is_prelude(const uint8_t *tpl, size_t length)
     return u16(tpl + 8 + sizeof(body)) == faceclaw_crc(body, sizeof(body));
 }
 
-static bool reply_tpl(uint16_t connection, uint8_t sequence, uint8_t sid,
-                      const uint8_t *body, size_t length)
+static bool send_tpl(uint16_t connection, uint8_t sequence, uint8_t sid, uint8_t flag,
+                     const uint8_t *body, size_t length)
 {
     uint8_t value[RESPONSE_LIMIT];
     value[0] = 0x1b;
@@ -318,13 +320,96 @@ static bool reply_tpl(uint16_t connection, uint8_t sequence, uint8_t sid,
     value[7] = 1;
     value[8] = 1;
     value[9] = sid;
-    value[10] = 0;
+    value[10] = flag;
     for (size_t i = 0; i < length; ++i) value[11 + i] = body[i];
     uint16_t checksum = faceclaw_crc(body, length);
     value[11 + length] = (uint8_t)checksum;
     value[12 + length] = (uint8_t)(checksum >> 8);
     return reply(connection, value, 13 + length);
 }
+
+static bool reply_tpl(uint16_t connection, uint8_t sequence, uint8_t sid,
+                      const uint8_t *body, size_t length)
+{
+    return send_tpl(connection, sequence, sid, 0, body, length);
+}
+
+#ifdef FACECLAW_INPUT_FIXTURE
+static bool input_link_ready(uint16_t connection, size_t body_length)
+{
+    return connection && ble_notifications_enabled && board_identity.role == 'R'
+        && peer_mtu >= 13 + body_length;
+}
+
+bool ble_notify_wear(uint16_t connection, uint8_t wearing)
+{
+    /* The reference emits an Onboarding GLS_WEAR_STATUS event on SID 0x10. */
+    const uint8_t body[] = {8, 3, 16, 0, 0x2a, 4, 8, 1, 16, wearing};
+    return wearing > 1 || !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 0x10, 1, body, sizeof(body));
+}
+
+static bool notify_system_event(uint16_t connection, uint8_t event, uint8_t source)
+{
+    const uint8_t body[] = {8, 2, 0x6a, 6, 0x1a, 4, 8, event, 16, source};
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 0xe0, 1, body, sizeof(body));
+}
+
+bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)
+{
+    /* Lift (6) and return (7) from the pinned input dispatcher. */
+    if (subtype != 6 && subtype != 7) return true;
+    return notify_system_event(connection, subtype == 6 ? 12 : 15, 0);
+}
+
+bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t event)
+{
+    /* Here the fixture supplies an already-classified SysEvent from a temple. */
+    if (source > 1 || (event > 3 && event != 9 && event != 10 && event != 11)) return true;
+    return notify_system_event(connection, event, source == 0 ? 3 : 1);
+}
+
+bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11])
+{
+    /* Faceclaw/44's EvenHub SysEvent carries the raw report as field 100. */
+    if (report[0] || report[1] != 9 || report[2] != 0x61 || report[3]) return true;
+    uint8_t event;
+    switch (report[4]) {
+    case 0: event = 9; break;
+    case 1: event = 0; break;
+    case 2: event = 3; break;
+    case 4: event = 1; break;
+    case 5: event = 2; break;
+    case 8: event = 10; break;
+    case 9: event = 11; break;
+    case 10: event = 14; break;
+    default: event = 127; break;
+    }
+    const uint8_t body[] = {8, 2, 0x6a, 21, 0x1a, 19, 8, event, 0x10, 2,
+                            0xa2, 6, 12, 'R', 'I', 1, 1, report[4], report[5], report[6], 0,
+                            report[7], report[8], report[9], report[10]};
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 0xe0, 1, body, sizeof(body));
+}
+
+bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype)
+{
+    /* Faceclaw/44 settings field 102 uses the original source on the right link. */
+    uint8_t code;
+    switch (subtype) {
+    case 0: code = 2; break;
+    case 3: code = 3; break;
+    case 14: code = 4; break;
+    default: return true;
+    }
+    const uint8_t body[] = {8, 3, 16, 0, 0xb2, 6, 6, 'F', 'C', 1, code, source, 0};
+    if (!input_link_ready(connection, sizeof(body)) || (source != 0 && source != 1 && source != 4)) {
+        return true;
+    }
+    return send_tpl(connection, 0, 9, 1, body, sizeof(body));
+}
+#endif
 
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence)
 {
