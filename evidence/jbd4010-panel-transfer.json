@@ -1,0 +1,107 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "image_sha256": "9df7dd84fdc55c6ebf93176e0630c32898622af848a9f275c4e98357ce71820b",
+  "normal": {
+    "architectural_faults": [
+      0,
+      0
+    ],
+    "blocked_mmio": 0,
+    "completed": 3,
+    "consumed_bytes": 460806,
+    "dma_active": false,
+    "dma_completed": 3,
+    "dma_descriptors": 27,
+    "dma_enabled": false,
+    "dma_fault": "",
+    "dma_started": 3,
+    "error": 0,
+    "fault_exception": 0,
+    "frames": [
+      {
+        "destination": 0,
+        "device_configuration": 262497,
+        "instruction_configuration": 6488162,
+        "mixed_mode": 5,
+        "sha256": "5b38a868c7188a1126b2c24f07e68425f0ec847cc1dc094e0a0a0c0a8175da22",
+        "size": 153602,
+        "source": 537870336,
+        "xip_configuration": 17900
+      },
+      {
+        "destination": 0,
+        "device_configuration": 262497,
+        "instruction_configuration": 6488162,
+        "mixed_mode": 5,
+        "sha256": "07eff4f3d2ab55e40bb8e2d5106c329e39efede25c18677caf08f32ea4f38392",
+        "size": 153602,
+        "source": 537870336,
+        "xip_configuration": 17900
+      },
+      {
+        "destination": 0,
+        "device_configuration": 262497,
+        "instruction_configuration": 6488162,
+        "mixed_mode": 5,
+        "sha256": "d1e614c9777cf4de3ea1f3fdcdf9d68282c6c212c07792fb46ffd2e0873b742d",
+        "size": 153602,
+        "source": 537870336,
+        "xip_configuration": 17900
+      }
+    ],
+    "gpu_completions": 3,
+    "gpu_fault": "",
+    "halted": false,
+    "irq_status": 0,
+    "pio_commands": [
+      {
+        "control": 193,
+        "instruction": 151,
+        "payload": ""
+      },
+      {
+        "control": 193,
+        "instruction": 151,
+        "payload": ""
+      },
+      {
+        "control": 193,
+        "instruction": 151,
+        "payload": ""
+      }
+    ],
+    "pio_completions": 3,
+    "pixels_compared": 921600,
+    "profile": "normal",
+    "zero_tail_bytes_per_frame": 2
+  },
+  "opencfw_commit": "9c54a6b8a06e9ceaf279af62fe88ebe6652ed785",
+  "panel_variant": "JBD4010",
+  "renode": "1.17.0",
+  "stalled_dma": {
+    "architectural_faults": [
+      0,
+      0
+    ],
+    "blocked_mmio": 0,
+    "completed": 0,
+    "consumed_bytes": 0,
+    "dma_active": true,
+    "dma_completed": 0,
+    "dma_descriptors": 6,
+    "dma_enabled": true,
+    "dma_fault": "",
+    "dma_started": 1,
+    "error": 3,
+    "fault_exception": 0,
+    "frames": [],
+    "gpu_completions": 1,
+    "gpu_fault": "",
+    "halted": false,
+    "irq_status": 0,
+    "pio_commands": [],
+    "pio_completions": 0,
+    "profile": "stalled"
+  },
+  "static_ram_bytes": 502142
+}

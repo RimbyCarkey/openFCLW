@@ -3,6 +3,9 @@
 #include <stdint.h>
 
 #include "nema-prologue.h"
+#ifdef FACECLAW_JBD4010_PANEL
+#include "panel-jbd4010.h"
+#endif
 
 /* This target exercises the pinned Blackwall board's Nema DMA model.
  * Power trim and timings have no physical-hardware qualification. */
@@ -260,20 +263,29 @@ void display_run(const volatile uint32_t *timer_interrupts)
 }
 #endif
 
-#if defined(FACECLAW_TRANSPORT_SMOKE) || defined(FACECLAW_DISPLAY_RING_TEST)
+#if defined(FACECLAW_TRANSPORT_SMOKE) || defined(FACECLAW_DISPLAY_RING_TEST) || defined(FACECLAW_DISPLAY_PANEL_TEST)
 bool display_start(void)
 {
 #ifdef FACECLAW_APP_DISPLAY
     front = frame;
     back = staging;
 #endif
+#ifdef FACECLAW_JBD4010_PANEL
+    return start_gpu() && panel_start();
+#else
     return start_gpu();
+#endif
 }
 
 bool display_submit(bool visible, uint32_t id)
 {
 #ifdef FACECLAW_APP_DISPLAY
-    return submit_frame(front, visible, id, false);
+    if (!submit_frame(front, visible, id, false)) return false;
+#ifdef FACECLAW_JBD4010_PANEL
+    return panel_present(front);
+#else
+    return true;
+#endif
 #else
     return submit_frame(frame, visible, id, false);
 #endif
@@ -315,6 +327,9 @@ bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned 
 bool display_present_scene(uint32_t id)
 {
     if (!submit_frame(back, false, id, true)) return false;
+#ifdef FACECLAW_JBD4010_PANEL
+    if (!panel_present(back)) return false;
+#endif
     uint8_t *old_front = front;
     front = back;
     back = old_front;

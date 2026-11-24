@@ -234,3 +234,17 @@ python3 firmware/standalone/display-smoke.py --ring-frames 1024 \
 ```
 
 The runner uses one temporary Renode process with a 768 MiB managed-heap limit by default. It leaves the existing Android lab session available.
+
+## 13. Packed JBD4010 panel transfer in Blackwall
+
+**Passed November 23, 2026.** The standalone guest rendered two distinct test patterns with a blank frame between them. It packed each 576 × 288 L8 image into a centered region of a 640 × 480 A4 plane and sent it through Blackwall's MSPI0 queue using the JBD4010 profile. The guest waited for DMA and queue completion before sending the matching `0x97` commit. Three captures matched an independent reference across all 921,600 pixels, their black margins, and the two zero tail bytes per transfer. The run transferred 460,806 bytes with zero faults or pending work. With DMA completion suppressed, the same guest timed out on the first frame and sent no commit. [Transfer receipt](evidence/jbd4010-panel-transfer.json)
+
+OpenCFW supplied the panel dimensions, quad write instruction, and serial commit sequence. Blackwall's stock buffer and queue research supplied the high-nibble-first layout and DMA descriptor contract. Placement at (32, 96) is the lab's centering choice. The fixture begins with a selected, ready JBD4010 and verifies logical MSPI0 transactions. Panel detection, initialization, physical bus timing, optical output, and the Hongshi A6N-G path remain open. [OpenCFW JBD4010 reconstruction](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/g2/src/apollo-main/drivers/display/uled-panels/jbd4010/jbd4010_panel.c) · [Blackwall packed buffer evidence](https://github.com/hmmhmmhm/blackwall/blob/0f6c94fbbb7681b48faecfa8566e692f874e8dd4/docs/hardware/cpu-memory/mspi0-rx-identity-pixel-buffer-contract.md)
+
+```bash
+scratch=$(mktemp -d)
+python3 firmware/standalone/display-smoke.py --panel normal --output "$scratch/panel"
+python3 firmware/standalone/display-smoke.py --panel stalled --output "$scratch/stalled"
+```
+
+The normal run saves the raw DMA payload and a grayscale preview for each frame. Both profiles run the same standalone binary against the pinned model. The stalled profile changes only the model's DMA completion setting.

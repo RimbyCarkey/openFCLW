@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone display target and verify a frame, blank and wake in Blackwall."""
+"""Build and verify a standalone display profile in Blackwall."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,8 @@ import struct
 import subprocess
 import tempfile
 import zlib
+
+import panel_check
 
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
 
@@ -116,7 +118,9 @@ def main():
     parser.add_argument("--blackwall", type=Path)
     parser.add_argument("--renode", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--ring-frames", type=int, help="verify up to 4096 distinct scenes, including ring reuse")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--panel", choices=("normal", "stalled"), help="verify JBD4010 panel transfer or its timeout")
+    mode.add_argument("--ring-frames", type=int, help="verify up to 4096 distinct scenes, including ring reuse")
     args = parser.parse_args()
     frames = args.ring_frames
     if frames is not None and not 1 <= frames <= 4096:
@@ -139,7 +143,10 @@ def main():
     (destination / "nema-prologue.h").write_text(prologue)
     sources = (HERE / "display.c",)
     flags = ("-I", str(destination))
-    if frames:
+    if args.panel:
+        sources += (HERE / "flat-scene.c", HERE / "panel-jbd4010.c", HERE / "display-panel-test.c")
+        flags += ("-DFACECLAW_DISPLAY_PANEL_TEST", "-DFACECLAW_APP_DISPLAY", "-DFACECLAW_JBD4010_PANEL")
+    elif frames:
         sources += (HERE / "flat-scene.c", HERE / "display-ring-test.c")
         flags += ("-DFACECLAW_DISPLAY_RING_TEST", "-DFACECLAW_APP_DISPLAY",
                   f"-DRING_TEST_FRAMES={frames}", f"-DRING_TEST_INTERVAL_US={RING_FRAME_INTERVAL_US}")
@@ -156,15 +163,28 @@ def main():
         (scratch / "model").symlink_to(model, target_is_directory=True)
         (scratch / "image.bin").symlink_to(flat)
         (scratch / "output").symlink_to(destination, target_is_directory=True)
-        observer = ring_observation(elf, frames) if frames else (
-            f"OUTPUT = {str(scratch / 'output')!r}\n"
-            f"PHASE = {symbol(elf, 'display_phase')}\n"
-            f"WAKES = {symbol(elf, 'display_wakes')}\n" + (HERE / "display-observe.py").read_text())
+        board = scratch / "model/board.repl"
+        common = f"OUTPUT = {str(scratch / 'output')!r}\n"
+        if args.panel:
+            if args.panel == "stalled":
+                board_source = board.read_text()
+                if board_source.count("completeDma: true") != 1:
+                    raise ValueError("Expected exactly one MSPI0 DMA completion fixture")
+                board = scratch / "board.repl"
+                board.write_text(board_source.replace("completeDma: true", "completeDma: false"))
+            observer = (common + f"FRAMES = {symbol(elf, 'panel_test_frames')}\n"
+                        f"ERROR = {symbol(elf, 'panel_test_error')}\n"
+                        + (HERE / "display-panel-observe.py").read_text())
+        elif frames:
+            observer = ring_observation(elf, frames)
+        else:
+            observer = (common + f"PHASE = {symbol(elf, 'display_phase')}\n"
+                        f"WAKES = {symbol(elf, 'display_wakes')}\n" + (HERE / "display-observe.py").read_text())
         (scratch / "observe.py").write_text(observer)
         recipe = scratch / "display.resc"
         recipe.write_text(f"""include @{scratch}/model/strict.cs
 mach create "faceclaw-display"
-machine LoadPlatformDescription @{scratch}/model/board.repl
+machine LoadPlatformDescription @{board}
 sysbus LoadBinary @{scratch}/image.bin 0x438000
 cpu VectorTableOffset 0x438000
 include @{scratch}/observe.py
@@ -183,14 +203,17 @@ quit
             if status:
                 raise subprocess.CalledProcessError(status, process.args)
 
-    marker = "FACECLAW_RING" if frames else "FACECLAW_DISPLAY"
+    marker = "FACECLAW_PANEL" if args.panel else "FACECLAW_RING" if frames else "FACECLAW_DISPLAY"
     matches = re.findall(rf"^{marker} (.+)$", log.read_text(), re.M)
     if len(matches) != 1:
         raise SystemExit(f"Missing display observation. See {log}")
     records = json.loads(matches[0])
     receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
                    image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram)
-    if frames:
+    if args.panel:
+        panel_check.validate(records, destination, args.panel == "stalled", symbol(elf, 'transfer'))
+        receipt.update(profile=args.panel, **records)
+    elif frames:
         # The pinned consumer requires the end pointer to be strictly inside the ring.
         capacity = (4096 - len(re.findall(r"0x[0-9a-f]+", prologue)) - 1) // 12
         validate_ring(records, frames, capacity)

@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 23, 2026 after the standalone display rendered 1,024 distinct frames across three Nema ring reuses.
+Snapshot updated November 23, 2026 after the standalone display passed the virtual JBD4010 MSPI0 transfer check.
 
 ## Start here
 
@@ -25,6 +25,7 @@ Snapshot updated November 23, 2026 after the standalone display rendered 1,024 d
 | Android-generated display on both virtual temples | The lab APK composed each eye, sent compressed Faceclaw draw bands, and accepted both `PRESENT` acknowledgments. An independent decoder matched every captured pixel before and after disconnect. |
 | Successive frames and single-temple recovery | The same Android process rendered two changing stereo frames, recovered automatically after the right link dropped with 96 rows staged, and rendered the original scene again. The left link stayed up. The independent decoder matched all six complete eye captures. |
 | Long-running virtual display | The firmware reused the 4,096-word ring at frames 334, 667, and 1,000. All 1,024 completions had matching pixels and acknowledged interrupts. |
+| Virtual JBD4010 panel transfer | Packed 576 × 288 L8 content into a 640 × 480 A4 plane and transferred it through Blackwall's MSPI0 queue. All three captures matched, including the blank frame. With DMA completion disabled, the firmware timed out without sending a panel commit. |
 
 Evidence is in [evidence/](evidence/). The current minimal image SHA-256 is `7626eb420d0bf41fa8c2912fd0dce524ede1cbec4c9467f6611c02777d274f31`. The display variant SHA-256 is `17acededfe12a78ae00be7c914fd84fd596f17b9b9113241e074156ce46f4443`. The display variant uses 167,196 bytes of static RAM, including buffers. That figure is an emulator milestone allocation and gives no measure of RAM reclaimed from Even's framework.
 
@@ -46,7 +47,9 @@ The patched bootloader and writer are currently available under `/tmp/g2-revisio
 
 ## Next implementation
 
-Start with **virtual panel transfer**. Use OpenCFW's 576 × 288 application area and 640 × 480 panel geometry to build a pixel reference for L8-to-A4 packing and placement. Then model the MSPI0 transfer for one identified panel variant in a bounded Blackwall test. Verify the captured output bytes, then extend to the other variant. Review OpenCFW's component-specific notices before importing code. [OpenCFW display hardware](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md) · [OpenCFW MSPI layer](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/g2/src/apollo-main/drivers/display/uled-panels/mspi-common/uled_mspi_common.c)
+Start with **panel selection and initialization**. The current Blackwall fixture selects a ready JBD4010. Use OpenCFW's panel identification and initialization sequence as a reference, then add the Hongshi A6N-G path with a separate virtual identity and transfer fixture. Keep packing independent of panel selection, and preserve the existing tested Android and patched Faceclaw paths. [OpenCFW hardware notes](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/docs/hardware/g2-glasses.md)
+
+Reuse Faceclaw's source-level protocol, rendering, and input logic where its interfaces can be supplied by standalone firmware. Use the existing binary patches to identify stock routines and state that need standalone replacements or adapters. Keep the phone-facing protocol and input behavior compatible with the pinned Faceclaw baseline.
 
 The long-run display proof is a one-temple guest benchmark. Android-driven throughput, synchronized stereo presentation, and left-side loss during a frame remain open. The Android lab still provides the short stereo and right-side recovery check from milestone 11.
 
@@ -57,6 +60,6 @@ Keep Neural Band paired to the Q25 for first hardware validation. Preserve the e
 ## Physical gates and open questions
 
 - No standalone hardware flash or case recovery test has been run. The virtual repair modeled the ROM programming call for one 16-byte fixture. Physical case transport, actual MRAM writes, interrupted restore, and verification on both temples are open.
-- The project pair's charging case reported `1.2.57` over USB. The installed temple bootloaders are still unverified. As a future stock baseline, the WebFlasher catalog offers the complete Even `2.3.2.14` bundle over direct Bluetooth. Offline, its package SHA-256 `26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2` matched the recovery project's pin and the upstream parser accepted its embedded bootloader by CRC and exact SHA-256. The case-USB main-application reinstall omits the bootloader. This establishes a candidate stock install route. Physical installation, readback, and recovery are untested. [WebFlasher Bluetooth path](https://github.com/AM-Guru/evenRealities-webflasher#direct-bluetooth-update) · [Recovery parser](https://github.com/drdaeman/g2-bootloader-patch/blob/main/tools/g2patch/firmware.py)
+- The project pair's charging case reported `1.2.57` over USB. The installed temple bootloaders are still unverified. As a future stock baseline, the WebFlasher catalog offers the complete Even `2.3.2.14` bundle over direct Bluetooth. Offline, its package SHA-256 `26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2` matched the recovery project's pin and the upstream parser accepted its embedded bootloader by CRC and exact SHA-256. The case-USB main-application reinstall omits the bootloader. This establishes a candidate stock install route. Physical installation, readback, and recovery are untested. The verified local copy is in the workspace at `outputs/G2 Stock Firmware/Even G2 Stock 2.3.2.14.bin`, with an adjacent `SHA256SUMS`. [WebFlasher Bluetooth path](https://github.com/AM-Guru/evenRealities-webflasher#direct-bluetooth-update) · [Recovery parser](https://github.com/drdaeman/g2-bootloader-patch/blob/main/tools/g2patch/firmware.py)
 - Virtual display blanking means zero pixels in the modeled framebuffer. Panel output, GPU power-off, touch wake, and battery life are separate milestones. Longer-term, compare patched and standalone static RAM, peak heap, stacks, cache, and retained SRAM under the same workloads. Test wake-word standby separately from continuous audio streaming.
 - A local Ollama installation has `qwen3.5:2b` and other sizes available on disk. The user permits its use. It has not been needed for milestone checks. Consider it for extracting signals from long non-sensitive logs. Verify any claims against the raw log, and keep acceptance decisions based on explicit emulator observations and hashes.

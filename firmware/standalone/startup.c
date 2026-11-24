@@ -6,7 +6,9 @@ void reset_handler(void);
 static void start_application(void);
 static void fault_handler(void);
 static void systick_handler(void);
-#if defined(FACECLAW_DISPLAY_RING_TEST)
+#if defined(FACECLAW_DISPLAY_PANEL_TEST)
+void display_panel_test(void);
+#elif defined(FACECLAW_DISPLAY_RING_TEST)
 void display_ring_test(const volatile uint32_t *timer_interrupts);
 #elif defined(FACECLAW_DISPLAY_SMOKE)
 void display_run(const volatile uint32_t *timer_interrupts);
@@ -116,7 +118,9 @@ static void start_application(void)
     SYSTICK_CURRENT = 0;
     SYSTICK_CONTROL = 7; /* Core clock, interrupt enabled, counter enabled. */
     __asm volatile("cpsie i" ::: "memory");
-#if defined(FACECLAW_DISPLAY_RING_TEST)
+#if defined(FACECLAW_DISPLAY_PANEL_TEST)
+    display_panel_test();
+#elif defined(FACECLAW_DISPLAY_RING_TEST)
     display_ring_test(&report.timer_interrupts);
 #elif defined(FACECLAW_DISPLAY_SMOKE)
     display_run(&report.timer_interrupts);
