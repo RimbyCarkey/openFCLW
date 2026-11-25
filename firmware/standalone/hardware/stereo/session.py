@@ -116,6 +116,18 @@ def bond_states(root):
     return {side: int(state) for side, state in re.findall(r'^(left|right) bond_state=(\d+)', log, re.M)}
 
 
+def frames_for_action(log, action):
+    frames = []
+    for chunk in re.split(r'(?=^.*standalone scheduled frame=)', log, flags=re.M):
+        match = re.search(r'standalone scheduled frame=(\d+) action=(\d+)', chunk)
+        if match and int(match[2]) == action:
+            acks = dict(re.findall(rf'standalone rendered (left|right) frame={match[1]} at_ms=\d+ age_ms=(\d+)', chunk))
+            stamp = re.match(r'\d\d-\d\d (\d\d:\d\d:\d\d\.\d+)', chunk)
+            frames.append({'number': int(match[1]), 'q25_scheduled_time': stamp[1] if stamp else None,
+                           'ack_age_ms': {side: int(age) for side, age in acks.items()}})
+    return frames
+
+
 def probe_frame(root, process, name, action, seconds):
     path = root / 'q25-session.log'
     offset = len(read_text(path))
@@ -124,16 +136,12 @@ def probe_frame(root, process, name, action, seconds):
                           check=False, timeout=10).returncode == 0
     # Keep collecting the full window even when both ACKs arrive immediately.
     wait_for(lambda: False, seconds, process)
-    log = read_text(path)[offset:]
-    frames = []
-    for chunk in re.split(r'(?=^.*standalone scheduled frame=)', log, flags=re.M):
-        match = re.search(r'standalone scheduled frame=(\d+) action=(\d+)', chunk)
-        if match and int(match[2]) == action:
-            acks = dict(re.findall(rf'standalone rendered (left|right) frame={match[1]} at_ms=\d+ age_ms=(\d+)', chunk))
-            frames.append({'number': int(match[1]), 'ack_age_ms': {side: int(age) for side, age in acks.items()}})
-    return {'stage': name, 'action': action, 'workload_written': sent, 'scheduled_frames': frames,
+    log = read_text(path)
+    window = log[offset:]
+    return {'stage': name, 'action': action, 'workload_written': sent,
+            'scheduled_frames': frames_for_action(window, action), 'q25_log_window_end_offset': len(log),
             'bond_states_before': bonds_before, 'bond_states_after': bond_states(root),
-            'frame_ack_timeouts_in_window': log.count('standalone frame ACK timeout')}
+            'frame_ack_timeouts_in_window': window.count('standalone frame ACK timeout')}
 
 
 def run_trial(root, trial, cycles, observe_seconds, final, prior):
@@ -153,7 +161,8 @@ def run_trial(root, trial, cycles, observe_seconds, final, prior):
         power_step(root, receipt, child, 'baseline', True, 55)
         receipt['startup_frame_ack_timeouts'] = read_text(root / 'q25-session.log').count(
             'standalone frame ACK timeout')
-        print(f'{root.name}: docked baseline logged. Queuing a docked frame.', flush=True)
+        coverage = ', '.join(receipt['power']['baseline']['observed']) or 'no live samples'
+        print(f'{root.name}: docked baseline ({coverage}). Queuing a docked frame.', flush=True)
         receipt['frame_probes'].append(probe_frame(root, child, 'baseline', 2, 12))
         for cycle in range(1, cycles + 1):
             power_step(root, receipt, child, f'{cycle}-undock', False, 180,
@@ -164,6 +173,10 @@ def run_trial(root, trial, cycles, observe_seconds, final, prior):
             power_step(root, receipt, child, f'{cycle}-redock', True, 180, 'Seat both temples in the USB case.')
             receipt['frame_probes'].append(probe_frame(root, child, f'{cycle}-redock', 2 * cycle + 2, 12))
             save(root, receipt)
+        log = read_text(root / 'q25-session.log')
+        for probe in receipt['frame_probes']:
+            late_log = log[probe['q25_log_window_end_offset']:]
+            probe['scheduled_after_window'] = frames_for_action(late_log, probe['action'])
         receipt['pending'] = None
         if final:
             receipt['held'] = True
