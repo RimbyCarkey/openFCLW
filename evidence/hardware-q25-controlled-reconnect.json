@@ -1,0 +1,41 @@
+{
+  "test_serial": "FCG2RAMLINK004",
+  "flash_written": false,
+  "android_target": "Zinwa Q25",
+  "android_pairing_dialog_name": {
+    "owner_observation": "Every pairing dialog in this controlled test displayed Null instead of a device name.",
+    "desktop_observed_scan_response_names": [
+      "Even G2_0_L_334B01",
+      "Even G2_0_R_334B02"
+    ],
+    "cause_confirmed": false
+  },
+  "post_forced_right_disconnect": {
+    "phone_link_reconnect": true,
+    "phone_right_authentication_ack": true,
+    "fresh_right_bond_prompt_reported": false,
+    "bilateral_frame_acknowledged_afterwards": false
+  },
+  "sides": {
+    "left": {
+      "image_sha256": "b578adf7ad0a629cce1ac227b8e1500008da119814c6f28147024f63daa822b7",
+      "accepted_connections": 2,
+      "observed_disconnects": 1,
+      "fresh_encrypted_bonds": 1,
+      "encrypted_reconnects": 0,
+      "deliberate_disconnects_sent": 0,
+      "presents_acknowledged": 3
+    },
+    "right": {
+      "image_sha256": "b731b75f267f740e763f3857b64f25895e4e87576a9e244dc3b47b52ff5c19a2",
+      "accepted_connections": 5,
+      "observed_disconnects": 4,
+      "fresh_encrypted_bonds": 1,
+      "encrypted_reconnects": 3,
+      "deliberate_disconnects_sent": 1,
+      "presents_acknowledged": 5
+    }
+  },
+  "left_encrypted_reconnect_verified_in_prior_trial": "hardware-q25-bilateral-display.json",
+  "original_faceclaw_selection_verified_and_app_reopened": true
+}
