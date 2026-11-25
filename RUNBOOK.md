@@ -625,6 +625,24 @@ python3 firmware/standalone/recovery-restore.py --application-scale \
 
 The runner checks that the adjacent ELF matches the flat image and uses its transport entry symbol to stop the fresh-boot check before radio setup. Keep raw images and full emulator logs local. The runner writes the portable acceptance receipt to the recovery output directory.
 
+## 19.1. Regular Faceclaw/44 recovery bootloader handoff
+
+**Passed in Blackwall on November 24, 2026.** The patched 2.3.2.14 recovery bootloader started the exact regular Faceclaw/44 main application based on 2.3.0.24. Blackwall observed the bootloader handoff, the Faceclaw/44 reset at `0x601a3e`, and early initialization at `0x43a18a`. Both Cortex fault registers stayed clear, and Blackwall recorded zero memory-policy violations. The test used a synthetic B0 trim1 board and stops during early initialization. Display, radio, input and boot on the physical pair are outside this check. [Handoff receipt](evidence/faceclaw-44-recovery-handoff.json)
+
+Reproduce the OTA using `patches/apply_patches.py` and `patches/cfw_patches.json` from g2flash commit `e42c34b9505c73f06498ebf8fb451cf649a775b5` against the stock 2.3.0.24 bundle pinned in [the compatibility inventory](evidence/faceclaw-44-compatibility.json). The patch script verifies the stock and output hashes. Use `g2patch.recovery.application` from the pinned recovery tooling in milestone 2 to extract the main image from the patched OTA. It validates the component and preamble checksums and load address. The raw image is 3,828,440 bytes at `[0x438000, 0x7dead8)` and its SHA-256 is `fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce`. The raw image contains the main application. The bootloader, case and peripheral images stay in their existing locations during main-only recovery.
+
+```bash
+PYTHONPATH=/path/to/pinned/g2-bootloader-patch/tools python3 -c \
+  'from g2patch.recovery import application; from pathlib import Path; import sys; Path(sys.argv[2]).write_bytes(application(Path(sys.argv[1]).read_bytes()))' \
+  /path/to/patched.ota /path/to/faceclaw-44-main.bin
+python3 firmware/standalone/recovery-handoff.py --faceclaw-rev44 \
+  --blackwall ../blackwall --renode ../blackwall/.git/local/runtime/renode \
+  --bootloader /path/to/bootloader.bin \
+  --application /path/to/faceclaw-44-main.bin --output /path/to/handoff-log
+```
+
+The workstation copy lives in the project’s `outputs/faceclaw-rev44-recovery` directory. It includes the main image, `SHA256SUMS`, and the pinned recovery CLI with its built case RAM bridge and temple helpers. The CLI passed local validation without device access. Once a compatible patched bootloader is confirmed on a physical temple, the upstream CLI’s default application mode uses the main partition and preserves the bootloader. Use an application-only image for this rollback. A complete OTA includes components outside the scope of this procedure. The pinned physical recovery CLI verifies the installed bootloader and makes a backup before programming the main application. [Pinned recovery CLI](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/tools/recover.py)
+
 ## 20.1. Read-only baseline on the physical pair
 
 **Passed the read-only baseline check on November 24, 2026.** The case reported B200 application `1.2.57` and both seated contacts over its normal USB console. Its immutable STM32 ROM responded to Get with protocol `0x31` and to Get ID with product `0x0467`. The case restarted into application `1.2.57` afterward. With the glasses out of the case and free to advertise, separate Bluetooth Device Information reads identified the left and right S200 temples and returned firmware revision `2.3.0.24` on each. Both Bluetooth Hardware Revision fields repeated that firmware string. A distinct board revision, Faceclaw patch revision and the installed Apollo bootloader version remain unverified on both sides. This checkpoint sent no flash or memory writes. [Hardware baseline receipt](evidence/hardware-read-only-baseline.json)

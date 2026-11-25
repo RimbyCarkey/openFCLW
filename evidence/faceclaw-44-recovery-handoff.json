@@ -1,0 +1,49 @@
+{
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "board": "synthetic B0 trim1",
+  "bootloader_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "application_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+  "faults": [
+    0,
+    0
+  ],
+  "violations": 0,
+  "points": [
+    [
+      "boot-reset",
+      1
+    ],
+    [
+      "boot-manager",
+      1
+    ],
+    [
+      "patched-manager",
+      1
+    ],
+    [
+      "handoff",
+      1
+    ],
+    [
+      "main-reset",
+      1
+    ],
+    [
+      "faceclaw-early-init",
+      1
+    ]
+  ],
+  "scope": "recovery handoff and Faceclaw/44 reset through early initialization",
+  "g2flash_commit": "e42c34b9505c73f06498ebf8fb451cf649a775b5",
+  "stock_ota_sha256": "187ccf2bcc5c17a212106e8a376745511e8289c4232b634a7ea94b9bf25a0979",
+  "patched_ota_sha256": "3bf64fa351920099999c6a2f8081d5a916d3053bc45bac3188473f020bb794a8",
+  "patch_operations": 50,
+  "application_base": "0x438000",
+  "application_bytes": 3828440,
+  "early_init_pc": "0x43a18a",
+  "upstream_recover_local_validation": true,
+  "physical_device_accessed": false
+}
