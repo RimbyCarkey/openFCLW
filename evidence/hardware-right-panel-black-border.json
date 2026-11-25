@@ -1,0 +1,33 @@
+{
+  "side": "right",
+  "scope": "One-time RAM-only JBD4010 black and border comparison",
+  "flash_written": false,
+  "border_canvas": [
+    576,
+    288
+  ],
+  "border_inset_px": 24,
+  "border_width_px": 4,
+  "border_gray_level": 4,
+  "wearer_saw_alternation": true,
+  "wearer_reported_top_bottom_noise_unchanged": true,
+  "noise_during_black_phase_separately_confirmed": false,
+  "runs": {
+    "transfer_check": {
+      "image_sha256": "6252ed44c85e27c42c5cb8a83214583073699f511931b1e7fbcf3bcaef5d6af0",
+      "completed_rows_per_frame": 480,
+      "completed_frames": 3,
+      "packed_black_fnv1a32": "84eb77cd",
+      "packed_border_fnv1a32": "8e567b4d",
+      "case_restored_and_default_boot_released": true
+    },
+    "wearer_check": {
+      "image_sha256": "ae1f33aa5e7481076b917f82f561e9368adf96626bc8991e2a286bd432497f0b",
+      "completed_rows_per_frame": 480,
+      "completed_frames": 8,
+      "packed_black_fnv1a32": "84eb77cd",
+      "packed_border_fnv1a32": "8e567b4d",
+      "case_restored_and_default_boot_released": true
+    }
+  }
+}
