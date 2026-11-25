@@ -1,0 +1,262 @@
+{
+  "trial": "017",
+  "images": {
+    "left": "72c8db9d1a8e55718d24d3898ad18cce6a1ee92e681701ed634e6076f33613b5",
+    "right": "a097b72f35bbccc649a81c019a7467eeaf857b8ed235cc67b497135731b3bc5e"
+  },
+  "firmware_source": "021a9e1743476fc4a8856bc896364d1ec175a97a",
+  "forced_right_disconnect": false,
+  "startup_power_trace_sides": [
+    "left"
+  ],
+  "startup_frame_ack_timeouts": 1,
+  "first_scheduled_frame": {
+    "frame": 1,
+    "action": 0,
+    "queued_messages": 22,
+    "sides": {
+      "left": {
+        "bands_sent": 4,
+        "band_acks": 4,
+        "max_record_ack_bytes": 175
+      },
+      "right": {
+        "bands_sent": 10,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 984
+      }
+    },
+    "timeout_ms": 8750
+  },
+  "first_bilateral_frame": {
+    "frame": 2,
+    "action": 0,
+    "queued_messages": 22,
+    "sides": {
+      "left": {
+        "bands_sent": 10,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 6669,
+        "render_ack_ms": 9064
+      },
+      "right": {
+        "bands_sent": 10,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 1263,
+        "render_ack_ms": 5764
+      }
+    }
+  },
+  "observed_ack_timeouts_through_checkpoint": 1,
+  "bond_states": {
+    "left": [
+      11,
+      10,
+      11,
+      10,
+      11,
+      10,
+      11,
+      10,
+      11,
+      12
+    ],
+    "right": [
+      11,
+      12
+    ]
+  },
+  "transition_trace": {
+    "left": [
+      {
+        "tick": 19,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 1
+      },
+      {
+        "tick": 54,
+        "vbus": "0c",
+        "links": 3,
+        "disconnects": 2,
+        "presents": 5
+      },
+      {
+        "tick": 90,
+        "vbus": "21",
+        "links": 5,
+        "disconnects": 4,
+        "presents": 8
+      }
+    ],
+    "right": [
+      {
+        "tick": 23,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 1
+      },
+      {
+        "tick": 29,
+        "vbus": "0c",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 3
+      },
+      {
+        "tick": 32,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 3
+      },
+      {
+        "tick": 64,
+        "vbus": "0c",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 6
+      },
+      {
+        "tick": 100,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 9
+      },
+      {
+        "tick": 107,
+        "vbus": "0c",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 10
+      },
+      {
+        "tick": 109,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 10
+      }
+    ]
+  },
+  "frame_probes": [
+    {
+      "stage": "baseline",
+      "action": 2,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 4,
+          "q25_scheduled_time": "15:04:14.758",
+          "ack_age_ms": {
+            "right": 635,
+            "left": 802
+          }
+        }
+      ],
+      "bond_states_before": {
+        "right": 12,
+        "left": 11
+      },
+      "bond_states_after": {
+        "right": 12,
+        "left": 10
+      },
+      "frame_ack_timeouts_in_window": 0,
+      "scheduled_after_window": []
+    },
+    {
+      "stage": "1-undock",
+      "action": 3,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 8,
+          "q25_scheduled_time": "15:06:00.878",
+          "ack_age_ms": {
+            "right": 631,
+            "left": 782
+          }
+        }
+      ],
+      "bond_states_before": {
+        "right": 12,
+        "left": 11
+      },
+      "bond_states_after": {
+        "right": 12,
+        "left": 10
+      },
+      "frame_ack_timeouts_in_window": 0,
+      "scheduled_after_window": []
+    },
+    {
+      "stage": "1-redock",
+      "action": 4,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 10,
+          "q25_scheduled_time": "15:07:13.192",
+          "ack_age_ms": {
+            "right": 710,
+            "left": 860
+          }
+        }
+      ],
+      "bond_states_before": {
+        "right": 12,
+        "left": 12
+      },
+      "bond_states_after": {
+        "right": 12,
+        "left": 12
+      },
+      "frame_ack_timeouts_in_window": 0,
+      "scheduled_after_window": []
+    }
+  ],
+  "case_readback": {
+    "left": {
+      "case_version": "1.2.57",
+      "normal_boot_acknowledged": true,
+      "ram_report_valid": true,
+      "completed_bonds": 1,
+      "links": 5,
+      "disconnects": 4,
+      "forced_disconnect_attempts": 0,
+      "present_records": 9,
+      "present_rejections": 0,
+      "present_output_errors": 0,
+      "completed_presents": 9
+    },
+    "right": {
+      "case_version": "1.2.57",
+      "normal_boot_acknowledged": true,
+      "ram_report_valid": true,
+      "completed_bonds": 1,
+      "links": 1,
+      "disconnects": 0,
+      "forced_disconnect_attempts": 0,
+      "present_records": 10,
+      "present_rejections": 0,
+      "present_output_errors": 0,
+      "completed_presents": 10
+    }
+  },
+  "released_after_session": true,
+  "chained_from_trial": "016",
+  "regular_faceclaw_foreground_after_release": true,
+  "flash_written": false,
+  "measured_q25_clock_offset_from_mac_ms": -1212,
+  "first_right_presentation_sample_before_next_frame": {
+    "016": true,
+    "017": true
+  }
+}
