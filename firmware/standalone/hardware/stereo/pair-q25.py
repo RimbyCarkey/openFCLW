@@ -38,7 +38,7 @@ def run(root, prepare_only=False):
     if product.strip() != 'Q25':
         raise SystemExit('Pairing helper requires the physical Q25')
 
-    remote = f"/data/local/tmp/{trial['serial']}-pair.jar"
+    remote = f"/data/local/tmp/{trial['serial']}-pair-{os.getpid()}.jar"
     try:
         subprocess.run([*bridge, 'push', root / 'pair-trial.jar', remote], check=True, timeout=10)
         command = [*bridge, 'shell', '-T', f'CLASSPATH={remote}', 'app_process', '/system/bin', 'PairTrial',
