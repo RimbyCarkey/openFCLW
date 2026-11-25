@@ -120,7 +120,7 @@ save('transport.c', source)
 
 source = (fw / 'scene-session.c').read_text()
 source = replace(source, '#include "rev45-scene.h"', '#include "rev45-scene.h"\n\nvolatile uint32_t last_present_rows;')
-source = replace(source, '    case 28:\n', '    case 28:\n        last_present_rows = scene.next_row;\n')
+source = replace(source, '    case 28:\n', '    case 28:\n        last_present_rows = STAGED_ROW;\n')
 save('scene-session.c', source)
 
 source = (fw / 'ble-session.c').read_text()

@@ -491,6 +491,8 @@ With the lab bridge idle, the [accessory controller probe](firmware/standalone/a
 
 **Fixture checkpoint passed November 24, 2026.** The disposable Android APK replays recognized Neural Band gestures through the native phone listener. The pinned JavaScript Neural Band handler routes the gestures to the shell, and Android sends the resulting frames over BLE to both standalone temples. An Android Wear sleep command sets both displays to blank for the test. A Neural Band index double tap wakes them. A middle-finger hold opens the system menu. The fixture then releases the hold and sends a second double tap, which dismisses the menu and restores both awake images byte for byte. The fixture starts at the recognized-gesture boundary. Physical Band pairing and motion delivery are covered separately in Milestone 22. [Fixture receipt](evidence/android-neural-band-display.json)
 
+The Rev 45 renderer rerun also passed. This regression restores the emulator's row-progress observation after the scene renderer split. The test reopened the menu through the native gesture callback and restored the prior awake image byte for byte on each side. Both reference hardware images rebuilt with their original hashes. [Rev 45 fixture receipt](evidence/android-neural-band-rev45-regression.json)
+
 Apply [the Neural Band lab patch](firmware/standalone/android-neural-band-lab.patch) after the patches in 18.4 and rebuild the disposable APK. The existing shared Kotlin AAR can be reused for this patch. Run the fixture against the read-only phone AVD:
 
 ```bash

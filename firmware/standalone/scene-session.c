@@ -10,15 +10,25 @@ static struct {
     struct SceneFade fade;
     uint32_t origin, last_refresh;
     uint16_t root, phase, gain;
+#ifndef FACECLAW_SCENE_ROW_OBSERVATION
     unsigned next_row;
+#endif
     bool live, has_frame, staged, direct, replay, pending, reads_fade;
 } scene;
+
+#ifdef FACECLAW_SCENE_ROW_OBSERVATION
+/* Blackwall reads this fixture symbol to inject a loss during a staged frame. */
+volatile unsigned scene_next_row;
+#define STAGED_ROW scene_next_row
+#else
+#define STAGED_ROW scene.next_row
+#endif
 
 void scene_session_reset(void)
 {
     if (scene.live) scene_resources_reset();
     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
-    scene.next_row = 0;
+    STAGED_ROW = 0;
     scene.root = SCENE_NO_ROOT;
     scene.fade = (struct SceneFade){0};
 }
@@ -44,7 +54,7 @@ static bool refresh(uint32_t now, uint32_t *frame_id, bool right, bool present)
     scene.reads_fade = frame.reads_fade;
     if (present) {
         scene.staged = scene.direct = false;
-        scene.next_row = 0;
+        STAGED_ROW = 0;
     }
     return true;
 }
@@ -86,11 +96,11 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         scene.staged = true;
         break;
     case 26:
-        if (!scene.direct && scene_draw_band(body, size, &scene.next_row)) {
+        if (!scene.direct && scene_draw_band(body, size, &STAGED_ROW)) {
             scene.staged = true;
             break;
         }
-        if (scene.next_row || scene.root != SCENE_NO_ROOT) return SCENE_REJECTED;
+        if (STAGED_ROW || scene.root != SCENE_NO_ROOT) return SCENE_REJECTED;
         if (!scene.direct) {
             struct SceneSurface validate = surface;
             validate.pixels = NULL;
@@ -110,7 +120,7 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         break;
     }
     case 28:
-        if (size != 1 || (scene.root == SCENE_NO_ROOT && scene.next_row != 288 && !scene.direct)) {
+        if (size != 1 || (scene.root == SCENE_NO_ROOT && STAGED_ROW != 288 && !scene.direct)) {
             return SCENE_REJECTED;
         }
         if (scene.root != SCENE_NO_ROOT) {

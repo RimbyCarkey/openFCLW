@@ -251,7 +251,7 @@ def main():
         sources.append(HERE / "cfw-record.c")
         if args.live_hci_port:
             sources.extend((HERE / "flat-scene.c", HERE / "rev45-scene.c", HERE / "scene-session.c"))
-            flags.append("-DFACECLAW_APP_DISPLAY")
+            flags.extend(("-DFACECLAW_APP_DISPLAY", "-DFACECLAW_SCENE_ROW_OBSERVATION"))
         else:
             sources.append(HERE / "session-controls.c")
         sources.extend(zlib / name for name in compressed.SOURCES)
