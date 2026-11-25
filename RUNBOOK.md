@@ -473,6 +473,8 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --output "$scratch/input"
 ```
 
+The Rev 45 rerun passed with the current lab app. It covered both virtual temples, three modeled GPIO/IOM5 reports, 14 foreground touch cases, nine idle inputs, four context events, and the deferred head-up claim. The trial used the basic input profile. [Rev 45 input receipt](evidence/android-modeled-input-rev45.json)
+
 The [input matrix](firmware/standalone/README.md#input-parity-baseline) records remaining accessory transport, board drivers and phone-side checks. The virtual lab injects R1 reports at the guest's accessory boundary and PCM at the guest's capture boundary. The original cold-start test and 91 focused phone tests also passed. [Fixture receipt](evidence/android-standalone-input-peripherals.json)
 
 ## 18.4. Android Wear input and accessory controller checks

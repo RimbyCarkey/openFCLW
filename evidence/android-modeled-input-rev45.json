@@ -1,0 +1,258 @@
+{
+  "android_api": 37,
+  "apk_sha256": "b8576fbf01cc5b73bfca01b0c031a69478308133e800d0c0a19148726a2f60cf",
+  "context_events": [
+    "wear state OFF_HEAD",
+    "wear state ON_HEAD",
+    "head-up forwarded by CFW while page on screen",
+    "head-down forwarded by CFW"
+  ],
+  "deferred_head_up_nonce": 1,
+  "deferred_wake_ready_verified": false,
+  "firmware_sha256": "f1383cd0a35098aa0b4628d07697ba310d8cb6d4b84210111443552fac5b1f86",
+  "foreground_touch": [
+    {
+      "event_source": 3,
+      "event_type": 9,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 10,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 11,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 0,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 1,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 2,
+      "source": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 3,
+      "source": 0
+    },
+    {
+      "event_source": 1,
+      "event_type": 9,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 10,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 11,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 0,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 1,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 2,
+      "source": 1
+    },
+    {
+      "event_source": 1,
+      "event_type": 3,
+      "source": 1
+    }
+  ],
+  "gpio_iom5_foreground_touch": [
+    {
+      "event": 3,
+      "ingress": "right",
+      "source": 1
+    },
+    {
+      "event": 3,
+      "ingress": "left",
+      "source": 3
+    },
+    {
+      "event": 0,
+      "ingress": "right",
+      "source": 1
+    }
+  ],
+  "idle_inputs": [
+    {
+      "event_source": 3,
+      "event_type": 0,
+      "source": 0,
+      "subtype": 0
+    },
+    {
+      "event_source": 3,
+      "event_type": 9,
+      "source": 0,
+      "subtype": 3
+    },
+    {
+      "event_source": 3,
+      "event_type": 10,
+      "source": 0,
+      "subtype": 14
+    },
+    {
+      "event_source": 1,
+      "event_type": 0,
+      "source": 1,
+      "subtype": 0
+    },
+    {
+      "event_source": 1,
+      "event_type": 9,
+      "source": 1,
+      "subtype": 3
+    },
+    {
+      "event_source": 1,
+      "event_type": 10,
+      "source": 1,
+      "subtype": 14
+    },
+    {
+      "event_source": 2,
+      "event_type": 0,
+      "source": 4,
+      "subtype": 0
+    },
+    {
+      "event_source": 2,
+      "event_type": 9,
+      "source": 4,
+      "subtype": 3
+    },
+    {
+      "event_source": 2,
+      "event_type": 10,
+      "source": 4,
+      "subtype": 14
+    }
+  ],
+  "leases_cleared_on_disconnect": true,
+  "microphone": null,
+  "modeled_wake_word_callback": false,
+  "right_link_only": true,
+  "ring_after_reconnect": [
+    {
+      "event_type": 3,
+      "ingress": "left",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 1000,
+      "ring_type": 2
+    }
+  ],
+  "ring_callback_metadata_preserved": true,
+  "ring_reports": [
+    {
+      "event_type": 3,
+      "ingress": "left",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 1000,
+      "ring_type": 2
+    },
+    {
+      "event_type": 3,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 1000,
+      "ring_type": 2
+    },
+    {
+      "event_type": 9,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967282,
+      "ring_type": 0
+    },
+    {
+      "event_type": 10,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967283,
+      "ring_type": 8
+    },
+    {
+      "event_type": 1,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967284,
+      "ring_type": 4
+    },
+    {
+      "event_type": 2,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967285,
+      "ring_type": 5
+    },
+    {
+      "event_type": 11,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967286,
+      "ring_type": 9
+    },
+    {
+      "event_type": 14,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967287,
+      "ring_type": 10
+    },
+    {
+      "event_type": 0,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967288,
+      "ring_type": 1
+    },
+    {
+      "event_type": 127,
+      "ingress": "right",
+      "ring_aux": 10,
+      "ring_speed": 167,
+      "ring_tick": 4294967289,
+      "ring_type": 99
+    }
+  ],
+  "source_roles_preserved": true,
+  "suppressed_before_wake_lease": true,
+  "unsupported_records_suppressed": true
+}
