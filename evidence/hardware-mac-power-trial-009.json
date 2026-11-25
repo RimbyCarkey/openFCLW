@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical RAM-only test with live temple charger status captured on the Mac",
+  "trial": "009",
+  "firmware_source": "7b95242",
+  "runtime_cutoff_ticks": 720,
+  "image_sha256": {
+    "left": "adebee200d8b4244098bb910aa472a16da7142939c2788a0b0b9f387f160142b",
+    "right": "f5f6d1139e87b2277d042e54153d4d97876e820f8a20dc829413c6d603e43e2f"
+  },
+  "default_build_matches_reference": true,
+  "post_reconnect_frame": {
+    "frame": 3,
+    "acknowledgment_age_ms": {"left": 922, "right": 295}
+  },
+  "docked_baseline": {
+    "left": {"tick": 40, "vbus": "21", "charge_state": "11", "charge_error": "00", "charge_error_sensor": "00"},
+    "right": {"tick": 49, "vbus": "21", "charge_state": "11", "charge_error": "00", "charge_error_sensor": "00"}
+  },
+  "undock": {
+    "wearer_reported_glasses_on": true,
+    "case_contacts_open": {"left": true, "right": true},
+    "last_valid_samples": {
+      "left": {"tick": 68, "vbus": "21", "charge_state": "11", "firmware_error": 0, "cutoff": false},
+      "right": {"tick": 77, "vbus": "21", "charge_state": "11", "firmware_error": 0, "cutoff": false}
+    },
+    "undocked_pmic_sample_captured": false,
+    "q25_link_timeout_reason_hex": {"left": "08", "right": "08"},
+    "milliseconds_between_left_and_right_timeout": 88,
+    "trial_advertisement_found_in_12_second_scan": {"left": false, "right": false}
+  },
+  "redock": {
+    "case_contacts_seated": {"left": true, "right": true},
+    "trial_advertisement_found_in_18_second_scan": {"left": false, "right": false},
+    "new_live_samples_observed": false
+  },
+  "q25_integrated_charge_reporting_verified": false,
+  "worn_wake_attempted": false,
+  "host_release_requested_at_checkpoint": false,
+  "flash_written": false
+}
