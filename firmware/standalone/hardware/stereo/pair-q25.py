@@ -1,0 +1,72 @@
+"""Run the temporary, address-scoped Bluetooth pairing listener on the Q25."""
+import os
+from pathlib import Path
+import selectors
+import subprocess
+import sys
+import tempfile
+import time
+
+from fixture import adb, identity, manifest
+
+
+def build(output):
+    sdk = Path(os.environ.get('ANDROID_HOME', Path.home() / 'Library/Android/sdk'))
+    platform = sdk / 'platforms/android-35/android.jar'
+    d8 = sdk / 'build-tools/36.0.0/d8'
+    javac = Path(os.environ['JAVA_HOME']) / 'bin/javac' if 'JAVA_HOME' in os.environ else 'javac'
+    subprocess.run([javac, '--release', '8', '-cp', platform, '-d', output,
+                    Path(__file__).with_name('PairTrial.java')], check=True)
+    jar = output / 'pair-trial.jar'
+    subprocess.run([d8, '--lib', platform, '--output', jar, *output.glob('*.class')], check=True)
+    return jar
+
+
+def run(root, prepare_only=False):
+    trial = manifest(root)
+    expected = identity(int(trial['serial'].removeprefix('FCG2RAMLINK')))
+    if trial['serial'] != expected['serial'] or trial['addresses'] != expected['addresses']:
+        raise SystemExit('Unexpected RAM trial identity')
+
+    if prepare_only:
+        with tempfile.TemporaryDirectory() as directory:
+            (root / 'pair-trial.jar').write_bytes(build(Path(directory)).read_bytes())
+        return
+
+    bridge = adb()
+    product = subprocess.check_output([*bridge, 'shell', 'getprop', 'ro.product.device'], text=True, timeout=8)
+    if product.strip() != 'Q25':
+        raise SystemExit('Pairing helper requires the physical Q25')
+
+    remote = f"/data/local/tmp/{trial['serial']}-pair.jar"
+    try:
+        subprocess.run([*bridge, 'push', root / 'pair-trial.jar', remote], check=True, timeout=10)
+        command = [*bridge, 'shell', '-T', f'CLASSPATH={remote}', 'app_process', '/system/bin', 'PairTrial',
+                   trial['addresses']['left'], trial['addresses']['right']]
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as proc:
+            with selectors.DefaultSelector() as selector:
+                selector.register(proc.stdout, selectors.EVENT_READ)
+                deadline = time.monotonic() + 250
+                try:
+                    while (time.monotonic() < deadline and (root / 'phase').read_text().strip() == 'boot'
+                           and not (root / 'viewer.done').exists() and not (root / 'scanner.done').exists()):
+                        if not selector.select(timeout=0.5):
+                            continue
+                        line = proc.stdout.readline()
+                        if not line:
+                            break
+                        print(line.decode(errors='replace').rstrip(), flush=True)
+                        if line.strip() == b'ready':
+                            (root / 'pairing.ready').touch()
+                finally:
+                    proc.stdin.close()
+                    try:
+                        proc.wait(timeout=3)
+                    except subprocess.TimeoutExpired:
+                        proc.terminate()
+    finally:
+        subprocess.run([*bridge, 'shell', 'rm', '-f', remote], timeout=8, check=False)
+
+
+if __name__ == '__main__':
+    run(Path(sys.argv[1]), prepare_only='--prepare' in sys.argv[2:])
