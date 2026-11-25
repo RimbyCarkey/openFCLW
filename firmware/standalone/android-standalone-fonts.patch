@@ -1,0 +1,99 @@
+--- a/app/g2/device-addresses.ts
++++ b/app/g2/device-addresses.ts
+@@ -15,6 +15,8 @@
+   left: "deviceAddress.left",
+   ring: "deviceAddress.ring",
+ } as const;
++
++const STANDALONE_DISPLAY_PAIR = "deviceIdentity.standaloneDisplayPair";
+
+ const DEFAULT_DEVICE_ADDRESSES: DeviceAddresses = {
+   right: "",
+@@ -34,6 +36,24 @@
+   ApplicationSettings.setString(ADDRESS_KEYS.right, normalizeMacAddress(addresses.right));
+   ApplicationSettings.setString(ADDRESS_KEYS.left, normalizeMacAddress(addresses.left));
+   ApplicationSettings.setString(ADDRESS_KEYS.ring, normalizeMacAddress(addresses.ring));
++}
++
++function displayPairKey(addresses: DeviceAddresses): string | null {
++  const left = normalizeMacAddress(addresses.left);
++  const right = normalizeMacAddress(addresses.right);
++  return isValidMacAddress(left) && isValidMacAddress(right) && left !== right ? `${left}/${right}` : null;
++}
++
++export function hasStandaloneDisplayPair(addresses: DeviceAddresses): boolean {
++  const pair = displayPairKey(addresses);
++  return pair !== null && ApplicationSettings.getString(STANDALONE_DISPLAY_PAIR, "") === pair;
++}
++
++export function recordStandaloneDisplayPair(addresses: DeviceAddresses, standalone: boolean): void {
++  const pair = displayPairKey(addresses);
++  if (!pair) return;
++  if (standalone) ApplicationSettings.setString(STANDALONE_DISPLAY_PAIR, pair);
++  else if (hasStandaloneDisplayPair(addresses)) ApplicationSettings.remove(STANDALONE_DISPLAY_PAIR);
+ }
+
+ export function isValidMacAddress(value: string, allowEmpty = false): boolean {
+--- a/app/phone-ui/onboarding-firmware-check-view-model.ts
++++ b/app/phone-ui/onboarding-firmware-check-view-model.ts
+@@ -3,7 +3,7 @@
+ import { Frame, Observable } from "@nativescript/core";
+
+ import { ensureBlePermissions } from "../native/ble-permissions";
+-import { isValidMacAddress, loadDeviceAddresses } from "../g2/device-addresses";
++import { isValidMacAddress, loadDeviceAddresses, recordStandaloneDisplayPair } from "../g2/device-addresses";
+ import {
+   downloadAndExtractEvenHubFonts,
+   hasExtractedEvenHubFonts,
+@@ -213,6 +213,7 @@
+       this.probeInstance = null;
+
+       if (info.extension === "FaceclawStandalone/1" && !info.leftVersion && !info.rightVersion) {
++        recordStandaloneDisplayPair(stored, true);
+         this.busy = false;
+         this.setPhase("custom");
+         this.headline = "Standalone Firmware Ready";
+@@ -220,6 +221,7 @@
+         return;
+       }
+
++      if (info.leftVersion || info.rightVersion) recordStandaloneDisplayPair(stored, false);
+       const { kind, version, extension } = classifyOnboardingFirmware(info);
+       this.applyClassification(kind, version, extension);
+     } catch (error) {
+--- a/app/g2/dashboard-controller.ts
++++ b/app/g2/dashboard-controller.ts
+@@ -9,7 +9,7 @@
+ import { acceptInput, resetRingInputFilter } from "../ui/input-monitor";
+ import { Application, Dialogs, ImageSource, Utils } from "@nativescript/core";
+ import { EvenAIStatus, EvenAIStatusName, EventSourceType, EventSourceTypeName, OsEventTypeList, OsEventTypeName, WatchGestureType, WatchGestureTypeName } from "./events";
+-import { isValidMacAddress, loadDeviceAddresses } from "./device-addresses";
++import { hasStandaloneDisplayPair, isValidMacAddress, loadDeviceAddresses } from "./device-addresses";
+ import {
+   ensureBlePermissions,
+   ensureVoicePermissions,
+@@ -1349,18 +1349,17 @@
+   }
+
+   /**
+-   * Warn when glasses are paired but the phone-side G2 fonts were never
+-   * extracted (the onboarding flash flow normally extracts them, but a dev
+-   * install or an imported config can arrive paired without them). Preview-only
+-   * users have no addresses configured and are never warned.
++   * Only the stock-based G2 path needs the extracted EvenHub fonts. A verified
++   * standalone pair uses the phone compositor and its bundled UI fonts.
+    */
+   refreshEvenHubFontStatus(): void {
+     const addresses = loadDeviceAddresses();
+-    const paired = isValidMacAddress(addresses.right) && isValidMacAddress(addresses.left);
+-    if (paired && !this.extractedFontsConfirmed) {
++    const needsEvenHubFonts = isValidMacAddress(addresses.right) && isValidMacAddress(addresses.left)
++      && !hasStandaloneDisplayPair(addresses);
++    if (needsEvenHubFonts && !this.extractedFontsConfirmed) {
+       this.extractedFontsConfirmed = hasExtractedEvenHubFonts();
+     }
+-    const warningVisible = paired && !this.extractedFontsConfirmed;
++    const warningVisible = needsEvenHubFonts && !this.extractedFontsConfirmed;
+     if (warningVisible !== this.fontsMissingWarningVisible) {
+       this.fontsMissingWarningVisible = warningVisible;
+       this.emit();
