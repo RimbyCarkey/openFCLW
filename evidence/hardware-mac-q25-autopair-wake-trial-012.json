@@ -1,0 +1,178 @@
+{
+  "date": "2026-11-25",
+  "trial": "012",
+  "scope": "Physical RAM-only charging and worn display wake with Q25 auto-pairing",
+  "firmware_source": "df26e6ccdb375a84a001a27acf4281f9a6f36e62",
+  "runtime_cutoff_ticks": 720,
+  "image_sha256": {
+    "left": "6936e350e2dd8567df5fe127afd0959ce9d5c7beafbaa48c2f935d6a8e29c723",
+    "right": "7446f1a18c9731726747ed3aeb12ac4e229b8541b528f1d1d45353af8b8598f0"
+  },
+  "pairing_helper_commit": "f295d4d",
+  "pairing_requires_user_tap": false,
+  "dedup_guard_compiled_after_successful_hardware_run": true,
+  "sides": {
+    "left": {
+      "phone_confirmation_calls_accepted": 2,
+      "android_bond_state": 12,
+      "last_docked": {
+        "tick": 64,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 735
+      },
+      "first_sustained_undocked": {
+        "tick": 64,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 769
+      },
+      "undocked_at_end": {
+        "tick": 102,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 948
+      },
+      "first_redocked": {
+        "tick": 104,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 33,
+        "charge_state": 5,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 964
+      },
+      "first_constant_voltage_after_redock": {
+        "tick": 105,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 33,
+        "charge_state": 17,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 967
+      }
+    },
+    "right": {
+      "phone_confirmation_calls_accepted": 2,
+      "android_bond_state": 12,
+      "last_docked": {
+        "tick": 74,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1168
+      },
+      "first_sustained_undocked": {
+        "tick": 74,
+        "links": 2,
+        "disconnects": 1,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1195
+      },
+      "undocked_at_end": {
+        "tick": 112,
+        "links": 3,
+        "disconnects": 2,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1377
+      },
+      "first_redocked": {
+        "tick": 112,
+        "links": 3,
+        "disconnects": 2,
+        "vbus": 33,
+        "charge_state": 5,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1380
+      },
+      "first_constant_voltage_after_redock": {
+        "tick": 115,
+        "links": 3,
+        "disconnects": 2,
+        "vbus": 33,
+        "charge_state": 17,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1398
+      }
+    }
+  },
+  "right_disconnect_after_undock": {
+    "q25_status_hex": "13",
+    "q25_time": "14:23:19.582",
+    "reconnected_time": "14:23:25.918"
+  },
+  "sleep_frame": {
+    "number": 5,
+    "ack_age_ms": {
+      "right": 347,
+      "left": 646
+    },
+    "expected_pixels_fnv1a32": {
+      "right": "3b083dc5",
+      "left": "3b083dc5"
+    }
+  },
+  "band_connected": true,
+  "first_wake_try": {
+    "gesture_logged": false,
+    "wearer_saw_image": false
+  },
+  "wake_on_retry": {
+    "gesture": "double-tap",
+    "finger": 0,
+    "source": "device",
+    "q25_time": "14:24:28.121",
+    "wearer_confirmed_both_lenses": true,
+    "frame": {
+      "number": 6,
+      "ack_age_ms": {
+        "right": 343,
+        "left": 656
+      },
+      "expected_pixels_fnv1a32": {
+        "right": "4c4e8dc5",
+        "left": "dd368dc5"
+      }
+    }
+  },
+  "wearer_confirmed_redock": true,
+  "q25_charge_percent_verified": false,
+  "proximity_or_deep_sleep_wake_verified": false,
+  "session_held_in_ram_at_checkpoint": true,
+  "flash_written": false
+}
