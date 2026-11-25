@@ -99,7 +99,7 @@ source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL
                           transport_report.error, physical_links, physical_disconnects,
                           physical_present_acks);
 #endif
-        if (lease_tick >= 340u) {''')
+        if (lease_tick >= PHYSICAL_RUN_TICKS) {''')
 source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_watchdog_poll(void);
 #ifdef PHYSICAL_LOG_TRIAL
 void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
@@ -270,6 +270,15 @@ void physical_watchdog_poll(void)
 {
     if (pmic_ready) feed_existing_watchdog();
 }
+
+#ifdef PHYSICAL_POWER_STATUS
+bool physical_read_power_status(uint8_t status[4])
+{
+    /* Read pointers only: VBUS, charging state, charger error reason and sensor. */
+    return pmic_ready && iom_read(0x0207u, status) && iom_read(0x0334u, status + 1)
+        && iom_read(0x0336u, status + 2) && iom_read(0x0337u, status + 3);
+}
+#endif
 
 static bool enable_panel(void)
 {

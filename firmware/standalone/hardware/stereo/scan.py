@@ -24,15 +24,19 @@ last_sample = {}
 
 def log_sample(adv):
     data = adv.manufacturer_data.get(0x5245, b'')
-    if len(data) != 15 or data[:5] != b'FCLOG' or data[5] != live_trial:
+    if len(data) not in (15, 20) or data[:5] != b'FCLOG' or data[5] != live_trial:
         return
     side = {ord('L'): 'left', ord('R'): 'right'}.get(data[6])
     if not side or last_sample.get(side) == data:
         return
     last_sample[side] = data
-    tick, error, links, disconnects, presents, cutoff = struct.unpack('<HBBBHB', data[7:])
+    tick, error, links, disconnects, presents, cutoff = struct.unpack('<HBBBHB', data[7:15])
     sample = dict(side=side, tick=tick, error=error, links=links, disconnects=disconnects,
                   presents=presents, cutoff=bool(cutoff), received_unix_ns=time.time_ns())
+    if len(data) == 20:
+        sample['pmic_valid'] = data[15] == 1
+        if sample['pmic_valid']:
+            sample['pmic'] = dict(zip(('vbus', 'charge_state', 'charge_error', 'charge_error_sensor'), data[16:]))
     with (out / 'temple-live.jsonl').open('a') as log:
         log.write(json.dumps(sample) + '\n')
     if cutoff:

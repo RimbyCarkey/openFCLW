@@ -21,7 +21,13 @@ parser.add_argument('--zlib-source', type=Path, required=True)
 parser.add_argument('--cordio-archive', type=Path, required=True)
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
+parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
+parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 args = parser.parse_args()
+if not 340 <= args.run_ticks <= 65535:
+    parser.error('--run-ticks must be between 340 and 65535')
+if args.power_status and not args.live_log:
+    parser.error('--power-status requires --live-log')
 try:
     trial = identity(args.pair_index)
 except ValueError as error:
@@ -36,6 +42,10 @@ output.mkdir(parents=True)
 trial['images'] = {}
 if args.live_log:
     trial['live_log'] = args.pair_index
+if args.run_ticks != 340:
+    trial['runtime_ticks'] = args.run_ticks
+if args.power_status:
+    trial['power_status'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -91,9 +101,12 @@ for side, role in [('left', 76), ('right', 82)]:
         '-DFACECLAW_LIVE_HCI', '-DFACECLAW_PAIR_DISCOVERY', '-DFACECLAW_PAIRING_PROBE',
         '-DFACECLAW_COMPRESSED', '-DFACECLAW_APP_DISPLAY', f'-DPHYSICAL_ROLE={role}',
         f'-DPHYSICAL_ADDRESS_LOW={address}',
+        f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
     ]
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
+    if args.power_status:
+        flags.append('-DPHYSICAL_POWER_STATUS')
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

@@ -7,7 +7,13 @@ enum LogPhase {
 static enum LogPhase log_phase;
 static bool log_restore;
 static uint32_t log_tick;
-static uint8_t log_data[36] = {1, 8, 0x20, 32, 19, 18, 0xff, 'E', 'R',
+#ifdef PHYSICAL_POWER_STATUS
+bool physical_read_power_status(uint8_t status[4]);
+#define LOG_AD_BYTES 24
+#else
+#define LOG_AD_BYTES 19
+#endif
+static uint8_t log_data[36] = {1, 8, 0x20, 32, LOG_AD_BYTES, LOG_AD_BYTES - 1, 0xff, 'E', 'R',
                                'F', 'C', 'L', 'O', 'G', PHYSICAL_LOG_TRIAL, PHYSICAL_ROLE};
 static const uint8_t log_parameters[] = {1, 6, 0x20, 15, 0x20, 3, 0x20, 3, 3, 1,
                                         0, 0, 0, 0, 0, 0, 0, 7, 0};
@@ -34,14 +40,20 @@ void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
 {
     if (!connected || !ble_notifications_enabled || log_restore
         || (log_phase != LOG_IDLE && log_phase != LOG_ACTIVE)) return;
-    if (log_phase == LOG_ACTIVE && tick - log_tick < (tick >= 336u ? 1u : 4u)) return;
+    if (log_phase == LOG_ACTIVE && tick - log_tick < (tick >= PHYSICAL_RUN_TICKS - 4u ? 1u : 4u)) return;
     log_tick = tick;
     log_u16(16, tick);
     log_data[18] = (uint8_t)error;
     log_data[19] = (uint8_t)links;
     log_data[20] = (uint8_t)disconnects;
     log_u16(21, presents);
-    log_data[23] = tick >= 340u;
+    log_data[23] = tick >= PHYSICAL_RUN_TICKS;
+#ifdef PHYSICAL_POWER_STATUS
+    log_data[24] = physical_read_power_status(log_data + 25);
+    if (!log_data[24]) {
+        for (size_t i = 25; i < 29; ++i) log_data[i] = 0;
+    }
+#endif
     if (log_phase == LOG_IDLE) {
         (void)log_send(LOG_PARAMETERS, log_parameters, sizeof(log_parameters));
     } else {
