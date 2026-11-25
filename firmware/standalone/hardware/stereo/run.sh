@@ -86,6 +86,10 @@ if [[ -f "$probe/overlap.json" ]]; then
     "${q25[@]}" shell am start -n "$lab/com.tns.NativeScriptActivity"
     touch "$probe/q25.ready"
     echo "Fresh Q25 test session started."
+elif ((hold)); then
+    echo "No bilateral advertisement overlap. Check the scan before ending this RAM session." >&2
+fi
+if [[ -f "$probe/q25.ready" ]] || ((hold)); then
     if ((hold)); then
         echo "Holding the RAM session until viewer.done is created."
     fi

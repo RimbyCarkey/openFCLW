@@ -76,6 +76,16 @@ Add `--auto-pair` to start a temporary pairing listener on the physical Q25. The
 
 No firmware needs to be flashed for this test. Image readback hashes for the archived source were compared with both already-qualified RAM images. The generalized runner was checked without repeating the previous hardware test.
 
+### Queue a RAM bench session
+
+Build each trial in a fresh directory with a unique pair index, live power status and the undock trace. Then run:
+
+```bash
+python3 "$bench/session.py" --cycles 2 --readback build/<held-trial> build/<next-trial>
+```
+
+Seat both temples before using `--readback`. Pass more prebuilt trial directories to queue further runs. The session starts the existing runner with auto-pairing, waits for two distinct samples per temple at each VBUS stage, and sends a fresh pattern at baseline, after undock, and after redock. It keeps the Mac logs running during the 30-second undock observation. If a physical step is complete and the stream cannot confirm both sides, create the named `.confirm` file in that trial directory. Confirming seating authorizes the queued readback before moving to the next image. The final trial remains held. Review `session.json` for per-stage power evidence, pairing state, and frame ACKs. Raw captures and runner logs stay local.
+
 ### Capture live temple diagnostics on the Mac
 
 Add `--no-forced-disconnect` to the build when comparing docked and undocked link or frame behavior without the intentional right-link drop. The manifest records `forced_right_disconnect: false`. The deliberate reconnect test and its `drive.py` trigger still use the default build. For an undocked frame in the no-drop build, send a fresh `burst 2 2` using the lab workload file and check both frame acknowledgments.
