@@ -1,0 +1,11 @@
+--- a/apple-watch/FaceclawUITests/PadUITests.swift
++++ b/apple-watch/FaceclawUITests/PadUITests.swift
+@@ -69,7 +69,7 @@
+         let settings = app.buttons["Watch settings"]
+         XCTAssertTrue(settings.waitForExistence(timeout: 3))
+         settings.tap()
+-        XCTAssertTrue(app.switches["Vibrate on input"].waitForExistence(timeout: 3))
++        XCTAssertTrue(app.staticTexts["Crown sensitivity"].waitForExistence(timeout: 3))
+     }
+ 
+     /** The whole path: pad gesture -> phone -> shell -> mirrored state -> pad status line. */

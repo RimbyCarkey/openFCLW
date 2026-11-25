@@ -591,6 +591,10 @@ Full Xcode and the iOS simulator runtime are needed for `npm run test:kotlin:ios
 
 **Passed on the iOS 27.2 simulator with Xcode 27.2.** Faceclaw's Kotlin suite ran 421 tests with zero failures or skips. The device-target Kotlin compile also passed. The [test portability patch](firmware/standalone/apple-ios-test-portability.patch) replaces one JVM-only collection call in a shared test fixture. Apply it to the pinned phone checkout and run `./wear/gradlew -p tests/kotlin iosSimulatorArm64Test compileKotlinIosArm64`.
 
+## 18.17. Watch simulator screens
+
+**Passed on the watchOS 27.2 simulator with Xcode 27.2.** Faceclaw's tray navigation and the path from Status to Watch settings both passed on an Apple Watch Series 12 simulator. The [UI test patch](firmware/standalone/apple-watch-ui-settings-test.patch) checks the watch-local Crown sensitivity control. Vibration moved to the glasses settings. For a watch-only run, build and install the Watch target from the pinned phone source, then run the two `PadUITests` methods `testTrayRevealsAndOpensEveryScreen` and `testStatusScreenReachesSettings`.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
