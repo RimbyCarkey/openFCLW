@@ -7,11 +7,16 @@ enum LogPhase {
 static enum LogPhase log_phase;
 static bool log_restore;
 static uint32_t log_tick;
-#ifdef PHYSICAL_POWER_STATUS
-bool physical_read_power_status(uint8_t status[4]);
+#ifdef PHYSICAL_UNDOCK_TRACE
+void physical_undock_live(uint8_t record[7]);
+#define LOG_AD_BYTES 31
+#elif defined(PHYSICAL_POWER_STATUS)
 #define LOG_AD_BYTES 24
 #else
 #define LOG_AD_BYTES 19
+#endif
+#ifdef PHYSICAL_POWER_STATUS
+bool physical_read_power_status(uint8_t status[4]);
 #endif
 static uint8_t log_data[36] = {1, 8, 0x20, 32, LOG_AD_BYTES, LOG_AD_BYTES - 1, 0xff, 'E', 'R',
                                'F', 'C', 'L', 'O', 'G', PHYSICAL_LOG_TRIAL, PHYSICAL_ROLE};
@@ -40,7 +45,16 @@ void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
 {
     if (!connected || !ble_notifications_enabled || log_restore
         || (log_phase != LOG_IDLE && log_phase != LOG_ACTIVE)) return;
+#ifdef PHYSICAL_UNDOCK_TRACE
+    uint8_t transition[7];
+    physical_undock_live(transition);
+    /* Send VBUS changes immediately. Batch other controller state once per tick. */
+    bool changed = transition[0] != log_data[29] || ((transition[1] ^ log_data[30]) & 0x71u);
+    if (log_phase == LOG_ACTIVE && tick == log_tick && !changed) return;
+    for (size_t i = 0; i < sizeof(transition); ++i) log_data[29 + i] = transition[i];
+#else
     if (log_phase == LOG_ACTIVE && tick - log_tick < (tick >= PHYSICAL_RUN_TICKS - 4u ? 1u : 4u)) return;
+#endif
     log_tick = tick;
     log_u16(16, tick);
     log_data[18] = (uint8_t)error;

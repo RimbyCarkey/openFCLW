@@ -57,6 +57,14 @@ with session:
                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_undock_trace' in symbols:
+                trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
+                results['undock_trace'] = {'valid': trace[0] == 0x554e4431}
+                if results['undock_trace']['valid']:
+                    names = ('tick', 'flags', 'vbus', 'vbus_events', 'phone_handle', 'hci_packets',
+                             'last_hci_event', 'last_hci_disconnect')
+                    results['undock_trace'].update(samples=trace[1], last=dict(zip(names, trace[2:10])),
+                                                    first_removal=dict(zip(names, trace[10:])))
             session.report.update(physical_session=results)
             session.save()
             print(f'{side} diagnostics: {json.dumps(results)}', flush=True)

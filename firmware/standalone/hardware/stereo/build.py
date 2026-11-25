@@ -23,11 +23,14 @@ parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
+parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
 args = parser.parse_args()
 if not 340 <= args.run_ticks <= 65535:
     parser.error('--run-ticks must be between 340 and 65535')
 if args.power_status and not args.live_log:
     parser.error('--power-status requires --live-log')
+if args.undock_trace and not args.power_status:
+    parser.error('--undock-trace requires --power-status')
 try:
     trial = identity(args.pair_index)
 except ValueError as error:
@@ -46,6 +49,8 @@ if args.run_ticks != 340:
     trial['runtime_ticks'] = args.run_ticks
 if args.power_status:
     trial['power_status'] = True
+if args.undock_trace:
+    trial['undock_trace'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -76,7 +81,8 @@ def build(out, sources, flags, link_flags, source_flags):
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
-                    'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status'):
+                    'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
+                    'physical_undock_trace'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -107,6 +113,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:
         flags.append('-DPHYSICAL_POWER_STATUS')
+    if args.undock_trace:
+        flags.append('-DPHYSICAL_UNDOCK_TRACE')
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

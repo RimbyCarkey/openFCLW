@@ -101,6 +101,9 @@ source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL
 #endif
         if (lease_tick >= PHYSICAL_RUN_TICKS) {''')
 source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_watchdog_poll(void);
+#ifdef PHYSICAL_UNDOCK_TRACE
+#include "physical-undock.inc"
+#endif
 #ifdef PHYSICAL_LOG_TRIAL
 void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
                        uint32_t links, uint32_t disconnects, uint32_t presents);
@@ -109,10 +112,18 @@ bool physical_log_restart(void);
 #endif''')
 source = replace(source, '        ++transport_report.interrupts;\n#ifdef FACECLAW_COLD_START',
                  '''        ++transport_report.interrupts;
+#ifdef PHYSICAL_UNDOCK_TRACE
+        undock_record_hci_event(packet, length);
+#endif
 #ifdef PHYSICAL_LOG_TRIAL
         if (physical_log_receive(packet, length)) continue;
 #endif
 #ifdef FACECLAW_COLD_START''')
+source = replace(source, '            watchdog_at = cordio_tick;\n        }', '''            watchdog_at = cordio_tick;
+        }
+#ifdef PHYSICAL_UNDOCK_TRACE
+        undock_poll();
+#endif''')
 source = replace(source, '            if (!ble_restart_advertising()) {', '''#ifdef PHYSICAL_LOG_TRIAL
             if (!physical_log_restart()) {
 #else
@@ -277,6 +288,14 @@ bool physical_read_power_status(uint8_t status[4])
     /* Read pointers only: VBUS, charging state, charger error reason and sensor. */
     return pmic_ready && iom_read(0x0207u, status) && iom_read(0x0334u, status + 1)
         && iom_read(0x0336u, status + 2) && iom_read(0x0337u, status + 3);
+}
+#endif
+
+#ifdef PHYSICAL_UNDOCK_TRACE
+bool physical_read_vbus_event(uint8_t *events, uint8_t *vbus)
+{
+    /* EVENTSVBUSIN0SET is readable. Leave event latches untouched. */
+    return pmic_ready && iom_read(0x0016u, events) && iom_read(0x0207u, vbus);
 }
 #endif
 

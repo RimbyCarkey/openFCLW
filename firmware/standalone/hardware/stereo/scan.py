@@ -24,7 +24,7 @@ last_sample = {}
 
 def log_sample(adv):
     data = adv.manufacturer_data.get(0x5245, b'')
-    if len(data) not in (15, 20) or data[:5] != b'FCLOG' or data[5] != live_trial:
+    if len(data) not in (15, 20, 27) or data[:5] != b'FCLOG' or data[5] != live_trial:
         return
     side = {ord('L'): 'left', ord('R'): 'right'}.get(data[6])
     if not side or last_sample.get(side) == data:
@@ -33,10 +33,17 @@ def log_sample(adv):
     tick, error, links, disconnects, presents, cutoff = struct.unpack('<HBBBHB', data[7:15])
     sample = dict(side=side, tick=tick, error=error, links=links, disconnects=disconnects,
                   presents=presents, cutoff=bool(cutoff), received_unix_ns=time.time_ns())
-    if len(data) == 20:
+    if len(data) >= 20:
         sample['pmic_valid'] = data[15] == 1
         if sample['pmic_valid']:
-            sample['pmic'] = dict(zip(('vbus', 'charge_state', 'charge_error', 'charge_error_sensor'), data[16:]))
+            sample['pmic'] = dict(zip(('vbus', 'charge_state', 'charge_error', 'charge_error_sensor'), data[16:20]))
+    if len(data) == 27:
+        events, flags, handle, packet_count, last_event = struct.unpack('<BBHHB', data[20:])
+        sample['undock'] = dict(pmic_valid=bool(flags & 1), vbus_events=events,
+                                vbus_present=bool(flags & 32), removal_event_seen=bool(flags & 16),
+                                vbus_fall_seen=bool(flags & 64), radio_ready=bool(flags & 2),
+                                h4_buffered=bool(flags & 4), transport_ready=bool(flags & 8),
+                                phone_handle=handle, hci_packets_low16=packet_count, last_hci_event=last_event)
     with (out / 'temple-live.jsonl').open('a') as log:
         log.write(json.dumps(sample) + '\n')
     if cutoff:
