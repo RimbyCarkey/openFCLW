@@ -1,0 +1,30 @@
+{
+  "date_local": "2026-11-24",
+  "side": "right",
+  "hardware_mode": 5,
+  "panel_profile": "JBD4010",
+  "scope": "One-time standalone ITCM optical test with addressed PIO rows",
+  "firmware_flash_written": false,
+  "view_visible": true,
+  "wearer_observation": "Very dim diagonal stroke and a separate dot to its right. Static near the top and bottom edges of the visible area.",
+  "transfer_check": {
+    "image_sha256": "54962b07ccf773790a71270430d5d10b58d5f9034d1c07dde53cf7a3e4dba081",
+    "itcm_crc32_verified": "fbf2364a",
+    "completed_rows_per_frame": 480,
+    "completed_frames": 2,
+    "last_pretransfer_packed_payload_fnv1a32": "84eb77cd",
+    "panel_id_read_u32": "7b20807a",
+    "test_power_cleanup_completed_before_sampling": true,
+    "case_restored_and_default_boot_released": true
+  },
+  "wearer_check": {
+    "image_sha256": "56e6196bfc33638f237f7366d8116f1a48571329a600fdac6bc5c110a59ec17b",
+    "itcm_crc32_verified": "2f2ed2f6",
+    "completed_rows_per_frame": 480,
+    "completed_frames": 1,
+    "last_pretransfer_packed_payload_fnv1a32": "0b0c8509",
+    "panel_id_read_u32": "7b20807a",
+    "test_power_cleanup_completed_before_sampling": false,
+    "case_restored_and_default_boot_released": true
+  }
+}
