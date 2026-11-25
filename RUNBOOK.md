@@ -743,3 +743,7 @@ A second boot held the dim pattern for the viewing check. The wearer saw the dia
 ## 21.5. Compare black and bordered frames on the right lens
 
 **The wearer confirmed the RAM-only frames alternated.** The short check latched black, a dim border, and black again. The viewing run latched eight frames before readback. Each frame used 480 addressed PIO rows. The packed buffers matched independently calculated checksums. The 4-pixel border was inset 24 pixels on the 576 × 288 canvas. The wearer confirmed that the noise remained above and below the image during the all-black phase, in the same places as the diagonal-pattern test. This confirms the artifact with an all-zero packed source buffer. Edge cleanup remains open. [Hardware receipt](evidence/hardware-right-panel-black-border.json)
+
+## 21.6. Move the right-lens border vertically from RAM
+
+The wearer confirmed the dim border moved between two heights and the noise persisted. The 528 × 128 border alternated between logical Y positions 40 and 112, and the short transfer check verified both packed buffers and all 480 rows per frame. The viewing run's diagnostic read stopped at an incomplete boot beacon before acquiring HOLD. The case returned to 1.2.57. No firmware was flashed. The observation did not separately establish whether the noise moved relative to the physical edges. Edge cleanup is deferred while standalone bring-up continues. [Hardware receipt](evidence/hardware-right-panel-border-height.json)

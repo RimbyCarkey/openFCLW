@@ -1,0 +1,24 @@
+{
+  "side": "right",
+  "flash_written": false,
+  "image_sha256": {
+    "short": "43378831c496005895a6c243f054e975b5badaf6fc64ead00942c98cfe57dc45",
+    "view": "55d42f683f5c3417648cb117445b96326899dd8ec7f0ec1621ee5dac3a874b30"
+  },
+  "logical_border_size": [
+    528,
+    128
+  ],
+  "logical_border_top_y": [
+    40,
+    112
+  ],
+  "verified_rows_per_frame": 480,
+  "transfer_check_frames": 3,
+  "packed_upper_fnv1a32": "da7ecc4d",
+  "packed_lower_fnv1a32": "8f8acc4d",
+  "wearer_confirmed_border_moved": true,
+  "wearer_reported_noise_persisted": true,
+  "noise_motion_relative_to_border": "not separately confirmed",
+  "view_readback": "incomplete boot beacon before HOLD; case returned to 1.2.57"
+}
