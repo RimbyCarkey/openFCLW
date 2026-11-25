@@ -1,0 +1,32 @@
+{
+  "date_local": "2026-11-24",
+  "side": "right",
+  "case_firmware": "1.2.57",
+  "case_profile": "observed-00",
+  "bootloader_sha256_before_and_after": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "ota_flag_before_and_after": "ffffffff",
+  "firmware_image_flash_writes_sent": false,
+  "left_temple_selected": false,
+  "itcm_load_address": "0x1000",
+  "initial_sram_attempt": {
+    "image_sha256": "664fe4be816164a26d69c8bd5a14682d29971edf99f6ad4c58ff80909d0d4d0a",
+    "report_address": "0x20080000",
+    "boot_selection_acknowledged": true,
+    "report_after_case_reset": "00000000000000000000000000000000"
+  },
+  "dtcm_attempt": {
+    "image_sha256": "f9c37019d45e76ac8aabbad4a9c0fb9d54583289074392afd9849a9840a26574",
+    "image_bytes": 1272,
+    "image_checksum_verified_after_upload": true,
+    "boot_selection_acknowledged": true,
+    "boot_released": true,
+    "report_address": "0x2007c000",
+    "report_before": "cf30ad6341cac33d6a8e3a4cc4212b6c",
+    "report_after_case_reset": "574c4346000000000000000000000000",
+    "startup_entered": true,
+    "hardware_systick_confirmed": false,
+    "blackwall_systick_count": 1,
+    "blackwall_fault_registers": [0, 0]
+  },
+  "rev44_base_version_after_return": "2.3.0.24"
+}
