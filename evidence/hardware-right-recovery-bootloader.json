@@ -1,0 +1,40 @@
+{
+  "date_local": "2026-11-24",
+  "side": "right",
+  "stock_application_version": "2.3.2.14",
+  "stock_hardware_revision_from_pogo": 5,
+  "left_temple_written": false,
+  "stock_ota": {
+    "component": "ota/s200_bootloader.bin",
+    "end_status": 8,
+    "post_transfer_stock_app_responded": true
+  },
+  "case": {
+    "application_version": "1.2.57",
+    "flash_written": false,
+    "profile": "observed-00",
+    "zero_write_rejected_baseline": "810104afae03812000ff",
+    "successful_version_probe_baseline": "811104afaf03812000ff",
+    "first_independent_readback_rejected_baseline": "810104afa603c10500ff",
+    "webflasher_commit": "2fcdb888facfe9c56672cbe2a3da741b44033c44",
+    "stock_probe_bridge_sha256": "a224755c407c51099a7704d60322e2edef33c767e27a4cf6e24bf4b73bbd1278",
+    "base_recovery_bridge_sha256": "17147704dfc55cdcf0a4b0293d9a9754368c5fc1560e3829f480fcbb2210e0b4",
+    "adapted_recovery_bridge_sha256": "ec5f94b83214bc00849431c0d27a8b43c4567ecaa8e38a3e787d52da017bfd62",
+    "adapted_recovery_bridge_bytes": 5508,
+    "recovery_bridge_byte_offsets": [1670, 1680, 1690, 1700],
+    "recovery_bridge_old_byte": "0x22",
+    "recovery_bridge_new_byte": "0x00"
+  },
+  "bootloader": {
+    "upstream_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+    "stock_base_version": "2.3.2.14",
+    "readback_address": "0x410000",
+    "readback_bytes": 159744,
+    "expected_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "independent_readback_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "independent_readback_exact_match": true,
+    "checksum_readback_crc32": ["1a62fd2a", "1a62fd2a"],
+    "both_verification_sessions_restored_case_route_and_released_boot": true,
+    "post_readback_stock_version_from_pogo": "2.3.2.14"
+  }
+}
