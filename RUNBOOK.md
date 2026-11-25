@@ -882,6 +882,8 @@ The Q25 logged two frame ACK timeouts while the glasses were docked. Both initia
 
 The app logged another frame ACK timeout after the undocked restart. The right later acknowledged an undocked frame in 2927 ms, and the Q25 recorded no matching left frame ACK. The requested post-undock pattern did not receive verified bilateral ACKs. The Mac captured VBUS returning to `0x21` on both temples. Another Q25 frame ACK deadline expired across redock. These observations reproduce the frame ACK timeouts with the deliberate disconnect disabled. Initial bond failures and asymmetric ACKs occurred in the same run, so their contribution to the timeout remains open. The runner stayed held after both temples were reseated. No firmware was flashed. [Trial 014 receipt](evidence/hardware-mac-no-forced-disconnect-trial-014.json)
 
+Trial 014 readback recovered valid reports from both temples. Both recorded zero deliberate disconnect attempts and zero completed bonds. The right recorded five completed presents and the left recorded two. Both routes restored normal boot on case firmware `1.2.57`.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

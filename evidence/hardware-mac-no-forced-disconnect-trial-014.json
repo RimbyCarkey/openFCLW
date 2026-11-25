@@ -144,5 +144,33 @@
   "fresh_undocked_burst_queued": true,
   "fresh_undocked_bilateral_burst_ack_verified": false,
   "session_held_after_redock": true,
-  "flash_written": false
+  "flash_written": false,
+  "later_case_readback": {
+    "left": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 0,
+      "ram_links": 3,
+      "ram_disconnects": 3,
+      "ram_present_acks": 2,
+      "forced_disconnect_attempts": 0,
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    },
+    "right": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 0,
+      "ram_links": 2,
+      "ram_disconnects": 2,
+      "ram_present_acks": 5,
+      "forced_disconnect_attempts": 0,
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    }
+  }
 }
