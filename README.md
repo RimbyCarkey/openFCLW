@@ -26,7 +26,7 @@ Milestone 18 passed at emulator scope. The two active milestones are **21 · Phy
 
 ## Credits and license
 
-- **RimbyCarkey and the project contributors** for the standalone firmware, Neural Band integration, and testing on the development glasses and Q25.
+- **The project contributors** for the standalone firmware, Neural Band integration, and testing on the development glasses and Q25.
 - **Jim Randomh and the Faceclaw contributors** for the original app, the stock-based G2 patches, and the compatibility reference. The initial source was imported from the Neural Band fork at commit `8daa61dc`. [Faceclaw](https://github.com/jimrandomh/faceclaw) · [g2flash](https://github.com/jimrandomh/g2flash)
 - **drdaeman** for the G2 recovery bootloader patch and case recovery tools. [g2-bootloader-patch](https://github.com/drdaeman/g2-bootloader-patch)
 - **The Blackwall and Renode contributors** for the G2 hardware model and emulator used to test firmware before running it on the glasses. [Blackwall](https://github.com/hmmhmmhm/blackwall) · [Renode](https://github.com/renode/renode)
