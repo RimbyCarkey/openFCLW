@@ -293,6 +293,8 @@ bool display_submit(bool visible, uint32_t id)
 #endif
 
 #ifdef FACECLAW_APP_DISPLAY
+#include "rev45-scene.h"
+
 static bool expand_band(const uint8_t *rle, size_t length, uint8_t *destination, size_t pixels)
 {
     size_t written = 0;
@@ -324,11 +326,33 @@ bool display_write_band(const uint8_t *rle, size_t length, unsigned y, unsigned 
         && expand_band(rle, length, back + y * WIDTH, pixels);
 }
 
-bool display_present_scene(uint32_t id)
+struct SceneSurface display_scene_surface(bool right)
+{
+    return (struct SceneSurface){back, WIDTH, HEIGHT, WIDTH, right};
+}
+
+void display_scene_seed(bool from_front)
+{
+    for (size_t i = 0; i < WIDTH * HEIGHT; ++i) back[i] = from_front ? front[i] : 0;
+}
+
+bool display_scene_gain(uint16_t gain)
+{
+#ifdef FACECLAW_PANEL_OUTPUT
+    return panel_present_gain(front, gain);
+#else
+    (void)gain;
+    return true;
+#endif
+}
+
+bool display_present_scene(uint32_t id, uint16_t gain)
 {
     if (!submit_frame(back, false, id, true)) return false;
 #ifdef FACECLAW_PANEL_OUTPUT
-    if (!panel_present(back)) return false;
+    if (!panel_present_gain(back, gain)) return false;
+#else
+    (void)gain;
 #endif
     uint8_t *old_front = front;
     front = back;

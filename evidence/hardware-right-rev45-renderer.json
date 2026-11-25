@@ -1,0 +1,28 @@
+{
+  "date_local": "2026-11-24",
+  "side": "right",
+  "image_bytes": 7320,
+  "image_sha256": "bf6f87b4e83ab5988107ff66a9089f76abd469013373e76701872a95630fc671",
+  "itcm_load_address": "0x1000",
+  "dtcm_report_address": "0x2007c020",
+  "itcm_crc32_of_padded_image": "270a8d29",
+  "boot_selection_acknowledged": true,
+  "report_before_ram_boot": "ff0300000100000001000000000000000000400000100000",
+  "report_after_case_reset": "353443463f0000000f000000ff0000000f00000000040000",
+  "passes": [
+    "stereo line raster and atomic rejection of invalid draw sequence",
+    "wake waits for present and begins with an empty clip",
+    "four lit pixels and half gain at mid-wake",
+    "eight lit pixels and full gain at end of wake",
+    "four lit pixels during outgoing frame replay",
+    "replacement stays hidden during fade-out and displays on the next wake"
+  ],
+  "bootloader_sha256_before_and_after": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "ota_flag_before_and_after": "ffffffff",
+  "case_firmware_after_return": "1.2.57",
+  "installed_right_application_base_version_after_return": "2.3.0.24",
+  "firmware_image_flash_writes_sent": false,
+  "physical_panel_exercised": false,
+  "q25_session_exercised": false,
+  "emulator_used": false
+}

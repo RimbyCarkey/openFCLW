@@ -29,8 +29,9 @@ CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f1
 
 
 def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture, accessory_pairing):
+    scene_flags = {HERE / "rev45-scene.c": ("-mfloat-abi=softfp", "-ffp-contract=off")}
     if archive is None:
-        return build(destination, sources, flags)
+        return build(destination, sources, flags, source_flags=scene_flags)
     with archive.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != CORDIO_SHA256:
             raise SystemExit("Expected the pinned Cordio source archive")
@@ -44,7 +45,7 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
         headers = [HERE / "cordio-port", cordio / "wsf/include", cordio / "platform/include",
                    cordio / "ble-host/include", host / "cfg", host / "smp"]
         options = ["-DFACECLAW_CORDIO_PAIRING", "-DWSF_ASSERT_ENABLED=1", "-ffunction-sections", "-fdata-sections"]
-        source_flags = {}
+        source_flags = scene_flags
         if crypto_probe:
             security = cordio / "ble-host/sources/sec/common"
             ecc = cordio / "thirdparty/uecc"
@@ -53,8 +54,8 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
                             cordio / "wsf/sources/util/wstr.c", cordio / "wsf/sources/util/calc128.c"))
             headers.extend((security, ecc))
             options.extend(("-DFACECLAW_CORDIO_CRYPTO_PROBE", "-DuECC_CURVE=uECC_secp256r1", "-DuECC_ASM=0"))
-            source_flags = {path: ("-Wno-unused-parameter",) for path in
-                            (security / "sec_cmac_hci.c", ecc / "uECC.c")}
+            source_flags.update({path: ("-Wno-unused-parameter",) for path in
+                                 (security / "sec_cmac_hci.c", ecc / "uECC.c")})
         if pairing_session:
             sources = [*sources, HERE / "cordio-session.c"]
             smp_sources = [host / "smp" / (name + ".c") for name in
@@ -249,7 +250,7 @@ def main():
         subprocess.run(["git", "-C", zlib, "diff", "--quiet", "HEAD"], check=True)
         sources.append(HERE / "cfw-record.c")
         if args.live_hci_port:
-            sources.append(HERE / "flat-scene.c")
+            sources.extend((HERE / "flat-scene.c", HERE / "rev45-scene.c"))
             flags.append("-DFACECLAW_APP_DISPLAY")
         else:
             sources.append(HERE / "session-controls.c")

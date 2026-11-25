@@ -195,16 +195,15 @@ static struct AclAssembly phone_acl;
 static struct AclAssembly accessory_acl;
 #endif
 #ifdef FACECLAW_APP_DISPLAY
-bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
-bool display_present_scene(uint32_t id);
-static volatile unsigned scene_next_row;
+#include "rev45-scene.h"
+static volatile uint32_t scene_clock_ms;
 #endif
 struct SessionControls control_state;
 static volatile uint32_t lease_tick;
 #ifdef FACECLAW_CORDIO_PAIRING
 static volatile uint32_t cordio_tick;
 #endif
-#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
 static uint8_t lease_subticks;
 #endif
 #ifdef FACECLAW_INPUT_FIXTURE
@@ -229,7 +228,10 @@ int transport_tick_irq(void)
 #ifdef FACECLAW_INPUT_FIXTURE
     wake_clock_ms += 10;
 #endif
-#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE)
+#ifdef FACECLAW_APP_DISPLAY
+    scene_clock_ms += 10;
+#endif
+#if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
     if (++lease_subticks == 100) {
         lease_subticks = 0;
         ++lease_tick;
@@ -245,7 +247,7 @@ static bool blank_released_frame(uint32_t *frame_id)
 {
     if (control_state.framebuffer_active) return true;
 #ifdef FACECLAW_APP_DISPLAY
-    scene_next_row = 0;
+    scene_session_reset();
 #endif
     if (transport_report.rendered) {
         if (!display_submit(false, ++*frame_id)) {
@@ -488,7 +490,7 @@ void transport_run(void)
     cordio_crypto_init();
 #endif
     MMIO(0xe000e014) = 9999;
-#elif defined(FACECLAW_INPUT_FIXTURE)
+#elif defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
     MMIO(0xe000e014) = 9999;
 #else
     MMIO(0xe000e014) = 999999;
@@ -541,6 +543,12 @@ void transport_run(void)
 #ifdef FACECLAW_LIVE_HCI
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
+#ifdef FACECLAW_APP_DISPLAY
+            if (!scene_session_poll(scene_clock_ms, &frame_id, ble_touch_source() == 1u)) {
+                transport_report.error = 9;
+                return;
+            }
+#endif
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
             if (!keyboard_poll((uint16_t)transport_report.handle, wake_clock_ms)) {
                 transport_report.error = 19;
@@ -725,7 +733,7 @@ void transport_run(void)
             input_peer_clear();
 #endif
 #ifdef FACECLAW_APP_DISPLAY
-            scene_next_row = 0;
+            scene_session_reset();
             cfw_record_reset();
 #endif
             if (!blank_released_frame(&frame_id)) return;
@@ -854,17 +862,17 @@ void transport_run(void)
                 ++transport_report.rejected;
                 continue;
             }
-            if (message.length == 1 && message.body[0] == PRESENT && scene_next_row == 288) {
-                if (!display_present_scene(++frame_id)) {
-                    transport_report.error = 9;
-                    return;
-                }
-                transport_report.rendered = 1;
-                scene_next_row = 0;
-            } else if (!scene_draw_band(message.body, message.length, &scene_next_row)) {
+            enum SceneResult scene_result = scene_session_record(message.body, message.length,
+                scene_clock_ms, &frame_id, ble_touch_source() == 1u);
+            if (scene_result == SCENE_OUTPUT_ERROR) {
+                transport_report.error = 9;
+                return;
+            }
+            if (scene_result == SCENE_REJECTED) {
                 ++transport_report.rejected;
                 continue;
             }
+            if (scene_result == SCENE_PRESENTED) transport_report.rendered = 1;
 #else
             if (message.length == 1 && message.body[0] == PRESENT && !transport_report.rendered) {
                 if (!display_submit(true, ++frame_id)) {

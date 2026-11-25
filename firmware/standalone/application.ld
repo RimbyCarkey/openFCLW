@@ -36,11 +36,13 @@ SECTIONS {
 
     .staging (NOLOAD) : { *(.staging) } > STAGING
 
+    .scene (NOLOAD) : { *(.scene) } > STAGING
+
     .panel (NOLOAD) : { *(.panel) } > PANEL
     .board_identity (NOLOAD) : { KEEP(*(.board_identity)) } > BOARD_ID
 
     static_ram_bytes = SIZEOF(.data) + SIZEOF(.bss) + SIZEOF(.display) + SIZEOF(.inflate)
-        + SIZEOF(.staging) + SIZEOF(.panel);
+        + SIZEOF(.staging) + SIZEOF(.scene) + SIZEOF(.panel);
     stack_top = ORIGIN(RAM) + LENGTH(RAM);
     ASSERT(bss_end <= stack_top - 1024, "RAM allocations overlap the reserved stack")
 

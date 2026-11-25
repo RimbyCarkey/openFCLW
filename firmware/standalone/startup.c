@@ -1,12 +1,22 @@
+#include <stddef.h>
 #include <stdint.h>
 
 extern uint32_t data_load, data_start, data_end, bss_start, bss_end, stack_top;
+
+/* Clang may lower zero-initialized aligned structs to this ARM EABI call. */
+void __aeabi_memclr4(void *destination, size_t size)
+{
+    volatile uint8_t *bytes = destination;
+    while (size--) *bytes++ = 0;
+}
 
 void reset_handler(void);
 static void start_application(void);
 static void fault_handler(void);
 static void systick_handler(void);
-#if defined(FACECLAW_DISPLAY_PANEL_TEST)
+#if defined(FACECLAW_REV45_RAM_TEST)
+void rev45_ram_test(void);
+#elif defined(FACECLAW_DISPLAY_PANEL_TEST)
 void display_panel_test(void);
 #elif defined(FACECLAW_DISPLAY_RING_TEST)
 void display_ring_test(const volatile uint32_t *timer_interrupts);
@@ -94,6 +104,10 @@ void reset_handler(void)
         "cpsid i\n"
         "ldr r0, =stack_top\n"
         "msr msp, r0\n"
+#ifdef FACECLAW_REV45_RAM_TEST
+        "ldr r0, =bss_end\n"
+        "msr msplim, r0\n"
+#endif
         "movs r0, #0\n"
         "msr control, r0\n"
         "msr basepri, r0\n"
@@ -127,7 +141,9 @@ static void start_application(void)
     SYSTICK_CURRENT = 0;
     SYSTICK_CONTROL = 7; /* Core clock, interrupt enabled, counter enabled. */
     __asm volatile("cpsie i" ::: "memory");
-#if defined(FACECLAW_DISPLAY_PANEL_TEST)
+#if defined(FACECLAW_REV45_RAM_TEST)
+    rev45_ram_test();
+#elif defined(FACECLAW_DISPLAY_PANEL_TEST)
     display_panel_test();
 #elif defined(FACECLAW_DISPLAY_RING_TEST)
     display_ring_test(&report.timer_interrupts);

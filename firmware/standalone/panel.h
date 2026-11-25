@@ -8,5 +8,6 @@ enum PanelVariant { PANEL_UNKNOWN, PANEL_JBD4010, PANEL_HONGSHI };
 void panel_configure(uint32_t board_mode);
 bool panel_start(void);
 bool panel_present(const uint8_t *l8);
+bool panel_present_gain(const uint8_t *l8, uint16_t gain);
 
 #endif

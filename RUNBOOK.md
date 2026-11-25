@@ -707,3 +707,17 @@ Both tests used the same verified recovery bootloader and case profile. They che
 ## 21.2. Observe standalone Bluetooth discovery over the air
 
 **Passed desktop and Q25 discovery on November 24, 2026.** A right-only ITCM probe configured the IOM6 pin mux, received the Bluetooth controller's startup event, and honored the controller's advertised transmit space before sending the next fragment. The desktop scanner saw the scannable test identity `FCRAMRIGHT0001` and its exact manufacturer record. In a fresh one-time RAM boot the owner saw the right-only row in Faceclaw 0.9.1's Pair Glasses screen. The app displayed “Both arms must be heard before pairing.” The case then re-entered recovery, matched the original right bootloader byte-for-byte, and confirmed the installed Rev 44 application answered again. [Hardware and model comparison](docs/blackwall-g2-radio-hardware-comparison.md)
+
+## 21.3. Verify the Rev 45 renderer on the physical right temple
+
+**Passed the RAM-only renderer checkpoint on November 24, 2026.** The standalone display-service port accepts line opcode 10, animated clip flag 8, and screen fade expression 51. It replays the displayed root during fade-out while that root is current and holds newly staged frames until a wake present. The session retains the existing flat-band draw path. This checkpoint ran the renderer and display-session code on the right temple's CPU with an 8 × 4 RAM surface. The animated clip exposed four pixels halfway through wake, eight at full visibility, and four halfway through sleep. The probe also checked stereo line placement, rejection before writing an invalid draw sequence, and suppression of a replacement frame until wake. [Hardware renderer receipt](evidence/hardware-right-rev45-renderer.json)
+
+Build the same probe from this repository with the pinned LLVM toolchain:
+
+```sh
+firmware/standalone/rev45-ram-build.sh "$(mktemp -d)/rev45-ram"
+```
+
+Use the qualified right-only case recovery workflow from 20.3 and 20.6. Confirm the exact resident bootloader and clear OTA flag, checksum the 16-byte-aligned image at ITCM address `0x1000`, and select it for one boot. After the case has settled, read the six little-endian words at the emitted `rev45_report` address before releasing the default application. The expected words are `46433435 0000003f 0000000f 000000ff 0000000f 00000400`. Confirm case restoration and the exact resident bootloader on the return session, then check the installed application with the case version query. The recorded test used no emulator or flash writes. The case returned to `1.2.57` and the installed Rev 44 application answered with its base version `2.3.0.24`.
+
+The standalone resource path currently holds up to eight retained display lists of 2,048 bytes each. It supports nested lists, clear, and line plus the separate flat-band path. The physical panel backend applies gain to its four-bit pixels. Panel output and two-temple Q25 rendering still need hardware validation before exposing Rev 45 compatibility to the phone. [Pinned upstream Rev 45 changes](https://github.com/jimrandomh/g2flash/commit/c8fd8e85c77e8f378cce52029dd1225e4ab11caa)

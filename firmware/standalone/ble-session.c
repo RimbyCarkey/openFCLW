@@ -300,6 +300,15 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
 }
 
 #ifdef FACECLAW_LIVE_HCI
+uint8_t ble_touch_source(void)
+{
+#ifdef FACECLAW_PAIR_DISCOVERY
+    return board_identity.role == 'L' ? 0 : 1;
+#else
+    return 1;
+#endif
+}
+
 bool ble_restart_advertising(void)
 {
 #if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
@@ -461,11 +470,6 @@ bool ble_is_shutdown(const uint8_t *tpl, size_t length)
     size_t end_magic = (body[3] & 0x80) ? 5 : 4;
     return size == end_magic + 4 && body[end_magic] == 0x5a
         && body[end_magic + 1] == 2 && body[end_magic + 2] == 8 && body[end_magic + 3] == 0;
-}
-
-uint8_t ble_touch_source(void)
-{
-    return board_identity.role == 'L' ? 0 : 1;
 }
 
 static bool notify_field102(uint16_t connection, uint8_t code, uint16_t data)

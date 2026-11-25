@@ -14,6 +14,7 @@ bool ble_is_ready(void);
 bool ble_startup_receive(const uint8_t *packet, size_t length);
 bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length);
 #ifdef FACECLAW_LIVE_HCI
+uint8_t ble_touch_source(void);
 bool ble_restart_advertising(void);
 bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
@@ -24,7 +25,6 @@ bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uin
 bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES]);
 bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms);
 bool ble_is_shutdown(const uint8_t *tpl, size_t length);
-uint8_t ble_touch_source(void);
 bool ble_notify_wake_word(uint16_t connection);
 bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);

@@ -122,15 +122,22 @@ bool panel_start(void)
 
 bool panel_present(const uint8_t *l8)
 {
+    return panel_present_gain(l8, 1024);
+}
+
+bool panel_present_gain(const uint8_t *l8, uint16_t gain)
+{
     if (!ready) return false;
     /* Keep the buffer unavailable if the controller ever fails to finish. */
     ready = false;
 
     for (unsigned i = 0; i < sizeof(transfer); ++i) transfer[i] = 0;
+    uint8_t levels[16];
+    for (unsigned i = 0; i < 16; ++i) levels[i] = (i * gain + 512u) / 1024u;
     for (unsigned y = 0; y < HEIGHT; ++y) {
         uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
         for (unsigned x = 0; x < WIDTH; x += 2) {
-            *row++ = (l8[x] & 0xf0u) | (l8[x + 1] >> 4);
+            *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
         }
         l8 += WIDTH;
     }
