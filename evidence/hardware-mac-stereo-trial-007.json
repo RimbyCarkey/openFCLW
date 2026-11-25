@@ -25,6 +25,17 @@
   "wearer_note_before_retry": "The app showed the case and G2 as charging. Dock state and PMIC telemetry were not independently checked for this observation.",
   "left_link_continuity_independently_verified": false,
   "session_held_in_ram_at_checkpoint": true,
+  "later_connection_loss": {
+    "wearer_observed_displays_turn_off_and_faceclaw_disconnect": true,
+    "last_bilateral_frame": 11,
+    "last_frame_content": "Black after a device-tagged Band index double-tap",
+    "hci_disconnect_reason_hex": {"left": "08", "right": "08"},
+    "seconds_from_last_bilateral_ack_to_link_loss": {"left": 138.112, "right": 115.175},
+    "q25_lab_still_running_and_retrying": true,
+    "matching_trial_advertisements_in_12_second_mac_scan": {"left": false, "right": false},
+    "host_release_requested": false,
+    "temple_runtime_state": "Unverified until case readback"
+  },
   "final_readback_pending": true,
   "flash_written": false
 }
