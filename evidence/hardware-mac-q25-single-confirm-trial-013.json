@@ -161,12 +161,42 @@
     "q25_clock_reconnected": "14:30:35.704",
     "reconnect_seconds": 6.58,
     "matches_bench_one_time_disconnect_sequence": true,
-    "forced_disconnect_counter_readback_in_this_run": false
+    "forced_disconnect_counter_readback_in_this_run": true
   },
   "frame_ack_timeouts_docked_and_undocked": true,
   "second_q25_status_0x13_observed": false,
   "post_reconnect_bilateral_pattern_verified_at_checkpoint": false,
   "session_held": true,
   "flash_written": false,
-  "helper_completed_and_removed_phone_archive": true
+  "helper_completed_and_removed_phone_archive": true,
+  "later_case_readback": {
+    "left": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_links": 11,
+      "ram_disconnects": 10,
+      "ram_reencrypted": 10,
+      "ram_present_acks": 4,
+      "forced_disconnect_attempts": 0,
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    },
+    "right": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_links": 12,
+      "ram_disconnects": 11,
+      "ram_reencrypted": 11,
+      "ram_present_acks": 15,
+      "forced_disconnect_attempts": 1,
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    }
+  }
 }
