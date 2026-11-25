@@ -1,0 +1,29 @@
+{
+  "date_local": "2026-11-24",
+  "side": "left",
+  "stock_application_version_before_flash": "2.3.2.14",
+  "stock_hardware_revision_from_pogo": 5,
+  "stock_ota": {
+    "component": "ota/s200_bootloader.bin",
+    "end_status": 8,
+    "post_transfer_stock_app_responded": true
+  },
+  "case": {
+    "application_version": "1.2.57",
+    "flash_written": false,
+    "profile": "observed-00",
+    "adapted_recovery_bridge_sha256": "ec5f94b83214bc00849431c0d27a8b43c4567ecaa8e38a3e787d52da017bfd62",
+    "settle_seconds_before_independent_session": 25
+  },
+  "bootloader": {
+    "upstream_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+    "readback_address": "0x410000",
+    "readback_bytes": 159744,
+    "expected_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "independent_readback_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "independent_readback_exact_match": true,
+    "checksum_readback_crc32": ["1a62fd2a", "1a62fd2a"],
+    "both_verification_sessions_restored_case_route_and_released_boot": true,
+    "post_readback_stock_version_from_pogo": "2.3.2.14"
+  }
+}
