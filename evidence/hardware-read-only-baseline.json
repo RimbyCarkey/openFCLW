@@ -1,0 +1,33 @@
+{
+  "case": {
+    "application_version": "1.2.57",
+    "application_version_after_rom_query": "1.2.57",
+    "model": "B200",
+    "seated_contacts": {
+      "left": true,
+      "right": true
+    },
+    "stm32_rom_product_id": "0x0467",
+    "stm32_rom_protocol": "0x31"
+  },
+  "memory_writes": false,
+  "observed_on": "2026-11-24",
+  "temples": {
+    "left": {
+      "application_modification_revision": null,
+      "board_revision": null,
+      "device_information_firmware_revision": "2.3.0.24",
+      "device_information_hardware_revision_string": "2.3.0.24",
+      "installed_bootloader_version": null,
+      "model": "S200"
+    },
+    "right": {
+      "application_modification_revision": null,
+      "board_revision": null,
+      "device_information_firmware_revision": "2.3.0.24",
+      "device_information_hardware_revision_string": "2.3.0.24",
+      "installed_bootloader_version": null,
+      "model": "S200"
+    }
+  }
+}
