@@ -220,5 +220,53 @@
   "wearer_confirmed_cycle_2_pattern_in_both_lenses": true,
   "wearer_confirmed_final_reseat": true,
   "session_held": true,
-  "flash_written": false
+  "flash_written": false,
+  "later_case_readback": {
+    "left": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_links": 9,
+      "ram_disconnects": 8,
+      "ram_present_acks": 5,
+      "forced_disconnect_attempts": 0,
+      "present_diagnostics": [
+        5,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    },
+    "right": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_links": 9,
+      "ram_disconnects": 8,
+      "ram_present_acks": 13,
+      "forced_disconnect_attempts": 0,
+      "present_diagnostics": [
+        13,
+        0,
+        0,
+        13,
+        0,
+        0,
+        0,
+        0
+      ],
+      "undock_trace_valid": true,
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    }
+  }
 }

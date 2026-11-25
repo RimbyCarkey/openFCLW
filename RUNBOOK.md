@@ -892,6 +892,8 @@ The initial docked frame window and the first undock and redock windows logged f
 
 The replay used session runner `ebe6d54`. The late-frame receipt update in `05aa267` was verified against the captured Q25 log. Advancing through more than one queued fresh image remains a separate hardware check.
 
+The closing trial 015 readback recovered valid reports from both temples. Each stored one bond, nine links, eight disconnects, and zero forced-disconnect attempts. The right recorded 13 completed presentations and the left recorded five. All received PRESENT records completed without a panel or scene error. The case restored both routes to `1.2.57` and both temples acknowledged normal boot.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
