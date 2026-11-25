@@ -1,0 +1,172 @@
+{
+  "date": "2026-11-25",
+  "trial": "013",
+  "scope": "Physical RAM-only Q25 pairing guard and two wearer undocks",
+  "source": "3f46c3eb14849ec0aaa62ff406b8366f6aabcf4c",
+  "pairing_guard": "f295d4d",
+  "image_sha256": {
+    "left": "ae415934168531554f0afd46684ae72cf7ad0bd810fcc550b66eb782669bfd79",
+    "right": "edcd940c6159976f97c86b8ba7cd1a9446c30599037355a28c89477c18840dc0"
+  },
+  "runtime_cutoff_ticks": 720,
+  "sides": {
+    "left": {
+      "confirmation_count": 1,
+      "confirmation_accepted": true,
+      "bond_state_final": 12,
+      "before_first_undock": {
+        "tick": 23,
+        "links": 1,
+        "disconnects": 0,
+        "presents": 2,
+        "vbus": "21",
+        "charge_state": "03",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 391,
+        "last_hci_event": 19
+      },
+      "first_undock": {
+        "tick": 25,
+        "links": 1,
+        "disconnects": 0,
+        "presents": 2,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 394,
+        "last_hci_event": 19
+      },
+      "first_redock": {
+        "tick": 43,
+        "links": 3,
+        "disconnects": 2,
+        "presents": 2,
+        "vbus": "21",
+        "charge_state": "05",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 559,
+        "last_hci_event": 19
+      },
+      "before_second_undock": {
+        "tick": 66,
+        "links": 6,
+        "disconnects": 5,
+        "presents": 2,
+        "vbus": "21",
+        "charge_state": "03",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 735,
+        "last_hci_event": 19
+      },
+      "second_undock": {
+        "tick": 68,
+        "links": 6,
+        "disconnects": 5,
+        "presents": 2,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 738,
+        "last_hci_event": 19
+      },
+      "second_undock_followup": {
+        "tick": 76,
+        "links": 7,
+        "disconnects": 6,
+        "presents": 2,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 788,
+        "last_hci_event": 19
+      },
+      "second_undock_followup_elapsed_seconds": 21.319
+    },
+    "right": {
+      "confirmation_count": 1,
+      "confirmation_accepted": true,
+      "bond_state_final": 12,
+      "before_first_undock": {
+        "tick": 33,
+        "links": 1,
+        "disconnects": 0,
+        "presents": 3,
+        "vbus": "21",
+        "charge_state": "03",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 618,
+        "last_hci_event": 19
+      },
+      "first_undock": {
+        "tick": 35,
+        "links": 1,
+        "disconnects": 0,
+        "presents": 3,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 621,
+        "last_hci_event": 19
+      },
+      "first_redock": {
+        "tick": 57,
+        "links": 5,
+        "disconnects": 4,
+        "presents": 6,
+        "vbus": "21",
+        "charge_state": "03",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 854,
+        "last_hci_event": 19
+      },
+      "before_second_undock": {
+        "tick": 75,
+        "links": 7,
+        "disconnects": 6,
+        "presents": 8,
+        "vbus": "21",
+        "charge_state": "03",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 1301,
+        "last_hci_event": 19
+      },
+      "second_undock": {
+        "tick": 81,
+        "links": 8,
+        "disconnects": 7,
+        "presents": 9,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 1395,
+        "last_hci_event": 19
+      },
+      "second_undock_followup": {
+        "tick": 91,
+        "links": 9,
+        "disconnects": 8,
+        "presents": 10,
+        "vbus": "0c",
+        "charge_state": "00",
+        "phone_handle": "0eff",
+        "hci_packets_low16": 1645,
+        "last_hci_event": 19
+      },
+      "second_undock_followup_elapsed_seconds": 25.291
+    }
+  },
+  "first_right_disconnect": {
+    "q25_local_status": "0x13",
+    "q25_clock_disconnected": "14:30:29.124",
+    "q25_clock_reconnected": "14:30:35.704",
+    "reconnect_seconds": 6.58,
+    "matches_bench_one_time_disconnect_sequence": true,
+    "forced_disconnect_counter_readback_in_this_run": false
+  },
+  "frame_ack_timeouts_docked_and_undocked": true,
+  "second_q25_status_0x13_observed": false,
+  "post_reconnect_bilateral_pattern_verified_at_checkpoint": false,
+  "session_held": true,
+  "flash_written": false,
+  "helper_completed_and_removed_phone_archive": true
+}

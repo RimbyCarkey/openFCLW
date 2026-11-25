@@ -11,7 +11,7 @@ Milestone 18 passed at emulator scope. The two active milestones are **21 · Phy
 ## What works today
 
 - On a real development pair, the standalone firmware has booted from RAM on both temples. The Q25 paired with both sides, sent frames to both lenses, and restored stereo output after one side disconnected and rejoined. [Hardware display results](RUNBOOK.md#2113-restore-stereo-display-after-the-right-reconnects)
-- Both physical temples reported docked charger status and woke from normal CPU sleep on a timer. Integrated charging, deeper sleep, and wake while wearing the glasses are next. [Hardware power results](RUNBOOK.md#2114-read-docked-charging-status-from-both-temples)
+- Both temples reported charger state through a dock cycle and woke from normal CPU sleep on a timer. The wearer confirmed stereo display wake from a Neural Band double-tap. Integrated charging, deeper sleep, and proximity-triggered wake remain open. [Hardware power results](RUNBOOK.md#2121-auto-pair-on-the-q25-and-repeat-worn-display-wake)
 - Simulated Neural Band gestures woke the virtual displays, opened the system menu, and restored the previous image. The Q25 lab is ready to capture real band gestures and reconnect behavior in the next hands-on session. [Input coverage](firmware/standalone/README.md#input-parity-baseline) · [Physical Neural Band test](firmware/standalone/hardware/README.md#prepare-the-physical-neural-band-test)
 
 ## Start here

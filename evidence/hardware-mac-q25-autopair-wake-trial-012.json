@@ -134,7 +134,8 @@
   "right_disconnect_after_undock": {
     "q25_status_hex": "13",
     "q25_time": "14:23:19.582",
-    "reconnected_time": "14:23:25.918"
+    "reconnected_time": "14:23:25.918",
+    "deliberate_right_disconnect_counter_in_readback": 1
   },
   "sleep_frame": {
     "number": 5,
@@ -195,7 +196,8 @@
       "normal_boot_acknowledged": true,
       "case_route_restored": true,
       "case_version": "1.2.57",
-      "case_flash_writes": false
+      "case_flash_writes": false,
+      "forced_disconnect_attempts": 0
     },
     "right": {
       "boot_marker": "0x46434c57",
@@ -216,7 +218,8 @@
       "normal_boot_acknowledged": true,
       "case_route_restored": true,
       "case_version": "1.2.57",
-      "case_flash_writes": false
+      "case_flash_writes": false,
+      "forced_disconnect_attempts": 1
     }
   }
 }
