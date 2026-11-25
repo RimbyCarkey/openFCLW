@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical Neural Band and Q25 with both G2 temples held in RAM trial 007",
+  "stereo_trial": "hardware-mac-stereo-trial-007.json",
+  "q25_trace_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "gesture_source": "device",
+  "gesture_sequence_observed_in_both_rounds": [
+    {"gesture": "double-tap", "finger": 0},
+    {"gesture": "hold", "finger": 1},
+    {"gesture": "release", "finger": 1},
+    {"gesture": "double-tap", "finger": 0}
+  ],
+  "before_reconnect": {
+    "app_driven_black_frame": 5,
+    "band_wake_frame": 6,
+    "wake_acknowledgment_age_ms": {"left": 824, "right": 564},
+    "last_band_sleep_frame": 9,
+    "wearer_confirmed_synchronized_wake_and_sleep": true,
+    "wearer_saw_system_menu": false
+  },
+  "after_reconnect": {
+    "reconnect_method": "Use the band off then on with saved pairing",
+    "connected_state_observed": true,
+    "band_wake_frame": 10,
+    "wake_acknowledgment_age_ms": {"left": 783, "right": 540},
+    "wearer_saw_system_menu": false
+  },
+  "expected_wake_image_fnv1a32": {"left": "7fc68dc5", "right": "c96e8dc5"},
+  "wearer_observation": "Different top and bottom edge noise in each eye persisted during sleep",
+  "menu_dismissal_verified": false,
+  "session_held_in_ram_at_checkpoint": true,
+  "flash_written": false
+}

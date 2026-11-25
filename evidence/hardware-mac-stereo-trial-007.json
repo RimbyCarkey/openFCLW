@@ -22,6 +22,7 @@
   },
   "wearer_observation_before_pattern": "Faceclaw UI in the right eye looked very close with noise at the top and bottom",
   "wearer_noted_pattern_update_with_phone_preview": true,
+  "wearer_note_before_retry": "The app showed the case and G2 as charging. Dock state and PMIC telemetry were not independently checked for this observation.",
   "left_link_continuity_independently_verified": false,
   "session_held_in_ram_at_checkpoint": true,
   "final_readback_pending": true,
