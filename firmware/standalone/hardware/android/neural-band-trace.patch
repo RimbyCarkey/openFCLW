@@ -1,0 +1,51 @@
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
+@@ -393,6 +393,11 @@
+     }
+
+     internal fun deliverStandaloneFixtureGesture(gesture: String, finger: Int) {
++        emitObservedGesture("fixture", gesture, finger)
++    }
++
++    private fun emitObservedGesture(source: String, gesture: String, finger: Int? = null) {
++        Log.i("FaceclawBandLab", "source=$source gesture=$gesture finger=${finger ?: -1}")
+         emitGesture(gesture, finger)
+     }
+
+@@ -842,7 +847,7 @@
+             is BandEvent.Payload.DialState -> dialEngaged = payload.engaged
+             is BandEvent.Payload.DialTurn -> if (!draining) {
+                 val steps = dial.turn(payload.delta, 1.0, time)
+-                if (steps != 0) emitGesture(if (steps > 0) "dial-up" else "dial-down")
++                if (steps != 0) emitObservedGesture("device", if (steps > 0) "dial-up" else "dial-down")
+             }
+             is BandEvent.Payload.Handedness -> {
+                 hand = payload.hand
+@@ -912,21 +917,21 @@
+     /** Raw pinch edges: a press at once, a hold once the pinch has lasted, the release. */
+     private fun pinchEdge(edge: String, finger: Int) {
+         when (edge) {
+-            "touch_down" -> emitGesture("press", finger)
++            "touch_down" -> emitObservedGesture("device", "press", finger)
+             // An index pinch that turned into the dial is not a hold.
+-            "tap_start" -> if (!(finger == 0 && dialEngaged)) emitGesture("hold", finger)
+-            "tap_end" -> emitGesture("release", finger)
++            "tap_start" -> if (!(finger == 0 && dialEngaged)) emitObservedGesture("device", "hold", finger)
++            "tap_end" -> emitObservedGesture("device", "release", finger)
+         }
+     }
+
+     private fun emitRecognized(gesture: RecognizedGesture) {
+         when (gesture) {
+-            is RecognizedGesture.Swipe -> emitGesture("swipe-${gesture.direction.rawValue}")
++            is RecognizedGesture.Swipe -> emitObservedGesture("device", "swipe-${gesture.direction.rawValue}")
+             is RecognizedGesture.Tap -> {
+                 val finger = if (gesture.tap.finger == "index") 0 else 1
+                 when (gesture.tap.action) {
+-                    "tap" -> emitGesture("tap", finger)
+-                    "doubletap" -> emitGesture("double-tap", finger)
++                    "tap" -> emitObservedGesture("device", "tap", finger)
++                    "doubletap" -> emitObservedGesture("device", "double-tap", finger)
+                     // The band's own hold report duplicates the pinch edges' "hold".
+                     else -> {}
+                 }

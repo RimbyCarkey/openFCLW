@@ -1,0 +1,85 @@
+{
+  "android_api": 37,
+  "apk_sha256": "b8576fbf01cc5b73bfca01b0c031a69478308133e800d0c0a19148726a2f60cf",
+  "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+  "frames": {
+    "dismissed": {
+      "left": {
+        "file": "left-frame-5.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-5.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    },
+    "menu": {
+      "left": {
+        "file": "left-frame-4.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "76199665a748e8f613a36cad10e6ce260464f9acc0f07e32dd5796a8efb653e5"
+      },
+      "right": {
+        "file": "right-frame-4.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "9f189aaf7e384e728cb578c0240984ab1e62bb28f984712bf755ace2592851dc"
+      }
+    },
+    "sleep": {
+      "left": {
+        "file": "left-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      },
+      "right": {
+        "file": "right-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      }
+    },
+    "wake": {
+      "left": {
+        "file": "left-frame-3.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-3.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    }
+  },
+  "neural_band_native_gesture_callback": true,
+  "restored_awake_images": true,
+  "gesture_trace": [
+    {
+      "source": "fixture",
+      "gesture": "double-tap",
+      "finger": 0
+    },
+    {
+      "source": "fixture",
+      "gesture": "hold",
+      "finger": 1
+    },
+    {
+      "source": "fixture",
+      "gesture": "release",
+      "finger": 1
+    },
+    {
+      "source": "fixture",
+      "gesture": "double-tap",
+      "finger": 0
+    }
+  ],
+  "q25_lab_apk": {
+    "package": "com.faceclaw.app.cfwlab",
+    "sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+    "installed_on_q25": true,
+    "lab_preferences_unchanged": true
+  }
+}

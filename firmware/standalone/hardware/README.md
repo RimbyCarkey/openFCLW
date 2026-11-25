@@ -49,6 +49,19 @@ Use Node, a full JDK with `javac` (JDK 21 worked for the lab), Android SDK, and 
 
 If the app bundle is prepared with standalone webpack, preserve the generated app `package.json` as described in the toolchain notes. Verify the APK package with `aapt dump badging` before installing. It must be `com.faceclaw.app.cfwlab`. Use an arm64 build on the Q25. The test only writes the lab package's preferences and workload file.
 
+## Prepare the physical Neural Band test
+
+On the same disposable checkout, apply [the optional Neural Band trace patch](android/neural-band-trace.patch) after the lab patch and rebuild the side-by-side APK. Use the Q25 lab's Neural Band screen to connect the wearable through its normal phone-side path. The lab has its own app storage. If Android or the band requests pairing or account consent, have the owner complete it. Leave the band setup in regular Faceclaw available for comparison.
+
+Capture the result locally while the wearer performs an index double tap, middle-finger hold and release, and one more double tap. Begin with the display blank. Check wake, system menu, release, and return to the prior image. For the reconnect check, watch for the ordinary connection-status transition and try the same gestures again after the band reconnects.
+
+```bash
+adb -s "$FACECLAW_Q25_SERIAL" logcat -v threadtime \
+  -s 'FaceclawBandLab:I' 'FaceclawNeuralBand:I' 'FaceclawComm:I' '*:S'
+```
+
+The `FaceclawBandLab` tag marks gestures as `source=device` when they came from the band event handler and `source=fixture` when the lab injected them. A real input pass requires device-tagged gestures, corresponding display behavior, and another successful gesture after reconnect. Keep the raw connection log local. Only the trace's event type, finger index, source, and verification result belong in a receipt.
+
 ## Run on the qualified development pair
 
 Use the development pair and case from [Milestone 20](../../../RUNBOOK.md#207-development-pair-recovery-acceptance) with the already-installed custom recovery bootloader. The current bench uses case 1.2.57 and the verified `observed-00` profile. The source here does not install that bootloader.
