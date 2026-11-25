@@ -1,0 +1,11 @@
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/G1FlashTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/G1FlashTest.kt
+@@ -314,7 +314,7 @@
+                 calls.add("list")
+                 val images = ArrayList<Map<String, Any?>>()
+                 images.add(mapOf("image" to 0, "slot" to 0, "version" to runningVersion, "hash" to ByteArray(32), "active" to true, "confirmed" to true, "bootable" to true))
+-                for ((index, hash) in slotHashes.toSortedMap()) {
++                for ((index, hash) in slotHashes.entries.sortedBy { it.key }) {
+                     val marked = pending[index]
+                     val entry = mutableMapOf<String, Any?>("image" to index, "slot" to 1, "version" to "0.5.64", "hash" to hash, "bootable" to true)
+                     if (marked != null && index != unmarkedImage) {

@@ -587,6 +587,10 @@ On macOS with Swift installed, run `node tests/apple-watch-native.cjs` from the 
 
 Full Xcode and the iOS simulator runtime are needed for `npm run test:kotlin:ios`. The paired WatchConnectivity check also needs the watchOS runtime. The MacBook currently has the command-line tools and Swift 6.4.2. [Installing Xcode and simulator runtimes](https://developer.apple.com/documentation/Xcode/downloading-and-installing-additional-xcode-components)
 
+## 18.16. iOS Kotlin simulator tests
+
+**Passed on the iOS 27.2 simulator with Xcode 27.2.** Faceclaw's Kotlin suite ran 421 tests with zero failures or skips. The device-target Kotlin compile also passed. The [test portability patch](firmware/standalone/apple-ios-test-portability.patch) replaces one JVM-only collection call in a shared test fixture. Apply it to the pinned phone checkout and run `./wear/gradlew -p tests/kotlin iosSimulatorArm64Test compileKotlinIosArm64`.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
