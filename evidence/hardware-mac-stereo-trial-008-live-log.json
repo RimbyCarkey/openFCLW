@@ -20,6 +20,13 @@
   "q25_clock_minus_mac_seconds_at_sync_check": -1.218,
   "all_captured_firmware_error_values": [0],
   "host_release_requested": false,
+  "later_case_readback": {
+    "case_transfer_completed": {"left": true, "right": true},
+    "valid_ram_boot_report_found": {"left": false, "right": false},
+    "default_boot_release_acknowledged": {"left": true, "right": true},
+    "case_route_restored": {"left": true, "right": true},
+    "case_version_after_release": "1.2.57"
+  },
   "flash_written": false,
   "sides": {
     "left": {

@@ -826,6 +826,8 @@ Build the [physical stereo bench](firmware/standalone/hardware/README.md#capture
 
 The left broadcast an explicit cutoff at tick 340. The right's last distinct sample was tick 339. Both reported zero errors and 13 completed presents. The Q25 logged Bluetooth timeout `0x08` about 33 seconds after the right sample and 34 seconds after the left. From the Mac case-boot confirmation to the Q25 timeout, each side reproduced trial 007 within 0.1 seconds on the logged clocks. This points to the built-in runtime cutoff, which powers the panel down and exits the transport loop. The capture did not show the exact radio or power transition after the loop exited. The Mac runner remained held and never sent a release request. No firmware was flashed.
 
+The later case readback completed on both sides. Neither side had the expected RAM report marker, as in trial 007. Both normal-boot releases were acknowledged and the case returned to `1.2.57`. The live Mac capture remained available.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
