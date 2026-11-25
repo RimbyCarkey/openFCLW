@@ -1,0 +1,63 @@
+{
+  "trial": 11,
+  "scope": "physical RAM only",
+  "firmware_source": "96e6e7c1a4dbe46f6b943b7fe7af86943310f3d4",
+  "runtime_ticks": 720,
+  "q25_prompt": "Settings pairing notification",
+  "automated_confirmation_observed": false,
+  "physical_undock_tested": false,
+  "wearer_wake_tested": false,
+  "temporary_advertisements_found_after_loss": false,
+  "sides": {
+    "left": {
+      "image_sha256": "7c545cd2a903602a9c937cb6bdb27c3e96c7b3d8eb986060d87c40c89ef1407f",
+      "last_live_tick": 71,
+      "live_cutoff_observed": false,
+      "docked_vbus": 33,
+      "docked_charger_states": [
+        3,
+        5,
+        17
+      ],
+      "docked_charger_errors": [
+        0
+      ],
+      "phone_last_connected_link_status": 22,
+      "boot_marker": "0x46434c57",
+      "present_ack_count": 5,
+      "completed_bonds": 0,
+      "first_vbus_removal_without_phone": 15,
+      "readback_vbus": 33,
+      "readback_phone_handle": 0,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    },
+    "right": {
+      "image_sha256": "b672f0abdca7789a7f60878430fe2a09d8813703d6f70316fbfb8a1bf2723100",
+      "last_live_tick": 82,
+      "live_cutoff_observed": false,
+      "docked_vbus": 33,
+      "docked_charger_states": [
+        3,
+        5,
+        17
+      ],
+      "docked_charger_errors": [
+        0
+      ],
+      "phone_last_connected_link_status": 8,
+      "boot_marker": "0x46434c57",
+      "present_ack_count": 5,
+      "completed_bonds": 0,
+      "first_vbus_removal_without_phone": 19,
+      "readback_vbus": 33,
+      "readback_phone_handle": 3839,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    }
+  }
+}

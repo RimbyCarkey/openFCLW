@@ -848,6 +848,12 @@ Both temples kept the same phone handle and link/disconnect counters across undo
 
 The closing readback before trial 011 recovered both valid trace reports. Their first removal snapshots had no phone connection, confirming that those latches predated the wearer check. Both normal-boot releases were acknowledged and the case returned to `1.2.57`.
 
+## 21.20. Read back the docked pairing failure in RAM trial 011
+
+Trial 011 used the same trace options as trial 010 with a fresh temporary identity. The Q25 presented its pairing request through a Settings notification. The dialog-based prototype recorded no confirmations and neither temple recorded a completed bond. Both temples acknowledged five presents and reported docked VBUS `0x21` with zero charger errors. The phone later logged left status `0x16` and right timeout `0x08`. The last distinct Mac samples were tick 71 left and tick 82 right with the cutoff flag clear. A later scan heard neither trial identity. The glasses stayed docked through the disconnect, so the run supplied no worn-wake result.
+
+Authorized case readback recovered both RAM markers and both VBUS traces. VBUS was present on both sides at the final trace sample. The left had cleared its phone handle, while the right still recorded a handle. Both routes acknowledged normal boot and returned to case firmware `1.2.57`. No firmware was flashed. The pairing helper for the next trial listens on the phone using Android's Bluetooth API and matches the two complete manifest addresses. [Trial 011 receipt](evidence/hardware-mac-pairing-trial-011.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
