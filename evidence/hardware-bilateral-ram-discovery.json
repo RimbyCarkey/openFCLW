@@ -1,0 +1,28 @@
+{
+  "serial": "FCG2RAMPAIR002",
+  "load": "one-time ITCM, per temple",
+  "flash_written": false,
+  "advertisement_separation_seconds": 2.885,
+  "owner_confirmed_q25_listed_both_temples": true,
+  "pairing_attempted": false,
+  "temples": {
+    "left": {
+      "name": "Even G2_0_L_334703",
+      "address": "02:00:00:00:00:03",
+      "image_sha256": "d5af15d6cbd9eb8363d8b94712c1562567db4c7d256a42dd1b33bd83b747c884",
+      "report_valid": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "default_boot_released": true
+    },
+    "right": {
+      "name": "Even G2_0_R_334704",
+      "address": "02:00:00:00:00:04",
+      "image_sha256": "e22a4dd9b75ab6c5669128db5d60609642d5c2037a9aee9e4338fc0dc3dc71d4",
+      "report_valid": false,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "default_boot_released": true
+    }
+  }
+}
