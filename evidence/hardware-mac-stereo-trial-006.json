@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical RAM, Apple Silicon Mac with USB case and wireless adb to Zinwa Q25",
+  "trial": "006",
+  "result": "Stereo transport observed; visual acceptance and encrypted right reconnect unmet",
+  "firmware_source": "8f6d7af",
+  "q25_trace_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "both_trial_advertisements_detected": true,
+  "initial_left_frame_ack_timeout": true,
+  "lab_app_restarts": 1,
+  "bilateral_frames_acknowledged_after_restart": [1, 2],
+  "wearer_confirmation": "Neither lens showed the pattern",
+  "post_encrypted_reconnect_pattern_sent": false,
+  "live_band_test_run": false,
+  "default_boot_released_by_runner_timer": true,
+  "regular_q25_app_reopened": true,
+  "flash_written": false,
+  "sides": {
+    "left": {
+      "image_sha256": "bb5c5c52e574e788423a29dddf1912453bf9e009d940195399ad39ac0cbf62ee",
+      "frame_2_acknowledgment_age_ms": 1071,
+      "accepted_links": 1,
+      "observed_disconnects": 0,
+      "volatile_bonds": 1,
+      "encrypted_reconnects": 0,
+      "deliberate_disconnects": 0,
+      "expected_and_observed_packed_fnv1a32": "c7ca8dcd",
+      "completed_panel_rows": 480,
+      "case_route_restored": true,
+      "case_version_after_release": "1.2.57"
+    },
+    "right": {
+      "image_sha256": "c110fb3be49608f8b5af5d22f5cf718249b12792114cf864f423e354505cc3d8",
+      "frame_2_acknowledgment_age_ms": 904,
+      "accepted_links": 2,
+      "observed_disconnects": 1,
+      "volatile_bonds": 0,
+      "encrypted_reconnects": 0,
+      "deliberate_disconnects": 0,
+      "expected_and_observed_packed_fnv1a32": "b303fdcd",
+      "completed_panel_rows": 480,
+      "case_route_restored": true,
+      "case_version_after_release": "1.2.57"
+    }
+  }
+}
