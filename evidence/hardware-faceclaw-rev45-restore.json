@@ -1,0 +1,38 @@
+{
+  "date_local": "2026-11-24",
+  "revision": 45,
+  "image_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "image_bytes": 3829648,
+  "image_crc32": "c407588d",
+  "start_address": "0x438000",
+  "end_address_exclusive": "0x7def90",
+  "case_version": "1.2.57",
+  "case_flash_written": false,
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "q25_functional_test": "pending",
+  "temples": {
+    "right": {
+      "backup_method": "full_device_readback_and_crc32",
+      "backup_sha256": "f55cc80a487bc198cbedcdb5fd4e0f960d781eb86b9ea2cbab2048023ee3cdad",
+      "rev44_prefix_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+      "application_crc_verified": true,
+      "bootloader_matched_before_and_after": true,
+      "ota_flag_before_and_after": "ffffffff",
+      "case_restored_and_boot_released": true,
+      "running_application_base_version_from_pogo": "2.3.0.24"
+    },
+    "left": {
+      "backup_method": "known_rev44_with_device_tail_and_full_device_crc32",
+      "backup_sha256": "f55cc80a487bc198cbedcdb5fd4e0f960d781eb86b9ea2cbab2048023ee3cdad",
+      "rev44_prefix_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+      "application_crc_verified": true,
+      "bootloader_matched_before_and_after": true,
+      "ota_flag_before_and_after": "ffffffff",
+      "case_restored_and_boot_released": true,
+      "running_application_base_version_from_pogo": "2.3.0.24",
+      "body_write_runs": 24,
+      "body_write_bytes": 77440,
+      "vectors_rewritten": false
+    }
+  }
+}
