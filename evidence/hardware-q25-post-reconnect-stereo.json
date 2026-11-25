@@ -1,0 +1,64 @@
+{
+  "test_serial": "FCG2RAMLINK005",
+  "target": "Zinwa Q25",
+  "boot": "one-time standalone ITCM at 0x1000, one image per temple",
+  "flash_written": false,
+  "wearer_confirmed_post_reconnect_pattern_on_both_lenses": true,
+  "post_reconnect_pattern": {
+    "frame": 5,
+    "action": 2,
+    "acknowledgment_age_ms": {
+      "right": 471,
+      "left": 709
+    }
+  },
+  "app_driven_blank_and_restore": {
+    "blank": {
+      "frame": 6,
+      "expected_pixels_fnv1a32": {
+        "right": "3b083dc5",
+        "left": "3b083dc5"
+      },
+      "acknowledgment_age_ms": {
+        "right": 342,
+        "left": 529
+      }
+    },
+    "wake": {
+      "frame": 7,
+      "expected_pixels_fnv1a32": {
+        "right": "c96e8dc5",
+        "left": "7fc68dc5"
+      },
+      "acknowledgment_age_ms": {
+        "right": 340,
+        "left": 533
+      }
+    }
+  },
+  "sides": {
+    "left": {
+      "image_sha256": "cb0f2439e53692d270e5623152033067994410ff63e4e1364388e60fab87f320",
+      "accepted_links": 1,
+      "observed_disconnects": 0,
+      "encrypted_reconnects": 0,
+      "deliberate_disconnects": 0,
+      "post_disconnect_presents_acknowledged": 0,
+      "completed_rows_per_panel_transfer": 480,
+      "expected_and_observed_final_packed_fnv1a32": "807badcd",
+      "case_version_after_release": "1.2.57"
+    },
+    "right": {
+      "image_sha256": "e0ab3555d2ef24aaf4d207ff780e2976d891a39f706862db306088c423c65bd5",
+      "accepted_links": 2,
+      "observed_disconnects": 1,
+      "encrypted_reconnects": 1,
+      "deliberate_disconnects": 1,
+      "post_disconnect_presents_acknowledged": 4,
+      "completed_rows_per_panel_transfer": 480,
+      "expected_and_observed_final_packed_fnv1a32": "d976ddcd",
+      "case_version_after_release": "1.2.57"
+    }
+  },
+  "hardware_sleep_or_charge_qualification": "open"
+}
