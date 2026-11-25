@@ -34,8 +34,18 @@
     "q25_lab_still_running_and_retrying": true,
     "matching_trial_advertisements_in_12_second_mac_scan": {"left": false, "right": false},
     "host_release_requested": false,
-    "temple_runtime_state": "Unverified until case readback"
+    "temple_runtime_state": "Unavailable at case readback"
   },
-  "final_readback_pending": true,
+  "final_readback": {
+    "case_transfer_completed": {"left": true, "right": true},
+    "valid_ram_boot_report_found": {"left": false, "right": false},
+    "boot_report_magic_expected": "46434c57",
+    "comparison_trial_006_had_valid_reports": {"left": true, "right": true},
+    "disconnect_cause_determined": false,
+    "default_boot_release_acknowledged": {"left": true, "right": true},
+    "case_route_restored": {"left": true, "right": true},
+    "case_version_after_release": "1.2.57",
+    "regular_q25_app_reopened": true
+  },
   "flash_written": false
 }
