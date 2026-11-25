@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical RAM-only dock cycle with live PMIC and Bluetooth controller traces on the Mac",
+  "trial": "010",
+  "firmware_source": "4ea24a3",
+  "runtime_cutoff_ticks": 720,
+  "image_sha256": {
+    "left": "dd2a0ee33eb81a10d31d1d913cbe5ab67a3fa20fd827ae3fa536101653fadbda",
+    "right": "8ef93022fc209e47cc1afed52053f397d3ce60a1f10678640fc4ef234c3c865d"
+  },
+  "vbus_removal_bit_latched_before_wearer_undock": {"left": true, "right": true},
+  "fresh_vbus_removal_event_transition_observed": {"left": false, "right": false},
+  "q25_bond_completion_seen": {"left": true, "right": false},
+  "sides": {
+    "left": {
+      "last_docked": {"tick": 57, "vbus": "21", "charge_state": "03", "hci_packets": 688},
+      "first_undocked": {"tick": 59, "vbus": "0c", "charge_state": "00", "hci_packets": 691},
+      "first_redocked": {"tick": 98, "vbus": "21", "charge_state": "05", "hci_packets": 767},
+      "phone_handle_hex_through_transition": "0eff",
+      "links_through_transition": 1,
+      "disconnects_through_transition": 0
+    },
+    "right": {
+      "last_docked": {"tick": 67, "vbus": "21", "charge_state": "11", "hci_packets": 634},
+      "first_undocked": {"tick": 70, "vbus": "0c", "charge_state": "00", "hci_packets": 638},
+      "first_redocked": {"tick": 108, "vbus": "21", "charge_state": "05", "hci_packets": 723},
+      "phone_handle_hex_through_transition": "0eff",
+      "links_through_transition": 2,
+      "disconnects_through_transition": 1
+    }
+  },
+  "undocked_frame": {
+    "frame": 3,
+    "action": 3,
+    "acknowledgment_age_ms": {"left": 784, "right": 264},
+    "wearer_confirmed_both_lenses": true
+  },
+  "redock_case_contacts_seated": {"left": true, "right": true},
+  "trial_009_disconnect_reproduced": false,
+  "host_release_requested": false,
+  "flash_written": false
+}
