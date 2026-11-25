@@ -1,0 +1,79 @@
+{
+  "application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "application_bytes": 3829648,
+  "aligned_transfer_bytes": 3829648,
+  "alignment_tail_preserved": true,
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "bootloader_bytes": 159744,
+  "writer_sha256": "f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732",
+  "restore_phases": [
+    {
+      "bytes": 3829632,
+      "rom_calls": 14960,
+      "bootloader_unchanged": true
+    },
+    {
+      "bytes": 16,
+      "rom_calls": 1,
+      "bootloader_unchanged": true
+    }
+  ],
+  "fresh_boot": {
+    "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+    "renode": "1.17.0",
+    "board": "synthetic B0 trim1",
+    "bootloader_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+    "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+    "faults": [
+      0,
+      0
+    ],
+    "violations": 0,
+    "points": [
+      [
+        "boot-reset",
+        1
+      ],
+      [
+        "boot-manager",
+        1
+      ],
+      [
+        "patched-manager",
+        1
+      ],
+      [
+        "handoff",
+        1
+      ],
+      [
+        "main-reset",
+        1
+      ],
+      [
+        "faceclaw-early-init",
+        1
+      ]
+    ],
+    "scope": "recovery handoff and Faceclaw/45 reset through early initialization"
+  },
+  "g2flash_commit": "c8fd8e85c77e8f378cce52029dd1225e4ab11caa",
+  "phone_commit": "4091ae29ae632226da280d869556b48c88ab934c",
+  "stock_firmware_base": "2.3.0.24",
+  "stock_ota_sha256": "187ccf2bcc5c17a212106e8a376745511e8289c4232b634a7ea94b9bf25a0979",
+  "rev45_ota_sha256": "43e94bdbd1f094b0f4f8a770c86da69f34e9dfa84e3144daf9488f98f9435b0b",
+  "rev45_ota_component_sha256": {
+    "firmware/codec.bin": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+    "firmware/ble_em9305.bin": "91a38f7fc05555f86181ecb22b363e3239bfcaaa2ff6171e98524ae64821eca9",
+    "firmware/touch.bin": "c14456cd4d432815d79700b251c9a575f75c76a3710f4148c0df6ddba4cb7ba2",
+    "firmware/box.bin": "36ca0c13558f252af286ae2b36b5e576d087d21d37b15d778e7da9f502a70374",
+    "ota/s200_bootloader.bin": "52ed1c4d043f278f9011d2f2e6555b668ef2ff1e312695f5c28fa7986523b75b",
+    "ota/s200_firmware_ota.bin": "0f33fda83a7163884c5f8362b3cf664e11796e773d5ebf14e049c32f51f8a4af"
+  },
+  "changed_components_from_stock": [
+    "ota/s200_firmware_ota.bin"
+  ],
+  "settings_marker": "Faceclaw/45",
+  "hardware_installed": false
+}

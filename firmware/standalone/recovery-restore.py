@@ -113,7 +113,7 @@ def restore(args, scratch, destination, env):
     report_address = 0x20080000
     if args.application_scale:
         entry, report_address = application_symbols(args.application, image, scratch)
-    if args.application_scale or args.faceclaw_rev44:
+    if args.application_scale or args.faceclaw_revision:
         fixed += b"\xa5" * (-len(fixed) % 16)
     broken = bytes(16) + fixed[16:]
     payload_sha = hashlib.sha256(code).hexdigest()
@@ -143,10 +143,10 @@ def restore(args, scratch, destination, env):
                            'main.WriteDoubleWord(i,BitConverter.ToUInt32(Payload,i))')
     strict = replace_exact(strict, 'new IntPtr(0x438010),new IntPtr(0x438020)',
                            'new IntPtr(0x438000),new IntPtr(0x438010)')
-    if args.application_scale or args.faceclaw_rev44:
+    if args.application_scale or args.faceclaw_revision:
         rom_source = (HERE / "recovery-application-rom.cs").read_text()
-        if args.faceclaw_rev44:
-            # Use the exact hash-checked Rev 44 range in both model guards.
+        if args.faceclaw_revision:
+            # Use the exact hash-checked Faceclaw application range in both model guards.
             strict = replace_exact(strict, "length==3700064", f"length=={len(fixed) - 16}")
             rom_source = replace_exact(rom_source, "BodyLimit = 3700064;", f"BodyLimit = {len(fixed) - 16};")
         strict += "\n" + rom_source
@@ -233,7 +233,7 @@ print('RESTORE '+json.dumps(dict((k,v) for k,v in result.items() if k!='peer_log
         silent = case == "silent" or fresh_entry is not None
         peer_case = "silent" if silent else "good-cont"
         program = init.replace("ROM_SETUP", rom + binding + boot_stop)
-        wall_timeout = 1500 if args.faceclaw_rev44 and offset else 145
+        wall_timeout = 1500 if args.faceclaw_revision and offset else 145
         program += f"\nPEER_CASE={peer_case!r}\nFRESH_BOOT={fresh_entry is not None}\nRESTORE_TIMEOUT={wall_timeout}\n"
         peer_code = step_peer(peer) if role else peer
         program += peer_code + "\n" + epilogue
@@ -267,7 +267,7 @@ sysbus LoadBinary @{scratch}/sram.bin 0x20000000
 sysbus LoadBinary @{d}/main.bin 0x438000
 sysbus LoadBinary @{scratch}/boot.bin 0x410000
 cpu VectorTableOffset 0x410000
-logLevel {1 if args.faceclaw_rev44 else 0}
+logLevel {1 if args.faceclaw_revision else 0}
 include @{d}/observe.py
 quit
 """
@@ -284,8 +284,8 @@ quit
     for name, size in (("itcm", 262144), ("sram", 3670016)):
         (scratch / f"{name}.bin").write_bytes(b"\xa5" * size)
     (scratch / "boot.bin").write_bytes(boot)
-    if args.faceclaw_rev44:
-        return restore_rev44(args, destination, run, image, fixed, boot, payload_sha)
+    if args.faceclaw_revision:
+        return restore_faceclaw(args, destination, run, image, fixed, boot, payload_sha)
     if args.application_scale:
         return restore_application(run, image, fixed, boot, payload_sha, entry)
     silent, unchanged, boot_before = run("silent")
@@ -390,12 +390,13 @@ def restore_application(run, image, fixed, boot, payload_sha, entry):
                 initial_corruption_sha256=digest(damaged), temples=verified)
 
 
-def restore_rev44(args, destination, run, image, fixed, boot, payload_sha):
+def restore_faceclaw(args, destination, run, image, fixed, boot, payload_sha):
     # The pinned installer preserves the existing alignment tail in the final MRAM block.
     damaged = bytes(16) + bytes(value ^ 0xff for value in image[16:]) + fixed[len(image):]
     before = damaged
     phases = []
-    for name, offset in (("rev44-body", 16), ("rev44-vectors", 0)):
+    label = f"rev{args.faceclaw_revision}"
+    for name, offset in ((f"{label}-body", 16), (f"{label}-vectors", 0)):
         result, recovered, boot_readback = run(name, before, temple="left", offset=offset)
         expected = bytes(16) + fixed[16:] if offset else fixed
         count = len(fixed) - 16 if offset else 16
@@ -409,9 +410,9 @@ def restore_rev44(args, destination, run, image, fixed, boot, payload_sha):
         phases.append(dict(bytes=count, rom_calls=len(blocks), bootloader_unchanged=True))
         before = recovered
 
-    recovered_path = destination / "recovered-rev44.bin"
+    recovered_path = destination / f"recovered-{label}.bin"
     recovered_path.write_bytes(before[:len(image)])
-    subprocess.run([sys.executable, HANDOFF, "--faceclaw-rev44", "--blackwall", args.blackwall,
+    subprocess.run([sys.executable, HANDOFF, f"--faceclaw-{label}", "--blackwall", args.blackwall,
                     "--renode", args.renode, "--bootloader", args.bootloader, "--application", recovered_path,
                     "--output", destination / "fresh-boot"], check=True)
     return dict(application_sha256=digest(before[:len(image)]), application_bytes=len(image),
@@ -425,7 +426,10 @@ def main():
     for name in ("blackwall", "renode", "bootloader", "application", "writer", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--faceclaw-rev44", action="store_true", help="restore the pinned regular Faceclaw/44 main")
+    for revision in handoff["FACECLAW_APPLICATION_SHA"]:
+        mode.add_argument(f"--faceclaw-rev{revision}", dest="faceclaw_revision",
+                          action="store_const", const=revision,
+                          help=f"restore the pinned regular Faceclaw/{revision} main")
     mode.add_argument("--application-scale", action="store_true",
                         help="restore the complete transport image and test interrupted recovery on both roles")
     args = parser.parse_args()
@@ -444,9 +448,9 @@ def main():
     if not 16 <= len(app) <= limit:
         raise SystemExit("Application is outside the modeled main slot")
     stack, reset = struct.unpack_from("<II", app)
-    if args.faceclaw_rev44:
-        if digest(app) != handoff["REV44_SHA"] or (stack, reset) != (0x2007fb00, 0x601a3f):
-            raise SystemExit("Expected the pinned Faceclaw/44 main image")
+    if args.faceclaw_revision:
+        if digest(app) != handoff["FACECLAW_APPLICATION_SHA"][args.faceclaw_revision] or (stack, reset) != (0x2007fb00, 0x601a3f):
+            raise SystemExit(f"Expected the pinned Faceclaw/{args.faceclaw_revision} main image")
     elif stack != 0x20082000 or not reset & 1 or not 0x438400 <= reset < 0x438000 + len(app):
         raise SystemExit("Invalid standalone application startup vectors")
     destination = args.output.resolve()

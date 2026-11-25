@@ -14,7 +14,10 @@ from recovery_support import run_renode
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, output, output_env_version
 
 BOOT_SHA = "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e"
-REV44_SHA = "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce"
+FACECLAW_APPLICATION_SHA = {
+    44: "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+    45: "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+}
 BOOT_COMMIT = "42e27e9c999a340e8b7af406b83a52dc56fcf926"
 
 
@@ -42,8 +45,11 @@ def main():
     parser.add_argument("--bootloader", required=True, type=Path)
     parser.add_argument("--application", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--faceclaw-rev44", action="store_true",
-                        help="observe the pinned Faceclaw/44 reset through early initialization")
+    mode = parser.add_mutually_exclusive_group()
+    for revision in FACECLAW_APPLICATION_SHA:
+        mode.add_argument(f"--faceclaw-rev{revision}", dest="faceclaw_revision",
+                          action="store_const", const=revision,
+                          help=f"observe the pinned Faceclaw/{revision} reset through early initialization")
     args = parser.parse_args()
 
     boot = args.bootloader.read_bytes()
@@ -53,10 +59,10 @@ def main():
     if not 8 <= len(app) <= 0x3c0000:
         raise SystemExit("Application does not fit the modeled main slot")
     stack, reset = struct.unpack_from("<II", app)
-    early_init = 0x43a18a if args.faceclaw_rev44 else None
-    if args.faceclaw_rev44:
-        if hashlib.sha256(app).hexdigest() != REV44_SHA or (stack, reset) != (0x2007fb00, 0x601a3f):
-            raise SystemExit("Expected the pinned Faceclaw/44 application and reset vector")
+    early_init = 0x43a18a if args.faceclaw_revision else None
+    if args.faceclaw_revision:
+        if hashlib.sha256(app).hexdigest() != FACECLAW_APPLICATION_SHA[args.faceclaw_revision] or (stack, reset) != (0x2007fb00, 0x601a3f):
+            raise SystemExit(f"Expected the pinned Faceclaw/{args.faceclaw_revision} application and reset vector")
     elif stack != 0x20082000 or not (reset & 1) or not 0x438400 <= reset < 0x438000 + len(app):
         raise SystemExit("Invalid standalone application startup vectors")
 
@@ -142,16 +148,16 @@ quit
     observations = [json.loads(line[len(prefix):]) for line in log.read_text().splitlines() if line.startswith(prefix)]
     expected = dict(report=[0x46434c57, 1, 15, 0], faults=[0, 0], violations=0,
                     points=[[label, 1] for label, _ in boot_points])
-    if args.faceclaw_rev44 and len(observations) == 1:
+    if args.faceclaw_revision and len(observations) == 1:
         expected["report"] = observations[0]["report"]  # This application has no standalone boot report.
     if observations != [expected]:
         raise SystemExit(f"Unexpected handoff result {observations!r}. See {log}")
     receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION, board="synthetic B0 trim1",
                    bootloader_commit=BOOT_COMMIT, bootloader_sha256=BOOT_SHA,
                    application_sha256=hashlib.sha256(app).hexdigest(), **expected)
-    if args.faceclaw_rev44:
+    if args.faceclaw_revision:
         del receipt["report"]
-        receipt["scope"] = "recovery handoff and Faceclaw/44 reset through early initialization"
+        receipt["scope"] = f"recovery handoff and Faceclaw/{args.faceclaw_revision} reset through early initialization"
     evidence = destination / "handoff.json"
     evidence.write_text(json.dumps(receipt, indent=2) + "\n")
     print(evidence)

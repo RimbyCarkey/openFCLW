@@ -658,6 +658,12 @@ python3 firmware/standalone/recovery-restore.py --faceclaw-rev44 \
 
 The runner streams 14,955 body blocks and one vector block through a single Renode process at a time. The full run took several minutes on the workstation. Keep the local readback and logs out of Git. Use `restore.json` for the compact result.
 
+## 19.3. Restore regular Faceclaw Rev 45 in Blackwall
+
+**Passed on November 24, 2026.** Replay the patch set from [g2flash `c8fd8e85`](https://github.com/jimrandomh/g2flash/commit/c8fd8e85c77e8f378cce52029dd1225e4ab11caa) against the verified Even 2.3.0.24 package. The full OTA matched SHA-256 `43e94bdbd1f094b0f4f8a770c86da69f34e9dfa84e3144daf9488f98f9435b0b`. Its bootloader and peripheral components match the stock 2.3.0.24 package byte-for-byte. Use the extracted 3,829,648-byte application to preserve the custom recovery bootloader. The local copy in `outputs/faceclaw-rev45-recovery` has an adjacent SHA-256 manifest. [Rev 45 restore receipt](evidence/faceclaw-45-recovery-restore.json)
+
+Run the milestone 19.2 command with `--faceclaw-rev45` and the extracted application. On a synthetic left temple, the existing recovery writer restored the application body and vectors in separate sessions. Exact readback matched the application and preserved the full recovery bootloader. A fresh emulated boot reached Rev 45 early initialization with zero faults or memory-policy violations. The phone branch embeds Rev 45 and still accepts Rev 40 or newer. Physical installation and Rev 45 behavior testing are deferred. Both physical temples still use the proven Rev 44 application.
+
 ## 20.1. Read-only baseline on the physical pair
 
 **Passed the read-only baseline check on November 24, 2026.** The case reported B200 application `1.2.57` and both seated contacts over its normal USB console. Its immutable STM32 ROM responded to Get with protocol `0x31` and to Get ID with product `0x0467`. The case restarted into application `1.2.57` afterward. With the glasses out of the case and free to advertise, separate Bluetooth Device Information reads identified the left and right S200 temples and returned firmware revision `2.3.0.24` on each. Both Bluetooth Hardware Revision fields repeated that firmware string. A distinct board revision, Faceclaw patch revision and the installed Apollo bootloader version remain unverified on both sides. This checkpoint sent no flash or memory writes. [Hardware baseline receipt](evidence/hardware-read-only-baseline.json)
