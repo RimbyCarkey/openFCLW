@@ -11,7 +11,7 @@
   "border_gray_level": 4,
   "wearer_saw_alternation": true,
   "wearer_reported_top_bottom_noise_unchanged": true,
-  "noise_during_black_phase_separately_confirmed": false,
+  "wearer_confirmed_noise_remained_during_black_phase": true,
   "runs": {
     "transfer_check": {
       "image_sha256": "6252ed44c85e27c42c5cb8a83214583073699f511931b1e7fbcf3bcaef5d6af0",
