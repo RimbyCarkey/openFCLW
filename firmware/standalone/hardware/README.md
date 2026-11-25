@@ -78,6 +78,8 @@ No firmware needs to be flashed for this test. Image readback hashes for the arc
 
 ### Capture live temple diagnostics on the Mac
 
+Add `--no-forced-disconnect` to the build when comparing docked and undocked link or frame behavior without the intentional right-link drop. The manifest records `forced_right_disconnect: false`. The deliberate reconnect test and its `drive.py` trigger still use the default build. For an undocked frame in the no-drop build, send a fresh `burst 2 2` using the lab workload file and check both frame acknowledgments.
+
 Add `--live-log` and an unused `--pair-index` to the stereo build command. Run the same case and Q25 sequence with `--hold`. Each RAM image starts a non-connectable diagnostic broadcast after its first display ACK. The Mac scanner writes `temple-live.jsonl` beside `q25-session.log`. Follow both logs while the trial runs. Each diagnostic record includes the side, firmware tick, error byte, link and disconnect counters, completed presents, a cutoff flag, and the Mac receipt time. The broadcast carries neither user content nor bond data.
 
 The opt-in image temporarily uses its legacy advertising set for diagnostics and restores normal pairing advertisements on link loss while the firmware is still running. The default cutoff is 340 firmware ticks. Add `--run-ticks 720` for an approximately 31-minute run at the measured bench rate. A repeated advertisement after the last new tick may be controller-cached, so use the last distinct sample and the Q25 link events when comparing times. Keep the raw captures local.

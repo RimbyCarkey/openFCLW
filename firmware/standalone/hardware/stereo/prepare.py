@@ -77,10 +77,13 @@ source = replace(source, 'void physical_watchdog_poll(void);',
                  '''void physical_watchdog_poll(void);
 extern volatile uint32_t physical_bonds;
 volatile uint32_t forced_disconnect_attempts;
+#ifndef PHYSICAL_NO_FORCED_DISCONNECT
 static uint32_t disconnect_at;
+#endif
 ''')
 source = replace(source, '        if (lease_tick >= 340u) {',
-                 '''        if (PHYSICAL_ROLE == 82 && transport_report.handle && physical_bonds && physical_present_acks >= 2
+                 '''#ifndef PHYSICAL_NO_FORCED_DISCONNECT
+        if (PHYSICAL_ROLE == 82 && transport_report.handle && physical_bonds && physical_present_acks >= 2
             && !forced_disconnect_attempts) {
             if (!disconnect_at) disconnect_at = lease_tick + 5u;
             if (lease_tick >= disconnect_at) {
@@ -93,6 +96,7 @@ source = replace(source, '        if (lease_tick >= 340u) {',
                 }
             }
         }
+#endif
         if (lease_tick >= 340u) {''')
 source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL_LOG_TRIAL
         physical_log_poll(lease_tick, transport_report.handle && physical_present_acks,

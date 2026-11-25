@@ -24,6 +24,7 @@ parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only 
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
+parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
 if not 340 <= args.run_ticks <= 65535:
     parser.error('--run-ticks must be between 340 and 65535')
@@ -51,6 +52,8 @@ if args.power_status:
     trial['power_status'] = True
 if args.undock_trace:
     trial['undock_trace'] = True
+if args.no_forced_disconnect:
+    trial['forced_right_disconnect'] = False
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -115,6 +118,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_POWER_STATUS')
     if args.undock_trace:
         flags.append('-DPHYSICAL_UNDOCK_TRACE')
+    if args.no_forced_disconnect:
+        flags.append('-DPHYSICAL_NO_FORCED_DISCONNECT')
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')
