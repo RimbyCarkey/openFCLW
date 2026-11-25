@@ -1,0 +1,52 @@
+{
+  "side": "left",
+  "boot": "one-time standalone ITCM at 0x1000",
+  "flash_written": false,
+  "retained_board_word": "00a60501",
+  "renderer": "Standalone Rev 45 scene session and qualified mode-5 JBD4010 PIO transfer",
+  "sample_order": [
+    "initial black",
+    "half-width wake",
+    "full-width wake",
+    "half-width sleep",
+    "final black"
+  ],
+  "runs": {
+    "short": {
+      "image_sha256": "7599196b53d79109e0991bf512a7d56a1e0bcba61145e67ef5d889de0e411f0f",
+      "verified_image_crc32": "8d011238",
+      "completed_frames": 13,
+      "completed_cycles": 1,
+      "verified_rows_per_frame": 480,
+      "packed_frame_fnv1a32": [
+        "84eb77cd",
+        "fc3e8f4d",
+        "7c14c94d",
+        "fc3e8f4d",
+        "84eb77cd"
+      ],
+      "power_cleanup_completed_before_readback": true,
+      "default_boot_released": true,
+      "case_version_after_readback": "1.2.57"
+    },
+    "view": {
+      "image_sha256": "60a422331bed9462792834a605064fa05192397761a12ef38c6d02e67695e5e4",
+      "verified_image_crc32": "03070b51",
+      "completed_frames": 85,
+      "completed_cycles": 6,
+      "verified_rows_per_frame": 480,
+      "packed_frame_fnv1a32": [
+        "84eb77cd",
+        "fc3e8f4d",
+        "7c14c94d",
+        "fc3e8f4d",
+        "84eb77cd"
+      ],
+      "power_cleanup_completed_before_readback": false,
+      "default_boot_released": true,
+      "case_version_after_readback": "1.2.57"
+    }
+  },
+  "wearer_confirmed_visible_motion": true,
+  "edge_noise_reassessment": "deferred"
+}
