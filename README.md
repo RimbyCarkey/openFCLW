@@ -1,37 +1,34 @@
 # Faceclaw G2 standalone firmware
 
-This repository develops a Faceclaw-owned main application for both Even Realities G2 temples. The goal is to preserve base Faceclaw input support and add this project's Neural Band integration. The phone app and stock-based firmware project remain the compatibility reference.
+We’re building a standalone Faceclaw application for both sides of the Even Realities G2 glasses. It boots through the existing patched recovery bootloader and runs its own display, Bluetooth, and input code. The goal is to keep every input supported by Faceclaw, including our fork’s Neural Band integration, and give Faceclaw direct control over how the glasses manage power. Companion app and stock-based firmware
 
-## Milestones
+## [20/24 milestones](HANDOFF.md#forward-roadmap) passed · 2 in progress
 
-| Milestone | Status and acceptance |
+Milestone 18 passed at emulator scope. The two active milestones are **21 · Physical standalone bring-up** and **22 · Physical input qualification**. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
+
+## What works today
+
+- On a real development pair, the standalone firmware has booted from RAM on both temples. The Q25 paired with both sides, sent frames to both lenses, and restored stereo output after one side disconnected and rejoined. [Hardware display results](RUNBOOK.md#2113-restore-stereo-display-after-the-right-reconnects)
+- Both physical temples reported docked charger status and woke from normal CPU sleep on a timer. Integrated charging, deeper sleep, and wake while wearing the glasses are next. [Hardware power results](RUNBOOK.md#2114-read-docked-charging-status-from-both-temples)
+- Simulated Neural Band gestures woke the virtual displays, opened the system menu, and restored the previous image. The Q25 lab is ready to capture real band gestures and reconnect behavior in the next hands-on session. [Input coverage](firmware/standalone/README.md#input-parity-baseline) · [Physical Neural Band test](firmware/standalone/hardware/README.md#prepare-the-physical-neural-band-test)
+
+## Start here
+
+| If you want to… | Open… |
 | --- | --- |
-| Standalone virtual boot | Passed. Two fresh Blackwall runs reached the startup marker and handled one SysTick interrupt with zero faults. |
-| Recovery bootloader handoff | Passed in Blackwall. The pinned patched bootloader handed off to the standalone image, which handled SysTick without faults. |
-| Recovery of broken application | Passed in Blackwall. Restored the damaged vector block over modeled UART, verified full-image readback, and booted from the recovered bytes. |
-| Display and wake | Passed in Blackwall. Pixel-exact pattern, blank frame, idle, and redraw after one synthetic interrupt. |
-| Virtual display transport | Passed in Blackwall. GPIO and SPI delivered an LE connection event and a Faceclaw `PRESENT`. The firmware rendered the expected pixels and sent a valid acknowledgment. |
-| Virtual BLE session bring-up | Passed in Blackwall. Cold-started the radio model, advertised the existing Faceclaw service UUID, and exercised ATT discovery, subscription, and an acknowledged display command. |
-| Android app startup and reconnect | Passed with the fresh custom APK. Android connected to both virtual temples, accepted the startup prelude, and repeated the exchange after a forced disconnect and app relaunch. |
-| Android settings and lease controls | Passed with the custom APK. Android acknowledged settings replies and both temples reapplied their framebuffer and wake controls on reconnect. |
-| Standalone compressed display | Passed in Blackwall. The firmware decoded fragmented persistent-zlib records and rendered an acknowledged `PRESENT` from the scripted sender. |
-| Android-generated display on both temples | Passed in Blackwall. The lab APK negotiated the flat-display capability. Both temples rendered pixel-exact stereo frames from the app before and after reconnect. |
-| Successive frames and single-temple recovery | Passed in Blackwall. A mirror swipe changed both displays on the original connection. The right temple discarded a partial frame and rejoined while the left stayed connected. |
-| Long-running virtual display | Passed in Blackwall. Published 1,024 different frames with three command ring reuses and no pixel differences. |
-| Virtual JBD4010 panel transfer | Passed in Blackwall. Staged, packed, transferred, and committed three frames, including a blank frame. The stalled-DMA control committed nothing. |
-| Virtual panel selection and initialization | Passed in Blackwall. Both supported board settings passed identity and setup checks and produced exact MSPI0 payloads. Invalid settings, identities, and setup responses produced no frames. |
-| Faceclaw/44 compatibility inventory | Passed. Mapped all 50 patch operations and tested the lab capability against patched, stock, legacy, and conflicting settings replies. |
-| Long-running Android stereo display | Passed in Blackwall. Android delivered 340 exact stereo frames, both command rings wrapped, and each temple recovered from a separate mid-frame disconnect. |
-| Session and device lifecycle | Passed in the Android and Blackwall lab. Covers bilateral standalone capabilities, encrypted pairing and reconnect, stale-bond recovery, settings, modeled charging, blanking, and wake. |
-| 18. Input parity | Passed at emulator scope. Android received R1 and HID reports over encrypted accessory links before and after reconnect. Paired Apple Watch and iPhone simulators verified gestures, app state, and text in Faceclaw Preview. Direct iOS BLE with the standalone temples remains open. [Acceptance and evidence](RUNBOOK.md#1814-encrypted-accessory-reconnect-and-android-fixture-acceptance) · [Input matrix](firmware/standalone/README.md#input-parity-baseline) |
-| Application-scale virtual recovery | Passed. Both temple roles restored the entire 37,068-byte image after corruption and interrupted writes. Full-image readback matched and both roles booted with the original recovery bootloader. |
-| 20. Development-pair recovery | Passed on both physical temples. Case recovery verified the application readback and preserved both recovery bootloaders. The pair booted Rev 44 and worked with the Q25. [Acceptance](RUNBOOK.md#207-development-pair-recovery-acceptance) |
-| 21. Physical standalone bring-up | In progress. Bilateral pairing, encrypted reconnect, Q25 stereo display after reconnect, and app-driven blank and restore passed. Docked charger telemetry passed. Low-power sleep, hardware wake, and integrated charge behavior remain open. [Latest checkpoint](RUNBOOK.md#2113-restore-stereo-display-after-the-right-reconnects) |
+| Pick up where development left off | [Project handoff and roadmap](HANDOFF.md) |
+| See what passed and how to repeat it | [Milestone runbook](RUNBOOK.md) |
+| Build and run the first boot test | [Toolchain setup](TOOLCHAIN.md) and [firmware guide](firmware/standalone/README.md) |
+| Reproduce the physical tests with the case and Q25 | [Hardware bench guide](firmware/standalone/hardware/README.md) |
+| See known issues | [Bug list](BUGS.md) |
 
-The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
+## Credits and license
 
-[Build and rerun the Blackwall test](firmware/standalone/README.md) · [Verified boot receipt](evidence/standalone-main-reset.json)
-[Set up the pinned emulator and toolchain](TOOLCHAIN.md) · [Physical G2 and Q25 bench source](firmware/standalone/hardware/README.md)
-[Milestone runbook](RUNBOOK.md) · [Current handoff](HANDOFF.md)
+- **RimbyCarkey and the project contributors** for the standalone firmware, Neural Band integration, and testing on the development glasses and Q25.
+- **Jim Randomh and the Faceclaw contributors** for the original app, the stock-based G2 patches, and the compatibility reference. The initial source was imported from the Neural Band fork at commit `8daa61dc`. [Faceclaw](https://github.com/jimrandomh/faceclaw) · [g2flash](https://github.com/jimrandomh/g2flash)
+- **drdaeman** for the G2 recovery bootloader patch and case recovery tools. [g2-bootloader-patch](https://github.com/drdaeman/g2-bootloader-patch)
+- **The Blackwall and Renode contributors** for the G2 hardware model and emulator used to test firmware before running it on the glasses. [Blackwall](https://github.com/hmmhmmhm/blackwall) · [Renode](https://github.com/renode/renode)
+- **The Even Realities OpenCFW and WebFlasher contributors** for the G2 hardware references and case tooling. [OpenCFW](https://github.com/kalanihelekunihi/evenRealities-openCFW) · [Even Realities WebFlasher](https://github.com/AM-Guru/evenRealities-webflasher)
+- **The Packetcraft Cordio and Glassly contributors** for the Bluetooth host stack used in standalone testing and the Neural Band transport used by the companion app. [Cordio](https://github.com/packetcraft-inc/stacks) · [Glassly](https://github.com/tetramo-labs/glassly)
 
-The initial source was imported from Faceclaw commit `8daa61dc`.
+This repository includes the [GNU GPL version 3 license](LICENSE).
