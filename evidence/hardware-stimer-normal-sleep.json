@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-25",
+  "execution": "One-time RAM probe, Cortex-M normal sleep, both temples seated",
+  "image_sha256": "0c6e86972cc511c5aa8a483282d11d4818bf8cef1a5ed24a30bc6669bd346f16",
+  "case_version": "1.2.57",
+  "timer_source": "32768 Hz crystal",
+  "programmed_ticks": 512,
+  "temples": {
+    "right": {
+      "case_route_restored": true,
+      "marker": "57534c32",
+      "sample_count": 2,
+      "error": "00000000",
+      "original_timer_config": "00000103",
+      "wakes": [
+        {
+          "entered": 108500500,
+          "returned": 108501015,
+          "elapsed_ticks": 515,
+          "irq_tick": 108501015,
+          "irq_status": 1,
+          "exception": 48
+        },
+        {
+          "entered": 108501015,
+          "returned": 108501530,
+          "elapsed_ticks": 515,
+          "irq_tick": 108501530,
+          "irq_status": 1,
+          "exception": 48
+        }
+      ]
+    },
+    "left": {
+      "case_route_restored": true,
+      "marker": "57534c32",
+      "sample_count": 2,
+      "error": "00000000",
+      "original_timer_config": "00000103",
+      "wakes": [
+        {
+          "entered": 119878844,
+          "returned": 119879359,
+          "elapsed_ticks": 515,
+          "irq_tick": 119879359,
+          "irq_status": 1,
+          "exception": 48
+        },
+        {
+          "entered": 119879359,
+          "returned": 119879874,
+          "elapsed_ticks": 515,
+          "irq_tick": 119879874,
+          "irq_status": 1,
+          "exception": 48
+        }
+      ]
+    }
+  }
+}

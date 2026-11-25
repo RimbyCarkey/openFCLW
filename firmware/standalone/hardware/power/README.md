@@ -14,7 +14,18 @@ Use the SHA-256 printed by the build. The case session uses the same Python pack
 
 ```bash
 export PYTHONPATH="$PWD/tools:$FACECLAW_WEBFLASHER/scripts${PYTHONPATH:+:$PYTHONPATH}"
-python3 "$bench/read-docked.py" "$out" right --image-sha256 <SHA-256>
+python3 "$bench/run.py" "$out" right --image-sha256 <SHA-256>
 ```
 
 Let the case settle before repeating with `left`. Keep the raw case traces local. The [reference receipt](../../../../evidence/hardware-npm1300-docked-baseline.json) includes the verified sample bytes. The time series can show brief changes during case recovery. Use stable samples when comparing docked and undocked readings. Neither VBUS presence nor the charger state is a battery percentage.
+
+## Normal sleep and timer wake
+
+With both temples seated, build the isolated timer probe with the same toolchain. The probe uses the 32,768 Hz crystal selected by recovery on the qualified pair. It records two returns from normal CPU sleep and requires the timer compare interrupt and elapsed tick count to agree. It leaves power domains and PMIC settings alone.
+
+```bash
+bash "$bench/build.sh" "$out" wake
+python3 "$bench/run.py" "$out" right --probe wake --image-sha256 <SHA-256>
+```
+
+Use a fresh output directory. Let the case settle before repeating with `left`. The [validated receipt](../../../../evidence/hardware-stimer-normal-sleep.json) records the accepted timer and the per-temple wake counts.

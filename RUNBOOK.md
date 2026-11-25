@@ -363,6 +363,8 @@ Repeat with `serial_left=S211GBBC180305` and a fresh output directory for the mi
 
 The app then blanked both displays and restored the scene pixel for pixel on wake. The independent HCI decoder matched all 1,658,880 pixels across 10 eye captures. The test also exercised a settings acknowledgment spanning two SPI writes. The bridge now reassembles a complete HCI ACL packet before handing it to Netsim.
 
+The Rev 45 rerun confirmed the same modeled pause, undock, and stereo blank and wake, with the original BLE links and Android process still active. The independent HCI capture matched five frames per eye. [Rev 45 charging fixture receipt](evidence/android-modeled-charging-rev45.json)
+
 Reuse the emulator, debug APK, and pinned zlib from milestone 16. Stop any earlier virtual-temple bridge first.
 
 ```bash
@@ -801,3 +803,9 @@ Use the [checked-in physical bench source and replay guide](firmware/standalone/
 The nPM1300 read-only probe executed from ITCM on each mode-5 temple. It read 12 samples from the VBUS, charge-state, and charger error registers without sending a PMIC configuration value. Both temples had stable `0x21` VBUS status after the case handoff. The right finished in constant-voltage charging (`0x11`), while the left reported charge completed (`0x03`). A few samples around the recovery handoff had different VBUS or charge status. Both charger error registers were zero throughout. These samples verify raw docked charger telemetry. The standalone application still needs dock and undock behavior and battery reporting checks. Both case routes restored and released default boot. No firmware was flashed. [Hardware receipt](evidence/hardware-npm1300-docked-baseline.json) · [Nordic VBUS register](https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/vbusin.html-register.vbusinstatus) · [Nordic charger status](https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/charger.html)
 
 The [docked probe source and replay instructions](firmware/standalone/hardware/power/README.md) are available for a fresh workstation.
+
+## 21.15. Wake both temples from normal sleep on a timer
+
+An ITCM probe put each docked Apollo510 in Cortex-M normal sleep twice. System timer compare A woke the CPU after 515 ticks on all four cycles, about 15.7 ms at the selected 32,768 Hz crystal clock. Each interrupt reported timer status bit 0 and Cortex-M exception 48. The first right-temple trial with a clock-source change returned early with no compare status and failed acceptance. The verified build kept the boot clock source and let the new compare value settle before arming the interrupt. Both case routes restored and released default boot. No firmware was flashed. [Hardware receipt](evidence/hardware-stimer-normal-sleep.json) · [Ambiq Apollo510 datasheet](https://contentportal.ambiq.com/documents/20123/2877485/Apollo510-SoC-Datasheet.pdf)
+
+Use the [power probe instructions](firmware/standalone/hardware/power/README.md) to repeat the check. The verified hardware used an isolated timer image. The integrated display and Bluetooth sleep policy, retention in deeper Apollo510 states, physical wake signals, and current draw remain open.

@@ -16,6 +16,9 @@ static void fault_handler(void);
 static void systick_handler(void);
 #if defined(FACECLAW_REV45_RAM_TEST)
 void rev45_ram_test(void);
+#elif defined(FACECLAW_STIMER_WAKE_TEST)
+void stimer_wake_test(void);
+void stimer_wake_irq(void);
 #elif defined(FACECLAW_DISPLAY_PANEL_TEST)
 void display_panel_test(void);
 #elif defined(FACECLAW_DISPLAY_RING_TEST)
@@ -45,6 +48,10 @@ const Handler vectors[256] = {
 #ifdef FACECLAW_DISPLAY_SMOKE
     [16] = display_wake_irq,
     [17 ... 255] = fault_handler,
+#elif defined(FACECLAW_STIMER_WAKE_TEST)
+    [16 ... 47] = fault_handler,
+    [48] = stimer_wake_irq, /* System timer compare A, IRQ 32. */
+    [49 ... 255] = fault_handler,
 #elif defined(FACECLAW_TRANSPORT_SMOKE)
 #ifdef FACECLAW_TOUCH_GPIO
     [16 ... 71] = fault_handler,
@@ -104,7 +111,7 @@ void reset_handler(void)
         "cpsid i\n"
         "ldr r0, =stack_top\n"
         "msr msp, r0\n"
-#ifdef FACECLAW_REV45_RAM_TEST
+#if defined(FACECLAW_REV45_RAM_TEST) || defined(FACECLAW_STIMER_WAKE_TEST)
         "ldr r0, =bss_end\n"
         "msr msplim, r0\n"
 #endif
@@ -143,6 +150,8 @@ static void start_application(void)
     __asm volatile("cpsie i" ::: "memory");
 #if defined(FACECLAW_REV45_RAM_TEST)
     rev45_ram_test();
+#elif defined(FACECLAW_STIMER_WAKE_TEST)
+    stimer_wake_test();
 #elif defined(FACECLAW_DISPLAY_PANEL_TEST)
     display_panel_test();
 #elif defined(FACECLAW_DISPLAY_RING_TEST)
