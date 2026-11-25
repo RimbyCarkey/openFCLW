@@ -1,0 +1,35 @@
+{
+  "date_local": "2026-11-24",
+  "stock_bundle_sha256": "26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2",
+  "stock_bootloader_component_sha256": "22a2b98e606b4d296e957a3a8b600a2158497638d79485c817c2025536329ba7",
+  "method": "full official six-component bundle over Bluetooth, right then left",
+  "temples": {
+    "right": {
+      "ota_end_status_by_component": {
+        "firmware/codec.bin": 8,
+        "firmware/ble_em9305.bin": 8,
+        "firmware/touch.bin": 8,
+        "firmware/box.bin": 8,
+        "ota/s200_bootloader.bin": 8,
+        "ota/s200_firmware_ota.bin": 8
+      },
+      "post_update_model": "S200",
+      "post_update_application_version": "2.3.2.14"
+    },
+    "left": {
+      "ota_end_status_by_component": {
+        "firmware/codec.bin": 8,
+        "firmware/ble_em9305.bin": 8,
+        "firmware/touch.bin": 8,
+        "firmware/box.bin": 8,
+        "ota/s200_bootloader.bin": 8,
+        "ota/s200_firmware_ota.bin": 8
+      },
+      "post_update_model": "S200",
+      "post_update_application_version": "2.3.2.14"
+    }
+  },
+  "installed_bootloader_read_directly": false,
+  "stock_ui_observed_by_user": true,
+  "per_lens_display_check_recorded": false
+}
