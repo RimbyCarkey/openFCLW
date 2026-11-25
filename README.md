@@ -14,6 +14,8 @@ Milestone 18 passed at emulator scope. The two active milestones are **21 · Phy
 - Both temples reported charger state through a dock cycle and woke from normal CPU sleep on a timer. The wearer confirmed stereo display wake from a Neural Band double-tap. Integrated charging, deeper sleep, and proximity-triggered wake remain open. [Hardware power results](RUNBOOK.md#2121-auto-pair-on-the-q25-and-repeat-worn-display-wake)
 - Simulated Neural Band gestures woke the virtual displays, opened the system menu, and restored the previous image. On the physical Q25, a Neural Band index double-tap restored both displays before and after Band reconnect. The middle-finger hold reached the app, but the system menu did not appear. [Input coverage](firmware/standalone/README.md#input-parity-baseline) · [Physical Band results](RUNBOOK.md#221-test-live-neural-band-input-before-and-after-reconnect)
 
+The Mac bench runner chained two RAM-only trials and verified normal boot after readback. Both trials reproduced a first-frame ACK timeout while docked. Later frames reached both temples. The next CachyOS emulator check is to trace the first retry by message ID and lens. [Trial results](RUNBOOK.md#2125-chain-two-ram-trials-and-trace-the-first-frame-timeout) · [Known issues](BUGS.md)
+
 ## Start here
 
 | If you want to… | Open… |
