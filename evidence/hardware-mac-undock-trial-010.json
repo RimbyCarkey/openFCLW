@@ -38,5 +38,12 @@
   "redock_case_contacts_seated": {"left": true, "right": true},
   "trial_009_disconnect_reproduced": false,
   "host_release_requested": false,
+  "later_case_readback": {
+    "valid_boot_and_undock_reports": {"left": true, "right": true},
+    "first_latched_removal_before_phone_connection": {"left_cordio_tick": 15, "right_cordio_tick": 19},
+    "normal_boot_release_acknowledged": {"left": true, "right": true},
+    "case_route_restored": {"left": true, "right": true},
+    "case_version_after_release": "1.2.57"
+  },
   "flash_written": false
 }

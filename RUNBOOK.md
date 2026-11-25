@@ -846,6 +846,8 @@ Build the [physical stereo bench](firmware/standalone/hardware/README.md#capture
 
 Both temples kept the same phone handle and link/disconnect counters across undock and redock. Each controller continued reporting HCI traffic. While the glasses were out, the Q25 delivered pattern 3 as frame 3, and the wearer confirmed it in both lenses. Normal case telemetry confirmed both contacts seated again after redock. The trial 009 timeout did not recur. Trial 010 used a different sampling cadence and the Q25 log only recorded a completed bond on the left, so the earlier failure's cause stays open. This validates the observed physical dock cycle and continued stereo delivery in this run. Integrated app charging and a separate worn-wake check remain open. No firmware was flashed and the host runner remained held.
 
+The closing readback before trial 011 recovered both valid trace reports. Their first removal snapshots had no phone connection, confirming that those latches predated the wearer check. Both normal-boot releases were acknowledged and the case returned to `1.2.57`.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
