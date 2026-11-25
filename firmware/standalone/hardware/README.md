@@ -73,3 +73,9 @@ Use the development pair and case from [Milestone 20](../../../RUNBOOK.md#207-de
 5. Optionally run `python3 "$bench/blank_wake.py" build/<new-output>` after the visual confirmation. For multiple checks in one RAM session, start the runner with `bash "$bench/run.sh" build/<new-output> --hold`. This keeps the active test session open while the wearer checks the lenses and input. When finished, seat both temples and create `viewer.done` in the output directory. The runner reads back both RAM reports, releases default boot, and reopens regular Faceclaw. Without `--hold`, the viewing window is 275 seconds. Keep logs and raw case transactions local and track summarized evidence in the repo.
 
 No firmware needs to be flashed for this test. Image readback hashes for the archived source were compared with both already-qualified RAM images. The generalized runner was checked without repeating the previous hardware test.
+
+### Capture live temple diagnostics on the Mac
+
+Add `--live-log` and an unused `--pair-index` to the stereo build command. Run the same case and Q25 sequence with `--hold`. Each RAM image starts a non-connectable diagnostic broadcast after its first display ACK. The Mac scanner writes `temple-live.jsonl` beside `q25-session.log`. Follow both logs while the trial runs. Each diagnostic record includes the side, firmware tick, error byte, link and disconnect counters, completed presents, a cutoff flag, and the Mac receipt time. The broadcast carries neither user content nor bond data.
+
+The opt-in image temporarily uses its legacy advertising set for diagnostics and restores normal pairing advertisements on link loss while the firmware is still running. The existing 340-tick firmware cutoff still applies. A repeated advertisement after the last new tick may be controller-cached, so use the last distinct sample and the Q25 link events when comparing times. Keep the raw captures local.

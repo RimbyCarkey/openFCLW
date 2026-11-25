@@ -20,6 +20,7 @@ parser.add_argument('--output', type=Path, required=True, help='New build direct
 parser.add_argument('--zlib-source', type=Path, required=True)
 parser.add_argument('--cordio-archive', type=Path, required=True)
 parser.add_argument('--pair-index', type=int, default=5)
+parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 args = parser.parse_args()
 try:
     trial = identity(args.pair_index)
@@ -33,6 +34,8 @@ subprocess.run(['git', '-C', zlib, 'diff', '--quiet', 'HEAD'], check=True)
 output = args.output.resolve()
 output.mkdir(parents=True)
 trial['images'] = {}
+if args.live_log:
+    trial['live_log'] = args.pair_index
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -89,6 +92,8 @@ for side, role in [('left', 76), ('right', 82)]:
         '-DFACECLAW_COMPRESSED', '-DFACECLAW_APP_DISPLAY', f'-DPHYSICAL_ROLE={role}',
         f'-DPHYSICAL_ADDRESS_LOW={address}',
     ]
+    if args.live_log:
+        flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

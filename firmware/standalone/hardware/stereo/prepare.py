@@ -94,6 +94,30 @@ source = replace(source, '        if (lease_tick >= 340u) {',
             }
         }
         if (lease_tick >= 340u) {''')
+source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL_LOG_TRIAL
+        physical_log_poll(lease_tick, transport_report.handle && physical_present_acks,
+                          transport_report.error, physical_links, physical_disconnects,
+                          physical_present_acks);
+#endif
+        if (lease_tick >= 340u) {''')
+source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_watchdog_poll(void);
+#ifdef PHYSICAL_LOG_TRIAL
+void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
+                       uint32_t links, uint32_t disconnects, uint32_t presents);
+bool physical_log_receive(const uint8_t *packet, size_t length);
+bool physical_log_restart(void);
+#endif''')
+source = replace(source, '        ++transport_report.interrupts;\n#ifdef FACECLAW_COLD_START',
+                 '''        ++transport_report.interrupts;
+#ifdef PHYSICAL_LOG_TRIAL
+        if (physical_log_receive(packet, length)) continue;
+#endif
+#ifdef FACECLAW_COLD_START''')
+source = replace(source, '            if (!ble_restart_advertising()) {', '''#ifdef PHYSICAL_LOG_TRIAL
+            if (!physical_log_restart()) {
+#else
+            if (!ble_restart_advertising()) {
+#endif''')
 source = replace(source, 'volatile uint32_t forced_disconnect_attempts;',
                  '''volatile uint32_t forced_disconnect_attempts;
 /* Complete PRESENT records, rejected records, panel errors, and completed
@@ -145,6 +169,11 @@ source = replace(source, '    ble_startup_step = COMMAND_COUNT;\n    return tran
     }
     ble_startup_step = COMMAND_COUNT;
     return transport_send(adv_enable, sizeof(adv_enable));""")
+source = replace(source, 'bool ble_is_prelude(', '''#ifdef PHYSICAL_LOG_TRIAL
+#include "physical-live-log.inc"
+#endif
+
+bool ble_is_prelude(''')
 save('ble-session.c', source)
 
 source = (fw / 'cordio-session.c').read_text()

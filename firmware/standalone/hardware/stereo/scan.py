@@ -1,6 +1,7 @@
 import asyncio
 import json
 from pathlib import Path
+import struct
 import sys
 import time
 
@@ -17,10 +18,31 @@ for side, address in trial['addresses'].items():
 serial = trial['serial'].encode('ascii')
 seen = {}
 overlapping = False
+live_trial = trial.get('live_log')
+last_sample = {}
+
+
+def log_sample(adv):
+    data = adv.manufacturer_data.get(0x5245, b'')
+    if len(data) != 15 or data[:5] != b'FCLOG' or data[5] != live_trial:
+        return
+    side = {ord('L'): 'left', ord('R'): 'right'}.get(data[6])
+    if not side or last_sample.get(side) == data:
+        return
+    last_sample[side] = data
+    tick, error, links, disconnects, presents, cutoff = struct.unpack('<HBBBHB', data[7:])
+    sample = dict(side=side, tick=tick, error=error, links=links, disconnects=disconnects,
+                  presents=presents, cutoff=bool(cutoff), received_unix_ns=time.time_ns())
+    with (out / 'temple-live.jsonl').open('a') as log:
+        log.write(json.dumps(sample) + '\n')
+    if cutoff:
+        print(f'{side}: firmware cutoff at tick {tick}.', flush=True)
 
 
 def collect(device, adv):
     global overlapping
+    if live_trial is not None:
+        log_sample(adv)
     match = [(side, address, name) for address, (side, name, wire) in roles.items()
              if adv.local_name == name and adv.manufacturer_data.get(0x5245) == serial + wire + b'\x01']
     if len(match) != 1:
@@ -42,9 +64,8 @@ async def scan():
     options = {'bluez': {'filters': {'DuplicateData': True}}} if sys.platform.startswith('linux') else {}
     async with BleakScanner(detection_callback=collect, **options):
         (out / 'scanner.ready').touch()
-        for _ in range(520):
-            if (out / 'scanner.done').is_file():
-                break
+        deadline = time.monotonic() + 260
+        while not (out / 'scanner.done').is_file() and (live_trial is not None or time.monotonic() < deadline):
             await asyncio.sleep(0.5)
     (out / 'last-advertisements.json').write_text(json.dumps(seen, indent=2) + '\n')
 
