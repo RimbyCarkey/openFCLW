@@ -1,0 +1,51 @@
+{
+  "side": "right",
+  "boot": "one-time standalone ITCM at 0x1000",
+  "flash_written": false,
+  "renderer": "Standalone Rev 45 scene-session with a retained root and fade-controlled animated clip",
+  "sample_order": [
+    "initial black",
+    "half-width wake",
+    "full-width wake",
+    "half-width sleep",
+    "final black"
+  ],
+  "runs": {
+    "short": {
+      "image_sha256": "bb0177e41d083cf8b3fd77a0f81bf0bc47c2bbffae5d87b1b0bd26615d556639",
+      "verified_image_crc32": "2ef677bb",
+      "completed_frames": 13,
+      "completed_cycles": 1,
+      "verified_rows_per_frame": 480,
+      "packed_frame_fnv1a32": [
+        "84eb77cd",
+        "fc3e8f4d",
+        "7c14c94d",
+        "fc3e8f4d",
+        "84eb77cd"
+      ],
+      "power_cleanup_completed_before_readback": true,
+      "default_boot_released": true,
+      "case_version_after_readback": "1.2.57"
+    },
+    "view": {
+      "image_sha256": "a9012aac253b198dec957a58adbc6198b4af5b4c61763003f6fd8e241ec962dd",
+      "verified_image_crc32": "e043a7e6",
+      "completed_frames": 98,
+      "completed_cycles": 7,
+      "verified_rows_per_frame": 480,
+      "packed_frame_fnv1a32": [
+        "84eb77cd",
+        "fc3e8f4d",
+        "7c14c94d",
+        "fc3e8f4d",
+        "84eb77cd"
+      ],
+      "power_cleanup_completed_before_readback": false,
+      "default_boot_released": true,
+      "case_version_after_readback": "1.2.57"
+    }
+  },
+  "wearer_confirmed_visible_motion": true,
+  "edge_noise_reassessment": "deferred"
+}
