@@ -1,0 +1,49 @@
+{
+  "date_local": "2026-11-24",
+  "image": {
+    "revision": 44,
+    "sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+    "image_bytes": 3828440,
+    "aligned_bytes": 3828448,
+    "address_start": "0x438000",
+    "address_end_exclusive": "0x7deae0"
+  },
+  "case_firmware": "1.2.57",
+  "case_flash_written": false,
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "temples": {
+    "right": {
+      "backup_sha256": "7bdf6a06be60c4133e30bfcc53feaa373ba93a1a0c885f7fee58d1b64378e459",
+      "application_verified": true,
+      "ota_flag_before_after": [
+        "ffffffff",
+        "ffffffff"
+      ],
+      "bootloader_matched_before_after_and_independent_session": true,
+      "independent_bootloader_bytes": 159744,
+      "case_restored_and_boot_released": true,
+      "running_application_base_version_from_pogo": "2.3.0.24",
+      "hardware_revision_from_pogo": 5
+    },
+    "left": {
+      "backup_sha256": "7bdf6a06be60c4133e30bfcc53feaa373ba93a1a0c885f7fee58d1b64378e459",
+      "application_verified": true,
+      "ota_flag_before_after": [
+        "ffffffff",
+        "ffffffff"
+      ],
+      "bootloader_matched_before_after_and_independent_session": true,
+      "independent_bootloader_bytes": 159744,
+      "case_restored_and_boot_released": true,
+      "running_application_base_version_from_pogo": "2.3.0.24",
+      "hardware_revision_from_pogo": 5
+    }
+  },
+  "q25": {
+    "version": "0.9.1",
+    "version_code": 9018,
+    "minimum_firmware_revision": 40,
+    "app_updated": false,
+    "paired_app_test": "pending_owner_test"
+  }
+}
