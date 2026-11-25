@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical RAM-only stereo bench with direct Bluetooth diagnostic capture on Apple Silicon Mac",
+  "trial": "008",
+  "firmware_source": "267e253",
+  "image_sha256": {
+    "left": "2e56561d2ce427cee75c774fe637ead630457c3fa5403cb2ff36a800464385f0",
+    "right": "6525868c6d63b09afba42f9a1a6d25df0d5093e3b87a65d657ba5505c46fb03b"
+  },
+  "post_reconnect_frame": {
+    "frame": 5,
+    "acknowledgment_age_ms": {"left": 763, "right": 597},
+    "wearer_confirmed_both_lenses": true
+  },
+  "black_frame": {
+    "frame": 6,
+    "acknowledgment_age_ms": {"left": 763, "right": 597}
+  },
+  "firmware_cutoff_tick": 340,
+  "q25_clock_minus_mac_seconds_at_sync_check": -1.218,
+  "all_captured_firmware_error_values": [0],
+  "host_release_requested": false,
+  "flash_written": false,
+  "sides": {
+    "left": {
+      "distinct_samples": 86,
+      "last_tick": 340,
+      "cutoff_marker_observed": true,
+      "last_completed_presents": 13,
+      "q25_timeout_reason_hex": "08",
+      "seconds_from_last_sample_to_timeout_clock_adjusted": 33.889,
+      "seconds_from_case_boot_confirmation_to_q25_timeout_as_logged": {"trial_007": 914.638, "trial_008": 914.709}
+    },
+    "right": {
+      "distinct_samples": 81,
+      "last_tick": 339,
+      "cutoff_marker_observed": false,
+      "last_completed_presents": 13,
+      "q25_timeout_reason_hex": "08",
+      "seconds_from_last_sample_to_timeout_clock_adjusted": 32.668,
+      "seconds_from_case_boot_confirmation_to_q25_timeout_as_logged": {"trial_007": 918.087, "trial_008": 918.108}
+    }
+  }
+}
