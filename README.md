@@ -1,6 +1,8 @@
 # Faceclaw G2 standalone firmware
 
-We’re building a standalone Faceclaw application for both sides of the Even Realities G2 glasses. It boots through the existing patched recovery bootloader and runs its own display, Bluetooth, and input code. The goal is to keep every input supported by Faceclaw, including our fork’s Neural Band integration, and give Faceclaw direct control over how the glasses manage power. Companion app and stock-based firmware
+We’re building a standalone Faceclaw application for both sides of the Even Realities G2 glasses. It boots through the existing patched recovery bootloader and runs its own display, Bluetooth, and input code. The goal is to keep every input supported by Faceclaw, including our fork’s Neural Band integration, and give Faceclaw direct control over how the glasses manage power, resources, and, bluetooth. Including freeing up space used by the stock firmware in the faceclaw patched firmware. Companion app and stock-based firmware
+
+This repo is organized around documented progress and llm control/co-work. Ideally anyone should be able to point their LLM here and it will be able to continue right where I left off while also already being able to follow the developmental structure and documentation that this project requires to stay organized.
 
 ## [20/24 milestones](HANDOFF.md#forward-roadmap) passed · 2 in progress
 
