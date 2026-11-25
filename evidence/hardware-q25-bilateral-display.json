@@ -1,0 +1,52 @@
+{
+  "target": "Zinwa Q25",
+  "app_package": "com.faceclaw.app.cfwlab",
+  "test_serial": "FCG2RAMLINK003",
+  "flash_written": false,
+  "wearer_confirmed_phone_pattern_on_both_lenses": true,
+  "both_authentication_messages_acknowledged": true,
+  "phone_acknowledgment_age_ms_by_frame": {
+    "3": {
+      "right": 5963,
+      "left": 9430
+    },
+    "4": {
+      "right": 818,
+      "left": 984
+    }
+  },
+  "sides": {
+    "left": {
+      "image_sha256": "7ffa11547c95e709c57dc13da66ce4a91bf41098dd9ff07049becf5112e2e182",
+      "accepted_connections": 2,
+      "observed_disconnects": 1,
+      "new_encrypted_bonds": 1,
+      "encrypted_reconnects": 1,
+      "display_records_acknowledged": 28,
+      "presents_acknowledged": 2,
+      "completed_panel_frames": 2,
+      "completed_rows_per_frame": 480,
+      "last_visible_packed_fnv1a32": "c7ca8dcd",
+      "case_restored": "1.2.57"
+    },
+    "right": {
+      "image_sha256": "deca355892de6c69763f09c497ece95b8fe6b7cea92e3437c12e35cc40dc86a1",
+      "accepted_connections": 1,
+      "observed_disconnects": 0,
+      "new_encrypted_bonds": 1,
+      "encrypted_reconnects": 0,
+      "display_records_acknowledged": 43,
+      "presents_acknowledged": 4,
+      "completed_panel_frames": 4,
+      "completed_rows_per_frame": 480,
+      "last_visible_packed_fnv1a32": "b303fdcd",
+      "case_restored": "1.2.57"
+    }
+  },
+  "display_font": {
+    "face": "Hack Regular",
+    "pixel_size": 15,
+    "source": "bundled app asset",
+    "extracted_stock_font_found": false
+  }
+}
