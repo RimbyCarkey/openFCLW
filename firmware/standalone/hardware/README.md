@@ -10,7 +10,7 @@ Clone the private firmware and phone repos with the account that can access them
 - **panel/** contains the qualified mode-5 panel power and transfer reference used by the build.
 - **android/** contains the full lab patch against the private phone source and the Gradle init script for the side-by-side lab app.
 
-The on-device stereo run was verified on the Linux bench. The scripts accept explicit serial paths and can match scan records without a host-visible MAC for macOS. A macOS hardware run has yet to be verified. Local firmware builds need Python 3.12 or newer, Git, and the LLVM 23.1.5 cross-compilation tools on PATH. A Mac can also be used for editing and building while the USB case, Android device, and Bluetooth scan remain on the working Linux bench.
+The on-device stereo run was verified on the Linux bench. A [Mac replay](../../../RUNBOOK.md#2116-replay-the-stereo-pattern-on-macos) also produced a wearer-confirmed stereo pattern over wireless ADB. The scripts accept explicit serial paths and can match scan records without a host-visible MAC for macOS. Local firmware builds need Python 3.12 or newer, Git, and the LLVM 23.1.5 cross-compilation tools on PATH.
 
 ## Rebuild the physical RAM images
 

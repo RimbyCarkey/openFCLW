@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical RAM, Apple Silicon Mac with USB case and wireless adb to Zinwa Q25",
+  "trial": "007",
+  "firmware_source": "d9d4849aff8371caa83afc9fe819dcce49d4feca",
+  "q25_trace_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "image_sha256": {
+    "left": "65505209f1bd941cab847a72e4e26f5d3e34294e65c051b8ef07e0ef145760e1",
+    "right": "5dc8d3e50f864c23497ce77a7de9db1c2493e485ea9e7536f972b1e3976becf5"
+  },
+  "both_temporary_bonds_observed": true,
+  "right_peer_disconnect_then_authentication_ack_observed": true,
+  "lab_app_restarts": 2,
+  "post_reconnect_pattern": {
+    "frame": 4,
+    "action": 2,
+    "acknowledgment_age_ms": {
+      "left": 1042,
+      "right": 829
+    },
+    "wearer_confirmed_visible_in_both_lenses": true
+  },
+  "wearer_observation_before_pattern": "Faceclaw UI in the right eye looked very close with noise at the top and bottom",
+  "wearer_noted_pattern_update_with_phone_preview": true,
+  "left_link_continuity_independently_verified": false,
+  "session_held_in_ram_at_checkpoint": true,
+  "final_readback_pending": true,
+  "flash_written": false
+}
