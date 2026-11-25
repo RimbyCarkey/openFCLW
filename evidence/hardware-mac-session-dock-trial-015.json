@@ -1,0 +1,224 @@
+{
+  "date": "2026-11-25",
+  "trial": "015",
+  "scope": "Physical RAM-only session-runner replay with two dock cycles",
+  "firmware_source": "b4a9138500d75618b3e6ebedbfe0f99ba53eb14c",
+  "runner_source": "ebe6d54",
+  "image_sha256": {
+    "left": "1086ccff24e15f0a2d5d3e9c5b5aa91a1aef01a270524994b43ac91d8d83895c",
+    "right": "8507eaa53a61f4e6c2154aa947685aa6dd1458d02236d1828f827c5963d2382b"
+  },
+  "forced_right_disconnect": false,
+  "initial_readback": {
+    "trial": "014",
+    "normal_boot_acknowledged_both": true
+  },
+  "live_vbus_transitions": {
+    "left": [
+      {
+        "vbus": "21",
+        "tick": 22,
+        "links": 2,
+        "disconnects": 1
+      },
+      {
+        "vbus": "0c",
+        "tick": 35,
+        "links": 3,
+        "disconnects": 2
+      },
+      {
+        "vbus": "21",
+        "tick": 67,
+        "links": 7,
+        "disconnects": 6
+      },
+      {
+        "vbus": "0c",
+        "tick": 91,
+        "links": 9,
+        "disconnects": 8
+      },
+      {
+        "vbus": "21",
+        "tick": 120,
+        "links": 9,
+        "disconnects": 8
+      }
+    ],
+    "right": [
+      {
+        "vbus": "21",
+        "tick": 23,
+        "links": 1,
+        "disconnects": 0
+      },
+      {
+        "vbus": "0c",
+        "tick": 49,
+        "links": 4,
+        "disconnects": 3
+      },
+      {
+        "vbus": "21",
+        "tick": 77,
+        "links": 7,
+        "disconnects": 6
+      },
+      {
+        "vbus": "0c",
+        "tick": 97,
+        "links": 9,
+        "disconnects": 8
+      },
+      {
+        "vbus": "21",
+        "tick": 130,
+        "links": 9,
+        "disconnects": 8
+      }
+    ]
+  },
+  "runner_power_stages": {
+    "baseline": {
+      "automatic_telemetry_sides": [
+        "right"
+      ],
+      "wearer_fallback_used": false
+    },
+    "1-undock": {
+      "automatic_telemetry_sides": [
+        "left"
+      ],
+      "wearer_fallback_used": true
+    },
+    "1-redock": {
+      "automatic_telemetry_sides": [
+        "left",
+        "right"
+      ],
+      "wearer_fallback_used": false
+    },
+    "2-undock": {
+      "automatic_telemetry_sides": [
+        "right",
+        "left"
+      ],
+      "wearer_fallback_used": false
+    },
+    "2-redock": {
+      "automatic_telemetry_sides": [
+        "left",
+        "right"
+      ],
+      "wearer_fallback_used": false
+    }
+  },
+  "one_successful_confirmation_per_temple": true,
+  "startup_frame_ack_timeouts": 2,
+  "frame_probes": [
+    {
+      "stage": "baseline",
+      "action": 2,
+      "workload_written": true,
+      "scheduled_frames": [],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 1
+    },
+    {
+      "stage": "1-undock",
+      "action": 3,
+      "workload_written": true,
+      "scheduled_frames": [],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 2
+    },
+    {
+      "stage": "1-redock",
+      "action": 4,
+      "workload_written": true,
+      "scheduled_frames": [],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 1
+    },
+    {
+      "stage": "2-undock",
+      "action": 5,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 12,
+          "ack_age_ms": {
+            "right": 667,
+            "left": 833
+          }
+        }
+      ],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 0
+    },
+    {
+      "stage": "2-redock",
+      "action": 6,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 13,
+          "ack_age_ms": {
+            "right": 640,
+            "left": 791
+          }
+        }
+      ],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 0
+    }
+  ],
+  "delayed_cycle_1_redock_frame_after_its_window": {
+    "number": 11,
+    "q25_scheduled_time": "14:51:43.928",
+    "ack_age_ms": {
+      "right": 807,
+      "left": 986
+    }
+  },
+  "wearer_confirmed_cycle_2_pattern_in_both_lenses": true,
+  "wearer_confirmed_final_reseat": true,
+  "session_held": true,
+  "flash_written": false
+}

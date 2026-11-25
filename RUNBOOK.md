@@ -884,6 +884,14 @@ The app logged another frame ACK timeout after the undocked restart. The right l
 
 Trial 014 readback recovered valid reports from both temples. Both recorded zero deliberate disconnect attempts and zero completed bonds. The right recorded five completed presents and the left recorded two. Both routes restored normal boot on case firmware `1.2.57`.
 
+## 21.24. Run two dock cycles in one held bench session
+
+Build trial 015 with `--pair-index 15 --live-log --run-ticks 720 --power-status --undock-trace --no-forced-disconnect`. Run `python3 "$bench/session.py" --readback "$prior" --cycles 2 "$output"` as described in the [bench session guide](firmware/standalone/hardware/README.md#queue-a-ram-bench-session). The session validated trial 014's completed case recovery, booted trial 015, auto-paired both temples once, and wrote a new frame workload at baseline and after each movement. Raw Mac telemetry showed VBUS `0x21 → 0x0c → 0x21 → 0x0c → 0x21` on both sides. The runner recorded a partial right-only baseline and used the wearer's confirmation for the first undock while right telemetry was delayed. The second cycle used bilateral power samples for both stages.
+
+The initial docked frame window and the first undock and redock windows logged frame ACK timeouts even though the Q25 helper reported both temples bonded. The app scheduled the first redock pattern outside its observation window. It eventually acknowledged frame 11 on both sides. In cycle 2, the undocked pattern was frame 12, acknowledged by the right in 667 ms and by the left in 833 ms. The wearer saw it in both lenses. The final redock produced bilateral ACKs on frame 13. The live link and disconnect counters stayed at nine and eight on each side through the second undock and redock. The last trial stayed held with both temples seated. No firmware was flashed. [Trial 015 receipt](evidence/hardware-mac-session-dock-trial-015.json)
+
+The replay used session runner `ebe6d54`. The late-frame receipt update in `05aa267` was verified against the captured Q25 log. Advancing through more than one queued fresh image remains a separate hardware check.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
