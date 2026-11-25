@@ -3,6 +3,14 @@
 set -euo pipefail
 scripts=$(cd -- "$(dirname -- "$0")" && pwd)
 probe=$(cd -- "${1:?Supply the build output directory}" && pwd)
+if [[ $# -gt 2 || ( $# -eq 2 && $2 != --hold ) ]]; then
+    echo "Usage: $0 OUTPUT [--hold]" >&2
+    exit 2
+fi
+hold=0
+if [[ ${2:-} == --hold ]]; then
+    hold=1
+fi
 : "${FACECLAW_RECOVERY:?Set the pinned recovery checkout path}"
 : "${FACECLAW_WEBFLASHER:?Set the pinned WebFlasher checkout path}"
 : "${FACECLAW_CASE_PORT:?Set the USB case serial device}"
@@ -58,7 +66,10 @@ if [[ -f "$probe/overlap.json" ]]; then
     "${q25[@]}" shell am start -n "$lab/com.tns.NativeScriptActivity"
     touch "$probe/q25.ready"
     echo "Fresh Q25 test session started."
-    for attempt in {1..275}; do
+    if ((hold)); then
+        echo "Holding the RAM session until viewer.done is created."
+    fi
+    for ((attempt = 0; attempt < 275 || hold; attempt++)); do
         [[ ! -f "$probe/viewer.done" ]] || break
         sleep 1
     done
