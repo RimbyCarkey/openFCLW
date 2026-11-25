@@ -1,0 +1,29 @@
+{
+  "test_serial": "FCG2RAMLINK001",
+  "target": "Zinwa Q25",
+  "flash_written": false,
+  "q25_original_app_pairing_restored_and_verified": true,
+  "installed_app": "Faceclaw 0.9.1 build 9018",
+  "validation": "Android bonded both addresses after consent. The RAM trial processed fresh connections after disconnect but did not retain keys for encrypted reconnect.",
+  "display_result": "Installed app timed out on stock create-layout with zero lenses acknowledging. Standalone phone display still open.",
+  "sides": {
+    "left": {
+      "image_sha256": "7bf7ee3a47a115d47b5cd0482d77c0dd5c7f29a819828319e3f9011f4a627d1f",
+      "raw_connection_handle": 0,
+      "accepted_connections": 2,
+      "observed_disconnects": 1,
+      "android_bonded": true,
+      "physical_panel_frames": 0,
+      "case_restored": "1.2.57"
+    },
+    "right": {
+      "image_sha256": "f37157c5b6d57ac07ef2abf9ab951b9aba32ec4b160a1082c0561f273fdb9bb7",
+      "raw_connection_handle": 0,
+      "accepted_connections": 5,
+      "observed_disconnects": 4,
+      "android_bonded": true,
+      "physical_panel_frames": 0,
+      "case_restored": "1.2.57"
+    }
+  }
+}
