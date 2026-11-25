@@ -1,0 +1,27 @@
+{
+  "calculator_title_returned_to_watch": true,
+  "ios": "27.2",
+  "ocr_preview_text": "Heard 12 + 34",
+  "paired_tests": {
+    "failed": 0,
+    "passed": 2,
+    "skipped": 0
+  },
+  "phone_mode": "Faceclaw iPhone Preview",
+  "phone_received": [
+    "click",
+    "double-click",
+    "long-press-start",
+    "long-press-release",
+    "short-then-long-press",
+    "swipe-up",
+    "swipe-down",
+    "swipe-left",
+    "swipe-right",
+    "scroll-up"
+  ],
+  "phone_source": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "watch_text_test_passed_on_repeat": true,
+  "watchos": "27.2",
+  "xcode": "27.2 (27B52)"
+}

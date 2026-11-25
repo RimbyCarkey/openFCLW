@@ -1,0 +1,11 @@
+--- a/apple-watch/FaceclawUITests/PadUITests.swift
++++ b/apple-watch/FaceclawUITests/PadUITests.swift
+@@ -140,7 +140,7 @@
+         let type = app.descendants(matching: .any)["Type into app"]
+         XCTAssertTrue(type.waitForExistence(timeout: 3))
+         type.tap()
+-        enterText("1234")
++        enterText("12 + 34")
+ 
+         // A refusal or a dropped message would show an error pill within the ack timeout.
+         RunLoop.current.run(until: Date().addingTimeInterval(6))
