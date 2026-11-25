@@ -37,5 +37,25 @@
   "q25_integrated_charge_reporting_verified": false,
   "worn_wake_attempted": false,
   "host_release_requested_at_checkpoint": false,
+  "later_case_readback": {
+    "valid_ram_boot_report_found": {"left": true, "right": true},
+    "boot_report_magic": "46434c57",
+    "sides": {
+      "left": {"transport_ready": true, "phone_handle_hex": "0eff", "links": 1, "disconnects": 0, "presents": 3, "transport_error": 0, "fault_exception": 0},
+      "right": {"transport_ready": true, "phone_handle_hex": "0eff", "links": 3, "disconnects": 2, "presents": 4, "transport_error": 0, "fault_exception": 0}
+    },
+    "link_disconnect_and_present_counters_match_last_live_samples": true,
+    "disconnect_cause_determined": false,
+    "normal_boot_release_acknowledged": {"left": true, "right": true},
+    "case_route_restored": {"left": true, "right": true},
+    "case_version_after_release": "1.2.57",
+    "regular_q25_app_reopened": true
+  },
+  "open_cfw_reference": {
+    "commit": "9c54a6b8a06e9ceaf279af62fe88ebe6652ed785",
+    "stock_reference": "G2 2.2.6.10 reconstruction",
+    "vbus_removed_to_out_of_case_delay_ms": 3000,
+    "trial_policy": "Periodic PMIC status reads. No stock VBUS event or case-state handler."
+  },
   "flash_written": false
 }
