@@ -29,7 +29,7 @@ bool display_scene_gain(uint16_t value)
     return true;
 }
 
-bool display_present_scene(uint32_t id, uint16_t value)
+bool display_present_scene_gain(uint32_t id, uint16_t value)
 {
     if (id != ++submissions) return false;
     uint8_t *previous = front;

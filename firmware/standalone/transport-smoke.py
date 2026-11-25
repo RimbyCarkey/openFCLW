@@ -250,7 +250,7 @@ def main():
         subprocess.run(["git", "-C", zlib, "diff", "--quiet", "HEAD"], check=True)
         sources.append(HERE / "cfw-record.c")
         if args.live_hci_port:
-            sources.extend((HERE / "flat-scene.c", HERE / "rev45-scene.c"))
+            sources.extend((HERE / "flat-scene.c", HERE / "rev45-scene.c", HERE / "scene-session.c"))
             flags.append("-DFACECLAW_APP_DISPLAY")
         else:
             sources.append(HERE / "session-controls.c")

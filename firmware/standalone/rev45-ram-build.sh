@@ -13,7 +13,7 @@ sed -e 's/0x00438000, LENGTH = 0x3c0000/0x1000, LENGTH = 0x3f000/' \
     -e 's/0x20080000, LENGTH = 8K/0x2007c000, LENGTH = 3K/' \
     "$here/application.ld" > "$out/itcm.ld"
 objects=()
-for file in startup rev45-ram-test rev45-scene flat-scene; do
+for file in startup rev45-ram-test rev45-scene flat-scene scene-session; do
     abi=soft
     if [[ $file == rev45-scene ]]; then abi=softfp; fi
     clang --target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi="$abi" \

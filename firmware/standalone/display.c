@@ -346,7 +346,7 @@ bool display_scene_gain(uint16_t gain)
 #endif
 }
 
-bool display_present_scene(uint32_t id, uint16_t gain)
+bool display_present_scene_gain(uint32_t id, uint16_t gain)
 {
     if (!submit_frame(back, false, id, true)) return false;
 #ifdef FACECLAW_PANEL_OUTPUT
@@ -358,5 +358,10 @@ bool display_present_scene(uint32_t id, uint16_t gain)
     front = back;
     back = old_front;
     return true;
+}
+
+bool display_present_scene(uint32_t id)
+{
+    return display_present_scene_gain(id, SCENE_FADE_ONE);
 }
 #endif
