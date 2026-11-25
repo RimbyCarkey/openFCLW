@@ -178,7 +178,9 @@ static volatile uint8_t *const record = retained.record;
 save('cordio-bond-fixture.c', source)
 
 source = (fw / 'startup.c').read_text()
-source = replace(source, '#ifdef FACECLAW_REV45_RAM_TEST\n        "ldr r0, =bss_end', '#ifdef FACECLAW_TRANSPORT_SMOKE\n        "ldr r0, =bss_end')
+stack_limit_guard = '#if defined(FACECLAW_REV45_RAM_TEST) || defined(FACECLAW_STIMER_WAKE_TEST)'
+source = replace(source, stack_limit_guard + '\n        "ldr r0, =bss_end',
+                 stack_limit_guard + ' || defined(FACECLAW_TRANSPORT_SMOKE)\n        "ldr r0, =bss_end')
 save('startup.c', source)
 
 source = (prior / 'itcm.ld').read_text()
