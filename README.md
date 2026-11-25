@@ -25,6 +25,8 @@ This repository develops a Faceclaw-owned main application for both Even Realiti
 | Session and device lifecycle | Passed in the Android and Blackwall lab. Covers bilateral standalone capabilities, encrypted pairing and reconnect, stale-bond recovery, settings, modeled charging, blanking, and wake. |
 | 18. Input parity | Passed at emulator scope. Android received R1 and HID reports over encrypted accessory links before and after reconnect. Paired Apple Watch and iPhone simulators verified gestures, app state, and text in Faceclaw Preview. Direct iOS BLE with the standalone temples remains open. [Acceptance and evidence](RUNBOOK.md#1814-encrypted-accessory-reconnect-and-android-fixture-acceptance) · [Input matrix](firmware/standalone/README.md#input-parity-baseline) |
 | Application-scale virtual recovery | Passed. Both temple roles restored the entire 37,068-byte image after corruption and interrupted writes. Full-image readback matched and both roles booted with the original recovery bootloader. |
+| 20. Development-pair recovery | Passed on both physical temples. Case recovery verified the application readback and preserved both recovery bootloaders. The pair booted Rev 44 and worked with the Q25. [Acceptance](RUNBOOK.md#207-development-pair-recovery-acceptance) |
+| 21. Physical standalone bring-up | In progress. Right-temple RAM startup, SysTick, Q25 discovery, and Rev 45 CPU rendering passed. Visible panel output and bilateral Q25 pairing remain open. [Latest checkpoint](RUNBOOK.md#213-verify-the-rev-45-renderer-on-the-physical-right-temple) |
 
 The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, dependencies, and acceptance checks through a recovery-tested standalone release.
 
@@ -32,4 +34,4 @@ The [forward roadmap](HANDOFF.md#forward-roadmap) tracks open milestones, depend
 [Set up the pinned emulator and toolchain](TOOLCHAIN.md)
 [Milestone runbook](RUNBOOK.md) · [Current handoff](HANDOFF.md)
 
-The initial source was imported from Faceclaw commit `8daa61dc`. The completed checks run in Blackwall. Physical bootloader handoff and hardware operation are future milestones.
+The initial source was imported from Faceclaw commit `8daa61dc`.
