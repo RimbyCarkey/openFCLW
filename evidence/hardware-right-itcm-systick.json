@@ -1,0 +1,21 @@
+{
+  "date_local": "2026-11-24",
+  "side": "right",
+  "image_bytes": 1424,
+  "image_sha256": "a5d149f8871f8ba113118e0724a98f59e8562a042440748df10972243c6694e1",
+  "itcm_load_address": "0x1000",
+  "dtcm_report_address": "0x2007c000",
+  "boot_selection_acknowledged": true,
+  "report_after_case_reset": "574c4346010000000f00000000000000524d4954000000000000000000000000ff030000010000000100000000000000000040000010000003000000",
+  "counter_value_or": 1023,
+  "countflag_observed": true,
+  "natural_systick_interrupts": 1,
+  "systick_exception": 15,
+  "software_interrupts": 0,
+  "reported_fault_exception": 0,
+  "interrupt_masks": [0, 0, 0],
+  "bootloader_sha256_before_and_after": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "ota_flag_before_and_after": "ffffffff",
+  "case_firmware_after_return": "1.2.57",
+  "firmware_image_flash_writes_sent": false
+}
