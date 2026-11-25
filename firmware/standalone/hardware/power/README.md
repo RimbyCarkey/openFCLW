@@ -1,0 +1,20 @@
+# Physical power probes
+
+Use the [qualified hardware bench](../README.md#run-on-the-qualified-development-pair). Keep both temples seated for the docked baseline. This probe reads PMIC status through IOM7. It writes the PMIC register address to perform each read and sends no configuration value. It loads into ITCM for one boot.
+
+```bash
+# Run from the firmware repo root.
+bench="$PWD/firmware/standalone/hardware/power"
+out="$PWD/build/docked-charging"
+mkdir -p "$PWD/build"
+bash "$bench/build.sh" "$out"
+```
+
+Use the SHA-256 printed by the build. The case session uses the same Python packages and case environment variables as the stereo bench. From the pinned recovery checkout, add its tools and WebFlasher scripts to the Python path. Read each temple separately:
+
+```bash
+export PYTHONPATH="$PWD/tools:$FACECLAW_WEBFLASHER/scripts${PYTHONPATH:+:$PYTHONPATH}"
+python3 "$bench/read-docked.py" "$out" right --image-sha256 <SHA-256>
+```
+
+Let the case settle before repeating with `left`. Keep the raw case traces local. The [reference receipt](../../../../evidence/hardware-npm1300-docked-baseline.json) includes the verified sample bytes. The time series can show brief changes during case recovery. Use stable samples when comparing docked and undocked readings. Neither VBUS presence nor the charger state is a battery percentage.

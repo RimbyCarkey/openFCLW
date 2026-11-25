@@ -1,0 +1,88 @@
+"""Run the read-only nPM1300 status probe through the pinned RAM loader."""
+import argparse
+import json
+import os
+from pathlib import Path
+import struct
+import sys
+import time
+import zlib
+
+from g2_case_pogo_flasher import read_post_reset_case_telemetry
+from g2patch import link, recovery
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'stereo'))
+from observed_case import prepare, sha
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', type=Path)
+parser.add_argument('side', choices=['left', 'right'])
+parser.add_argument('--image-sha256', required=True)
+args = parser.parse_args()
+out = args.output.resolve()
+audit = out / args.side
+audit.mkdir()
+
+port = os.environ['FACECLAW_CASE_PORT']
+bridge = prepare(Path(os.environ['FACECLAW_WEBFLASHER']).resolve(), audit)
+link.load_case_image = lambda: bridge
+expected_programs = {
+    'ramload': 'a32357edeb5cd94de21bc8f7755655feeb8e779426af2b4da0455cfd04f083b2',
+    'dump': '7577fe8aba5540204ec59b237d2b1a297f23e3613038be36c26d6eac18b68e61',
+    'checksum': '4bbd4bfbd4f403b9da4967da4a88b23d61f99f00e523cd527262ce10347fc4ac',
+}
+programs = {name: recovery.load_program(name) for name in expected_programs}
+if any(sha(value) != expected_programs[name] for name, value in programs.items()):
+    raise SystemExit('RAM program SHA-256 mismatch')
+image = (out / 'faceclaw.bin').read_bytes()
+if sha(image) != args.image_sha256:
+    raise SystemExit('Docked probe SHA-256 mismatch')
+address = 0x1000
+recovery.check_boot_vectors(address, image)
+padded = image + bytes(-len(image) % 16)
+crc = zlib.crc32(padded)
+lines = (out / 'symbols.txt').read_text().splitlines()
+report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' charging_report'))
+case = read_post_reset_case_telemetry(port, attempts=1)
+if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
+    raise SystemExit('Case 1.2.57 and both seated temples are required')
+
+boot = link.CaseLink(port, audit / 'boot', args.side, stream_transactions=True)
+with boot:
+    helper = recovery.Recovery(recovery.Client(boot.exchange), programs)
+    try:
+        if helper.read(recovery.UPDATE_FLAG, 4) != b'\xff' * 4:
+            raise RuntimeError('Stock OTA pending')
+        if struct.unpack('<I', helper.read(report_address, 4))[0] == 0x43484732:
+            raise RuntimeError('A completed charging report is already present')
+        helper.check_api('ramload')
+        helper.load_ram(address, padded)
+        if helper.checksum(address, len(padded)) != crc:
+            raise RuntimeError('Docked RAM probe checksum mismatch')
+        boot.report.update(image_sha256=args.image_sha256, image_crc32=f'{crc:08x}', image_verified=True)
+        helper.select_boot(address, boot.report)
+    finally:
+        boot.continue_boot()
+if not boot.report.get('route_restored') or boot.report.get('boot_selection') != 'acknowledged':
+    raise RuntimeError('RAM selection or case restoration was not verified')
+print(f'{args.side}: docked RAM probe started.', flush=True)
+time.sleep(12)
+
+readback = link.CaseLink(port, audit / 'readback', args.side, stream_transactions=True)
+with readback:
+    helper = recovery.Recovery(recovery.Client(readback.exchange), programs)
+    try:
+        payload = helper.read(report_address, 64)
+        magic, board, samples, read_error = struct.unpack_from('<4I', payload)
+        record = dict(marker=f'{magic:08x}', board=f'{board:08x}', sample_count=samples,
+                      iom_error=f'{read_error:08x}',
+                      samples=[list(row) for row in struct.iter_unpack('4B', payload[16:])][:samples])
+        readback.report.update(docked_charge=record)
+    finally:
+        readback.continue_boot()
+print(json.dumps(record), flush=True)
+if (magic, board & 0xffff, samples, read_error) != (0x43484732, 0x0501, 12, 0):
+    raise SystemExit('PMIC baseline incomplete')
+if not readback.report.get('route_restored') or readback.report.get('case_version') != '1.2.57':
+    raise SystemExit('Case route restoration was not verified')
+print(f'{args.side}: read 12 docked PMIC samples and released default boot.', flush=True)
