@@ -1,0 +1,69 @@
+import json
+import os
+from pathlib import Path
+import struct
+import sys
+import zlib
+
+from g2_case_pogo_flasher import read_post_reset_case_telemetry
+from g2patch import link, recovery
+
+from fixture import manifest
+from observed_case import prepare, sha
+
+out = Path(sys.argv[1]).resolve()
+port = os.environ['FACECLAW_CASE_PORT']
+case = read_post_reset_case_telemetry(port, attempts=1)
+if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
+    raise RuntimeError('Case version or seating preflight failed')
+bridge = prepare(Path(os.environ['FACECLAW_WEBFLASHER']).resolve(), out)
+link.load_case_image = lambda: bridge
+programs = {name: recovery.load_program(name) for name in ('ramload', 'dump', 'checksum')}
+for name, expected in {'ramload': 'a32357edeb5cd94de21bc8f7755655feeb8e779426af2b4da0455cfd04f083b2', 'dump': '7577fe8aba5540204ec59b237d2b1a297f23e3613038be36c26d6eac18b68e61', 'checksum': '4bbd4bfbd4f403b9da4967da4a88b23d61f99f00e523cd527262ce10347fc4ac'}.items():
+    if sha(programs[name]) != expected:
+        raise RuntimeError(f'Unexpected {name} RAM program')
+side = out.name
+digest = manifest(out.parent)['images'][side]
+symbols = json.loads((out / 'symbols.json').read_text())
+image = (out / 'faceclaw.bin').read_bytes()
+if sha(image) != digest:
+    raise RuntimeError('Image differs from the local build manifest')
+padded = image + bytes(-len(image) % 16)
+address, report_address = 0x1000, symbols["report"]
+recovery.check_boot_vectors(address, image)
+phase = (out.parent / 'phase').read_text().strip()
+if phase not in ('boot', 'readback'):
+    raise RuntimeError('Unknown test phase')
+session = link.CaseLink(port, out / phase, side, stream_transactions=True)
+with session:
+    helper = recovery.Recovery(recovery.Client(session.exchange), programs)
+    try:
+        if helper.read(recovery.UPDATE_FLAG, 4) != b"\xff" * 4:
+            raise RuntimeError('A stock OTA is pending')
+        if phase == 'boot':
+            session.report["before_startup"] = helper.read(report_address, 16).hex()
+            helper.check_api('ramload')
+            helper.load_ram(address, padded)
+            crc = zlib.crc32(padded)
+            if helper.checksum(address, len(padded)) != crc:
+                raise RuntimeError('ITCM checksum mismatch')
+            session.report.update(image_sha256=digest, image_crc32=f'{crc:08x}', image_verified=True)
+            helper.select_boot(address, session.report)
+        else:
+            fields = {'report': 4, 'transport_report': 7, 'physical_links': 1,
+                      'physical_disconnects': 1, 'ble_startup_step': 1,
+                      'physical_connection_event': 4, 'physical_bonds': 1, 'physical_reencrypted': 1,
+                      'present_diagnostics': 8, 'last_present_rows': 1, 'forced_disconnect_attempts': 1, 'physical_acks': 1, 'physical_present_acks': 1, 'physical_visible_checksum': 1, 'physical_acl_event': 3,
+                      'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
+            results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
+                       for key, count in fields.items()}
+            session.report.update(physical_session=results)
+            session.save()
+            print(f'{side} diagnostics: {json.dumps(results)}', flush=True)
+    finally:
+        session.continue_boot()
+if not session.report.get('route_restored') or (phase == 'boot' and session.report.get('boot_selection') != 'acknowledged'):
+    raise RuntimeError('Case route restoration or RAM boot acknowledgement is missing')
+session.report['success'] = True
+session.save()
+print(f'{side}: {phase} confirmed, case restored.', flush=True)

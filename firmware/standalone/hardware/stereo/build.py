@@ -1,0 +1,94 @@
+"""Build both physical trial images against the pinned Cordio and zlib sources."""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from fixture import identity
+
+root = Path(__file__).resolve().parent
+fw = root.parents[1]
+sys.path.insert(0, str(fw))
+spec = importlib.util.spec_from_file_location('transport_smoke', fw / 'transport-smoke.py')
+transport = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(transport)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', type=Path, required=True, help='New build directory')
+parser.add_argument('--zlib-source', type=Path, required=True)
+parser.add_argument('--cordio-archive', type=Path, required=True)
+parser.add_argument('--pair-index', type=int, default=5)
+args = parser.parse_args()
+try:
+    trial = identity(args.pair_index)
+except ValueError as error:
+    parser.error(str(error))
+zlib = args.zlib_source.resolve()
+cordio = args.cordio_archive.resolve()
+if subprocess.check_output(['git', '-C', zlib, 'rev-parse', 'HEAD'], text=True).strip() != transport.compressed.REVISION:
+    parser.error(f'Expected zlib at {transport.compressed.REVISION}')
+subprocess.run(['git', '-C', zlib, 'diff', '--quiet', 'HEAD'], check=True)
+output = args.output.resolve()
+output.mkdir(parents=True)
+trial['images'] = {}
+trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
+
+
+def build(out, sources, flags, link_flags, source_flags):
+    generated = out / 'src'
+    # Cordio stores __FILE__ in assertions. Preserve the two archived debug
+    # paths for index 5, and use one reproducible prefix for subsequent trials.
+    reference = {'left': 'n9981gx3', 'right': 'e3siixa0'}
+    prefix = (f'/tmp/faceclaw-cordio-src-{reference[out.name]}/stacks-3656312d'
+              if args.pair_index == 5 else '/faceclaw/deps/cordio')
+    cordio_root = next(parent for src in sources for parent in src.parents if parent.name == 'stacks-3656312d')
+    objects = []
+    for src in [fw / 'startup.c', *sources]:
+        build_src = generated / src.name if src.parent == fw and (generated / src.name).exists() else src
+        obj = out / (src.stem + '.o')
+        subprocess.run(['clang', '--target=arm-none-eabi', '-mcpu=cortex-m55', '-mthumb', '-mfloat-abi=soft',
+                        '-ffreestanding', '-fno-builtin', '-fstack-usage', '-Wall', '-Wextra', '-Werror', '-Oz',
+                        *flags, f'-ffile-prefix-map={cordio_root}={prefix}', *source_flags.get(src, ()), '-c', build_src, '-o', obj], check=True)
+        objects.append(obj)
+    elf = out / 'faceclaw.elf'
+    subprocess.run(['ld.lld', '-T', generated / 'itcm.ld', '-Map', out / 'faceclaw.map',
+                    *link_flags, '-o', elf, *objects], check=True)
+    flat = out / 'faceclaw.bin'
+    subprocess.run(['llvm-objcopy', '-O', 'binary', elf, flat], check=True)
+    symbols = {}
+    for item in subprocess.check_output(['llvm-nm', elf], text=True).splitlines():
+        address, _, name = item.split()
+        if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
+                    'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
+                    'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
+                    'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status'):
+            symbols[name] = int(address, 16)
+    (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
+    print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
+    return flat
+
+transport.build = build
+for side, role in [('left', 76), ('right', 82)]:
+    address = int(trial['addresses'][side][-2:], 16)
+    out = output / side
+    subprocess.run([sys.executable, root / 'prepare.py', side, output, trial['serial']], check=True)
+    sources = [
+        *(fw / (name + '.c') for name in (
+            'transport', 'ble-session', 'ble-pairing-probe', 'session-controls',
+            'cfw-record', 'flat-scene', 'rev45-scene', 'scene-session')),
+        out / 'src' / 'display-physical.c',
+        root.parent / 'panel' / 'panel-wire.c',
+        *(zlib / name for name in transport.compressed.SOURCES),
+    ]
+    flags = [
+        '-I' + str(fw), '-I' + str(root), '-I' + str(zlib),
+        '-DNO_GZIP', '-DZ_SOLO', '-DFACECLAW_TRANSPORT_SMOKE', '-DFACECLAW_COLD_START',
+        '-DFACECLAW_LIVE_HCI', '-DFACECLAW_PAIR_DISCOVERY', '-DFACECLAW_PAIRING_PROBE',
+        '-DFACECLAW_COMPRESSED', '-DFACECLAW_APP_DISPLAY', f'-DPHYSICAL_ROLE={role}',
+        f'-DPHYSICAL_ADDRESS_LOW={address}',
+    ]
+    image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
+    trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
+(output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

@@ -1,0 +1,62 @@
+# Physical G2 and Q25 test bench
+
+The current reference is the [Milestone 21.13 stereo recovery run](../../../RUNBOOK.md#2113-restore-stereo-display-after-the-right-reconnects). It used separate RAM images, forced a right disconnect, and confirmed a stereo frame after the right link restored encryption. The Q25 also blanked and restored the pattern. The next acceptance work is low-power sleep, hardware wake, and charging.
+
+## Use this from a new Mac
+
+Clone the private firmware and phone repos with the account that can access them. Start with [HANDOFF.md](../../../HANDOFF.md) and the [bug list](../../../BUGS.md). The files here contain the successful test's source and the Android changes. Build products, vendor firmware, raw USB traces, full phone logs, and device credentials stay local.
+
+- **stereo/** builds the right and left RAM images and drives the latest physical test.
+- **panel/** contains the qualified mode-5 panel power and transfer reference used by the build.
+- **android/** contains the full lab patch against the private phone source and the Gradle init script for the side-by-side lab app.
+
+The on-device stereo run was verified on the Linux bench. The scripts accept explicit serial paths and can match scan records without a host-visible MAC for macOS. A macOS hardware run has yet to be verified. Local firmware builds need Python 3.12 or newer, Git, and the LLVM 23.1.5 cross-compilation tools on PATH. A Mac can also be used for editing and building while the USB case, Android device, and Bluetooth scan remain on the working Linux bench.
+
+## Rebuild the physical RAM images
+
+From the firmware repo root, place the dependency checkouts and archive in local storage:
+
+```bash
+mkdir -p build/deps
+git clone https://github.com/madler/zlib.git build/deps/zlib
+git -C build/deps/zlib checkout --detach 99623ef7097352da7993ba614161fd6a311e046e
+curl -fL https://codeload.github.com/packetcraft-inc/stacks/tar.gz/3656312d -o build/deps/cordio.tar.gz
+shasum -a 256 build/deps/cordio.tar.gz
+```
+
+The Cordio SHA-256 must be `753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13`. The builder also checks it. Compare the default pair's image hashes against the [hardware receipt](../../../evidence/hardware-q25-post-reconnect-stereo.json):
+
+```bash
+bench=firmware/standalone/hardware/stereo
+python3 "$bench/build.py" --output build/stereo-reference \
+  --zlib-source build/deps/zlib --cordio-archive build/deps/cordio.tar.gz
+python3 "$bench/verify_pattern.py" 2
+```
+
+Use a new output directory and an unused `--pair-index` for each physical pairing round. The default index 5 reproduces the reference image. Android retains its bonds and an ITCM reboot discards the trial's bond. The build manifest records the selected identities, firmware commit, and freshly built image hashes.
+
+## Rebuild the side-by-side phone lab
+
+Use a disposable checkout of the private phone repo at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. Apply only [q25-lab.patch](android/q25-lab.patch). It already contains the standalone display, onboarding, input-lab helpers, and Hack 15 opt-in fixes from the successful lab tree. Keep the user's working `neural-band` checkout separate.
+
+Use Node, a full JDK with `javac` (JDK 21 worked for the lab), Android SDK, and that checkout's normal NativeScript Android preparation. Follow the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab) to produce the shared Kotlin AAR and app assets, then assemble with:
+
+```bash
+# Run from the disposable phone checkout's platforms/android directory.
+./gradlew assembleDebug -x prepareFaceclawLlama --max-workers=1 \
+  -I /absolute/path/to/faceclaw-g2-firmware/firmware/standalone/hardware/android/lab-app.gradle
+```
+
+If the app bundle is prepared with standalone webpack, preserve the generated app `package.json` as described in the toolchain notes. Verify the APK package with `aapt dump badging` before installing. It must be `com.faceclaw.app.cfwlab`. Use an arm64 build on the Q25. The test only writes the lab package's preferences and workload file.
+
+## Run on the qualified development pair
+
+Use the development pair and case from [Milestone 20](../../../RUNBOOK.md#207-development-pair-recovery-acceptance) with the already-installed custom recovery bootloader. The current bench uses case 1.2.57 and the verified `observed-00` profile. The source here does not install that bootloader.
+
+1. Prepare the [pinned recovery checkout](https://github.com/drdaeman/g2-bootloader-patch/tree/42e27e9c999a340e8b7af406b83a52dc56fcf926), including its exact `build/case.bin`, `ramload`, `dump`, and `checksum` artifacts. [Runbook 20.3](../../../RUNBOOK.md#203-verify-the-right-recovery-bootloader-on-hardware) records the validated hashes. Toolchain versions for the recovery build differ from those for the RAM firmware.
+2. Check out [WebFlasher at the verified commit](https://github.com/AM-Guru/evenRealities-webflasher/tree/2fcdb888facfe9c56672cbe2a3da741b44033c44) and have Node 22 or newer on PATH. In a Python environment, install `bleak==0.22.3`, `pyserial==3.5`, and `crc==7.1.0`. Allow Bluetooth scanning in the terminal's OS permissions. The runner validates the bridge bytes, case firmware, seating, and OTA flag before selecting a RAM boot.
+3. Set `FACECLAW_RECOVERY` and `FACECLAW_WEBFLASHER` to absolute checkout paths, `FACECLAW_CASE_PORT` to the actual case serial device, and `FACECLAW_Q25_SERIAL` to the Q25 identifier from `adb devices -l`. Start `bash "$bench/run.sh" build/<new-output>`. Keep the host awake.
+4. When the lab app opens, accept the Android dialogs for the two temporary identities in the build manifest. In a second terminal with the Q25 variable set, run `python3 "$bench/drive.py" build/<new-output>`. It sends the new pattern only after the right disconnect, reconnect, and authentication ACK. Ask the wearer to confirm the pattern in both lenses before proceeding.
+5. Optionally run `python3 "$bench/blank_wake.py" build/<new-output>` after the visual confirmation. Then touch `viewer.done` in that output directory. The runner reads back both RAM reports, releases default boot, and reopens regular Faceclaw. The runner also has a bounded viewing window. Keep logs and raw case transactions local and track summarized evidence in the repo.
+
+No firmware needs to be flashed for this test. Image readback hashes for the archived source were compared with both already-qualified RAM images. The generalized runner was checked without repeating the previous hardware test.

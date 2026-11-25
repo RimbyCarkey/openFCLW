@@ -1,0 +1,7 @@
+allprojects {
+    plugins.withId('com.android.application') {
+        androidComponents.finalizeDsl { android ->
+            android.buildTypes.debug.applicationIdSuffix = '.cfwlab'
+        }
+    }
+}

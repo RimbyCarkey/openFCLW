@@ -1,10 +1,10 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 24, 2026 after the Android accessory and encrypted reconnect checks.
+Snapshot updated November 25, 2026 after physical stereo recovery was verified on the Q25.
 
 ## Start here
 
-- Work in the private [standalone firmware repo](https://github.com/OWNER/OPENFCLW) on `main`. The local checkout is `faceclaw-g2-firmware` in the `Project E.D.I.T.H` workspace. Use [RUNBOOK.md](RUNBOOK.md) for milestones that passed and [TOOLCHAIN.md](TOOLCHAIN.md) to reproduce the setup. Use this handoff for current state and open work. Update the runbook once an acceptance check passes.
+- Work in the private [standalone firmware repo](https://github.com/OWNER/OPENFCLW) on `main`. The local checkout is `faceclaw-g2-firmware` in the `Project E.D.I.T.H` workspace. Use [RUNBOOK.md](RUNBOOK.md) for milestones that passed and [TOOLCHAIN.md](TOOLCHAIN.md) to reproduce the setup. Use this handoff for current state and open work. The [physical bench guide](firmware/standalone/hardware/README.md) explains how to prepare a fresh workstation, rebuild the lab app, and replay the latest physical test. Update the runbook once an acceptance check passes.
 - The goal is a Faceclaw-owned main application for **both G2 temples**, built independently of Even's stock application. Reuse the radio, audio, touch, and case firmware initially. Version our own application and make compatibility with the phone, bootloader, and peripheral firmware explicit.
 - The private phone project is separate and currently working. Its local checkout is `faceclaw-0.9.1-update` on `neural-band`. Keep experimental on-glasses work here. The Q25 and the user's Neural Band are the available physical input path. Base Faceclaw parity is required for all inputs, with physical validation deferred for accessories the user lacks. See the [input matrix](firmware/standalone/README.md#input-parity-baseline).
 - Use Blackwall as the primary emulator. g2emu is useful for live stock UI experiments. Its `2.3.2.14` recipe uses stock-specific hooks, and standalone and Faceclaw/44 need their own compatibility work. Do not count g2emu's failure to render /44 as evidence that the firmware cannot boot on the device.

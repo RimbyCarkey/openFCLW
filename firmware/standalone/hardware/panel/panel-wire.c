@@ -1,0 +1,201 @@
+#include "panel.h"
+
+/* Logical MSPI0 display path. Physical power sequencing and timing
+ * require separate board validation. Protocol reference: OpenCFW. */
+#define MMIO(address) (*(volatile uint32_t *)(address))
+#define MSPI(offset) MMIO(0x40060000u + (offset))
+#define MSPI_CLOCK MMIO(0x40004110u)
+#define DEVICE_POWER MMIO(0x40021004u)
+#define DEVICE_STATUS MMIO(0x40021008u)
+#define MSPI_POWER (1u << 14)
+#define WIDTH 576u
+#define HEIGHT 288u
+#define PANEL_WIDTH 640u
+#define PANEL_HEIGHT 480u
+#define PANEL_STRIDE (PANEL_WIDTH / 2u)
+#define X_BYTES ((PANEL_WIDTH - WIDTH) / 4u)
+#define Y_ROWS ((PANEL_HEIGHT - HEIGHT) / 2u)
+#define DMA_DONE (1u << 6)
+#define WAIT_LIMIT 6000000u
+extern void panel_delay(unsigned ms);
+extern volatile uint32_t panel_wire_status[4];
+
+static uint8_t transfer[PANEL_STRIDE * PANEL_HEIGHT + 2]
+    __attribute__((section(".panel"), aligned(4)));
+static bool ready;
+static volatile enum PanelVariant panel_variant;
+static enum PanelVariant configured_variant;
+
+void panel_configure(uint32_t board_mode)
+{
+    switch (board_mode) {
+    case 0: configured_variant = PANEL_JBD4010; break;
+    case 6: configured_variant = PANEL_HONGSHI; break;
+    default: configured_variant = PANEL_UNKNOWN; break;
+    }
+}
+
+static bool pio_complete(void)
+{
+    unsigned remaining = WAIT_LIMIT;
+    while (!(MSPI(0x204) & 1u) && --remaining) {}
+    panel_wire_status[0] = MSPI(0);
+    panel_wire_status[1] = MSPI(0x204);
+    if (!remaining) return false;
+
+    MSPI(0x208) = UINT32_MAX;
+    return true;
+}
+
+static bool pio_write(unsigned instruction, unsigned count, uint32_t bytes)
+{
+    MSPI(0x208) = 1u;
+    (void)MSPI(0x204);
+    MSPI(0x0c) = instruction;
+    MSPI(0x00) = (count << 16) | (instruction ? 0xc1u : 0x81u);
+    if (count) MSPI(0x10) = bytes;
+    return pio_complete();
+}
+
+static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *value)
+{
+    MSPI(0x208) = 1u;
+    (void)MSPI(0x204);
+    MSPI(address ? 0x08 : 0x0c) = command;
+    MSPI(0x00) = (count << 16) | (address ? 0x421u : 0x441u);
+    if (!pio_complete() || !MSPI(0x1c)) return false;
+    *value = MSPI(0x14);
+    panel_wire_status[2] = *value;
+    return true;
+}
+
+static bool init_jbd4010(void)
+{
+    uint32_t reply;
+    if (!pio_read(0x9f, false, 4, &reply) ||
+        (reply & 0xffff00u) == 0 || (reply & 0xffff00u) == 0xffff00u) return false;
+
+    if (!pio_write(0x66, 0, 0)) return false;
+    panel_delay(1);
+    if (!pio_write(0x99, 0, 0)) return false;
+    panel_delay(50);
+    if (!pio_write(0x06, 0, 0) || !pio_write(0x01, 1, 0x10)) return false;
+    if (!pio_write(0xa9, 0, 0) || !pio_write(0xc0, 2, 0x0a0c)
+        || !pio_write(0x36, 2, 0x4d01) || !pio_write(0x46, 1, 0)
+        || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
+        || !pio_write(0x97, 0, 0)) return false;
+    panel_delay(1);
+    return pio_write(0x73, 0, 0) && pio_write(0x97, 0, 0);
+}
+
+static bool init_hongshi(void)
+{
+    uint32_t reply;
+    if (!pio_read(0x7906, true, 1, &reply) || reply != 1) return false;
+
+    /* Bank, register and value from the OpenCFW initialization sequence.
+     * Command spacing and power-up/reset timing are outside this model. */
+    static const uint8_t writes[][3] = {
+        {1, 0x55, 0}, {0, 0xbe, 0x84}, {1, 0x7e, 0x02}, {1, 0xa5, 0x40},
+        {0, 0xf1, 0x3f}, {0, 0xe2, 0xff}, {0, 0xf7, 0xfc}, {0, 0x78, 0x0a},
+        {0, 0x7c, 0x12}, {0, 0xb7, 0x80}, {0, 0xb0, 0x80}, {0, 0xf0, 0x28},
+    };
+    for (unsigned i = 0; i < sizeof(writes) / sizeof(*writes); ++i) {
+        uint32_t bytes = (writes[i][0] ? 0x7a : 0x78) | ((uint32_t)writes[i][1] << 8)
+            | ((uint32_t)writes[i][2] << 16);
+        if (!pio_write(0, 3, bytes)) return false;
+    }
+    return pio_read(0x79f0, true, 1, &reply) && reply == 0x28;
+}
+
+static void serial_mode(void)
+{
+    MSPI(0x44) = 0x103; /* Apollo510 SERIAL0 pads. */
+    MSPI(0x04) = 0;
+    MSPI(0x84) = panel_variant == PANEL_HONGSHI ? 0x80021 : 0x02100101;
+}
+
+bool panel_start(void)
+{
+    ready = false;
+    panel_variant = configured_variant;
+    if (panel_variant == PANEL_UNKNOWN) return false;
+
+    DEVICE_POWER |= MSPI_POWER;
+    unsigned wait = WAIT_LIMIT;
+    while (!(DEVICE_STATUS & MSPI_POWER) && --wait) {}
+    if (!wait) return false;
+
+    /* Preserve the independent MSPI1 fields. Select HFRC 192 MHz, then enable. */
+    MSPI_CLOCK = (MSPI_CLOCK & ~31u) | (8u << 1);
+    MSPI_CLOCK |= 1u;
+    MSPI(0x30) |= 0xc0000000u; /* Release MSPI peripheral and PIO reset. */
+    MSPI(0x200) = 0;
+    MSPI(0x208) = UINT32_MAX;
+    serial_mode();
+    ready = panel_variant == PANEL_JBD4010 ? init_jbd4010() : init_hongshi();
+    return ready;
+}
+
+bool panel_present(const uint8_t *l8)
+{
+    return panel_present_gain(l8, 1024);
+}
+
+bool panel_present_gain(const uint8_t *l8, uint16_t gain)
+{
+    if (!ready) return false;
+    /* Keep the buffer unavailable if the controller ever fails to finish. */
+    ready = false;
+
+    for (unsigned i = 0; i < sizeof(transfer); ++i) transfer[i] = 0;
+    uint8_t levels[16];
+    for (unsigned i = 0; i < 16; ++i) levels[i] = (i * gain + 512u) / 1024u;
+    for (unsigned y = 0; y < HEIGHT; ++y) {
+        uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
+        for (unsigned x = 0; x < WIDTH; x += 2) {
+            *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
+        }
+        l8 += WIDTH;
+    }
+
+    uint32_t signature = 2166136261u;
+    for (unsigned i = 0; i < sizeof(transfer); ++i) signature = (signature ^ transfer[i]) * 16777619u;
+    extern volatile uint32_t panel_payload_signature;
+    panel_payload_signature = signature;
+    /* Use addressed PIO rows so no DMA-to-serial handoff is needed. */
+    if (panel_variant != PANEL_JBD4010) return false;
+    MSPI(0x44) = 0x10f;
+    MSPI(0x04) = 5; /* 1-1-4: serial instruction/address, quad payload. */
+    MSPI(0x84) = 0x00080161;
+    for (unsigned row = 0; row < PANEL_HEIGHT; ++row) {
+        const uint8_t *line = transfer + row * PANEL_STRIDE;
+        MSPI(0x208) = UINT32_MAX;
+        MSPI(0x08) = (row << 18) | 0xff;
+        MSPI(0x0c) = 0x62;
+        MSPI(0x00) = ((PANEL_STRIDE + 2u) << 16) | 0xe1u;
+        for (unsigned x = 0; x <= PANEL_STRIDE; x += 4) {
+            unsigned remaining = WAIT_LIMIT;
+            while ((MSPI(0x18) & 63u) >= 16u && --remaining) {}
+            if (!remaining) {
+                panel_wire_status[3] = 0x80000000u | row;
+                return false;
+            }
+            uint32_t value = 0;
+            if (x < PANEL_STRIDE) {
+                value = line[x] | ((uint32_t)line[x + 1] << 8)
+                    | ((uint32_t)line[x + 2] << 16) | ((uint32_t)line[x + 3] << 24);
+            }
+            MSPI(0x10) = value;
+        }
+        if (!pio_complete()) {
+            panel_wire_status[3] = 0x40000000u | row;
+            return false;
+        }
+        panel_wire_status[3] = row + 1;
+    }
+    serial_mode();
+    if (!pio_write(0x97, 0, 0)) return false;
+    ready = true;
+    return true;
+}

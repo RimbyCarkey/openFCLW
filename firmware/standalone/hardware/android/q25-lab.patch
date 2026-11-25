@@ -1,0 +1,905 @@
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+index 89f836ae..b5d94f9d 100644
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -206,15 +206,21 @@ class FaceclawBleCommunicator(context: Context, rightAddress: String?, leftAddre
+     /** Drive an Even G1 on g1v0 (two arms, as a G2 pair's addresses). */
+     fun useG1() = core.useG1()
+
++    private val displayLab by lazy {
++        StandaloneDisplayWorkload(appContext, mainHandler, core)
++    }
++
+     fun start() {
+         if (core.start()) {
+             activeInstance = this
++            displayLab.start()
+         }
+     }
+
+     fun disconnect() = core.disconnect()
+
+     fun close() {
++        displayLab.stop()
+         if (activeInstance === this) {
+             activeInstance = null
+         }
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
+index e7b7ecb9..cd5e65dc 100644
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawNeuralBand.kt
+@@ -392,6 +392,10 @@ class FaceclawNeuralBand private constructor(appContext: Context) {
+         emit(json)
+     }
+
++    internal fun deliverStandaloneFixtureGesture(gesture: String, finger: Int) {
++        emitGesture(gesture, finger)
++    }
++
+     internal fun onMetaSignInEnded() {
+         sessionExpired = false
+         sendStatus()
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt
+index 9c7b6edd..fcf9bd5d 100644
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawWearBridge.kt
+@@ -314,6 +314,10 @@ class FaceclawWearBridge private constructor(context: Context) {
+         } catch (ignored: JSONException) {
+             // The keys are constants; this cannot happen.
+         }
++        if (nodeId == "standalone-wear-fixture" && java.io.File(context.filesDir, "standalone-display-lab").isFile) {
++            Log.i("FaceclawComm", "standalone watch ack seq=$seq ok=$ok jsReady=$jsReady")
++            return
++        }
+         sendToNode(nodeId, PATH_ACK, ack.toString())
+     }
+
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+new file mode 100644
+index 00000000..c7122a67
+--- /dev/null
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -0,0 +1,157 @@
++package com.faceclaw.app
++
++import android.content.Context
++import android.os.Handler
++import android.util.Log
++import java.io.File
++import com.google.android.gms.wearable.MessageEvent
++
++/** App-private test input used only by the disposable Android lab. */
++internal class StandaloneDisplayWorkload(
++    private val context: Context,
++    private val handler: Handler,
++    private val core: GlassesSessionCore,
++) {
++    private val control = File(context.filesDir, "standalone-display-lab")
++    private var command = ""
++    private var next = 1
++    private var last = 0
++    private var pending: ByteArray? = null
++
++    private val microphoneStatus = object : FaceclawMicStatusListener {
++        override fun onMicStatus(body: ByteArray?, arm: String?) {
++            if (body != null && body.size == 21) {
++                Log.i("FaceclawComm", "standalone mic status arm=$arm active=" + body[3])
++            }
++        }
++    }
++
++    private val microphonePackets = object : FaceclawAudioPacketListener {
++        override fun onAudioPacket(data: ByteArray?, arm: String?, arrivalMs: Long) {
++            if (data != null && data.size >= 21 && data[0] == 'S'.code.toByte() && data[1] == 'M'.code.toByte()) {
++                val pcm = data.drop(21).joinToString("") { "%02x".format(it.toInt() and 255) }
++                Log.i("FaceclawComm", "standalone mic pcm arm=$arm bytes=$pcm")
++            }
++        }
++    }
++
++    private fun deliverWearFixture(input: String) {
++        val (sequence, path, json) = when (input) {
++            "watch-sleep" -> Triple(1, "/faceclaw/command", """{"seq":1,"command":"sleep"}""")
++            "watch-wake" -> Triple(2, "/faceclaw/command", """{"seq":2,"command":"wake"}""")
++            "watch-crown" -> Triple(3, "/faceclaw/input", """{"seq":3,"gesture":"scroll-down","steps":2}""")
++            "watch-calculator" -> Triple(4, "/faceclaw/command", """{"seq":4,"command":"launch-app","appId":"calculator"}""")
++            "watch-text" -> Triple(5, "/faceclaw/text", """{"seq":5,"text":"12 + 34"}""")
++            "watch-side-back" -> Triple(6, "/faceclaw/input", """{"seq":6,"gesture":"double-click"}""")
++            "watch-sleep-for-side" -> Triple(7, "/faceclaw/command", """{"seq":7,"command":"sleep"}""")
++            else -> return
++        }
++        FaceclawWearBridge.getInstance(context).handleMessage(object : MessageEvent {
++            override fun getRequestId() = sequence
++            override fun getPath() = path
++            override fun getSourceNodeId() = "standalone-wear-fixture"
++            override fun getData() = json.toByteArray(Charsets.UTF_8)
++        })
++    }
++
++    private val mixedMicrophonePackets = object : FaceclawAudioPacketListener {
++        override fun onAudioPacket(data: ByteArray?, arm: String?, arrivalMs: Long) {
++            if (data == null || data.size != FaceclawLc3Decoder.PACKET_BYTES) return
++            val decoder = FaceclawLc3Decoder()
++            try {
++                val pcm = ShortArray(800)
++                val samples = decoder.decodePacket(data, pcm)
++                val peak = pcm.maxOf { kotlin.math.abs(it.toInt()) }
++                val counter = data.last().toInt() and 255
++                Log.i("FaceclawComm", "standalone LC3 arm=$arm counter=$counter samples=$samples peak=$peak")
++            } finally {
++                decoder.close()
++            }
++        }
++    }
++
++    private fun handleInputFixture(input: String) {
++        when (input) {
++            "band-double-tap" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("double-tap", 0)
++            "band-system-menu" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("hold", 1)
++            "band-release" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("release", 1)
++            "mixed-mic-start" -> Thread({
++                Log.i("FaceclawComm", "standalone mixed mic started=" + core.startG2AudioCapture(mixedMicrophonePackets))
++            }, "standalone-mixed-mic-start").start()
++            "mixed-mic-stop" -> Thread({
++                core.stopG2AudioCapture()
++                Log.i("FaceclawComm", "standalone mixed mic stopped=" + !core.isAudioCaptureActive())
++            }, "standalone-mixed-mic-stop").start()
++            "mic-start" -> {
++                core.removeMicStatusListener(microphoneStatus)
++                core.addMicStatusListener(microphoneStatus)
++                if (core.startG2AudioForwarding(microphonePackets)) {
++                    val record = byteArrayOf(77, 67, 1, 1, 0, 3, 1, 0, 160.toByte(), 0, 0, 0, 2)
++                    core.sendFaceclawMicControl(record, "standalone-mic-start", true, true)
++                }
++            }
++            "mic-stop" -> core.sendFaceclawMicControl(byteArrayOf(77, 67, 1, 3), "standalone-mic-stop", true, true)
++            "resume-idle-touch" -> Thread({
++                if (core.resumeEvenHubSession()) {
++                    core.awaitEvenHubSessionReady(4500)
++                }
++            }, "standalone-resume-touch").start()
++        }
++    }
++
++    private val step = object : Runnable {
++        override fun run() {
++            if (!control.isFile) return
++            val input = runCatching { control.readText().trim() }.getOrDefault(command)
++            if (input != command) {
++                command = input
++                handleInputFixture(input)
++                deliverWearFixture(input)
++                if (input == "arm-idle-touch") {
++                    Thread({
++                        if (core.setFaceclawWakeLeaseEnabled(true)) core.suspendEvenHubSession()
++                    }, "standalone-idle-touch").start()
++                }
++                val parts = input.split(' ')
++                val start = parts.getOrNull(1)?.toIntOrNull()
++                val finish = parts.getOrNull(2)?.toIntOrNull()
++                val range = when {
++                    input == "blank" -> -1..-1
++                    input == "wake" -> -2..-2
++                    parts[0] == "burst" && start != null && finish != null
++                        && start in 1..1000 && finish in start..1000 -> start..finish
++                    else -> 1..0
++                }
++                pending = null
++                next = range.first
++                last = range.last
++            }
++            if (next <= last) {
++                if (next > 0 && pending == null) pending = pattern(next)
++                if (core.submitStandaloneDisplayAction(next, pending)) {
++                    pending = null
++                    next++
++                }
++            }
++            handler.postDelayed(this, 40)
++        }
++    }
++
++    fun start() {
++        if (control.isFile) handler.post(step)
++    }
++
++    fun stop() {
++        handler.removeCallbacks(step)
++        core.removeMicStatusListener(microphoneStatus)
++    }
++
++    private fun pattern(index: Int): ByteArray {
++        val pixels = ByteArray(640 * 480)
++        val x = 64 + (index % 32) * 12
++        val y = 120 + (index / 32) * 4
++        for (row in y until y + 72) pixels.fill(0xe0.toByte(), row * 640 + x, row * 640 + x + 64)
++        for (row in 290 until 330) pixels.fill(0x60, row * 640 + 208, row * 640 + 432)
++        return pixels
++    }
++}
+diff --git a/app/g2/dashboard-controller.ts b/app/g2/dashboard-controller.ts
+index e64a084b..6e069fb6 100644
+--- a/app/g2/dashboard-controller.ts
++++ b/app/g2/dashboard-controller.ts
+@@ -9,7 +9,7 @@ import { startRemoteInput } from "../remote/service";
+ import { acceptInput, resetRingInputFilter } from "../ui/input-monitor";
+ import { Application, Dialogs, ImageSource, Utils } from "@nativescript/core";
+ import { EvenAIStatus, EvenAIStatusName, EventSourceType, EventSourceTypeName, OsEventTypeList, OsEventTypeName, WatchGestureType, WatchGestureTypeName } from "./events";
+-import { isValidMacAddress, loadDeviceAddresses } from "./device-addresses";
++import { hasStandaloneDisplayPair, isValidMacAddress, loadDeviceAddresses } from "./device-addresses";
+ import {
+   ensureBlePermissions,
+   ensureVoicePermissions,
+@@ -34,7 +34,7 @@ import { glanceAngleTriggerDegrees, glanceTapTimeoutMs } from "../apps/glanceboa
+ import { GLANCE_TILT_MAX_MS, glanceTiltMaxMs } from "./glance-state";
+ import { grayImageToPreviewSource } from "../native/gray-image-preview";
+ import { firmwareIncompatibilityMessage, hasCompatibleFirmware } from "./firmware-compat";
+-import { keyboardService } from "./keyboard/service";
++import { keyboardService, standaloneHidLabEnabled } from "./keyboard/service";
+ import type { KeyEvent } from "./keyboard/keys";
+ import { hasExtractedEvenHubFonts } from "./firmware-builder";
+ import { isHaltedSessionPhase, resumeAutoReconnect, suppressAutoReconnect } from "./reconnect-policy";
+@@ -1349,18 +1349,17 @@ class DashboardController {
+   }
+
+   /**
+-   * Warn when glasses are paired but the phone-side G2 fonts were never
+-   * extracted (the onboarding flash flow normally extracts them, but a dev
+-   * install or an imported config can arrive paired without them). Preview-only
+-   * users have no addresses configured and are never warned.
++   * Only the stock-based G2 path needs the extracted EvenHub fonts. A verified
++   * standalone pair uses the phone compositor and its bundled UI fonts.
+    */
+   refreshEvenHubFontStatus(): void {
+     const addresses = loadDeviceAddresses();
+-    const paired = isValidMacAddress(addresses.right) && isValidMacAddress(addresses.left);
+-    if (paired && !this.extractedFontsConfirmed) {
++    const needsEvenHubFonts = isValidMacAddress(addresses.right) && isValidMacAddress(addresses.left)
++      && !hasStandaloneDisplayPair(addresses);
++    if (needsEvenHubFonts && !this.extractedFontsConfirmed) {
+       this.extractedFontsConfirmed = hasExtractedEvenHubFonts();
+     }
+-    const warningVisible = paired && !this.extractedFontsConfirmed;
++    const warningVisible = needsEvenHubFonts && !this.extractedFontsConfirmed;
+     if (warningVisible !== this.fontsMissingWarningVisible) {
+       this.fontsMissingWarningVisible = warningVisible;
+       this.emit();
+@@ -2733,7 +2732,7 @@ class DashboardController {
+   private syncKeyboardLink(): void {
+     const up =
+       this.phase === "connected" &&
+-      this.customFirmwareConfirmed &&
++      (this.customFirmwareConfirmed || standaloneHidLabEnabled()) &&
+       glassesTypeSetting.get() === "g2";
+     // Charging, or a disconnect the user asked for: the link is still up, so
+     // the DISABLE gets out ahead of everything the teardown sends.
+diff --git a/app/g2/device-addresses.ts b/app/g2/device-addresses.ts
+index b69a67bc..d7c83f61 100644
+--- a/app/g2/device-addresses.ts
++++ b/app/g2/device-addresses.ts
+@@ -16,6 +16,8 @@ const ADDRESS_KEYS = {
+   ring: "deviceAddress.ring",
+ } as const;
+
++const STANDALONE_DISPLAY_PAIR = "deviceIdentity.standaloneDisplayPair";
++
+ const DEFAULT_DEVICE_ADDRESSES: DeviceAddresses = {
+   right: "",
+   left: "",
+@@ -36,6 +38,24 @@ export function saveDeviceAddresses(addresses: DeviceAddresses): void {
+   ApplicationSettings.setString(ADDRESS_KEYS.ring, normalizeMacAddress(addresses.ring));
+ }
+
++function displayPairKey(addresses: DeviceAddresses): string | null {
++  const left = normalizeMacAddress(addresses.left);
++  const right = normalizeMacAddress(addresses.right);
++  return isValidMacAddress(left) && isValidMacAddress(right) && left !== right ? `${left}/${right}` : null;
++}
++
++export function hasStandaloneDisplayPair(addresses: DeviceAddresses): boolean {
++  const pair = displayPairKey(addresses);
++  return pair !== null && ApplicationSettings.getString(STANDALONE_DISPLAY_PAIR, "") === pair;
++}
++
++export function recordStandaloneDisplayPair(addresses: DeviceAddresses, standalone: boolean): void {
++  const pair = displayPairKey(addresses);
++  if (!pair) return;
++  if (standalone) ApplicationSettings.setString(STANDALONE_DISPLAY_PAIR, pair);
++  else if (hasStandaloneDisplayPair(addresses)) ApplicationSettings.remove(STANDALONE_DISPLAY_PAIR);
++}
++
+ export function isValidMacAddress(value: string, allowEmpty = false): boolean {
+   const trimmed = value.trim();
+   if (!trimmed) {
+diff --git a/app/g2/keyboard/service.ts b/app/g2/keyboard/service.ts
+index 84dfdcea..fb67667a 100644
+--- a/app/g2/keyboard/service.ts
++++ b/app/g2/keyboard/service.ts
+@@ -7,6 +7,7 @@
+  * for; the Settings app drives pairing through `bridge` and edits the
+  * keybindings.
+  */
++import { Utils, isAndroid } from "@nativescript/core";
+ import { addKeyboardEventListener, keyboardLinkSession, sendKeyboardControlRecord } from "../../native/keyboard-link";
+ import { getStringSetting, setStringSetting } from "../../native/settings-store";
+ import { shell } from "../../ui/shell/shell";
+@@ -32,6 +33,15 @@ declare const java: any;
+ declare const arc4random_uniform: ((bound: number) => number) | undefined;
+
+ /** JSON of the remembered keyboard ({ address, addressType, name }), or "" for none. */
++export function standaloneHidLabEnabled(): boolean {
++  return isAndroid && android.os.Build.PRODUCT.startsWith("sdk_gphone") &&
++    new java.io.File(Utils.android.getApplicationContext().getFilesDir(), "standalone-hid-lab").isFile();
++}
++
++function standaloneHidLog(line: string): void {
++  if (standaloneHidLabEnabled()) android.util.Log.i("FaceclawComm", `standalone HID ${line}`);
++}
++
+ const SAVED_KEYBOARD_KEY = "keyboard.saved";
+ /** JSON list of the custom keybindings ({ key, action }); see bindings.ts. */
+ const KEY_BINDINGS_KEY = "keyboard.bindings";
+@@ -112,8 +122,14 @@ class KeyboardService {
+     },
+     loadSaved: loadSavedKeyboard,
+     storeSaved: (saved) => setStringSetting(SAVED_KEYBOARD_KEY, saved ? JSON.stringify(saved) : ""),
+-    onKeys: (events) => this.translator.handle(events),
+-    onPointer: (sample) => this.pointer.handle(sample),
++    onKeys: (events) => {
++      for (const { page, usage, down } of events) standaloneHidLog(`key ${page} ${usage} ${down}`);
++      this.translator.handle(events);
++    },
++    onPointer: (sample) => {
++      standaloneHidLog(`pointer ${sample.buttons} ${sample.dx} ${sample.dy} ${sample.wheel} ${sample.pan}`);
++      this.pointer.handle(sample);
++    },
+     onKeyboardGone: () => {
+       this.translator.reset();
+       this.pointer.reset();
+@@ -151,6 +167,21 @@ class KeyboardService {
+     this.bridge.retryNow();
+   }
+
++  private standaloneHidStarted = false;
++
++  private async runStandaloneHidLab(): Promise<void> {
++    try {
++      const candidates = await this.bridge.scan();
++      const keyboard = candidates.find((entry) => entry.hid && entry.name === "Faceclaw Fixture HID");
++      if (!keyboard) throw new Error("simulated HID accessory was not discovered");
++      standaloneHidLog("scan passed");
++      await this.bridge.connect({ name: keyboard.name, address: keyboard.address, addressType: keyboard.addressType });
++      standaloneHidLog(`configured pointer=${this.bridge.snapshot().pointer}`);
++    } catch (error) {
++      standaloneHidLog(`failed ${String(error)}`);
++    }
++  }
++
+   /** A G2 session on firmware with the bridge is up. Idempotent. */
+   linkReady(): void {
+     const session = keyboardLinkSession();
+@@ -162,6 +193,10 @@ class KeyboardService {
+       this.offEvents = addKeyboardEventListener(session, (body) => this.bridge.accept(body));
+     }
+     this.bridge.linkReady();
++    if (!this.standaloneHidStarted && standaloneHidLabEnabled()) {
++      this.standaloneHidStarted = true;
++      void this.runStandaloneHidLab();
++    }
+   }
+
+   /**
+diff --git a/app/phone-ui/onboarding-firmware-check-view-model.ts b/app/phone-ui/onboarding-firmware-check-view-model.ts
+index 8d35fde0..68eb835a 100644
+--- a/app/phone-ui/onboarding-firmware-check-view-model.ts
++++ b/app/phone-ui/onboarding-firmware-check-view-model.ts
+@@ -3,7 +3,7 @@ import { finishOnboardingNavigation } from "./onboarding-navigation";
+ import { Frame, Observable } from "@nativescript/core";
+
+ import { ensureBlePermissions } from "../native/ble-permissions";
+-import { isValidMacAddress, loadDeviceAddresses } from "../g2/device-addresses";
++import { isValidMacAddress, loadDeviceAddresses, recordStandaloneDisplayPair } from "../g2/device-addresses";
+ import {
+   downloadAndExtractEvenHubFonts,
+   hasExtractedEvenHubFonts,
+@@ -212,6 +212,16 @@ export class OnboardingFirmwareCheckViewModel extends Observable {
+       if (generation !== this.generation) return;
+       this.probeInstance = null;
+
++      if (info.extension === "FaceclawStandalone/1" && !info.leftVersion && !info.rightVersion) {
++        recordStandaloneDisplayPair(stored, true);
++        this.busy = false;
++        this.setPhase("custom");
++        this.headline = "Standalone Firmware Ready";
++        this.status = "Both G2 arms support Faceclaw standalone flat display.";
++        return;
++      }
++
++      if (info.leftVersion || info.rightVersion) recordStandaloneDisplayPair(stored, false);
+       const { kind, version, extension } = classifyOnboardingFirmware(info);
+       this.applyClassification(kind, version, extension);
+     } catch (error) {
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
+index 906ce7e6..0029006d 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/DeviceInfoProbeFlow.kt
+@@ -70,21 +70,21 @@ class DeviceInfoProbeFlow(
+                 }
+             }
+
+-            var ack: ByteArray? = null
++            var rightAck: ByteArray? = null
++            var leftAck: ByteArray? = null
+             var rightFailure: String? = null
+             try {
+-                ack = queryArm(rightAddress, "right", rightAuthenticated)
++                rightAck = queryArm(rightAddress, "right", rightAuthenticated)
+             } catch (e: IllegalStateException) {
+                 rightFailure = StockLinkSession.messageOf(e)
+                 emitLog("right-lens query failed: $rightFailure")
+             }
+-            // The right lens is the documented control endpoint, but a silent right lens has
+-            // been observed on stock 2.2.9 even after a successful security auth — run the same
+-            // probe against the left lens rather than giving up, and log which lens answered.
+-            if (ack == null && !cancelled && haveLeft) {
+-                emitLog("right lens did not answer the settings query; probing the left lens")
++            // Read each arm independently so a standalone profile on either arm
++            // cannot be accepted without a matching reply from its peer.
++            if (!cancelled && haveLeft) {
++                if (rightAck == null) emitLog("right lens did not answer the settings query; probing the left lens")
+                 try {
+-                    ack = queryArm(leftAddress, "left", leftAuthenticated)
++                    leftAck = queryArm(leftAddress, "left", leftAuthenticated)
+                 } catch (e: Exception) {
+                     emitLog("left-lens probe failed: " + StockLinkSession.messageOf(e))
+                 }
+@@ -93,6 +93,21 @@ class DeviceInfoProbeFlow(
+                 emitError("Cancelled.")
+                 return
+             }
++            val standalone = listOfNotNull(rightAck, leftAck).any { reply ->
++                BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(reply), 132, -1) != -1
++            }
++            if (standalone) {
++                check(rightAuthenticated && leftAuthenticated &&
++                    rightAck?.let(::usesStandaloneFlatDisplay) == true &&
++                    leftAck?.let(::usesStandaloneFlatDisplay) == true) {
++                    "Both G2 arms must report standalone flat display version 1 after pairing."
++                }
++                emitLog("both G2 arms agreed on standalone flat display version 1")
++                listener.onResult("", "", "FaceclawStandalone/1")
++                return
++            }
++
++            val ack = rightAck ?: leftAck
+             if (ack == null) {
+                 throw IllegalStateException(
+                     rightFailure
+@@ -104,6 +119,7 @@ class DeviceInfoProbeFlow(
+             val left = info?.leftVersion ?: ""
+             val right = info?.rightVersion ?: ""
+             val extension = info?.extension ?: ""
++            check(extension != "FaceclawStandalone/1") { "Unexpected standalone marker in a firmware settings reply." }
+             emitLog("device-info: L=$left R=$right ext=[$extension]")
+             listener.onResult(left, right, extension)
+         } catch (e: Exception) {
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
+index 2f572973..0399fc86 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionControls.kt
+@@ -652,6 +652,14 @@ internal fun GlassesSessionCore.emitRingEvent(event: G2Event, frameId: Int) {
+         try {
+             current.onRingEvent(event.kind, containerNameSnapshot, event.eventType, event.eventSource, event.systemExitReasonCode, frameId,
+                     event.ringTick, event.ringType, event.ringAux, event.ringSpeed)
++            if (standaloneDisplayLab && event.ringTick >= 0) {
++                logLine("standalone ring input type=${event.eventType} source=${event.eventSource}" +
++                    " tick=${event.ringTick} raw=${event.ringType} aux=${event.ringAux} speed=${event.ringSpeed}")
++            } else if (standaloneDisplayLab && event.kind == "sys-event") {
++                logLine("standalone sys input type=${event.eventType} source=${event.eventSource}")
++            } else if (standaloneDisplayLab && event.kind == "even-ai" && event.eventType == 1) {
++                logLine("standalone wake word callback")
++            }
+         } catch (t: Throwable) {
+             logWarn("listener onRingEvent failed", t)
+             frameTimings.finishFrame(frameId, "discarded: listener onRingEvent failed")
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+index 6326455d..026608e5 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -327,6 +327,12 @@ class GlassesSessionCore(
+      * session (handleIncompatibleFirmware), so no per-feature gating is needed
+      * here.
+      */
++    internal var standaloneDisplayLab = false
++    internal var standaloneFrameInFlight = false
++    internal var standaloneFrameSerial = 0
++    internal var standaloneLabAction = 0
++    internal var standaloneLabFrameId = 0
++    internal var standaloneLabSourceMs = 0L
+     internal var customFirmwareDetected = false
+     /**
+      * The revision that read reported ("Faceclaw/<n>"), or -1 for none yet or other firmware.
+@@ -1693,6 +1699,26 @@ class GlassesSessionCore(
+     /** Stereo depth for a full-screen surface; applies from its next frame. */
+     fun setSurfaceDepth(id: String, depth: Int) = compositor.setSurfaceDepth(id, depth)
+
++    /** Generate a lab frame through the same compositor entry points used by windows. */
++    fun submitStandaloneDisplayAction(action: Int, pixels: ByteArray?): Boolean = monitor.withLock {
++        if (!running || !sessionReady || !standaloneDisplayLab || chargingMode || shutdownRequested
++                || standaloneFrameInFlight || desiredFingerprintSnapshot() != lastEnqueuedFingerprint) return false
++        standaloneLabAction = action
++        standaloneLabSourceMs = now()
++        standaloneLabFrameId = frameTimings.startFrame("standalone lab $action")
++        if (pixels == null) {
++            compositor.setBlanked(action == -1)
++            storeDesiredComposite(compositor.composite(), 0, standaloneLabFrameId)
++        } else {
++            val id = "standalone-stereo-benchmark"
++            configureSurface(id, 0, 0, 640, 480, 100000, SurfaceCompositor.TRANSPARENCY_OPAQUE)
++            setSurfaceDepth(id, 4)
++            submitSurfaceFrame(ArrayByteReader(pixels), id, 0, 0, 640, 480, "lab-$action", 0,
++                standaloneLabFrameId, null)
++        }
++        return true
++    }
++
+     fun setSurfaceVisible(id: String, visible: Boolean) {
+         // Its own frame: this recomposite is a real screen update with real
+         // latency, and without one it would show up in other frames' logs only
+@@ -2020,7 +2046,8 @@ class GlassesSessionCore(
+                 return false
+             }
+             shutdownRequested = false
+-            fixedLayoutCreated = false
++            // A standalone flat-display session has no stock EvenHub container to recreate.
++            fixedLayoutCreated = standaloneDisplayLab
+             startupProbePending = false
+             audioCaptureActive = false
+             clearAllMessagesPreservingWakeLeaseLocked("EvenHub resume")
+@@ -2591,6 +2618,7 @@ class GlassesSessionCore(
+
+             monitor.withLock {
+                 sessionReady = true
++                standaloneDisplayLab = false
+                 // A fresh transport prelude always starts an active EvenHub
+                 // lifecycle, even if the previous connection dropped while
+                 // its page was intentionally suspended.
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+index 1ccd97b3..283eb5aa 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -99,6 +99,10 @@ internal fun GlassesSessionCore.driveSession(): Long {
+                 val oldest = inFlightMessages.firstOrNull()
+                 val replay = CfwMessageWindow.replayWindow(inFlightMessages, now)
+                 if (!replay.isEmpty()) {
++                    if (standaloneDisplayLab && replay.any { it.kind == "image" }) {
++                        handleTransportFailure("standalone frame ACK timeout")
++                        return 0
++                    }
+                     ConnectionCounters.increment("g2.cfw-replay")
+                     logLine("CFW recovery: replay " + replay.size
+                             + " unresolved message(s) from id=" + replay[0].magic)
+@@ -171,14 +175,14 @@ internal fun GlassesSessionCore.driveSession(): Long {
+                     // Prewrite outside the lock; the logical message remains pending until
+                     // its final BLE frame is sent after the current protocol ACK.
+                 }
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+                         && (if (firmwareDebugFlagsEnabled) 2 else 1) != firmwareDebugFlagsLastSent
+                         && pendingMessages.isEmpty() && inFlightMessages.isEmpty()) {
+                     logLine("enqueueing firmware debug flags " + (if (firmwareDebugFlagsEnabled) "show" else "hide"))
+                     enqueueFirmwareDebugFlagsLocked()
+                 }
+
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+                         && caseInfoReadPending
+                         && pendingMessages.isEmpty() && inFlightMessages.isEmpty()) {
+                     caseInfoReadPending = false
+@@ -186,7 +190,7 @@ internal fun GlassesSessionCore.driveSession(): Long {
+                     pendingMessages.addLast(messageBuilder.caseInfoQuery())
+                 }
+
+-                if (messageToPrewrite == null && isG2 && !shutdownRequested && fixedLayoutCreated
++                if (messageToPrewrite == null && isG2 && !standaloneDisplayLab && !shutdownRequested && fixedLayoutCreated
+                         && (if (compassOwners.isEmpty()) 0 else 1) != compassControlLastSent
+                         && pendingMessages.isEmpty() && inFlightMessages.isEmpty()) {
+                     val wanted = compassOwners.isNotEmpty()
+@@ -247,7 +251,7 @@ internal fun GlassesSessionCore.driveSession(): Long {
+                     logLine("sending pending message: " + messageToWrite.label)
+                 } else if (messageToPrewrite == null && !shutdownRequested && !benchmarkActive
+                         && fixedLayoutCreated
+-                        && windowHasRoom && !hasPendingImageLocked()
++                        && windowHasRoom && !hasPendingImageLocked() && !standaloneFrameInFlight
+                         && now >= imageRetryAfterMs
+                         && desiredFingerprintSnapshot() != lastEnqueuedFingerprint) {
+                     // Enqueue the next frame's delta against lastEnqueuedPacked
+@@ -346,7 +350,7 @@ internal enum class HeartbeatStep {
+ }
+
+ internal fun GlassesSessionCore.heartbeatStepLocked(imageWaiting: Boolean): HeartbeatStep {
+-    if (!isG2) return HeartbeatStep.NONE
++    if (!isG2 || standaloneDisplayLab) return HeartbeatStep.NONE
+     if (customFirmwareDetected) {
+         maintainCfwKeepaliveLocked(imageWaiting)
+         return HeartbeatStep.NONE
+@@ -474,8 +478,10 @@ internal fun GlassesSessionCore.writeMessage(message: OutboundMessage): Boolean
+     } else if (message.sid == CfwTransport.SID) {
+         if (message.cfwRetries > 0) cfwTransports[if (message.isLeftArmMessage) 0 else 1].reset()
+         frames = cfwTransports[if (message.isLeftArmMessage) 0 else 1].encode(
+-                message.message, message.magic, CfwTransport.BOTH,
+-                link.negotiatedMtu(writeAddress))
++                message.message, message.magic, if (standaloneDisplayLab) message.cfwRequiredLenses else CfwTransport.BOTH,
++                // Netsim's default HCI ACL payload is 27 bytes. Keep lab
++                // writes within one L2CAP PDU per HCI packet.
++                if (standaloneDisplayLab) 23 else link.negotiatedMtu(writeAddress))
+     } else {
+         frames = BleProtocol.framePb(
+             message.message,
+@@ -923,6 +929,11 @@ internal fun GlassesSessionCore.enqueueDesiredImageLocked() {
+         if (graySnapshot == null || graySnapshot.isEmpty()) ByteArray(0)
+         else BmpUtil.pack4bppFromGray8(graySnapshot, width, height)
+     frameTimings.spanEnd(frameId, "pack-4bpp")
++    if (standaloneDisplayLab) {
++        enqueueStandaloneLabFrame(packedFrame, width, height, scene, fingerprint, frameId)
++        lastEnqueuedFingerprint = fingerprint
++        return
++    }
+     // Visibility belongs to this immutable composite, not the latest UI request.
+     enqueueBrightnessLocked(!isBlankedFingerprint(fingerprint))
+     if (isG1 && packedFrame.size > 0) {
+@@ -1246,6 +1257,11 @@ internal fun GlassesSessionCore.createBatteryQueryMessageLocked(): OutboundMessa
+             }
+             updateChargingModeLocked(snapshot.charging > 0, snapshot.battery)
+         }
++        if (usesStandaloneFlatDisplay(message.ackPayload)) {
++            standaloneDisplayLab = true
++            fixedLayoutCreated = true
++            logLine("standalone flat display profile selected")
++        }
+         val firmwareInfo = BleProtocol.parseSettingsFirmwareInfo(message.ackPayload)
+         if (firmwareInfo != null) {
+             customFirmwareDetected = firmwareInfo.isFaceclawFirmware()
+@@ -1538,6 +1554,7 @@ internal fun GlassesSessionCore.clearMessagesOfKindLocked(kind: String) {
+  * otherwise, as on a new connection, the model is reset.
+  */
+ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResources: Boolean = false) {
++    standaloneFrameInFlight = false
+     brightnessSentVisible = null
+     brightnessSentLevel = -1
+     brightnessAlsStartedAt = -2000
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+new file mode 100644
+index 00000000..d9e58c2c
+--- /dev/null
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -0,0 +1,82 @@
++package com.faceclaw.app
++
++/** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
++internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
++    packed: ByteArray, width: Int, height: Int, scene: ShellScene, fingerprint: String, frameId: Int,
++) {
++    if (standaloneFrameInFlight || packed.isEmpty() || width < 576 || height < 288) return
++    val stride = (width + 1) / 2
++    val cropX = ((width - 576) / 2) and 1.inv()
++    val cropY = (height - 288) / 2
++    val eyes = listOf(false, true).map { left ->
++        val composed = scene.composed(packed, width, height, rightLens = !left)
++        val pixels = ByteArray(288 * 288)
++        for (y in 0 until 288) {
++            val at = (cropY + y) * stride + cropX / 2
++            composed.copyInto(pixels, y * 288, at, at + 288)
++        }
++        pixels
++    }
++
++    if (standaloneFrameSerial == 0 && eyes.all { eye -> eye.all { it == 0.toByte() } }) return
++
++    val bands = eyes.map { pixels ->
++        val all = ArrayList<ByteArray>()
++        var row = 0
++        while (row < 288) {
++            var rows = minOf(32, 288 - row)
++            while (true) {
++                val band = DrawProtocol.message(listOf(DrawProtocol.bbox(pixels, 288, 0, row, 576, rows)))
++                // Leave space for record framing and zlib's expansion overhead.
++                if (band.size <= 1980) {
++                    all.add(band)
++                    row += rows
++                    break
++                }
++                rows = maxOf(2, (rows / 4) * 2)
++            }
++        }
++        all
++    }
++    if (bands.sumOf { it.size + 1 } > 96) {
++        finishFrame(frameId, "discarded: standalone lab frame exceeds the message budget")
++        logLine("standalone lab frame exceeds message budget")
++        return
++    }
++    standaloneFrameInFlight = true
++    val serial = ++standaloneFrameSerial
++    val benchmarkFrame = frameId == standaloneLabFrameId && standaloneLabSourceMs != 0L
++    val action = if (benchmarkFrame) standaloneLabAction else 0
++    val source = if (benchmarkFrame) standaloneLabSourceMs else now()
++    logLine("standalone scheduled frame=$serial action=$action source_ms=$source messages=${bands.sumOf { it.size + 1 }}")
++    var presented = 0
++    for ((index, pixels) in eyes.withIndex()) {
++        val left = index == 1
++        val name = if (left) "left" else "right"
++        var hash = 0x811c9dc5u
++        for (pixel in pixels) {
++            hash = (hash xor (((pixel.toInt() ushr 4) and 15) * 17).toUInt()) * 0x01000193u
++            hash = (hash xor ((pixel.toInt() and 15) * 17).toUInt()) * 0x01000193u
++        }
++        logLine("standalone expected $name ${hash.toString(16).padStart(8, '0')} frame=$serial")
++        for (band in bands[index]) {
++            val msg = messageBuilder.customMessage("image", band, "standalone band $name", -1, left)
++            msg.cfwRequiredLenses = if (left) 1 else 2
++            pendingMessages.addLast(msg)
++        }
++        val present = messageBuilder.customMessage("image",
++            byteArrayOf(DrawProtocol.PRESENT.toByte()), "standalone present $name", -1, left)
++        present.cfwRequiredLenses = if (left) 1 else 2
++        present.onAck = MessageCallback {
++            val renderedAt = now()
++            logLine("standalone rendered $name frame=$serial at_ms=$renderedAt age_ms=${renderedAt - source}")
++            presented++
++            if (presented == 2) {
++                displayedFingerprint = fingerprint
++                standaloneFrameInFlight = false
++                finishFrame(frameId, "standalone frame acknowledged")
++            }
++        }
++        pendingMessages.addLast(present)
++    }
++}
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt
+new file mode 100644
+index 00000000..5d7333c9
+--- /dev/null
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayProfile.kt
+@@ -0,0 +1,10 @@
++package com.faceclaw.app
++
++/** Recognize the bounded standalone profile on an acknowledged settings reply. */
++internal fun usesStandaloneFlatDisplay(payload: ByteArray): Boolean {
++    val settings = BleProtocol.stripTrailingCrc(payload)
++    return BleProtocol.readFieldBytes(settings, 4) != null
++        && BleProtocol.readFieldBytes(settings, 100) == null
++        && BleProtocol.parseSettingsFirmwareInfo(payload) == null
++        && BleProtocol.readVarintFieldValue(settings, 132, 0) == 1
++}
+diff --git a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+index 14e3f949..6402a44e 100644
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+@@ -258,6 +258,7 @@ private class FakeListener : FaceclawBleCommunicatorListener {
+     val phases = ArrayList<String>()
+     @Volatile var lastStatus = ""
+     val events = ArrayList<String>()
++    val eventSources = ArrayList<Int>()
+     val finished = ArrayList<String>()
+     val batteries = ArrayList<String>()
+     val firmware = ArrayList<String>()
+@@ -269,6 +270,7 @@ private class FakeListener : FaceclawBleCommunicatorListener {
+
+     override fun onRingEvent(kind: String?, containerName: String?, eventType: Int, eventSource: Int, systemExitReasonCode: Int, frameId: Int, ringTick: Long, ringType: Int, ringAux: Int, ringSpeed: Int) {
+         events.add("$kind:$eventType")
++        eventSources.add(eventSource)
+     }
+
+     override fun onBatteryState(headsetBattery: Int, headsetCharging: Int, ringBattery: Int, ringCharging: Int) {
+@@ -514,6 +516,42 @@ class GlassesSessionCoreTest {
+         s.core.disconnect()
+     }
+
++    @Test
++    fun idleTouchPreservesLeftAndRightSourcesOnTheSessionNotificationPath() {
++        val s = Session()
++        s.startAndAwaitLayout()
++        try {
++            fun gesture(address: String, code: Int, source: Int) {
++                val event = byteArrayOf(70, 67, 1, code.toByte(), source.toByte(), 0)
++                val payload = BleProtocol.encodeVarintField(1, 3) +
++                    BleProtocol.encodeVarintField(2, 0) + BleProtocol.encodeBytesField(
++                        BleProtocol.FACECLAW_WAKE_EVENT_FIELD, event)
++                val packet = BleProtocol.framePb(
++                    payload, BleProtocol.SID_UI_SETTING, BleProtocol.FLAG_NOTIFY, 9).single()
++                s.core.onNotification(address, BleProtocol.NOTIFY_CHAR_UUID, packet)
++            }
++
++            val before = s.listener.events.size
++            gesture(RIGHT, 2, 0)
++            assertEquals(before, s.listener.events.size, "Idle notification while the app owns the display")
++            assertTrue(s.core.suspendEvenHubSession())
++            gesture(LEFT, 2, 0)
++            assertEquals(before, s.listener.events.size, "Idle notifications arrive via the right temple")
++            for (source in listOf(0, 1)) {
++                for (code in listOf(2, 3, 4)) gesture(RIGHT, code, source)
++            }
++
++            val types = listOf(BleProtocol.EVENT_CLICK, BleProtocol.EVENT_RING_LONG_PRESS,
++                BleProtocol.EVENT_RING_LONG_PRESS_RELEASE)
++            assertEquals((types + types).map { "sys-event:$it" }, s.listener.events.drop(before))
++            val expectedSources = List(types.size) { BleProtocol.EVENT_SOURCE_GLASSES_L } +
++                List(types.size) { BleProtocol.EVENT_SOURCE_GLASSES_R }
++            assertEquals(expectedSources, s.listener.eventSources.drop(before))
++        } finally {
++            s.core.disconnect()
++        }
++    }
++
+     @Test
+     fun deferredWakeIsClaimedAndReadyIsSentAfterResume() {
+         val s = Session()
+diff --git a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
+index 1506f7e1..8a2e6d94 100644
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/StockFlowsTest.kt
+@@ -110,13 +110,44 @@ class StockFlowsTest {
+         DeviceInfoProbeFlow(link, R, L, events, fast, testPlatform()).run()
+         assertEquals(listOf("L1", "R1", "Faceclaw/3"), events.result)
+         assertEquals(null, events.error)
+-        assertEquals(listOf("connecting:right", "authenticating:right", "connecting:left", "authenticating:left", "querying:right"), events.states)
+-        // Right arm then left arm auth, then prelude + one settings read on the right arm only.
++        assertEquals(listOf("connecting:right", "authenticating:right", "connecting:left", "authenticating:left", "querying:right", "querying:left"), events.states)
++        // Right arm then left arm auth, then a settings read from each arm.
+         assertEquals(listOf(R, L), link.writes.filter { it.sid == BleProtocol.SID_SECURITY_AUTH }.map { it.address })
+-        assertEquals(listOf(R), link.writes.filter { it.sid == BleProtocol.SID_UI_SETTING }.map { it.address })
++        assertEquals(listOf(R, L), link.writes.filter { it.sid == BleProtocol.SID_UI_SETTING }.map { it.address })
+         assertTrue(link.closed)
+     }
+
++    @Test
++    fun probeRequiresMatchingStandaloneCapabilities() {
++        val cases = listOf(1 to 1, 1 to null, null to 1, 1 to 2, 2 to 2)
++        for ((right, left) in cases) {
++            val link = FakeStockLink()
++            val standard = stockResponder(link)
++            link.responder = { written ->
++                if (written.sid != BleProtocol.SID_UI_SETTING) {
++                    standard(written)
++                } else {
++                    val version = if (written.address == R) right else left
++                    val payload = if (version == null) {
++                        settingsAck(written.magic, left = "2.2.9", right = "2.2.9")
++                    } else {
++                        settingsAck(written.magic) + BleProtocol.encodeVarintField(132, version)
++                    }
++                    link.notify(written.address, payload, written.sid)
++                }
++            }
++            val events = ProbeEvents()
++            DeviceInfoProbeFlow(link, R, L, events, fast, testPlatform()).run()
++            if (right == 1 && left == 1) {
++                assertEquals(listOf("", "", "FaceclawStandalone/1"), events.result)
++                assertEquals(null, events.error)
++            } else {
++                assertEquals(null, events.result)
++                assertContains(events.error.orEmpty(), "Both G2 arms")
++            }
++        }
++    }
++
+     @Test
+     fun probeUsesUnsolicitedSettingsPushAndFallsBackToLeftLens() {
+         // Right lens: auth ok, but the settings read is never acked; instead a push on a
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleManager.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleManager.kt
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleManager.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleManager.kt
+@@ -271,7 +271,11 @@
+                 Log.w(TAG, "dropping stale client: address=$address (Android reports no GATT connection)")
+                 dropLink(address, existing)
+             }
+-            val device = bluetoothAdapter.getRemoteDevice(address)
++            val device = if (android.os.Build.VERSION.SDK_INT >= 33 && address.startsWith("C2:46:43:33:4B:", ignoreCase = true)) {
++                bluetoothAdapter.getRemoteLeDevice(address, BluetoothDevice.ADDRESS_TYPE_RANDOM)
++            } else {
++                bluetoothAdapter.getRemoteDevice(address)
++            }
+             val link = GattLink()
+             links[address] = link
+             val gatt: BluetoothGatt? = device.connectGatt(
