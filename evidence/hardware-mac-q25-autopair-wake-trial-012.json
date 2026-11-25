@@ -174,5 +174,49 @@
   "q25_charge_percent_verified": false,
   "proximity_or_deep_sleep_wake_verified": false,
   "session_held_in_ram_at_checkpoint": true,
-  "flash_written": false
+  "flash_written": false,
+  "later_case_readback": {
+    "left": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_reencrypted": 0,
+      "ram_present_acks": 6,
+      "boot_handoff_removal_tick": 15,
+      "final_snapshot": {
+        "tick": 17493,
+        "flags": 89,
+        "vbus": 12,
+        "vbus_events": 63,
+        "phone_handle": 3839,
+        "hci_packets": 1063,
+        "last_hci_event": 19,
+        "last_hci_disconnect": 1249023
+      },
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    },
+    "right": {
+      "boot_marker": "0x46434c57",
+      "ram_bonds": 1,
+      "ram_reencrypted": 1,
+      "ram_present_acks": 8,
+      "boot_handoff_removal_tick": 19,
+      "final_snapshot": {
+        "tick": 18465,
+        "flags": 121,
+        "vbus": 33,
+        "vbus_events": 63,
+        "phone_handle": 3839,
+        "hci_packets": 1494,
+        "last_hci_event": 19,
+        "last_hci_disconnect": 1445631
+      },
+      "normal_boot_acknowledged": true,
+      "case_route_restored": true,
+      "case_version": "1.2.57",
+      "case_flash_writes": false
+    }
+  }
 }
