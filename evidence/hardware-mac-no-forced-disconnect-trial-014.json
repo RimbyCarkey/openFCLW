@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-25",
+  "trial": "014",
+  "scope": "Physical RAM-only frame ACK and right-link undock replay with deliberate drop disabled",
+  "source": "bf1960767a84f78ec68100f8f1270c3a0ec573c5",
+  "image_sha256": {
+    "left": "f960acdb92e0a1c1cb8797b361210beee01bd32df6bb5ada167d6cd2a8a77a47",
+    "right": "9f2a2b08c5f6749418b6b7d59b82becb1861093029f8ab6bab5a83bb6957462a"
+  },
+  "runtime_cutoff_ticks": 720,
+  "forced_right_disconnect": false,
+  "default_option_preserves_trial_013_binaries": true,
+  "right_scheduler_symbol_absent_in_no_drop_elf": true,
+  "sides": {
+    "left": {
+      "initial_attempt_returned_to_bond_none": true,
+      "last_sample_before_undocked_sample": {
+        "tick": 30,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 1,
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 424
+      },
+      "first_undocked_sample": {
+        "tick": 30,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 1,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 425
+      },
+      "last_undocked_sample": {
+        "tick": 66,
+        "links": 3,
+        "disconnects": 2,
+        "presents": 1,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 654
+      },
+      "first_redocked_sample": {
+        "tick": 67,
+        "links": 3,
+        "disconnects": 2,
+        "presents": 1,
+        "vbus": 33,
+        "charge_state": 17,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 664
+      },
+      "sample_gap_before_first_undocked_sample_s": 2.517
+    },
+    "right": {
+      "initial_attempt_returned_to_bond_none": true,
+      "last_sample_before_undocked_sample": {
+        "tick": 40,
+        "links": 1,
+        "disconnects": 0,
+        "presents": 2,
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 604
+      },
+      "first_undocked_sample": {
+        "tick": 56,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 2,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 645
+      },
+      "last_undocked_sample": {
+        "tick": 75,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 4,
+        "vbus": 12,
+        "charge_state": 0,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1149
+      },
+      "first_redocked_sample": {
+        "tick": 76,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 4,
+        "vbus": 33,
+        "charge_state": 5,
+        "charge_error": 0,
+        "charge_error_sensor": 0,
+        "phone_handle": 3839,
+        "hci_packets": 1306
+      },
+      "sample_gap_before_first_undocked_sample_s": 42.564
+    }
+  },
+  "q25_first_right_bond_failure": {
+    "status": 8,
+    "hci_reason": 102,
+    "bond_state": "BOND_NONE"
+  },
+  "q25_first_right_link_down": {
+    "status_hex": "0x16",
+    "clock_time": "14:39:23.476",
+    "app_suspended_reconnect_as_unpaired": true
+  },
+  "q25_lab_app_restarted_while_undocked": true,
+  "q25_frame_ack_timeout_reproduced": {
+    "docked_clock_times": [
+      "14:38:29.374",
+      "14:39:09.734"
+    ],
+    "undocked_clock_time": "14:40:19.641",
+    "frame_timeout_across_redock_clock_time": "14:41:04.122"
+  },
+  "q25_right_frame_ack_while_undocked": {
+    "frame": 2,
+    "age_ms": 2927,
+    "same_frame_left_ack_observed": false
+  },
+  "fresh_undocked_burst_queued": true,
+  "fresh_undocked_bilateral_burst_ack_verified": false,
+  "session_held_after_redock": true,
+  "flash_written": false
+}
