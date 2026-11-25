@@ -894,6 +894,12 @@ The replay used session runner `ebe6d54`. The late-frame receipt update in `05aa
 
 The closing trial 015 readback recovered valid reports from both temples. Each stored one bond, nine links, eight disconnects, and zero forced-disconnect attempts. The right recorded 13 completed presentations and the left recorded five. All received PRESENT records completed without a panel or scene error. The case restored both routes to `1.2.57` and both temples acknowledged normal boot.
 
+## 21.25. Chain two RAM trials and trace the first frame timeout
+
+Build trial 016 and trial 017 in fresh directories with `--live-log --run-ticks 720 --power-status --undock-trace --no-forced-disconnect` and pair indices 16 and 17. With both temples seated, run `python3 "$bench/session.py" --readback "$trial015" --cycles 1 "$trial016" "$trial017"`. The runner validates each case recovery before booting the next image and holds the final trial.
+
+Trial 016's first scheduled frame queued 22 records and timed out after 8723 ms. The Q25 logged acknowledgments for ten right bands and four left bands. It sent the right PRESENT but recorded neither a right render ACK nor a left PRESENT send before that deadline. The right live stream subsequently showed a completed presentation. Docked pattern 2 later reached both temples, at 751 ms right and 935 ms left. The first bond attempts failed, both bonds subsequently completed, and frame ACK timeouts continued with both bonds active during the undock observation. The trial ended with 16 completed presentations on the right and three on the left. The RAM readback recorded zero deliberate disconnect attempts and zero PRESENT rejections or panel output errors. Both case routes restored normal boot at `1.2.57`. The same runner process then launched trial 017. [Trial 016 receipt](evidence/hardware-mac-session-trial-016.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

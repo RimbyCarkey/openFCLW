@@ -1,0 +1,205 @@
+{
+  "trial": "016",
+  "images": {
+    "left": "3f3fed9b00360340c003642a005c4a3c1988f619bd5ea13266a7fd631c710df5",
+    "right": "69d7d467080a439cf6c2dbcbbc43150e8709a72bd543dc614aee631bec9eead6"
+  },
+  "firmware_source": "021a9e1743476fc4a8856bc896364d1ec175a97a",
+  "forced_right_disconnect": false,
+  "startup_power_trace_sides": [
+    "right"
+  ],
+  "startup_frame_ack_timeouts": 1,
+  "first_scheduled_frame": {
+    "frame": 1,
+    "action": 0,
+    "queued_messages": 22,
+    "sides": {
+      "left": {
+        "bands_sent": 4,
+        "band_acks": 4,
+        "max_record_ack_bytes": 175
+      },
+      "right": {
+        "bands_sent": 10,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 1170
+      }
+    },
+    "timeout_ms": 8723
+  },
+  "first_bilateral_frame": {
+    "frame": 3,
+    "action": 0,
+    "queued_messages": 22,
+    "sides": {
+      "left": {
+        "bands_sent": 9,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 6692,
+        "render_ack_ms": 9832
+      },
+      "right": {
+        "bands_sent": 10,
+        "band_acks": 10,
+        "max_record_ack_bytes": 1727,
+        "present_sent_ms": 1194,
+        "render_ack_ms": 5663
+      }
+    }
+  },
+  "observed_ack_timeouts_through_checkpoint": 13,
+  "bond_states": {
+    "left": [
+      11,
+      10,
+      11,
+      12
+    ],
+    "right": [
+      11,
+      10,
+      11,
+      10,
+      11,
+      12
+    ]
+  },
+  "transition_trace": {
+    "left": [
+      {
+        "tick": 24,
+        "vbus": "21",
+        "links": 2,
+        "disconnects": 1,
+        "presents": 1
+      },
+      {
+        "tick": 76,
+        "vbus": "0c",
+        "links": 5,
+        "disconnects": 4,
+        "presents": 3
+      },
+      {
+        "tick": 122,
+        "vbus": "21",
+        "links": 12,
+        "disconnects": 11,
+        "presents": 3
+      }
+    ],
+    "right": [
+      {
+        "tick": 22,
+        "vbus": "21",
+        "links": 1,
+        "disconnects": 0,
+        "presents": 1
+      },
+      {
+        "tick": 86,
+        "vbus": "0c",
+        "links": 5,
+        "disconnects": 4,
+        "presents": 7
+      },
+      {
+        "tick": 131,
+        "vbus": "21",
+        "links": 12,
+        "disconnects": 11,
+        "presents": 14
+      }
+    ]
+  },
+  "frame_probes": [
+    {
+      "stage": "baseline",
+      "action": 2,
+      "workload_written": true,
+      "scheduled_frames": [
+        {
+          "number": 4,
+          "q25_scheduled_time": "14:57:28.839",
+          "ack_age_ms": {
+            "right": 751,
+            "left": 935
+          }
+        }
+      ],
+      "bond_states_before": {
+        "left": 10,
+        "right": 11
+      },
+      "bond_states_after": {
+        "left": 10,
+        "right": 11
+      },
+      "frame_ack_timeouts_in_window": 0,
+      "scheduled_after_window": []
+    },
+    {
+      "stage": "1-undock",
+      "action": 3,
+      "workload_written": true,
+      "scheduled_frames": [],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 2,
+      "scheduled_after_window": []
+    },
+    {
+      "stage": "1-redock",
+      "action": 4,
+      "workload_written": true,
+      "scheduled_frames": [],
+      "bond_states_before": {
+        "left": 12,
+        "right": 12
+      },
+      "bond_states_after": {
+        "left": 12,
+        "right": 12
+      },
+      "frame_ack_timeouts_in_window": 0,
+      "scheduled_after_window": []
+    }
+  ],
+  "case_readback": {
+    "left": {
+      "case_version": "1.2.57",
+      "normal_boot_acknowledged": true,
+      "ram_report_valid": true,
+      "completed_bonds": 1,
+      "links": 13,
+      "disconnects": 13,
+      "forced_disconnect_attempts": 0,
+      "present_records": 3,
+      "present_rejections": 0,
+      "present_output_errors": 0,
+      "completed_presents": 3
+    },
+    "right": {
+      "case_version": "1.2.57",
+      "normal_boot_acknowledged": true,
+      "ram_report_valid": true,
+      "completed_bonds": 1,
+      "links": 14,
+      "disconnects": 13,
+      "forced_disconnect_attempts": 0,
+      "present_records": 16,
+      "present_rejections": 0,
+      "present_output_errors": 0,
+      "completed_presents": 16
+    }
+  }
+}
