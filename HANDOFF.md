@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 25, 2026 after physical stereo recovery was verified on the Q25.
+Snapshot updated November 25, 2026 after bilateral timer wake, the Rev 45 input regressions, and the Q25 diagnostic lab update.
 
 ## Start here
 
@@ -8,6 +8,12 @@ Snapshot updated November 25, 2026 after physical stereo recovery was verified o
 - The goal is a Faceclaw-owned main application for **both G2 temples**, built independently of Even's stock application. Reuse the radio, audio, touch, and case firmware initially. Version our own application and make compatibility with the phone, bootloader, and peripheral firmware explicit.
 - The private phone project is separate and currently working. Its local checkout is `faceclaw-0.9.1-update` on `neural-band`. Keep experimental on-glasses work here. The Q25 and the user's Neural Band are the available physical input path. Base Faceclaw parity is required for all inputs, with physical validation deferred for accessories the user lacks. See the [input matrix](firmware/standalone/README.md#input-parity-baseline).
 - Use Blackwall as the primary emulator. g2emu is useful for live stock UI experiments. Its `2.3.2.14` recipe uses stock-specific hooks, and standalone and Faceclaw/44 need their own compatibility work. Do not count g2emu's failure to render /44 as evidence that the firmware cannot boot on the device.
+
+## Next checkpoint
+
+- **Milestone 21.** The development pair passed [docked charger readout](RUNBOOK.md#2114-read-docked-charging-status-from-both-temples) and [normal sleep with timer wake](RUNBOOK.md#2115-wake-both-temples-from-normal-sleep-on-a-timer) from RAM. Continue with physical dock and undock, integrated charge reporting, and worn-glasses wake. Deeper sleep still needs validation. Keep the next hardware trial RAM-only under the current scope.
+- **Milestone 22.** The separate Q25 lab has the [Neural Band trace build](evidence/android-neural-band-trace-fixture.json). Follow the [physical replay sequence](firmware/standalone/hardware/README.md#prepare-the-physical-neural-band-test) with the wearer. Verify real device-tagged gestures and their display effects before and after Band reconnect. The [simulated gestures](RUNBOOK.md#185-android-neural-band-display-actions) and [modeled temple input](RUNBOOK.md#183-gpio-peer-wake-and-microphone-fixtures) are passing baselines.
+- **On another workstation.** Run the [first virtual boot check](TOOLCHAIN.md) when the pinned tools are available. Use the [fresh Mac bench setup](firmware/standalone/hardware/README.md#use-this-from-a-new-mac) for the physical build and leave live USB and Bluetooth testing on the qualified Linux bench if the hardware is there.
 
 ## Last verified state
 
@@ -65,7 +71,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 **20 of 24 milestones passed, including Milestone 18 at emulator scope.** Milestones 21 and 22 are in progress. Milestones 23 and 24 are planned. The [runbook](RUNBOOK.md) records the acceptance checks for Milestones 1–20. The wearer confirmed standalone Rev 45 animation on both lenses in separate RAM tests. The Q25 recognized both RAM-booted temples under one temporary serial. Android bonded both RAM-booted temples after accepting the controller’s handle zero. The separate Q25 lab rendered a phone-sent frame on both lenses. Encrypted reconnect passed on each temple across two RAM runs. The Q25 restored stereo delivery after a deliberate right disconnect while the left stayed connected. App-driven blank and restore passed. Docked nPM1300 telemetry and normal CPU sleep with timer wake passed on both temples. The Rev 45 Android charging fixture passed. Product low-power states, physical wake sources, and integrated charge handling remain open. The [bug list](BUGS.md) records the Android pairing label and display edge artifacts. The table records known remaining work through a recovery-tested standalone release. Update it when testing uncovers new work or changes a dependency. Move completed evidence into the [runbook](RUNBOOK.md) only after the acceptance check passes. Track physical validation separately from virtual results.
 
-Android and both virtual temples passed pairing, bilateral standalone capability agreement, encrypted reconnect after reset, stale-key rejection, and fresh pairing after Android bond removal. The [Milestone 17 acceptance entry](RUNBOOK.md#1710-standalone-session-and-device-lifecycle-acceptance) links the prior session, reboot, settings, battery, and wake evidence. The normal display runner still injects saved addresses. Physical bond storage and real PMIC telemetry remain open for hardware qualification. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Pinned Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
+Android and both virtual temples passed pairing, bilateral standalone capability agreement, encrypted reconnect after reset, stale-key rejection, and fresh pairing after Android bond removal. The [Milestone 17 acceptance entry](RUNBOOK.md#1710-standalone-session-and-device-lifecycle-acceptance) links the prior session, reboot, settings, battery, and wake evidence. The normal display runner still injects saved addresses. Physical bond storage and integrated PMIC reporting remain open for hardware qualification. The docked raw PMIC check passed. [OpenCFW dependency pins](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/third-party/README.md) · [Pinned Cordio responder source](https://github.com/packetcraft-inc/stacks/tree/3656312d6b73e2a2c1c8b33ee0385bc199dd97e6/ble-host/sources/stack/smp)
 
 | Milestone | Pass condition |
 | --- | --- |

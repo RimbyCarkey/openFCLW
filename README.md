@@ -18,7 +18,7 @@ Milestone 18 passed at emulator scope. The two active milestones are **21 · Phy
 
 | If you want to… | Open… |
 | --- | --- |
-| Pick up where development left off | [Project handoff and roadmap](HANDOFF.md) |
+| Pick up where development left off | [Next checkpoint](HANDOFF.md#next-checkpoint) and [agent instructions](AGENTS.md) |
 | See what passed and how to repeat it | [Milestone runbook](RUNBOOK.md) |
 | Build and run the first boot test | [Toolchain setup](TOOLCHAIN.md) and [firmware guide](firmware/standalone/README.md) |
 | Reproduce the physical tests with the case and Q25 | [Hardware bench guide](firmware/standalone/hardware/README.md) |
