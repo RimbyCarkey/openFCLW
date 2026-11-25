@@ -1,0 +1,77 @@
+{
+  "scope": "corrupted main restored via virtual UART on one synthetic left temple",
+  "physical_device_accessed": false,
+  "application_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+  "application_bytes": 3828440,
+  "aligned_transfer_bytes": 3828448,
+  "alignment_tail_preserved": true,
+  "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+  "bootloader_bytes": 159744,
+  "writer_sha256": "f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732",
+  "restore_phases": [
+    {
+      "bytes": 3828432,
+      "rom_calls": 14955,
+      "bootloader_unchanged": true,
+      "phase": "body",
+      "uart_authenticated": true,
+      "faults": [
+        0,
+        0
+      ],
+      "memory_policy_violations": 0
+    },
+    {
+      "bytes": 16,
+      "rom_calls": 1,
+      "bootloader_unchanged": true,
+      "phase": "vectors",
+      "uart_authenticated": true,
+      "faults": [
+        0,
+        0
+      ],
+      "memory_policy_violations": 0
+    }
+  ],
+  "fresh_boot": {
+    "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+    "renode": "1.17.0",
+    "board": "synthetic B0 trim1",
+    "bootloader_commit": "42e27e9c999a340e8b7af406b83a52dc56fcf926",
+    "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+    "application_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce",
+    "faults": [
+      0,
+      0
+    ],
+    "violations": 0,
+    "points": [
+      [
+        "boot-reset",
+        1
+      ],
+      [
+        "boot-manager",
+        1
+      ],
+      [
+        "patched-manager",
+        1
+      ],
+      [
+        "handoff",
+        1
+      ],
+      [
+        "main-reset",
+        1
+      ],
+      [
+        "faceclaw-early-init",
+        1
+      ]
+    ],
+    "scope": "recovery handoff and Faceclaw/44 reset through early initialization"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "stock_2_3_0_24": {
+    "ota_sha256": "187ccf2bcc5c17a212106e8a376745511e8289c4232b634a7ea94b9bf25a0979",
+    "components": {
+      "firmware/codec.bin": {
+        "bytes": 326092,
+        "sha256": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+        "raw_sha256": "a5a09502e262b6b60fb2ee8745ab8554a8c9b91639ea3412e7d4770178dfd3a5"
+      },
+      "firmware/ble_em9305.bin": {
+        "bytes": 211948,
+        "sha256": "91a38f7fc05555f86181ecb22b363e3239bfcaaa2ff6171e98524ae64821eca9",
+        "raw_sha256": "1d5c8a183045bae0a215d5fd61e80ad6a252a7f1aff8380c3e5f487cb1d81557"
+      },
+      "firmware/touch.bin": {
+        "bytes": 34720,
+        "sha256": "c14456cd4d432815d79700b251c9a575f75c76a3710f4148c0df6ddba4cb7ba2",
+        "raw_sha256": "616f9466e4cb183cffef5170a783760af57c9032812891663e227870491f52ce"
+      },
+      "firmware/box.bin": {
+        "bytes": 55784,
+        "sha256": "36ca0c13558f252af286ae2b36b5e576d087d21d37b15d778e7da9f502a70374",
+        "raw_sha256": "773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677"
+      },
+      "ota/s200_bootloader.bin": {
+        "bytes": 149755,
+        "sha256": "52ed1c4d043f278f9011d2f2e6555b668ef2ff1e312695f5c28fa7986523b75b",
+        "raw_sha256": "3683b910782cdc44869caeedf697c9aa82da6dd2a732ff0e0386262397d50c76"
+      },
+      "ota/s200_firmware_ota.bin": {
+        "bytes": 3758720,
+        "sha256": "c07813ceaf7ed16502e94406c957eb8cf9d6e8a94ac4ba9bafaefa50ebc9ff46",
+        "raw_sha256": "fffbf74b3439bf0e4752fb620a7990d0a133898c54f6fb08005ea6b7029655c5"
+      }
+    }
+  },
+  "faceclaw_44": {
+    "ota_sha256": "3bf64fa351920099999c6a2f8081d5a916d3053bc45bac3188473f020bb794a8",
+    "components": {
+      "firmware/codec.bin": {
+        "bytes": 326092,
+        "sha256": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+        "raw_sha256": "a5a09502e262b6b60fb2ee8745ab8554a8c9b91639ea3412e7d4770178dfd3a5"
+      },
+      "firmware/ble_em9305.bin": {
+        "bytes": 211948,
+        "sha256": "91a38f7fc05555f86181ecb22b363e3239bfcaaa2ff6171e98524ae64821eca9",
+        "raw_sha256": "1d5c8a183045bae0a215d5fd61e80ad6a252a7f1aff8380c3e5f487cb1d81557"
+      },
+      "firmware/touch.bin": {
+        "bytes": 34720,
+        "sha256": "c14456cd4d432815d79700b251c9a575f75c76a3710f4148c0df6ddba4cb7ba2",
+        "raw_sha256": "616f9466e4cb183cffef5170a783760af57c9032812891663e227870491f52ce"
+      },
+      "firmware/box.bin": {
+        "bytes": 55784,
+        "sha256": "36ca0c13558f252af286ae2b36b5e576d087d21d37b15d778e7da9f502a70374",
+        "raw_sha256": "773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677"
+      },
+      "ota/s200_bootloader.bin": {
+        "bytes": 149755,
+        "sha256": "52ed1c4d043f278f9011d2f2e6555b668ef2ff1e312695f5c28fa7986523b75b",
+        "raw_sha256": "3683b910782cdc44869caeedf697c9aa82da6dd2a732ff0e0386262397d50c76"
+      },
+      "ota/s200_firmware_ota.bin": {
+        "bytes": 3828472,
+        "sha256": "7866474eb846312e3657da59b1114ba5ec2e6bc43dae64a39c7bf5d6ad1a57a1",
+        "raw_sha256": "fe49137f6d196e8f278754b653cc61ee0d9727d3970a0922d424f0c289dfa7ce"
+      }
+    }
+  },
+  "stock_2_3_2_14": {
+    "ota_sha256": "26b6067665a441b779c47f6b95427b8b4bb5f502aaf527466dadce628aeb00b2",
+    "components": {
+      "firmware/codec.bin": {
+        "bytes": 326092,
+        "sha256": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+        "raw_sha256": "a5a09502e262b6b60fb2ee8745ab8554a8c9b91639ea3412e7d4770178dfd3a5"
+      },
+      "firmware/ble_em9305.bin": {
+        "bytes": 211948,
+        "sha256": "91a38f7fc05555f86181ecb22b363e3239bfcaaa2ff6171e98524ae64821eca9",
+        "raw_sha256": "1d5c8a183045bae0a215d5fd61e80ad6a252a7f1aff8380c3e5f487cb1d81557"
+      },
+      "firmware/touch.bin": {
+        "bytes": 34720,
+        "sha256": "c14456cd4d432815d79700b251c9a575f75c76a3710f4148c0df6ddba4cb7ba2",
+        "raw_sha256": "616f9466e4cb183cffef5170a783760af57c9032812891663e227870491f52ce"
+      },
+      "firmware/box.bin": {
+        "bytes": 55784,
+        "sha256": "36ca0c13558f252af286ae2b36b5e576d087d21d37b15d778e7da9f502a70374",
+        "raw_sha256": "773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677"
+      },
+      "ota/s200_bootloader.bin": {
+        "bytes": 149760,
+        "sha256": "22a2b98e606b4d296e957a3a8b600a2158497638d79485c817c2025536329ba7",
+        "raw_sha256": "b57f7a2384fee98780562f5f007adf0244a540c931f5f9575327c1bb1244fb56"
+      },
+      "ota/s200_firmware_ota.bin": {
+        "bytes": 3922636,
+        "sha256": "d6d29ec6a6d7d3f7e0abb260c54493e2e5dd0ed978346dc41061ee6522d40fc6",
+        "raw_sha256": "69f9ef63997c9bb53e5b97f83cc330e93651577ab1595ac57dcb481c3e513b9c"
+      }
+    }
+  }
+}

@@ -2,11 +2,15 @@
 stream_index = 0
 stream_input_sent = False
 stream_progress = []
+stream_step = None
 
 
 def advance_block(tx):
     global RECOVERY_CURSOR, RECOVERY_FAILURE, peer_stage, stream_index, stream_input_sent
-    step = STREAM_BLOCKS[stream_index]
+    global stream_step
+    if stream_step is None:
+        stream_step = json.loads(STREAM_SOURCE.readline())
+    step = stream_step
     phase = "output" if stream_input_sent else "request"
     frame = step[phase]
     end = RECOVERY_CURSOR + len(frame)
@@ -21,6 +25,9 @@ def advance_block(tx):
         queue("block-ack", STREAM_ACK)
         stream_progress.append(step["written"])
         stream_index += 1
+        stream_step = None
+        if stream_index % 1024 == 0:
+            print("Recovery body progress: {} of {} blocks".format(stream_index, len(STREAM_BLOCKS)))
     else:
         queue("block-input", step["input"])
     stream_input_sent = not stream_input_sent

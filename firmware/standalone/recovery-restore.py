@@ -40,7 +40,7 @@ def stream_peer(peer, bind_peer, plan, blocks, ack):
         "  advance_block(tx);return",
     )
     program = replace_exact(program, "def advance_peer():",
-                            "STREAM_BLOCKS=" + repr(blocks) + "\nSTREAM_ACK=" + repr(ack) + "\n"
+                            "STREAM_BLOCKS=" + blocks + "\nSTREAM_ACK=" + repr(ack) + "\n"
                             + (HERE / "recovery-application-peer.py").read_text() + "\ndef advance_peer():")
     program = replace_exact(program, "  n=len(peer_queue)", "  n=min(len(peer_queue), 32-int(uart.RxPending))")
     program = replace_exact(program, "Array[Byte](peer_queue),", "Array[Byte](peer_queue[:n]),")
@@ -63,7 +63,7 @@ def main_hit():
     return any(str(point.Label) == 'main-reset' and int(point.Hits) > 0 for point in observer.Points)
 
 emulation = EmulationManager.Instance.CurrentEmulation
-deadline = time.time() + 145
+deadline = time.time() + RESTORE_TIMEOUT
 while not cpu.IsHalted and not m.IsAborted and time.time() < deadline:
     emulation.RunFor(TimeInterval.FromMicroseconds(1000))
     if cpu.IsHalted or m.IsAborted or (not FRESH_BOOT and main_hit()):
@@ -113,6 +113,7 @@ def restore(args, scratch, destination, env):
     report_address = 0x20080000
     if args.application_scale:
         entry, report_address = application_symbols(args.application, image, scratch)
+    if args.application_scale or args.faceclaw_rev44:
         fixed += b"\xa5" * (-len(fixed) % 16)
     broken = bytes(16) + fixed[16:]
     payload_sha = hashlib.sha256(code).hexdigest()
@@ -142,8 +143,13 @@ def restore(args, scratch, destination, env):
                            'main.WriteDoubleWord(i,BitConverter.ToUInt32(Payload,i))')
     strict = replace_exact(strict, 'new IntPtr(0x438010),new IntPtr(0x438020)',
                            'new IntPtr(0x438000),new IntPtr(0x438010)')
-    if args.application_scale:
-        strict += "\n" + (HERE / "recovery-application-rom.cs").read_text()
+    if args.application_scale or args.faceclaw_rev44:
+        rom_source = (HERE / "recovery-application-rom.cs").read_text()
+        if args.faceclaw_rev44:
+            # Use the exact hash-checked Rev 44 range in both model guards.
+            strict = replace_exact(strict, "length==3700064", f"length=={len(fixed) - 16}")
+            rom_source = replace_exact(rom_source, "BodyLimit = 3700064;", f"BodyLimit = {len(fixed) - 16};")
+        strict += "\n" + rom_source
     board=specialize_board((model/'board.repl').read_text())
     for old,new in [
      ('uart2_adapter: Miscellaneous.BlackwallUartAdapter\n','uart2_adapter: Miscellaneous.BlackwallUartAdapter\n    receiveFifo: true\n'),
@@ -227,20 +233,26 @@ print('RESTORE '+json.dumps(dict((k,v) for k,v in result.items() if k!='peer_log
         silent = case == "silent" or fresh_entry is not None
         peer_case = "silent" if silent else "good-cont"
         program = init.replace("ROM_SETUP", rom + binding + boot_stop)
-        program += f"\nPEER_CASE={peer_case!r}\nFRESH_BOOT={fresh_entry is not None}\n"
+        wall_timeout = 1500 if args.faceclaw_rev44 and offset else 145
+        program += f"\nPEER_CASE={peer_case!r}\nFRESH_BOOT={fresh_entry is not None}\nRESTORE_TIMEOUT={wall_timeout}\n"
         peer_code = step_peer(peer) if role else peer
         program += peer_code + "\n" + epilogue
         if role and not silent:
             stream_header = struct.pack("<HHIII", len(code), 0, MAIN_BASE + offset, len(span), zlib.crc32(code))
             stream_plan = {**plan, "packets": [request(1, stream_header), *packets[1:]]}
-            blocks = []
-            for start in range(0, len(span), BLOCK_BYTES):
-                chunk = span[start:start + BLOCK_BYTES]
-                written = start + len(chunk)
-                blocks.append(dict(request=block(4, struct.pack("<H", len(chunk))),
-                                   input=block(2, chunk), output=block(1, struct.pack("<I", written)),
-                                   written=written))
-            program = stream_peer(program, bind_peer, stream_plan, blocks, block(3))
+            stream = d / "blocks.jsonl"
+            with stream.open("w") as handle:
+                for start in range(0, len(span), BLOCK_BYTES):
+                    chunk = span[start:start + BLOCK_BYTES]
+                    written = start + len(chunk)
+                    row = dict(request=block(4, struct.pack("<H", len(chunk))),
+                               input=block(2, chunk), output=block(1, struct.pack("<I", written)),
+                               written=written)
+                    handle.write(json.dumps(row, separators=(",", ":")) + "\n")
+            blocks = (len(span) + BLOCK_BYTES - 1) // BLOCK_BYTES
+            program = stream_peer(program, bind_peer, stream_plan, f"range({blocks})", block(3))
+            program = replace_exact(program, f"STREAM_BLOCKS=range({blocks})\n",
+                                    f"STREAM_BLOCKS=range({blocks})\nSTREAM_SOURCE=open({str(stream)!r})\n")
         elif not silent:
             program = bind_peer(program, plan)
         (d / "observe.py").write_text(program)
@@ -255,12 +267,13 @@ sysbus LoadBinary @{scratch}/sram.bin 0x20000000
 sysbus LoadBinary @{d}/main.bin 0x438000
 sysbus LoadBinary @{scratch}/boot.bin 0x410000
 cpu VectorTableOffset 0x410000
+logLevel {1 if args.faceclaw_rev44 else 0}
 include @{d}/observe.py
 quit
 """
         (d/'run.resc').write_text(script)
         log = destination / f"{case}.log"
-        run_renode(args.renode, d / "run.resc", log, env, timeout=170)
+        run_renode(args.renode, d / "run.resc", log, env, timeout=wall_timeout + 25)
         if not (d / "result.json").exists():
             raise ValueError(f"Emulation ended without an observation. See {log}")
         result = json.loads((d / "result.json").read_text())
@@ -271,6 +284,8 @@ quit
     for name, size in (("itcm", 262144), ("sram", 3670016)):
         (scratch / f"{name}.bin").write_bytes(b"\xa5" * size)
     (scratch / "boot.bin").write_bytes(boot)
+    if args.faceclaw_rev44:
+        return restore_rev44(args, destination, run, image, fixed, boot, payload_sha)
     if args.application_scale:
         return restore_application(run, image, fixed, boot, payload_sha, entry)
     silent, unchanged, boot_before = run("silent")
@@ -375,11 +390,43 @@ def restore_application(run, image, fixed, boot, payload_sha, entry):
                 initial_corruption_sha256=digest(damaged), temples=verified)
 
 
+def restore_rev44(args, destination, run, image, fixed, boot, payload_sha):
+    # The pinned installer preserves the existing alignment tail in the final MRAM block.
+    damaged = bytes(16) + bytes(value ^ 0xff for value in image[16:]) + fixed[len(image):]
+    before = damaged
+    phases = []
+    for name, offset in (("rev44-body", 16), ("rev44-vectors", 0)):
+        result, recovered, boot_readback = run(name, before, temple="left", offset=offset)
+        expected = bytes(16) + fixed[16:] if offset else fixed
+        count = len(fixed) - 16 if offset else 16
+        blocks = list(range(BLOCK_BYTES, count, BLOCK_BYTES)) + [count]
+        if (boot_readback != boot or recovered != expected or result["machine_aborted"]
+                or result["main_hit"] or result["policy"] or result["rom_violation"] or any(result["faults"])
+                or result["rom_calls"] != len(blocks) or result["rom_bytes"] != count
+                or result["progress"] != blocks or not result["accepted"]
+                or not result["recovery_command"]["completed"]):
+            raise ValueError(f"{name} failed exact readback, protocol, or fault checks")
+        phases.append(dict(bytes=count, rom_calls=len(blocks), bootloader_unchanged=True))
+        before = recovered
+
+    recovered_path = destination / "recovered-rev44.bin"
+    recovered_path.write_bytes(before[:len(image)])
+    subprocess.run([sys.executable, HANDOFF, "--faceclaw-rev44", "--blackwall", args.blackwall,
+                    "--renode", args.renode, "--bootloader", args.bootloader, "--application", recovered_path,
+                    "--output", destination / "fresh-boot"], check=True)
+    return dict(application_sha256=digest(before[:len(image)]), application_bytes=len(image),
+                aligned_transfer_bytes=len(fixed), alignment_tail_preserved=True, bootloader_sha256=digest(boot),
+                bootloader_bytes=len(boot), writer_sha256=payload_sha, restore_phases=phases,
+                fresh_boot=json.loads((destination / "fresh-boot/handoff.json").read_text()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("blackwall", "renode", "bootloader", "application", "writer", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument("--application-scale", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--faceclaw-rev44", action="store_true", help="restore the pinned regular Faceclaw/44 main")
+    mode.add_argument("--application-scale", action="store_true",
                         help="restore the complete transport image and test interrupted recovery on both roles")
     args = parser.parse_args()
     if args.application_scale and not args.application.with_suffix(".elf").is_file():
@@ -397,7 +444,10 @@ def main():
     if not 16 <= len(app) <= limit:
         raise SystemExit("Application is outside the modeled main slot")
     stack, reset = struct.unpack_from("<II", app)
-    if stack != 0x20082000 or not reset & 1 or not 0x438400 <= reset < 0x438000 + len(app):
+    if args.faceclaw_rev44:
+        if digest(app) != handoff["REV44_SHA"] or (stack, reset) != (0x2007fb00, 0x601a3f):
+            raise SystemExit("Expected the pinned Faceclaw/44 main image")
+    elif stack != 0x20082000 or not reset & 1 or not 0x438400 <= reset < 0x438000 + len(app):
         raise SystemExit("Invalid standalone application startup vectors")
     destination = args.output.resolve()
     destination.mkdir(parents=True)

@@ -641,7 +641,22 @@ python3 firmware/standalone/recovery-handoff.py --faceclaw-rev44 \
   --application /path/to/faceclaw-44-main.bin --output /path/to/handoff-log
 ```
 
-The workstation copy lives in the project’s `outputs/faceclaw-rev44-recovery` directory. It includes the main image, `SHA256SUMS`, and the pinned recovery CLI with its built case RAM bridge and temple helpers. The CLI passed local validation without device access. Once a compatible patched bootloader is confirmed on a physical temple, the upstream CLI’s default application mode uses the main partition and preserves the bootloader. Use an application-only image for this rollback. A complete OTA includes components outside the scope of this procedure. The pinned physical recovery CLI verifies the installed bootloader and makes a backup before programming the main application. [Pinned recovery CLI](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/tools/recover.py)
+The workstation copy lives in the project’s `outputs/faceclaw-rev44-recovery` directory. It includes the main image, `SHA256SUMS`, and the pinned recovery CLI with its built case RAM bridge and temple helpers. The CLI passed local validation without device access. Once a compatible patched bootloader is confirmed on a physical temple, the upstream CLI’s default application mode uses the main partition and preserves the bootloader. Use an application-only image for this rollback. A complete OTA includes components outside the scope of this procedure. The pinned physical recovery CLI verifies the installed bootloader and makes a backup before programming the main application. Confirm the stock OTA flag is clear before release because an already staged OTA can run after the bootloader continues. [Pinned recovery CLI](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/tools/recover.py)
+
+The official 2.3.0.24 and 2.3.2.14 packages and the reconstructed Faceclaw/44 package carry byte-identical case, BLE controller, codec and touch firmware payloads. Of the six OTA components, only the Apollo bootloader and main application differ across these packages. Rev 44 itself changes the main payload and carries the unchanged 2.3.0.24 bootloader in its full OTA. Package equality does not establish what is currently installed on the glasses. [Component checksums](evidence/faceclaw-44-recovery-components.json)
+
+## 19.2. Application-only restore of regular Faceclaw/44
+
+**Passed in Blackwall on November 24, 2026.** A synthetic left temple authenticated the UART peer and restored the full Rev 44 main from deliberately corrupted bytes using the pinned recovery writer. The harness verified the body and its eight preserved alignment bytes before writing the 16-byte vector block. It compared the full recovered application and all 159,744 existing bootloader bytes after the write. A fresh Renode machine loaded the readback and original bootloader and repeated the Rev 44 handoff and early initialization with zero faults. This fixture covers one virtual temple with a modeled MRAM ROM routine. The physical case route and full Rev 44 operation still need device validation. [Restore receipt](evidence/faceclaw-44-recovery-restore.json)
+
+```bash
+python3 firmware/standalone/recovery-restore.py --faceclaw-rev44 \
+  --blackwall ../blackwall --renode ../blackwall/.git/local/runtime/renode \
+  --bootloader /path/to/bootloader.bin --writer /path/to/recover.bin \
+  --application /path/to/faceclaw-44-main.bin --output /path/to/rev44-restore
+```
+
+The runner streams 14,955 body blocks and one vector block through a single Renode process at a time. The full run took several minutes on the workstation. Keep the local readback and logs out of Git. Use `restore.json` for the compact result.
 
 ## 20.1. Read-only baseline on the physical pair
 
