@@ -72,6 +72,10 @@ When the standalone app aborts an image replay window, capture the `standalone r
 
 Apply [the Band menu route patch](android/q25-band-menu-route.patch) after the replay and Band press patch. Rebuild the app bundle using the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab), then assemble the lab APK. During the live menu check, capture the native `FaceclawBandLab` and the NativeScript `JS` tags. Filter the latter for `FaceclawBandRoute`. Compare `band=queued`, the controller decision, and the shell decision for the same hold. Pair the result with the corresponding display frame and the wearer's observation. [Emulator baseline](../../../RUNBOOK.md#222-trace-the-band-menu-through-the-controller-and-shell)
 
+## Test staging both lenses before PRESENT
+
+Apply [the stereo staging patch](android/q25-stage-stereo-before-present.patch) to the disposable lab checkout and rebuild the shared Kotlin AAR and the APK. In the physical check, compare the first right and left `PRESENT` acknowledgments and the first successful stereo frame after any timeout. [Emulator verification and replay](../../../RUNBOOK.md#2128-stage-both-eyes-before-queueing-either-present)
+
 ## Run on the qualified development pair
 
 Use the development pair and case from [Milestone 20](../../../RUNBOOK.md#207-development-pair-recovery-acceptance) with the already-installed custom recovery bootloader. The current bench uses case 1.2.57 and the verified `observed-00` profile. The source here does not install that bootloader.

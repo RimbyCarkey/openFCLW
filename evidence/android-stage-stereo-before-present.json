@@ -1,0 +1,17 @@
+{
+  "android_api": 37,
+  "apk_sha256": "0d01853b8a57ad7774777fc510c89bb4622fc05ed67c3b1762fd6c1450c6b892",
+  "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+  "first_left_present_ack_id": 122,
+  "right_present_ack_delay": {
+    "message_id": 121,
+    "observed_ms": 9002,
+    "requested_ms": 9000
+  },
+  "stereo_recovered_on_frame": 2,
+  "first_left_present_age_ms": 640,
+  "first_right_deadline_age_ms": 3045,
+  "first_replay_window_messages": 2,
+  "q25_lab_package": "com.faceclaw.app.cfwlab",
+  "q25_lab_apk_sha256": "7d2e7327ba4128e94a3aee3db8f2c5e0201305ffd9b1da104556ffec75f1abea"
+}

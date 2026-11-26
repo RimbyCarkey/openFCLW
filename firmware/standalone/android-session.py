@@ -59,6 +59,8 @@ def main():
                         help="include microphone and deferred-wake resume using the input-stream lab APK")
     mode.add_argument("--watch-message-check", action="store_true",
                         help="exercise the Android Wear message handler with the watch-message lab APK")
+    mode.add_argument("--first-frame-recovery-check", action="store_true",
+                      help="verify a left presentation while the first right PRESENT ACK is withheld")
     mode.add_argument("--neural-band-check", action="store_true",
                         help="exercise the phone's Neural Band gesture handler with the Neural Band lab APK")
     parser.add_argument("--band-press-before-hold", action="store_true",
@@ -80,6 +82,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.first_frame_recovery_check and not args.right_present_ack_delay_ms:
+        parser.error("--first-frame-recovery-check requires --right-present-ack-delay-ms")
     if args.band_menu_route_check and not args.band_press_before_hold:
         parser.error("--band-menu-route-check requires --band-press-before-hold")
     if args.band_press_before_hold and not args.neural_band_check:
@@ -154,6 +158,29 @@ def main():
                        current_app_log, lock, voice, hid)
 
 
+def check_first_frame_recovery(app_log, wait_for):
+    def read_first_timeout():
+        trace = app_log().partition("standalone scheduled frame=1 ")[2]
+        first, timeout, _ = trace.partition("standalone frame ACK timeout")
+        return first if timeout else None
+
+    first = wait_for("the injected first-frame ACK timeout", read_first_timeout)
+    # Ordered completion callbacks remain behind the unresolved right message.
+    # Match the raw left PRESENT receipt (one byte with CRC16 of 0x1c).
+    left_ack = re.search(r"CFW ACK id=(\d+) .* lens=1 .* size=1 crc=12877 ", first)
+    if not left_ack or "standalone rendered right frame=1 " in first:
+        raise SystemExit("The phone did not receive the first left PRESENT ACK while the right ACK was outstanding")
+
+    def stereo_after_retry():
+        trace = app_log().partition("standalone frame ACK timeout")[2]
+        left = set(re.findall(r"standalone rendered left frame=(\d+)", trace))
+        right = set(re.findall(r"standalone rendered right frame=(\d+)", trace))
+        return min(map(int, left & right)) if left & right else None
+
+    frame = wait_for("stereo frames after the first-frame retry", stereo_after_retry)
+    return dict(first_left_present_ack_id=int(left_ack[1]), stereo_recovered_on_frame=frame)
+
+
 def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session, launch, current_app_log, lock, voice, hid):
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise SystemExit("Selected device did not identify itself as an Android emulator")
@@ -170,6 +197,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
     controlled_session = (args.long_run or args.reboot_check or args.battery_check
                           or args.input_check or args.watch_message_check or args.neural_band_check
+                          or args.first_frame_recovery_check
                           or args.phone_keyboard_check or args.mixed_mic_check or args.phone_voice_check
                           or args.accessory_link_check)
     env = dict(os.environ)
@@ -281,6 +309,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                         adb, radio, get_log, current_app_log, wait_for, latest_states, process)
                 elif args.watch_message_check:
                     proof = android_input_check.check_watch_messages(adb, radio, current_app_log, wait_for)
+                elif args.first_frame_recovery_check:
+                    proof = check_first_frame_recovery(current_app_log, wait_for)
                 elif args.neural_band_check:
                     proof = android_input_check.check_neural_band(
                         adb, radio, current_app_log, wait_for,

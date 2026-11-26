@@ -1,0 +1,16 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -64,6 +64,13 @@
+             msg.cfwRequiredLenses = if (left) 1 else 2
+             pendingMessages.addLast(msg)
+         }
++    }
++
++    // Stage both eyes before queueing either PRESENT. A missing right PRESENT
++    // ACK can otherwise fill the shared replay window with left bands, leaving
++    // the left PRESENT behind the stalled window even though the left link is healthy.
++    for (left in listOf(false, true)) {
++        val name = if (left) "left" else "right"
+         val present = messageBuilder.customMessage("image",
+             byteArrayOf(DrawProtocol.PRESENT.toByte()), "standalone present $name", -1, left)
+         present.cfwRequiredLenses = if (left) 1 else 2

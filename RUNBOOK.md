@@ -934,6 +934,22 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --right-present-ack-delay-ms 9000 --output "$(mktemp -d)/replay-and-press"
 ```
 
+## 21.28. Stage both eyes before queueing either PRESENT
+
+The standalone Android lab now stages bands on both eyes before it queues either `PRESENT`. The previous queue placed right `PRESENT` ahead of left bands, so an unresolved right ACK could fill the shared message window before left `PRESENT` was sent.
+
+The emulator withheld the right ACK for 9,002 ms. Android sent right and left `PRESENT` one millisecond apart. Android received left ACK 122 at age 640 ms, before right ACK 121 hit the deadline at age 3,045 ms. The existing timeout still restarted the app's glasses session. Frame 2 then completed on both lenses. This qualifies the queue change under the injected delay. It leaves the physical cause of the missing right acknowledgment and the Q25 hardware result open. [Receipt](evidence/android-stage-stereo-before-present.json)
+
+Apply the [stereo staging overlay](firmware/standalone/hardware/android/q25-stage-stereo-before-present.patch) to the disposable app after the other lab patches and rebuild the shared Kotlin AAR and APK. Run on the emulator:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --first-frame-recovery-check \
+  --right-present-ack-delay-ms 9000 --output "$(mktemp -d)/stereo-stage"
+```
+
+The arm64 Q25 lab build carrying both this change and the Band route trace was packaged locally. Verify the first affected frame and its retry with the physical Q25 before adopting the change into the companion app.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
