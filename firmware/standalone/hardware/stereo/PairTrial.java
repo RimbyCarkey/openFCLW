@@ -1,5 +1,6 @@
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothManager;
 import android.content.Context;
 import android.os.Build;
@@ -23,16 +24,19 @@ public final class PairTrial {
     private static final Pattern CALLER = Pattern.compile("^caller=com\\.android\\.bluetooth .* uid=1002\\b.*");
     private static final Pattern CONSENT = Pattern.compile(
             "android\\.bluetooth\\.device\\.extra\\.PAIRING_VARIANT=3[,}]");
+    private static final Pattern CONSENT_CONTEXT = Pattern.compile(
+            "android\\.bluetooth\\.device\\.extra\\.PAIRING_CONTEXT=([01])[,}]");
     private static final Pattern AGE = Pattern.compile("dispatchTime=-(?:(\\d+)s)?(\\d+)ms\\b");
 
-    private static void confirmRequests(BluetoothDevice[] targets, Set<String> seen, boolean[] confirmed,
-                                        boolean baseline)
+    private static void confirmRequests(BluetoothDevice[] targets, Set<String> seen, int[] confirmed,
+                                        int single, boolean baseline)
             throws Exception {
         java.lang.Process dump = new ProcessBuilder("dumpsys", "-t", "2", "activity", "broadcasts").start();
         try (BufferedReader lines = new BufferedReader(new InputStreamReader(dump.getInputStream()))) {
             String token = null;
             String peer = null;
             boolean consent = false;
+            int context = -1;
             boolean bluetooth = false;
             String line;
             while ((line = lines.readLine()) != null) {
@@ -42,6 +46,7 @@ public final class PairTrial {
                     token = request.matches() ? request.group(1) : null;
                     peer = null;
                     consent = false;
+                    context = -1;
                     bluetooth = false;
                     if (token != null && (baseline || seen.contains(token))) {
                         seen.add(token);
@@ -51,6 +56,8 @@ public final class PairTrial {
                     Matcher device = PEER.matcher(line);
                     peer = device.find() ? device.group(1) : null;
                     consent = CONSENT.matcher(line).find();
+                    Matcher consentContext = CONSENT_CONTEXT.matcher(line);
+                    if (consentContext.find()) context = Integer.parseInt(consentContext.group(1));
                 } else if (token != null && CALLER.matcher(line).matches()) {
                     bluetooth = true;
                 } else if (token != null && line.contains("dispatchTime=")) {
@@ -58,15 +65,19 @@ public final class PairTrial {
                     if (peer != null && consent && bluetooth && age.find()
                             && (age.group(1) == null || Integer.parseInt(age.group(1)) < 5)) {
                         for (int i = 0; i < targets.length; i++) {
+                            if (single >= 0 && (i != single || context < 0)) continue;
+                            int mask = single < 0 ? 1 : 1 << context;
                             BluetoothDevice target = targets[i];
                             String address = target.getAddress();
                             // dumpsys masks the prefix. Android gets the full allowlisted address
                             // and confirms it only while that exact device has an active bond.
                             if ((peer.equals(address) || peer.equals("XX:XX:XX:XX:" + address.substring(12)))
-                                    && !confirmed[i] && target.getBondState() == BluetoothDevice.BOND_BONDING) {
+                                    && (confirmed[i] & mask) == 0 && target.getBondState() == BluetoothDevice.BOND_BONDING) {
                                 seen.add(token);
-                                confirmed[i] = target.setPairingConfirmation(true);
-                                System.out.println((i == 0 ? "left" : "right") + " confirmation=" + confirmed[i]);
+                                boolean accepted = target.setPairingConfirmation(true);
+                                if (accepted) confirmed[i] |= mask;
+                                System.out.println(side(i) + " confirmation=" + accepted
+                                        + (single < 0 ? "" : " context=" + context));
                             }
                         }
                     }
@@ -78,11 +89,16 @@ public final class PairTrial {
         }
     }
 
+    private static String side(int index) {
+        return index == 0 ? "left" : "right";
+    }
+
     @SuppressWarnings("deprecation")
     public static void main(String[] args) throws Exception {
-        if (!"Q25".equals(Build.DEVICE) || Process.myUid() != 2000 || args.length != 2
+        if (!"Q25".equals(Build.DEVICE) || Process.myUid() != 2000 || (args.length != 2 && args.length != 3)
                 || !args[0].matches("C2:46:43:33:4B:[0-9A-F]{2}")
-                || !args[1].matches("C2:46:43:33:4B:[0-9A-F]{2}") || args[0].equals(args[1])) {
+                || !args[1].matches("C2:46:43:33:4B:[0-9A-F]{2}") || args[0].equals(args[1])
+                || (args.length == 3 && !args[2].equals("left") && !args[2].equals("right"))) {
             throw new IllegalArgumentException("Expected two distinct trial addresses on the Q25 ADB shell");
         }
         // app_process has no application bootstrap. Initialize the Bluetooth
@@ -104,10 +120,11 @@ public final class PairTrial {
             throw new IllegalStateException("Q25 shell Bluetooth privilege or adapter unavailable");
         }
 
+        int single = args.length < 3 ? -1 : (args[2].equals("left") ? 0 : 1);
         BluetoothDevice[] targets = {adapter.getRemoteDevice(args[0]), adapter.getRemoteDevice(args[1])};
         Set<String> seen = new HashSet<>();
-        boolean[] confirmed = new boolean[targets.length];
-        confirmRequests(targets, seen, confirmed, true);
+        int[] confirmed = new int[targets.length];
+        confirmRequests(targets, seen, confirmed, single, true);
         Thread input = new Thread(() -> {
             try {
                 while (System.in.read() != -1) {
@@ -123,26 +140,50 @@ public final class PairTrial {
         input.start();
 
         System.out.println("ready");
-        long deadline = SystemClock.elapsedRealtime() + 240_000;
+        if (single >= 0) {
+            BluetoothDevice target = adapter.getRemoteLeDevice(args[single], BluetoothDevice.ADDRESS_TYPE_RANDOM);
+            BluetoothGatt link = PairGatt.connect(shell, target);
+            if (link == null) throw new IllegalStateException("Could not start trial GATT link");
+            try {
+                poll(targets, seen, confirmed, single, 42_000);
+            } finally {
+                link.disconnect();
+                link.close();
+            }
+        } else {
+            poll(targets, seen, confirmed, single, 240_000);
+        }
+    }
+
+    private static void poll(BluetoothDevice[] targets, Set<String> seen, int[] confirmed,
+                             int single, long duration) throws Exception {
+        long deadline = SystemClock.elapsedRealtime() + duration;
         int[] previous = {BluetoothDevice.BOND_NONE, BluetoothDevice.BOND_NONE};
         while (SystemClock.elapsedRealtime() < deadline) {
             boolean pending = false;
             for (int i = 0; i < targets.length; i++) {
+                if (single >= 0 && i != single) continue;
                 int state = targets[i].getBondState();
                 if (state != previous[i]) {
-                    System.out.println((i == 0 ? "left" : "right") + " bond_state=" + state);
+                    System.out.println(side(i) + " bond_state=" + state);
                     previous[i] = state;
                 }
+                if (single >= 0 && state == BluetoothDevice.BOND_BONDED) {
+                    if (confirmed[i] != 3) throw new IllegalStateException("Bond completed without both recorded consents");
+                    System.out.println(side(i) + " bond_verified=true");
+                    return;
+                }
                 if (state != BluetoothDevice.BOND_BONDING) {
-                    confirmed[i] = false;
-                } else if (!confirmed[i]) {
+                    confirmed[i] = 0;
+                } else if (confirmed[i] != (single < 0 ? 1 : 3)) {
                     pending = true;
                 }
             }
             if (pending) {
-                confirmRequests(targets, seen, confirmed, false);
+                confirmRequests(targets, seen, confirmed, single, false);
             }
             Thread.sleep(400);
         }
+        if (single >= 0) throw new IllegalStateException("Timed out waiting for " + side(single) + " bond");
     }
 }

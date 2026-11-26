@@ -90,6 +90,10 @@ adb -s "$FACECLAW_Q25_SERIAL" shell -T su -c '"cat /data/misc/bluetooth/logs/bts
 
 The decoder timestamps events in Android Unix milliseconds. Compare each side's transfer tail and ACK to the app's log for the same message ID. A controller-bound write shows host submission to the controller. The matching return notification shows that the controller delivered the ACK to Android.
 
+## Bond the Q25 test temples one at a time
+
+Run the physical stereo runner with `--hold --sequential-pair`. It boots the left temple from RAM, opens a single GATT connection on the Q25, and starts the normal Faceclaw authentication exchange. The helper confirms the two distinct Android consent contexts for that address once each per bond attempt. The runner requires Android to report the left bonded before it boots the right temple. After the right passes the same check, it opens the stereo lab app and keeps the case readback pending while held. Use a fresh trial identity so both contexts can be observed. The sequential option takes the place of `--auto-pair`. Existing phone bonds and the regular app's preferences are preserved.
+
 ## Trace the Band menu on the Q25
 
 Apply [the Band menu route patch](android/q25-band-menu-route.patch) after the replay and Band press patch. Rebuild the app bundle using the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab), then assemble the lab APK. During the live menu check, capture the native `FaceclawBandLab` and the NativeScript `JS` tags. Filter the latter for `FaceclawBandRoute`. Compare `band=queued`, the controller decision, and the shell decision for the same hold. Pair the result with the corresponding display frame and the wearer's observation. [Emulator baseline](../../../RUNBOOK.md#222-trace-the-band-menu-through-the-controller-and-shell)
