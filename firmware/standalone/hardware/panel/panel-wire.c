@@ -159,6 +159,24 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
     for (unsigned i = 0; i < sizeof(transfer); ++i) transfer[i] = 0;
     uint8_t levels[16];
     for (unsigned i = 0; i < 16; ++i) levels[i] = (i * gain + 512u) / 1024u;
+#if defined(FACECLAW_PANEL_FULL_BORDER)
+    extern bool panel_full_border_enabled;
+    (void)l8;
+    if (panel_full_border_enabled) {
+        /* A four-pixel border at the edges of the packed transfer. */
+        const uint8_t packed = (levels[15] << 4) | levels[15];
+        for (unsigned y = 0; y < PANEL_HEIGHT; ++y) {
+            uint8_t *row = transfer + y * PANEL_STRIDE;
+            for (unsigned x = 0; x < 2; ++x) {
+                row[x] = packed;
+                row[PANEL_STRIDE - 1 - x] = packed;
+            }
+            if (y < 4 || y >= PANEL_HEIGHT - 4) {
+                for (unsigned x = 2; x < PANEL_STRIDE - 2; ++x) row[x] = packed;
+            }
+        }
+    }
+#else
     for (unsigned y = 0; y < HEIGHT; ++y) {
         uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
         for (unsigned x = 0; x < WIDTH; x += 2) {
@@ -166,6 +184,7 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
         }
         l8 += WIDTH;
     }
+#endif
 
 #if defined(FACECLAW_PANEL_ROW_MARKERS)
     extern bool panel_markers_enabled;

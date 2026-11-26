@@ -57,3 +57,11 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/outerm
 ```
 
 The reference ticks remain centered. The lit phase adds two brighter, 48-pixel dashes on rows 0–1 and two on rows 478–479. The dashes start at columns 220 and 372 on each edge. The blank phase is all black. The packed-plane signatures are `84eb77cd` for black and `91d84b0d` for the marked border.
+
+## Show a full 640 × 480 border
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/full-border" full
+```
+
+Run `full-border.bin` on the right temple through the same RAM-only workflow. The lit phase places a four-pixel-wide border directly at the edges of the packed 640 × 480 transfer. The border uses level 4 of 15 and the interior is black. The offset sweep stays enabled. The expected report marker is `0x52504e4b` and the packed-plane signatures are `84eb77cd` for black and `1e4d614d` for the full border. Compare its apparent size with the regular Faceclaw layout and record where the static sits at the top and bottom. Seat both temples for readback and release to normal boot.

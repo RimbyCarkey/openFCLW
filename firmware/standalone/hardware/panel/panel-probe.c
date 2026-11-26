@@ -10,10 +10,12 @@
 #define PADKEY REG(0x40010400u)
 #define RESET_SET REG(0x4001044cu)
 #define RESET_CLEAR REG(0x40010468u)
+#if !defined(FACECLAW_PANEL_FULL_BORDER)
 #define WIDTH 576u
 #define HEIGHT 288u
 
 static uint8_t canvas[WIDTH * HEIGHT] __attribute__((section(".display"), aligned(16)));
+#endif
 
 volatile struct {
     uint32_t magic, stage, board, iom_status, pmic, frames, cleanup, unexpected;
@@ -23,6 +25,9 @@ volatile uint32_t panel_payload_signature;
 volatile uint32_t panel_upper_signature, panel_lower_signature;
 #if defined(FACECLAW_PANEL_ROW_MARKERS)
 bool panel_markers_enabled;
+#endif
+#if defined(FACECLAW_PANEL_FULL_BORDER)
+bool panel_full_border_enabled;
 #endif
 
 enum { MAX_WAIT = 400000 };
@@ -248,6 +253,7 @@ static void pins(void)
     RESET_CLEAR = 1u << 14;
 }
 
+#if !defined(FACECLAW_PANEL_FULL_BORDER)
 static void pattern(bool border)
 {
 #if defined(FACECLAW_PANEL_EDGE_PROBE)
@@ -271,14 +277,20 @@ static void pattern(bool border)
     }
 #endif
 }
+#endif
 
 static bool show(bool border)
 {
+#if defined(FACECLAW_PANEL_FULL_BORDER)
+    panel_full_border_enabled = border;
+    if (!panel_present_gain(0, 272)) return false;
+#else
     pattern(border);
 #if defined(FACECLAW_PANEL_ROW_MARKERS)
     panel_markers_enabled = border;
 #endif
     if (!panel_present_gain(canvas, 272)) return false;
+#endif
     ++panel_report.frames;
     if (border) panel_lower_signature = panel_payload_signature;
     else panel_upper_signature = panel_payload_signature;
@@ -288,7 +300,9 @@ static bool show(bool border)
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_OUTERMOST_MARKERS)
+#if defined(FACECLAW_PANEL_FULL_BORDER)
+    panel_report.magic = 0x52504e4b;
+#elif defined(FACECLAW_PANEL_OUTERMOST_MARKERS)
     panel_report.magic = 0x52504e4a;
 #elif defined(FACECLAW_PANEL_ROW_MARKERS)
     panel_report.magic = 0x52504e49;

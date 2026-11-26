@@ -978,6 +978,12 @@ Recovery read seven completed frames and the expected black and marked-frame sig
 
 In both original photos, the bands run outward of the centered ticks and extend across columns beyond the two offset dashes. The offset dashes are easiest to pick out along the inner edge of the lower band. The adjacent green features blend in the photos, so the wearer's live observation supplies the finer distinction at the boundary. The photos do not identify the source of the light. [Photo-analysis receipt](evidence/hardware-right-panel-outermost-marker-photo-analysis.json)
 
+## 21.33. Compare a full-transfer border on the right lens
+
+The right-lens RAM probe kept the offset sweep and alternated black with a four-pixel-wide border drawn directly at the edges of the 640 × 480 transfer. The wearer saw static beyond the border and found the apparent size comparison with regular Faceclaw inconclusive because Faceclaw uses depth. The transfer report confirms the submitted pixels and row count. It leaves the physical scanout boundary and source of the static open.
+
+Recovery read 10 completed frames, all 480 rows in the last transfer, and the two expected packed-plane signatures. The case restored its route at firmware 1.2.57 and released normal boot. No flash was written. [Build and replay instructions](firmware/standalone/hardware/panel/README.md#show-a-full-640--480-border) · [Hardware receipt](evidence/hardware-right-panel-full-border.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
