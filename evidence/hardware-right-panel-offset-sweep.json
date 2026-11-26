@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-25",
+  "side": "right",
+  "scope": "physical RAM-only JBD4010 offset sweep",
+  "image_sha256": "88f5afde0d537484a1109e43f5cb37fbdb11822a244f48034f6feaa04cb7f760",
+  "packed_black_fnv1a32": "84eb77cd",
+  "packed_border_fnv1a32": "8e567b4d",
+  "completed_frames": 10,
+  "completed_rows_last_frame": 480,
+  "static_remained_visible": true,
+  "phase_specific_change_confirmed": false,
+  "images_captured_by_wearer": true,
+  "camera_images_reviewed": false,
+  "panel_power_off_observed": false,
+  "case_version_after_readback": "1.2.57",
+  "case_route_restored": true,
+  "default_boot_released": true,
+  "flash_written": false
+}

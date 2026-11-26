@@ -956,6 +956,10 @@ The emulator ran the checked-in JBD4010 row-write driver against a bounded MSPI0
 
 An optional scanout fixture retained seeded dim rows at the top and bottom, using different seeds for each eye. It reproduced the reported appearance during the clean black frame by assumption. The model has no physical JBD4010 scanout, reset timing, or optics and does not predict whether the hardware sweep clears the symptom. [Replay instructions](firmware/standalone/hardware/panel/README.md#replay-the-panel-write-in-blackwall)
 
+## 21.30. Check the right lens after the offset sweep
+
+The right temple ran the RAM-only `offset-sweep` variant. The wearer confirmed that the top and bottom static was still visible and captured photos. Recovery read ten completed frames, 480 rows for the last frame, and the expected packed signatures for both black and border. The case restored its route and released default boot. The sweep alone did not eliminate the artifact. The photos had yet to be reviewed, and the check did not measure a change in intensity or observe the panel after power-down. [Hardware receipt](evidence/hardware-right-panel-offset-sweep.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
