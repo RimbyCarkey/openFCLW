@@ -904,6 +904,22 @@ Trial 017 reproduced the same first-frame failure after 8750 ms, 27 ms later tha
 
 Trial 017 acknowledged the docked, undocked, and redocked patterns on both sides. The undocked frame ACK times were 631 ms right and 782 ms left. The right stayed at one link and zero disconnects through the complete RAM run, while the left recorded five links and four disconnects. Case readback recovered ten completed presentations on the right and nine on the left, with zero PRESENT rejections, panel output errors, or forced-disconnect attempts. Both normal-boot releases succeeded, both case routes restored to `1.2.57`, and regular Faceclaw reopened on the Q25. No firmware was flashed. [Trial 017 receipt](evidence/hardware-mac-session-trial-017.json)
 
+## 21.26. Reproduce a first-frame ACK timeout with both devices emulated
+
+Android API 37 ran the Faceclaw lab APK. Blackwall and Renode ran both G2 temples. The localhost bridge held only the first right-lens `PRESENT` ACK after the firmware generated it. With a 350 ms hold, Android accepted message ID 112, sent left `PRESENT`, and completed stereo output. With a 9,000 ms hold, the right guest captured the first frame, Android timed out without logging that ACK, and the phone sent no left `PRESENT` for frame 1. The app recovered and both eyes passed the later sleep, Neural Band fixture wake, menu, and exact restore checks. The bridge measured 350 ms and 9,001 ms holds. [Emulator receipt](evidence/android-first-present-ack-delay.json)
+
+This reproduces the ordering seen in physical trials 016 and 017. The Android fixture schedules 20 records for the initial frame, versus 22 in those hardware trials. The 9 s delay is an injected condition. The physical source of the missing or late ACK and the exact deadline remain open.
+
+Reuse the [Android lab setup](TOOLCHAIN.md#android-input-lab) and the Neural Band APK from 18.5. Run one case at a time. Use a fresh output path for the second run and replace `350` with `9000`.
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --neural-band-check \
+  --right-present-ack-delay-ms 350 --output "$(mktemp -d)/ack-check"
+```
+
+Use the message ID in the bridge's `PRESENT_ACK_DELAYED` and `PRESENT_ACK_RELEASED` records to find its corresponding Android event in `phone-session.log`. Keep the raw Android log local. A disconnect discards a held ACK from the old link.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

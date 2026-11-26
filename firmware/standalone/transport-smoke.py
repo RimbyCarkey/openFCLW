@@ -159,6 +159,8 @@ def main():
     parser.add_argument("--cold-start", action="store_true", help="exercise radio reset and GATT setup")
     parser.add_argument("--fail-advertising", action="store_true", help="reject HCI advertising enable")
     parser.add_argument("--live-hci-port", type=int, help="use the Android emulator localhost H4 controller")
+    parser.add_argument("--right-present-ack-delay-ms", type=int, default=0,
+                        help="delay the first right PRESENT ACK in the live emulator bridge")
     parser.add_argument("--live-seconds", type=int, default=120)
     parser.add_argument("--pair-serials", nargs=2, metavar=("RIGHT", "LEFT"),
                         help="provision the two virtual temples for Android discovery")
@@ -184,6 +186,9 @@ def main():
         parser.error("--cordio-bond-fixture requires --cordio-session")
     if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
         parser.error("--pairing-probe requires two matching --pair-serials")
+    if args.right_present_ack_delay_ms and not (args.live_hci_port and args.zlib_source
+                                                and 1 <= args.right_present_ack_delay_ms <= 15000):
+        parser.error("right PRESENT ACK delay requires live HCI, zlib, and a delay of 1–15000 ms")
     if args.battery_fixture and not args.live_hci_port:
         parser.error("--battery-fixture requires live HCI")
     if args.accessory_link_fixture and not args.input_fixture:
@@ -359,6 +364,7 @@ def main():
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"
             f"BOND_FIXTURE = {args.cordio_bond_fixture}\n"
+            f"RIGHT_PRESENT_ACK_DELAY_MS = {args.right_present_ack_delay_ms}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")
         )

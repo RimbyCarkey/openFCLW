@@ -53,6 +53,8 @@ class HciLink(object):
         self.reboot_pending = False
         self.last_battery = None
         self.accessory_handle = 0
+        self.delay_present_ack = RIGHT_PRESENT_ACK_DELAY_MS if name == "right" else 0
+        self.delayed_ack = None
 
     def trace(self, tag, value):
         if self.recording:
@@ -77,6 +79,9 @@ class HciLink(object):
                 self.trace("RX", packet[:14] + " [crypto bytes omitted]" if sensitive else packet)
                 phone_disconnected = (packet.startswith("04050400")
                                       and from_hex(packet)[4:6] == [self.handle & 255, self.handle >> 8])
+                if phone_disconnected and self.delayed_ack:
+                    self.trace("PRESENT_ACK_DISCARDED", str(self.delayed_ack[1]))
+                    self.delayed_ack = None
                 if phone_disconnected and SCENE_ROWS:
                     self.trace("DISCONNECTED", json.dumps(
                         {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
@@ -210,14 +215,32 @@ class HciLink(object):
             tx.RemoveRange(0, count)
             self.trace("INPUT_UART", "".join("%02x" % byte for byte in data))
 
-    def transmit(self):
+    def transmit(self, elapsed_ms):
+        if self.delayed_ack and elapsed_ms >= self.delayed_ack[0]:
+            _, message_id, packet = self.delayed_ack
+            self.delayed_ack = None
+            write_h4(self.stream, packet)
+            self.trace("PRESENT_ACK_RELEASED", "%d %d" % (message_id, elapsed_ms))
         while True:
             outgoing = str(self.observer.peer.TakeOutbound())
             if not outgoing:
                 break
             sensitive = CORDIO_SESSION and outgoing.startswith(("011a2012", "0119201c", "01172020", "01272027"))
             self.trace("TX", outgoing[:8] + " [crypto bytes omitted]" if sensitive else outgoing)
-            write_h4(self.stream, from_hex(outgoing))
+            packet = from_hex(outgoing)
+            # H4 ACL, ATT notification, TPL image receipt, ACK for right lens,
+            # one decoded byte, CRC16 of PRESENT (0x1c).
+            if (self.delay_present_ack and len(packet) == 31 and packet[0] == 2
+                    and packet[9:14] == [0x1b, 0x45, 0, 0xaa, 0x12]
+                    and packet[18:21] == [0xf0, 0, 1]
+                    and packet[24:29] == [2, 1, 0, 0x4d, 0x32]):
+                message_id = packet[21]
+                release_ms = elapsed_ms + self.delay_present_ack
+                self.delayed_ack = (release_ms, message_id, packet)
+                self.delay_present_ack = 0
+                self.trace("PRESENT_ACK_DELAYED", "%d %d %d" % (message_id, elapsed_ms, release_ms))
+            else:
+                write_h4(self.stream, packet)
         state = self.observer.capture()
         guest = state["guest"]
         self.handle = guest[2]
@@ -297,7 +320,7 @@ def run_live():
                 links[1].forward_input_uart(links[0])
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
             for link in links:
-                link.transmit()
+                link.transmit(clock.ElapsedMilliseconds)
             if not addresses_written and all(link.address for link in links):
                 File.WriteAllText(OUTPUT + "/addresses.json",
                                   json.dumps({link.name: link.address for link in links}, sort_keys=True))

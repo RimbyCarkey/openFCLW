@@ -47,6 +47,8 @@ def main():
     parser.add_argument("--hci-port", type=int, required=True)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--zlib-source", type=Path, help="verify app-generated standalone frames")
+    parser.add_argument("--right-present-ack-delay-ms", type=int, default=0,
+                        help="delay the first right PRESENT ACK and save the phone session log")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--long-run", type=int, help="drive a controlled burst of 1–998 Android stereo frames")
     mode.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
@@ -74,6 +76,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.right_present_ack_delay_ms and not (args.zlib_source and 1 <= args.right_present_ack_delay_ms <= 15000):
+        parser.error("right PRESENT ACK delay requires zlib and a delay of 1–15000 ms")
     if args.accessory_cordio and not (args.accessory_link_check and args.bumble_python):
         parser.error("--accessory-cordio requires --accessory-link-check and --bumble-python")
     if args.accessory_hid_check and (not args.accessory_cordio or args.accessory_input_check):
@@ -163,6 +167,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             "--live-hci-port", str(args.hci_port), "--live-seconds",
             "0" if args.keep_running or args.long_run else "210", "--output", radio,
             *(("--zlib-source", args.zlib_source) if args.zlib_source else ()),
+            *(("--right-present-ack-delay-ms", str(args.right_present_ack_delay_ms))
+              if args.right_present_ack_delay_ms else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
             *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
               if args.input_check or args.mixed_mic_check or args.phone_voice_check or args.accessory_link_check else ()),
@@ -364,11 +370,29 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 )
                 if first_frames and second_frames:
                     receipt["frames"] = {"first": first_frames, "second": second_frames}
+            if args.right_present_ack_delay_ms:
+                wire = get_log()
+                delayed = re.search(r"FACECLAW_HCI_PRESENT_ACK_DELAYED right (\d+) (\d+) (\d+)", wire)
+                if not delayed:
+                    raise SystemExit("The bridge did not delay the first right PRESENT ACK")
+                message_id, held_at, deadline = map(int, delayed.groups())
+                released = re.search(rf"FACECLAW_HCI_PRESENT_ACK_RELEASED right {message_id} (\d+)", wire)
+                if not released or int(released[1]) < deadline:
+                    raise SystemExit("The delayed PRESENT ACK was not forwarded at or after its deadline")
+                receipt["right_present_ack_delay"] = dict(
+                    message_id=message_id, requested_ms=deadline - held_at,
+                    observed_ms=int(released[1]) - held_at,
+                )
             keep_live = args.keep_running and process.poll() is None
             if keep_live:
                 (radio / "runner.pid").write_text(str(process.pid) + "\n")
                 (radio / "proof-complete").touch()
         finally:
+            if args.right_present_ack_delay_ms:
+                try:
+                    (root / "phone-session.log").write_text(current_app_log())
+                except (subprocess.SubprocessError, OSError) as error:
+                    print(f"Could not save phone session log: {error}", file=sys.stderr)
             if not keep_live:
                 if radio.exists():
                     (radio / "stop").touch()

@@ -1,0 +1,35 @@
+{
+  "scope": "Android and both temples emulated",
+  "physical_comparison_trials": [
+    16,
+    17
+  ],
+  "runs": [
+    {
+      "message_id": 112,
+      "observed_ms": 350,
+      "requested_ms": 350,
+      "android_api": 37,
+      "apk_sha256": "b8576fbf01cc5b73bfca01b0c031a69478308133e800d0c0a19148726a2f60cf",
+      "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+      "first_right_rendered_before_ack_release": true,
+      "first_right_ack_seen_by_app": true,
+      "first_left_present_sent": true,
+      "first_frame_timeout": false,
+      "later_stereo_render_and_wake_restore_passed": true
+    },
+    {
+      "message_id": 112,
+      "observed_ms": 9001,
+      "requested_ms": 9000,
+      "android_api": 37,
+      "apk_sha256": "b8576fbf01cc5b73bfca01b0c031a69478308133e800d0c0a19148726a2f60cf",
+      "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+      "first_right_rendered_before_ack_release": true,
+      "first_right_ack_seen_by_app": false,
+      "first_left_present_sent": false,
+      "first_frame_timeout": true,
+      "later_stereo_render_and_wake_restore_passed": true
+    }
+  ]
+}
