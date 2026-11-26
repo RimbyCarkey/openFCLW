@@ -1016,6 +1016,16 @@ The first Q25 frame timed out and subsequent connects timed out at the prelude. 
 
 The wearer saw the local pattern on both lenses together and reported that both lenses were clear. The case verified and selected the same RAM image on each side. Local trial readback timed out twice per side on a truncated UART register response. The normal bilateral case reset was acknowledged, and a fresh case session reported firmware 1.2.57 with both temples present. No firmware was flashed. [Bilateral receipt](evidence/hardware-stereo-panel-startup-black.json)
 
+## 21.39. Trace physical G2 acknowledgments from emulated Android
+
+A disposable Android API 37 guest used Bumble's loopback PacketStreamer bridge and the workstation's physical USB Bluetooth controller. The two G2 temples ran the integrated stereo firmware from RAM under fresh trial identities. The trace identified each physical connection from the controller's LE connection event. [Bumble physical-controller setup](https://google.github.io/bumble/platforms/android.html#connecting-a-custom-virtual-controller)
+
+The initial security requests arrived 1 ms apart. Android sent Pairing Failed on the right and the left exchange later timed out. A separate sequential attempt did not complete either bond. Faceclaw accepted the prelude through its authentication fallback. For the first stereo frame with no injected delay, the bridge received right ACK 123 and left ACK 124, but the app reported a right deadline at an ACK age of 3,041 ms and did not accept the frame as stereo. A later baseline frame was accepted on the right and timed out waiting for the left.
+
+After the baseline attempts, the bridge held the next right PRESENT ACK for 9,003 ms. The left ACK reached the bridge and was forwarded 2,864 ms after the right ACK arrived. Faceclaw reported a right deadline at 3,061 ms and did not confirm stereo recovery in the captured interval. Since the baseline also timed out, the injected run shows the bridge could vary the right ACK timing while observing both sides. It does not isolate the cause of the first-frame failure or confirm a clean bonded run.
+
+Readback showed five completed presentations on the right and four on the left, zero completed bonds, and a verified 480-row startup-black transfer per side. Both temples returned to normal boot after readback, the disposable guest was closed, and Linux reclaimed its Bluetooth controller. No firmware was flashed. [Hybrid hardware receipt](evidence/hardware-android-emulator-physical-g2-ack.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

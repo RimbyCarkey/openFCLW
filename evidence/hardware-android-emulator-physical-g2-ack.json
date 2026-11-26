@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-26",
+  "scope": "Disposable Android emulator connected to two physical G2 temples booted from RAM",
+  "source_commit": "edbbb856c139e7b421204cd82f6026fd40060c6e",
+  "emulator_version": "37.2.12.0",
+  "android_api": 37,
+  "bumble_version": "0.0.226",
+  "physical_usb_controller": "13d3:3601",
+  "lab_apk_sha256": "7d2e7327ba4128e94a3aee3db8f2c5e0201305ffd9b1da104556ffec75f1abea",
+  "temple_images_sha256": {
+    "left": "58081568c14d66d16611c890681fb1e98b5cb121923ffecaee11d5069e1dd519",
+    "right": "99780af53b34a30e2c0373c07d771cf23ab2bc5d118b83313aefb131864980d6"
+  },
+  "pairing": {
+    "initial_security_request_spacing_ms": 1,
+    "initial_result": "Right received Pairing Failed. Left exchange timed out after the pairing random exchange.",
+    "sequential_attempt": "Left ended unbonded. Right createBond returned false."
+  },
+  "baseline": {
+    "prelude_acknowledged": true,
+    "first_frame_accepted_by_android_on_both_sides": false,
+    "right_present_ack_id": 123,
+    "left_present_ack_id": 124,
+    "left_ack_after_right_ack_bridge_ms": 1214,
+    "android_first_deadline_side": "right",
+    "android_first_deadline_ack_age_ms": 3041
+  },
+  "delay_run": {
+    "right_present_ack_id": 123,
+    "left_present_ack_id": 124,
+    "bridge_right_hold_ms": 9003,
+    "left_ack_after_right_arrival_bridge_ms": 2866,
+    "android_deadline_side": "right",
+    "android_deadline_ack_age_ms": 3061,
+    "stereo_recovery_observed": false
+  },
+  "physical_readback": {
+    "left": {
+      "completed_present_acks": 4,
+      "completed_bonds": 0,
+      "startup_black_rows": 480,
+      "startup_black_fnv1a32": "84eb77cd",
+      "normal_boot_released": true
+    },
+    "right": {
+      "completed_present_acks": 5,
+      "completed_bonds": 0,
+      "startup_black_rows": 480,
+      "startup_black_fnv1a32": "84eb77cd",
+      "normal_boot_released": true
+    }
+  },
+  "flash_written": false
+}
