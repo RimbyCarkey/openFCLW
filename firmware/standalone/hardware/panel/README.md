@@ -35,3 +35,13 @@ python3 firmware/standalone/display-smoke.py --panel hardware-pio-sweep \
 ```
 
 The `panel-pio-*.png` files show the captured bus data. The optional `hypothetical-*.png` files add separate model-only retained rows after the bus capture. The middle phase in each set is the black frame. Eight rows per edge is a visualization choice. The physical row count and location remain unknown. The [capture receipt](../../../../evidence/emulator-panel-pio-and-edge-scanout.json) records the clean transfers and offset commands.
+
+## Locate the static with known rows
+
+Build the right-lens RAM probe from the repository root:
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/row-markers" markers
+```
+
+The probe keeps the previous offset sweep and alternates an all-black transfer with the same dim inset border plus six centered ticks. The ticks are four panel rows high. From the border outward their widths are 72, 48, and 28 pixels on each side. The top ticks start at rows 62, 26, and 2, and the bottom ticks start at 414, 450, and 474. The expected packed-plane FNV-1a signatures are `84eb77cd` for black and `49b8910d` for the marked border. Use the RAM-only case preflight and restore normal boot after observation.

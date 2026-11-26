@@ -962,6 +962,12 @@ The right temple ran the RAM-only `offset-sweep` variant. The wearer confirmed t
 
 In the photos, the artifact forms green bands parallel to and outside the intended rectangle. The wearer clarified that the bands contain varied static that appears still, and that it appears just outside the rendered frame. A perspective fit extrapolated from the inset rectangle places the band centers near the projected edges of the nominal 480-row image. The outer field was not calibrated, so the fit gives no reliable location relative to the usable panel boundary. Use visible markers at known rows near the perimeter to establish that relationship. [Photo-analysis receipt](evidence/hardware-right-panel-edge-photo-analysis.json)
 
+## 21.31. Locate the right-lens static with panel row markers
+
+The right-lens RAM probe showed the same center rectangle with three marker ticks above it and three below it. The wearer saw all six and reported that the static was just outside the shortest tick. The two shortest ticks occupied panel rows 2–5 and 474–477. This confirms that the outer markers are visible and locates the static close to the visible extremes of the transmitted plane. The outermost two rows on each side were still black, so the observation does not establish whether the static is inside or outside the addressable boundary. The wearer captured a photo for later review.
+
+Recovery read ten completed frames and all 480 rows in the last transfer. The black and marked-frame signatures matched the independent calculation. The case restored and released the default application. No firmware was flashed. The earlier unmarked images rebuilt byte for byte. [Hardware receipt](evidence/hardware-right-panel-row-markers.json) · [Build instructions](firmware/standalone/hardware/panel/README.md#locate-the-static-with-known-rows)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

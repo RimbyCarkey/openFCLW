@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-25",
+  "scope": "Right lens, physical JBD4010 one-time RAM boot with offset sweep",
+  "image_sha256": "93c34e07460c9eb5cc4cb736a09745fb268fc323b1362a9bee6cdd67feefce31",
+  "panel_rows": 480,
+  "tick_rows_top_to_bottom_inclusive": [
+    [
+      2,
+      5
+    ],
+    [
+      26,
+      29
+    ],
+    [
+      62,
+      65
+    ],
+    [
+      414,
+      417
+    ],
+    [
+      450,
+      453
+    ],
+    [
+      474,
+      477
+    ]
+  ],
+  "tick_widths_px_top_to_bottom": [
+    28,
+    48,
+    72,
+    72,
+    48,
+    28
+  ],
+  "top_ticks_seen": 3,
+  "bottom_ticks_seen": 3,
+  "wearer_observation": "The static sits just outside of the shortest tick.",
+  "photo_captured": true,
+  "photo_reviewed": false,
+  "completed_frames": 10,
+  "completed_rows_last_frame": 480,
+  "packed_black_fnv1a32": "84eb77cd",
+  "packed_marked_border_fnv1a32": "49b8910d",
+  "case_route_restored": true,
+  "case_version_after_readback": "1.2.57",
+  "default_boot_released": true,
+  "flash_written": false
+}

@@ -167,6 +167,24 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
         l8 += WIDTH;
     }
 
+#if defined(FACECLAW_PANEL_ROW_MARKERS)
+    extern bool panel_markers_enabled;
+    if (panel_markers_enabled) {
+        /* Three short ticks per side, with the shortest nearest the outer edge. */
+        static const struct { unsigned row, width; } markers[] = {
+            {2, 28}, {26, 48}, {62, 72}, {414, 72}, {450, 48}, {474, 28},
+        };
+        for (unsigned i = 0; i < sizeof(markers) / sizeof(markers[0]); ++i) {
+            const unsigned left = (PANEL_WIDTH - markers[i].width) / 4;
+            for (unsigned y = markers[i].row; y < markers[i].row + 4; ++y) {
+                uint8_t *row = transfer + y * PANEL_STRIDE + left;
+                for (unsigned x = 0; x < markers[i].width / 2; ++x)
+                    row[x] = (levels[15] << 4) | levels[15];
+            }
+        }
+    }
+#endif
+
     uint32_t signature = 2166136261u;
     for (unsigned i = 0; i < sizeof(transfer); ++i) signature = (signature ^ transfer[i]) * 16777619u;
     extern volatile uint32_t panel_payload_signature;

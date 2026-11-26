@@ -21,6 +21,9 @@ volatile struct {
 volatile uint32_t panel_wire_status[4];
 volatile uint32_t panel_payload_signature;
 volatile uint32_t panel_upper_signature, panel_lower_signature;
+#if defined(FACECLAW_PANEL_ROW_MARKERS)
+bool panel_markers_enabled;
+#endif
 
 enum { MAX_WAIT = 400000 };
 static const uint16_t settings[] = {0x040f, 0x0408, 0x0807, 0x0809};
@@ -272,6 +275,9 @@ static void pattern(bool border)
 static bool show(bool border)
 {
     pattern(border);
+#if defined(FACECLAW_PANEL_ROW_MARKERS)
+    panel_markers_enabled = border;
+#endif
     if (!panel_present_gain(canvas, 272)) return false;
     ++panel_report.frames;
     if (border) panel_lower_signature = panel_payload_signature;
@@ -282,7 +288,9 @@ static bool show(bool border)
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_EDGE_PROBE)
+#if defined(FACECLAW_PANEL_ROW_MARKERS)
+    panel_report.magic = 0x52504e49;
+#elif defined(FACECLAW_PANEL_EDGE_PROBE)
     panel_report.magic = 0x52504e48;
 #else
     panel_report.magic = 0x52504e47;
