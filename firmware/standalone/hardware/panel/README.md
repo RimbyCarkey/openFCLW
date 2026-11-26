@@ -4,6 +4,12 @@ The wearer observed different top and bottom static in each lens. On the right t
 
 The checked-in OpenCFW reconstruction shows an initialization step the RAM driver skips. Stock visits four corner positions using the JBD4010 offset register, commits each position, then centers the display. It later applies a saved offset. The RAM driver applies a fixed center offset. Panel initialization and scanout are the leading hypothesis. The stock startup differs in other ways, including the initial full-frame transfer and mode timing. [Pinned OpenCFW startup reference](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/g2/src/apollo-main/drivers/display/display-uled/display_driver_uled_type0_configure.c)
 
+## Why the image can look smaller
+
+The standalone Android lab center-crops the compositor output to 576 × 288. The firmware places that crop at panel coordinates (32, 96) in a 640 × 480 plane, using the original pixel size. It fills 60% of the addressable height and 90% of the width, with 96 zero-filled rows above and below. These are panel-space measurements. The apparent size and positions through the optics have not been measured. A taller regular Faceclaw layout could account for the wearer's size comparison. [Android lab source](../android/q25-lab.patch) · [Panel placement](panel-wire.c)
+
+The offset sweep leaves the crop and packed pixels unchanged. A follow-up size comparison should use the same known-size pattern in the regular Faceclaw layout and standalone mode, then test a taller canvas separately from the edge-noise probe.
+
 ## Build the offset comparison
 
 From the repository root, with the [pinned tools](../../../../TOOLCHAIN.md) on PATH:
