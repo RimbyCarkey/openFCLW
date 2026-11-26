@@ -69,5 +69,6 @@
       ]
     }
   ],
-  "limitations": "These are approximate positions inferred from photographs. The transform does not calibrate the lens optics or assign the projected bands to hardware scanout rows. Border-phase photos do not establish flicker or measure a change in intensity."
+  "limitations": "The fit extrapolates an inset rectangle through uncalibrated optics. The estimates describe the apparent position of the bands in the photos. They do not identify hardware rows, establish that the artifact is outside the addressable area, establish motion, or measure a change in intensity.",
+  "wearer_clarification": "The artifact looks like varied static that seems still. It appears just outside the rendered frame to the wearer. Its location relative to the usable display boundary remains unknown."
 }
