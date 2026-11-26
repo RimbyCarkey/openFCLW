@@ -99,5 +99,32 @@
   "wearer_observation": null,
   "case_readback_023_deferred": true,
   "ram_trial_held": true,
-  "flash_written": false
+  "flash_written": false,
+  "followup": {
+    "q25_link_loss_status": 8,
+    "lab_relaunch_recovered_links": false,
+    "app_log_sha256": "3a5e15732126ac71934c906b791bc51075c91ca199b453df64a72808682ff419",
+    "case_version": "1.2.57",
+    "readback": {
+      "left": {
+        "case_result_sha256": "f67742bc6b4f0244dd73a6e255c21c872100d6c2670f974ce54b19b481302ee9",
+        "normal_boot_acknowledged": true,
+        "timing_matches_live": true,
+        "startup_black_rows": 480,
+        "presentations_acknowledged_in_ram": 7,
+        "transport_error": 0,
+        "completed_bonds": 0
+      },
+      "right": {
+        "case_result_sha256": "5d847bc8b170ab15b635e6ffc481fe06125724421a3e0cbabfa108406e797bd4",
+        "normal_boot_acknowledged": true,
+        "timing_matches_live": true,
+        "startup_black_rows": 480,
+        "presentations_acknowledged_in_ram": 7,
+        "transport_error": 0,
+        "completed_bonds": 0
+      }
+    },
+    "q25_link_loss_separation_ms": 100
+  }
 }

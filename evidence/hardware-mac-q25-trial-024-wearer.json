@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case, physical Q25 and physical RAM temples with worn visual check",
+  "trial": 24,
+  "firmware_source_commit": "ce0ca7c9c4c2c5075078bb6377fe797f8e989c87",
+  "image_sha256": {
+    "left": "4ba66af90b8a86d047957efa61c91c5d58bbc9ab0d659f5ac53e2c8369c44533",
+    "right": "17fe0d0a8dbf9240a58c6565ff2cd8181321a5858e348ac478c0394e696b75fb"
+  },
+  "capture_sha256": {
+    "panel-timing.jsonl": "88ac47899af94acc169b2f81deae61bba65b5509060d48e39f336258f9ac3b1b",
+    "q25-session.visual.log": "6a32c91edf89d34b7144f87ed57bc3c87a7aa1672d7824fcf84653d428d6feed",
+    "pairing.visual.log": "d94ad672c41ddf562f79e17b88aa968e3de6bd345208274336ef5e546a7b6ecc"
+  },
+  "crystal_panel_delays": true,
+  "startup_black_enabled": true,
+  "forced_right_disconnect": false,
+  "timer_hz": 32768,
+  "cold_panel_ticks": {
+    "right": {
+      "power": 912,
+      "black_commit": 1340,
+      "offset_sweep": 170,
+      "frame_commit": 1692,
+      "total": 5855
+    },
+    "left": {
+      "power": 911,
+      "black_commit": 1336,
+      "offset_sweep": 170,
+      "frame_commit": 1684,
+      "total": 5842
+    }
+  },
+  "cold_panel_total_ms": {
+    "right": 178.68,
+    "left": 178.284
+  },
+  "q25_bilateral_frame_ack_ages_ms": {
+    "1": {
+      "right": 6037,
+      "left": 8050
+    },
+    "2": {
+      "right": 881,
+      "left": 1066
+    },
+    "7": {
+      "right": 431,
+      "left": 593
+    }
+  },
+  "first_wearer_check": {
+    "pattern": [
+      "right"
+    ],
+    "visible_right_edge_static": false
+  },
+  "fresh_pattern_wearer_check": {
+    "pattern": [
+      "left",
+      "right"
+    ],
+    "edge_static_left": false,
+    "edge_static_right": false
+  },
+  "ram_trial_held": true,
+  "flash_written": false
+}

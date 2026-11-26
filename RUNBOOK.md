@@ -1097,7 +1097,13 @@ Trial 023 ran on the Mac and Q25 with `--live-log --panel-timing --panel-crystal
 | Between the measured phases | 53.2 ms | 53.1 ms |
 | Total | 178.3 ms | 178.6 ms |
 
-The crystal waits reduced the right total from 11.11 s to 178.6 ms and the left total from 1.61 s to 178.3 ms. Transfer times stayed within 1 ms of trial 022. The Q25 acknowledged the first frame on both sides at 6,083 ms right and 8,020 ms left. The next frame acknowledged at 773 ms right and 923 ms left. The fresh wearer-check pattern also acknowledged on both links at 612 ms right and 764 ms left. The wearer report is pending. Bilateral Android bonding was not verified. The RAM session remains held and no flash was written. [Trial 023 receipt](evidence/hardware-mac-q25-trial-023-crystal-panel.json)
+The crystal waits reduced the right total from 11.11 s to 178.6 ms and the left total from 1.61 s to 178.3 ms. Transfer times stayed within 1 ms of trial 022. The Q25 acknowledged the first frame on both sides at 6,083 ms right and 8,020 ms left. The next frame acknowledged at 773 ms right and 923 ms left. The fresh wearer-check pattern also acknowledged on both links at 612 ms right and 764 ms left. There was no wearer report during 023. Bilateral Android bonding was not verified. The RAM session was held after capture and later read back in 21.45. No flash was written. [Trial 023 receipt](evidence/hardware-mac-q25-trial-023-crystal-panel.json)
+
+## 21.45. Repeat the crystal-clock test and check both lenses while worn
+
+Trial 023 lost both Q25 links with status `0x08` 100 ms apart. The lab app restart did not reconnect. Both docked case readbacks matched the crystal timing samples and recovered the startup-black signature and all 480 rows. Both temples recorded seven completed presentations and zero transport errors. Both case routes restored at 1.2.57 and normal boot was released. The cause of the link loss remains open. [Trial 023 receipt](evidence/hardware-mac-q25-trial-023-crystal-panel.json)
+
+Trial 024 used the same crystal and startup-black settings, a fresh temporary pair identity, and the Mac with the physical Q25. The cold panel runs measured 178.3 ms on the left and 178.7 ms on the right. The Q25 acknowledged the initial pattern bilaterally. On the first wearer check, only the right showed the pattern and the right had no edge static. The lab then queued a fresh pattern burst and acknowledged both sides of frame 7 at 431 ms right and 593 ms left. The wearer saw the pattern in both lenses and confirmed no static at the top or bottom of either lens. The initial left-eye visibility issue remains unexplained. Trial 024 remained held in RAM with no flash writes. [Trial 024 receipt](evidence/hardware-mac-q25-trial-024-wearer.json)
 
 ## 22.1. Test live Neural Band input before and after reconnect
 
