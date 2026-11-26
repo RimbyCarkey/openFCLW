@@ -964,9 +964,11 @@ In the photos, the artifact forms green bands parallel to and outside the intend
 
 ## 21.31. Locate the right-lens static with panel row markers
 
-The right-lens RAM probe showed the same center rectangle with three marker ticks above it and three below it. The wearer saw all six and reported that the static was just outside the shortest tick. The two shortest ticks occupied panel rows 2–5 and 474–477. This confirms that the outer markers are visible and locates the static close to the visible extremes of the transmitted plane. The outermost two rows on each side were still black, so the observation does not establish whether the static is inside or outside the addressable boundary. The wearer captured a photo for later review.
+The right-lens RAM probe showed the same center rectangle with three marker ticks above it and three below it. The wearer saw all six and reported that the static was just outside the shortest tick. The two shortest ticks occupied panel rows 2–5 and 474–477. This confirms that the outer markers are visible and locates the static close to the visible extremes of the transmitted plane. The outermost two rows on each side were still black, so the observation does not establish whether the static is inside or outside the addressable boundary. The wearer captured two photos.
 
 Recovery read ten completed frames and all 480 rows in the last transfer. The black and marked-frame signatures matched the independent calculation. The case restored and released the default application. No firmware was flashed. The earlier unmarked images rebuilt byte for byte. [Hardware receipt](evidence/hardware-right-panel-row-markers.json) · [Build instructions](firmware/standalone/hardware/panel/README.md#locate-the-static-with-known-rows)
+
+Both original photos put the broad static just outward of the shortest ticks. At the bottom, the short marker appears as a bump on the inner side of the static in each shot. A local green-channel comparison separates that short marker from the brighter band spanning the surrounding columns. The brightest parts of the two bands are farther out than the shortest markers. Some of the band and marker light blends in the photos. The optical projection is uncalibrated, so these observations still do not establish whether the source lies beyond the outermost addressable rows. [Photo-analysis receipt](evidence/hardware-right-panel-row-marker-photo-analysis.json)
 
 ## 22.1. Test live Neural Band input before and after reconnect
 

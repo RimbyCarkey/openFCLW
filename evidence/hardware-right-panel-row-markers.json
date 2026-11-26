@@ -41,7 +41,7 @@
   "bottom_ticks_seen": 3,
   "wearer_observation": "The static sits just outside of the shortest tick.",
   "photo_captured": true,
-  "photo_reviewed": false,
+  "photo_reviewed": true,
   "completed_frames": 10,
   "completed_rows_last_frame": 480,
   "packed_black_fnv1a32": "84eb77cd",
@@ -49,5 +49,6 @@
   "case_route_restored": true,
   "case_version_after_readback": "1.2.57",
   "default_boot_released": true,
-  "flash_written": false
+  "flash_written": false,
+  "photo_review_receipt": "hardware-right-panel-row-marker-photo-analysis.json"
 }

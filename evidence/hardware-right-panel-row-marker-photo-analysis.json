@@ -1,0 +1,69 @@
+{
+  "scope": "Two original photographs of the right-lens physical RAM row-marker trial",
+  "method": "Fit the four inset border centerlines from green channel excess and map them to the known rectangle. Compare green excess near the middle ticks with the average of two flanking column ranges. Estimate band peak positions from the flanking ranges to avoid the marker pixels.",
+  "nominal_visible_marker_rows": [
+    [
+      2,
+      5
+    ],
+    [
+      26,
+      29
+    ],
+    [
+      62,
+      65
+    ],
+    [
+      414,
+      417
+    ],
+    [
+      450,
+      453
+    ],
+    [
+      474,
+      477
+    ]
+  ],
+  "coordinates": "Approximate projected row coordinates relative to the test pattern. The optics are uncalibrated. Peak positions cannot determine which physical rows emit the static.",
+  "center_columns_approximate": [
+    309,
+    330
+  ],
+  "flanking_columns_approximate": [
+    [
+      135,
+      274
+    ],
+    [
+      365,
+      504
+    ]
+  ],
+  "observations": [
+    {
+      "original_sha256": "419fa4d1a643b68594f1b7bf3e147b3c73dfbee1392a41f5c24db84f9a283e27",
+      "top_band_peak": -4,
+      "bottom_band_peak": 487,
+      "inner_and_middle_tick_peaks_top_to_bottom": [
+        27,
+        64,
+        417,
+        453
+      ]
+    },
+    {
+      "original_sha256": "a41c581c0fd4c65022029f567cbc00b428d2677e3de79a5f8f63e87a124e88bf",
+      "top_band_peak": -5,
+      "bottom_band_peak": 486,
+      "inner_and_middle_tick_peaks_top_to_bottom": [
+        26,
+        62,
+        415,
+        452
+      ]
+    }
+  ]
+}
