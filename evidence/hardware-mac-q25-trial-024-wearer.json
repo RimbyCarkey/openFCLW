@@ -65,5 +65,52 @@
     "edge_static_right": false
   },
   "ram_trial_held": true,
-  "flash_written": false
+  "flash_written": false,
+  "alternation_followup": {
+    "wearer_order": [
+      "right_only",
+      "both",
+      "left_only",
+      "both"
+    ],
+    "q25_disconnect_order": [
+      "left",
+      "right",
+      "left",
+      "right",
+      "left"
+    ],
+    "q25_disconnect_status": 22,
+    "gap_to_same_side_gatt_reconnect_ms": [
+      2957,
+      7022,
+      10478,
+      11209,
+      10368
+    ],
+    "timestamped_pairing_failures": {
+      "right": {
+        "secure_connections_consent_context": 1,
+        "consent_to_auth_failure_ms": 29998,
+        "auth_failure_to_gatt_disconnect_ms": 52
+      },
+      "left": {
+        "secure_connections_consent_context": 1,
+        "consent_to_auth_failure_ms": 29999,
+        "auth_failure_to_gatt_disconnect_ms": 46
+      }
+    },
+    "right_later_reached_android_bonded": true,
+    "left_android_bonded_observed": false,
+    "last_bilateral_frame_in_capture": 10,
+    "per_eye_wearer_timestamps_available": false,
+    "both_case_contacts_verified": true,
+    "case_readback_performed": false,
+    "ram_trial_held": true,
+    "local_log_sha256": {
+      "q25-session.alternation.log": "a96f2173b0d90d76e136174a74bb3c33b37fcf7816f5afce5b6f6bd722a64225",
+      "pairing-timed.filtered.log": "797e7b476549ec1d4b6a8bc1a8a56f9cb0ba037acf0f4fab23c9dbbf0ebe12bd",
+      "pairing-helper.alternation.log": "baa3b950134a7cd819d4a774e9cc4bde0dcaed3b91aad0707d36324ac9cdb602"
+    }
+  }
 }
