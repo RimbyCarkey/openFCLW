@@ -68,6 +68,20 @@ Apply [the replay and Band press patch](android/q25-replay-and-band-press.patch)
 
 When the standalone app aborts an image replay window, capture the `standalone replay blocked` log alongside the firmware receipt. It reports the first image candidate's message ID, lens, required and received ACK masks, age, and replay window size. Its reason distinguishes NACK, a due deadline, and a message included because of queue order. The patch also adds a middle-finger press command to the emulator lab. [Replay commands](../../../RUNBOOK.md#2127-identify-the-unresolved-replay-message-and-exercise-press-before-hold)
 
+## Trace display ACKs on the physical Q25
+
+Use the Mac or Linux bench with the USB case, the side-by-side lab app, and wireless ADB explicitly targeting the Q25. Build a fresh RAM-only pair with `--no-forced-disconnect`. The [trial 020 analysis](../../../RUNBOOK.md#2141-trace-the-left-draw-band-ack-deadline-in-trial-020) describes the measurements to compare. The Q25 path provides Android's host-controller boundary. Capture `FaceclawBle` and `FaceclawComm` in parallel using the normal bench runner.
+
+When full HCI logging has been enabled for the test, stream the file through the decoder. The Mac receives only trial link and display ACK metadata in the output file. Android keeps its raw capture locally. Use `shell -T` to preserve the binary stream with the Q25 root shell. The default `btsnooz` file truncates ACL data and cannot establish draw-band delivery. Full logging takes effect after restarting Android Bluetooth. Restore the previous setting and restart Bluetooth again when capture is complete. [Android HCI logging](https://source.android.com/docs/core/connect/bluetooth/verifying_debugging#debugging-with-logs)
+
+```bash
+set -o pipefail
+adb -s "$FACECLAW_Q25_SERIAL" shell -T su -c '"cat /data/misc/bluetooth/logs/btsnoop_hci.log"' |
+  python3 firmware/standalone/hardware/stereo/q25-ack-snoop.py "$trial" > "$trial/q25-ack-wire.jsonl"
+```
+
+The decoder timestamps events in Android Unix milliseconds. Compare each side's transfer tail and ACK to the app's log for the same message ID. A controller-bound write shows host submission to the controller. The matching return notification shows that the controller delivered the ACK to Android.
+
 ## Trace the Band menu on the Q25
 
 Apply [the Band menu route patch](android/q25-band-menu-route.patch) after the replay and Band press patch. Rebuild the app bundle using the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab), then assemble the lab APK. During the live menu check, capture the native `FaceclawBandLab` and the NativeScript `JS` tags. Filter the latter for `FaceclawBandRoute`. Compare `band=queued`, the controller decision, and the shell decision for the same hold. Pair the result with the corresponding display frame and the wearer's observation. [Emulator baseline](../../../RUNBOOK.md#222-trace-the-band-menu-through-the-controller-and-shell)
