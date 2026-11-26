@@ -1115,6 +1115,16 @@ Trial 025 used the Mac, physical Q25, crystal delays, and startup black. The [se
 
 The wearer confirmed both lenses showed the initial pattern. The USB case contacts verified undocked at both ends of the roughly one-minute worn check. The app logged no link drops or frame ACK timeouts in the capture. Both sides acknowledged a fresh pattern at the end, at 723 ms right and 995 ms left, 126,483 ms after the preceding bilateral frame ACK. The wearer confirmed both lenses stayed on throughout the minute without alternating. This verifies the paired worn interval on the Mac and Q25. Trial 025 remained held in RAM and no flash was written. [Trial 025 receipt](evidence/hardware-mac-q25-trial-025-sequential-worn.json)
 
+## 21.47. Capture the two-link loss in extended trial 026
+
+Trial 025 readback matched the live timings and verified one bond, one encrypted reconnect, three presentations, and all 480 startup-black rows on each side. The case released normal boot on both temples at 1.2.57. [Trial 025 receipt](evidence/hardware-mac-q25-trial-025-sequential-worn.json)
+
+Trial 026 used `--live-log --run-ticks 1200 --power-status --undock-trace --panel-crystal-delays --no-forced-disconnect` and the sequential Q25 runner. Both temples accepted consent contexts 0 and 1 and bonded in sequence. The app authenticated to both and acknowledged three stereo frames. The physical Neural Band connected. Both temples last advertised docked VBUS `0x21`, charge state `0x03`, zero charger errors, and no cutoff flag.
+
+The Q25 reported connection timeout `0x08` on the left 176.707 seconds after app authentication succeeded and on the right 111 ms later. No undocked VBUS sample was seen. The Mac confirmed both contacts seated after the timeouts. Neither trial identity appeared in a ten-second Mac rescan, and a Q25 lab restart did not reconnect. The wearer checked after the link loss and saw no pattern. The planned worn wake was not exercised in this run.
+
+Authorized readback recovered the RAM reports and confirmed one bond and one encrypted reconnect per temple. Both final snapshots still held VBUS `0x21` and a phone handle. Neither temple's disconnect count advanced from the last live sample, and neither recorded a transport error. This resembles the retained-handle loss on trial 009, while the cause remains open. Both normal-boot releases and case route restores verified. No flash was written. [Trial 026 receipt](evidence/hardware-mac-q25-trial-026-docked-link-loss.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

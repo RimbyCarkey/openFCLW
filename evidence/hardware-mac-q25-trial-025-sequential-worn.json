@@ -86,5 +86,26 @@
     "alternation_observed": false
   },
   "ram_trial_held": true,
-  "flash_written": false
+  "flash_written": false,
+  "case_readback_before_trial_026": {
+    "case_version": "1.2.57",
+    "temples": {
+      "left": {
+        "readback_sha256": "3931a78e4ae1816512722ebcabfa3ce99a6ac265af94d7fbf3df0254cdb3d081",
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "presentations_acknowledged": 3,
+        "startup_black_rows": 480,
+        "normal_boot_acknowledged": true
+      },
+      "right": {
+        "readback_sha256": "4c973265a27fa6f700b13e0b92187c3d3943bf246f4c21ee146de787bb89c9aa",
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "presentations_acknowledged": 3,
+        "startup_black_rows": 480,
+        "normal_boot_acknowledged": true
+      }
+    }
+  }
 }

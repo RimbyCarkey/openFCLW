@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case and physical Q25 with two RAM-only temples",
+  "trial": 26,
+  "firmware_source_commit": "bf13119634a752a2270d1c58e676257421ccbb54",
+  "image_sha256": {
+    "left": "a0ae1a40c9f4a19fac8a2d4349e3227d6c5cbbe8a00612760f2d8f9e7cf49a56",
+    "right": "572d025e3c68766943851260cece6adb60dfea3c442d44420a3306a3ee7f7df4"
+  },
+  "capture_sha256": {
+    "q25-session.failure.log": "44070c15d4166dcfeea592cd7c58a2ee50eee35245170d6b118b1b23819f8f54",
+    "temple-live.failure.jsonl": "621af9c5ff0b00b7d422b36fcdd78c330c269fc707e2631e0de15cd6c2b532df",
+    "pairing-helper.log": "b0c1663bfc0eebd9e994249c24801284e5272ad549713300fd77bef14f6f588a"
+  },
+  "startup_black_enabled": true,
+  "crystal_panel_delays": true,
+  "runtime_ticks": 1200,
+  "forced_right_disconnect": false,
+  "sequential_os_bond_order": [
+    "left",
+    "right"
+  ],
+  "accepted_pairing_contexts": {
+    "left": [
+      0,
+      1
+    ],
+    "right": [
+      0,
+      1
+    ]
+  },
+  "app_auth_both": true,
+  "physical_neural_band_connected_before_failure": true,
+  "q25_bilateral_frame_ack_ages_ms": {
+    "1": {
+      "right": 6101,
+      "left": 11787
+    },
+    "2": {
+      "right": 804,
+      "left": 1421
+    },
+    "3": {
+      "right": 839,
+      "left": 1126
+    }
+  },
+  "last_live_temple_samples": {
+    "left": {
+      "sample_count": 40,
+      "tick": 80,
+      "error": 0,
+      "links": 2,
+      "disconnects": 1,
+      "presents": 3,
+      "cutoff": false,
+      "pmic": {
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0
+      },
+      "phone_handle": 3839,
+      "hci_packets_low16": 500
+    },
+    "right": {
+      "sample_count": 38,
+      "tick": 71,
+      "error": 0,
+      "links": 2,
+      "disconnects": 1,
+      "presents": 3,
+      "cutoff": false,
+      "pmic": {
+        "vbus": 33,
+        "charge_state": 3,
+        "charge_error": 0,
+        "charge_error_sensor": 0
+      },
+      "phone_handle": 3839,
+      "hci_packets_low16": 508
+    }
+  },
+  "link_loss": {
+    "q25_status": 8,
+    "side_order": [
+      "left",
+      "right"
+    ],
+    "right_after_left_ms": 111,
+    "q25_app_auth_to_first_timeout_ms": 176707,
+    "case_contacts_both_seated_on_followup": true,
+    "mac_scan_seconds": 10,
+    "trial_advertisements_seen_on_rescan": [],
+    "q25_lab_app_restart_recovered_links": false
+  },
+  "undock_captured": false,
+  "worn_wake_exercised": false,
+  "wearer_observation": {
+    "when": "after_q25_links_were_lost",
+    "pattern_visible_in_either_lens": false,
+    "app_waiting_for_connection": true
+  },
+  "ram_trial_held": true,
+  "flash_written": false,
+  "case_readback_before_trial_027": {
+    "case_version": "1.2.57",
+    "temples": {
+      "left": {
+        "result_sha256": "67e7d9070b1c1dc88108d49834384bcad6820d0e16b56fdb39950640e3828031",
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "transport_error": 0,
+        "disconnect_count": 1,
+        "last_ram_snapshot": {
+          "tick": 8136,
+          "flags": 121,
+          "vbus": 33,
+          "vbus_events": 63,
+          "phone_handle": 3839,
+          "hci_packets": 502,
+          "last_hci_event": 19,
+          "last_hci_disconnect": 1249023
+        },
+        "normal_boot_acknowledged": true
+      },
+      "right": {
+        "result_sha256": "846a3b353ca55f401b911ce474b36bc5b5532af059846be51503f20de87d015d",
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "transport_error": 0,
+        "disconnect_count": 1,
+        "last_ram_snapshot": {
+          "tick": 7224,
+          "flags": 121,
+          "vbus": 33,
+          "vbus_events": 63,
+          "phone_handle": 3839,
+          "hci_packets": 510,
+          "last_hci_event": 19,
+          "last_hci_disconnect": 1249023
+        },
+        "normal_boot_acknowledged": true
+      }
+    }
+  }
+}
