@@ -106,3 +106,57 @@ def validate(record, destination, profile, source):
         (destination / f"panel-{phase}.png").write_bytes(preview(raw[:-2]))
     record["pixels_compared"] = 3 * 640 * 480
     record["zero_tail_bytes_per_frame"] = 2
+
+
+def validate_hardware_pio(record, destination, *, offset_sweep):
+    if (record["completed"], record["variant"], record["gpu_completions"]) != (3, 1, 3):
+        raise ValueError("The hardware PIO driver did not complete three JBD4010 frames")
+    if (any(record[key] for key in ("error", "fault_exception", "blocked_mmio", "halted", "gpu_fault",
+                                    "pio_uncommitted_rows", "dma_completed"))
+            or any(record["architectural_faults"])):
+        raise ValueError("The PIO capture encountered a fault or left rows uncommitted")
+    offsets = [entry["payload"] for entry in record["pio_commands"] if entry["instruction"] == 0xc0]
+    expected_offsets = ["0000", "0014", "1800", "1814"] if offset_sweep else []
+    if offsets != expected_offsets + ["0c0a"]:
+        raise ValueError("The PIO capture did not apply the expected panel offsets")
+    record["panel_offsets_wire_hex"] = offsets
+    planes = record.pop("pio_planes")
+    if len(planes) != 3:
+        raise ValueError("Expected three committed sets of PIO rows")
+    row_addresses = [(row << 18) | 0xff for row in range(480)]
+    captures = []
+    for phase, plane in enumerate(planes):
+        raw = (destination / plane["file"]).read_bytes()
+        if plane["addresses"] != row_addresses or len(raw) != 480 * 322:
+            raise ValueError(f"PIO phase {phase} did not address all 480 rows in order")
+        if any(raw[end - 2:end] != b"\0\0" for end in range(322, len(raw) + 1, 322)):
+            raise ValueError(f"PIO phase {phase} had a nonzero row tail")
+        packed = b"".join(raw[start:start + 320] for start in range(0, len(raw), 322))
+        pixels = expected_panel(phase)
+        expected = bytes(16 * pixels[i] + pixels[i + 1] for i in range(0, len(pixels), 2))
+        if packed != expected:
+            raise ValueError(f"PIO phase {phase} differs from the independent pixel reference")
+        captures.append(packed)
+        (destination / f"panel-pio-{phase}.png").write_bytes(preview(packed))
+    record["rows_verified_per_frame"] = 480
+    record["packed_plane_sha256"] = [hashlib.sha256(packed).hexdigest() for packed in captures]
+    record["black_plane_nonzero_bytes"] = sum(map(bool, captures[1]))
+    return captures
+
+
+def model_stale_edge_rows(captures, destination, rows):
+    """Visualize an explicit stale-scanout hypothesis downstream of verified bus bytes."""
+    import random
+
+    edge_bytes = rows * 320
+    result = {}
+    for eye, seed in (("left", 17), ("right", 29)):
+        randomizer = random.Random(seed)
+        top, bottom = [bytes(randomizer.randrange(5) * 16 + randomizer.randrange(5)
+                             for _ in range(edge_bytes)) for _ in range(2)]
+        for phase, packed in enumerate(captures):
+            scanout = top + packed[edge_bytes:-edge_bytes] + bottom
+            (destination / f"hypothetical-{eye}-{phase}.png").write_bytes(preview(scanout))
+        result[eye] = hashlib.sha256(top + bottom).hexdigest()
+    return dict(model="assumed retained scanout rows downstream of SPI", rows_per_edge=rows,
+                different_edge_hash_per_eye=result)

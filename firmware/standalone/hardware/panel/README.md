@@ -15,3 +15,17 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/edge-p
 Both images alternate the same black frame and dim border as the original right-lens test. The offset-sweep build adds the four offset and commit steps before the existing center configuration. Each image includes its readback symbol listing. The expected packed-plane signatures are `84eb77cd` for black and `8e567b4d` for the border. The build has been verified off-device. Optical behavior remains untested.
 
 For the next wearer check, run the swept image on the previously qualified right temple through the [RAM-only recovery workflow](../README.md#run-on-the-qualified-development-pair). Compare against the recorded right-lens black-phase result and use the control image if the comparison is ambiguous. Observe whether the edge artifact changes and whether it disappears when the probe finishes and powers the panel down. A photo is optional. Keep the existing physical recovery preflight and release to normal boot.
+
+## Replay the panel write in Blackwall
+
+Run the hardware PIO driver in Blackwall through the bounded MSPI0 fixture. It captures each row and commit. Keep the two runs sequential.
+
+```bash
+scratch="$(mktemp -d)"
+python3 firmware/standalone/display-smoke.py --panel hardware-pio \
+  --model-stale-edge-rows 8 --output "$scratch/control"
+python3 firmware/standalone/display-smoke.py --panel hardware-pio-sweep \
+  --output "$scratch/offset-sweep"
+```
+
+The `panel-pio-*.png` files show the captured bus data. The optional `hypothetical-*.png` files add separate model-only retained rows after the bus capture. The middle phase in each set is the black frame. Eight rows per edge is a visualization choice. The physical row count and location remain unknown. The [capture receipt](../../../../evidence/emulator-panel-pio-and-edge-scanout.json) records the clean transfers and offset commands.

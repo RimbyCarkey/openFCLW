@@ -1,0 +1,51 @@
+{
+  "scope": "Blackwall MSPI0 PIO capture of the hardware panel driver with simulated FIFO timing",
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode": "1.17.0",
+  "runs": [
+    {
+      "profile": "hardware-pio",
+      "image_sha256": "eec84b8054452746e63a8df94514a8df0b1461b2b12ef95e2ee92a9a777fa32a",
+      "rows_verified_per_frame": 480,
+      "panel_offsets_wire_hex": [
+        "0c0a"
+      ],
+      "packed_plane_sha256": [
+        "87b7126794f7dda25b0bea7adf04e0911bb7ef2b03dfff93e360c8d3e4c62f79",
+        "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+        "bd5242a85da826730902bd76d5230525b924207a4d4670e9ce6538425d6bd3a3"
+      ],
+      "black_plane_nonzero_bytes": 0,
+      "blocked_mmio": 0,
+      "pio_completions": 1456
+    },
+    {
+      "profile": "hardware-pio-sweep",
+      "image_sha256": "59990c2ad5bb43d7d34231d12c92093d400f2157b424162484aa8e0b9ded519c",
+      "rows_verified_per_frame": 480,
+      "panel_offsets_wire_hex": [
+        "0000",
+        "0014",
+        "1800",
+        "1814",
+        "0c0a"
+      ],
+      "packed_plane_sha256": [
+        "87b7126794f7dda25b0bea7adf04e0911bb7ef2b03dfff93e360c8d3e4c62f79",
+        "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+        "bd5242a85da826730902bd76d5230525b924207a4d4670e9ce6538425d6bd3a3"
+      ],
+      "black_plane_nonzero_bytes": 0,
+      "blocked_mmio": 0,
+      "pio_completions": 1464
+    }
+  ],
+  "hypothetical_scanout": {
+    "model": "assumed retained scanout rows downstream of SPI",
+    "rows_per_edge": 8,
+    "different_edge_hash_per_eye": {
+      "left": "64b5398b636f3e97ad72d30c7df54904df120d9a2b4d56876ce9d788115a8483",
+      "right": "83da9443421d31760e00651ed910a1add18210ad946dc6d5aaba60b7a32c364a"
+    }
+  }
+}

@@ -122,7 +122,12 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--panel", choices=tuple(panel_fixture.MODES), help="verify panel selection, transfer, or a failure fixture")
     mode.add_argument("--ring-frames", type=int, help="verify up to 4096 distinct scenes, including ring reuse")
+    parser.add_argument("--model-stale-edge-rows", type=int, metavar="COUNT",
+                        help="model each eye retaining dim edge rows after an otherwise clean PIO transfer")
     args = parser.parse_args()
+    if args.model_stale_edge_rows is not None and (
+            args.panel not in panel_fixture.HARDWARE_PIO or not 1 <= args.model_stale_edge_rows <= 96):
+        parser.error("--model-stale-edge-rows requires a hardware PIO profile and a count from 1 to 96")
     frames = args.ring_frames
     if frames is not None and not 1 <= frames <= 4096:
         parser.error("--ring-frames must be between 1 and 4096")
@@ -146,7 +151,12 @@ def main():
     sources = (HERE / "display.c",)
     flags = ("-I", str(destination))
     if args.panel:
-        sources += (HERE / "flat-scene.c", HERE / "panel.c", HERE / "display-panel-test.c")
+        panel_source = HERE / ("hardware/panel/panel-wire.c" if args.panel in panel_fixture.HARDWARE_PIO else "panel.c")
+        sources += (HERE / "flat-scene.c", panel_source, HERE / "display-panel-test.c")
+        if args.panel in panel_fixture.HARDWARE_PIO:
+            flags += ("-I", str(HERE), "-DFACECLAW_PANEL_PIO_TEST")
+            if args.panel == "hardware-pio-sweep":
+                flags += ("-DFACECLAW_PANEL_OFFSET_SWEEP",)
         flags += ("-DFACECLAW_DISPLAY_PANEL_TEST", "-DFACECLAW_APP_DISPLAY", "-DFACECLAW_PANEL_OUTPUT")
     elif frames:
         sources += (HERE / "flat-scene.c", HERE / "display-ring-test.c")
@@ -178,6 +188,7 @@ def main():
                         f"VARIANT = {symbol(elf, 'panel_variant')}\n"
                         f"MODE = {symbol(elf, 'panel_test_mode')}\n"
                         f"MODE_VALUE = {panel_fixture.MODES[args.panel]}\n"
+                        f"PIO_ROWS = {args.panel in panel_fixture.HARDWARE_PIO}\n"
                         + (HERE / "display-panel-observe.py").read_text())
         elif frames:
             observer = ring_observation(elf, frames)
@@ -216,7 +227,14 @@ quit
     receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
                    image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram)
     if args.panel:
-        panel_check.validate(records, destination, args.panel, symbol(elf, 'transfer'))
+        if args.panel in panel_fixture.HARDWARE_PIO:
+            captures = panel_check.validate_hardware_pio(
+                records, destination, offset_sweep=args.panel == "hardware-pio-sweep")
+            if args.model_stale_edge_rows is not None:
+                receipt["hypothetical_scanout"] = panel_check.model_stale_edge_rows(
+                    captures, destination, args.model_stale_edge_rows)
+        else:
+            panel_check.validate(records, destination, args.panel, symbol(elf, "transfer"))
         receipt.update(profile=args.panel, **records)
     elif frames:
         # The pinned consumer requires the end pointer to be strictly inside the ring.

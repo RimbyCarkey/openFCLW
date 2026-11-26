@@ -2,6 +2,8 @@
 
 MODES = {
     "normal": 0,
+    "hardware-pio": 0,
+    "hardware-pio-sweep": 0,
     "stalled": 0,
     "hongshi": 6,
     "unknown": 0xff,
@@ -12,6 +14,8 @@ MODES = {
 }
 
 
+HARDWARE_PIO = ("hardware-pio", "hardware-pio-sweep")
+
 def substitute(source, original, replacement):
     if source.count(original) != 1:
         raise ValueError(f"Expected one Blackwall fixture anchor: {original}")
@@ -19,6 +23,13 @@ def substitute(source, original, replacement):
 
 
 def model_source(source, profile):
+    if profile in HARDWARE_PIO:
+        # Permit the observed JBD4010 1-1-4 row writes in this capture only.
+        return substitute(source,
+            "(configuration&31u)!=1u\n                || control1!=0 || (ddr&31u)!=0",
+            "(configuration&31u)!=1u\n"
+            "                || (control1!=0 && !(control1==5 && value==0x14200e1u"
+            " && instruction==0x62 && configuration==0x00080161u)) || (ddr&31u)!=0")
     if MODES[profile] != 6:
         return source
     # The pinned controller already models PIO service, FIFO and DMA. Extend

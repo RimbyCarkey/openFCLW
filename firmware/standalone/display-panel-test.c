@@ -13,6 +13,17 @@ volatile uint32_t panel_test_frames;
 volatile uint32_t panel_test_error;
 volatile uint32_t panel_test_mode __attribute__((section(".panel"), aligned(4)));
 
+#if defined(FACECLAW_PANEL_PIO_TEST)
+volatile uint32_t panel_wire_status[4];
+volatile uint32_t panel_payload_signature;
+
+/* The transport model captures bytes and has no panel reset or scan timing. */
+void panel_delay(unsigned ms)
+{
+    (void)ms;
+}
+#endif
+
 static bool stage_pattern(unsigned phase)
 {
     volatile unsigned next_row = 0;

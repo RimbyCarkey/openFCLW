@@ -17,7 +17,7 @@ pio = config.Pio
 irq = config.Interrupts
 emulation = EmulationManager.Instance.CurrentEmulation
 bus.WriteDoubleWord(MODE, MODE_VALUE)
-emulation.RunFor(TimeInterval.FromMilliseconds(700))
+emulation.RunFor(TimeInterval.FromMilliseconds(2400 if PIO_ROWS else 700))
 
 frames = []
 for number, frame in enumerate(dma.Frames):
@@ -28,11 +28,25 @@ for number, frame in enumerate(dma.Frames):
         mixed_mode=int(frame.PioMixed), xip_configuration=int(frame.XipConfiguration),
         sha256=str(frame.PayloadSha256),
     ))
-commands = [dict(instruction=int(frame.Instruction), control=int(frame.Control),
-                 payload=str(frame.PayloadHex)) for frame in pio.Frames]
+commands = []
+pio_planes = []
+pending = []
+for frame in pio.Frames:
+    instruction = int(frame.Instruction)
+    if PIO_ROWS and instruction == 0x62:
+        pending.append((int(frame.Address), str(frame.PayloadHex)))
+        continue
+    commands.append(dict(instruction=instruction, control=int(frame.Control),
+                         payload=str(frame.PayloadHex)))
+    if PIO_ROWS and instruction == 0x97 and pending:
+        number = len(pio_planes)
+        name = "panel-pio-%d.bin" % number
+        File.WriteAllBytes(OUTPUT + "/" + name, Convert.FromHexString("".join(payload for _, payload in pending)))
+        pio_planes.append(dict(addresses=[address for address, _ in pending], file=name))
+        pending = []
 replies = [dict(instruction=int(frame.Instruction), address=int(frame.Address),
                 control=int(frame.Control), payload=str(frame.PayloadHex)) for frame in pio.ReceiveFrames]
-print("FACECLAW_PANEL " + json.dumps(dict(
+record = dict(
     board_mode=MODE_VALUE, variant=int(bus.ReadDoubleWord(VARIANT)),
     completed=int(bus.ReadDoubleWord(FRAMES)), error=int(bus.ReadDoubleWord(ERROR)),
     gpu_completions=int(gpu.CompletionEvents), gpu_fault=str(gpu.Fault),
@@ -43,4 +57,7 @@ print("FACECLAW_PANEL " + json.dumps(dict(
     dma_started=int(dma.Starts), dma_completed=int(dma.Completions), dma_descriptors=int(dma.Descriptors),
     consumed_bytes=int(dma.BytesConsumed), irq_status=int(irq.Status),
     frames=frames, pio_commands=commands, pio_completions=int(pio.Completions), pio_replies=replies,
-)))
+)
+if PIO_ROWS:
+    record.update(pio_planes=pio_planes, pio_uncommitted_rows=len(pending))
+print("FACECLAW_PANEL " + json.dumps(record))

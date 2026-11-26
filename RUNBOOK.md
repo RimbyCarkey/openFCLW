@@ -950,6 +950,12 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 The arm64 Q25 lab build carrying both this change and the Band route trace was packaged locally. Verify the first affected frame and its retry with the physical Q25 before adopting the change into the companion app.
 
+## 21.29. Compare the physical panel driver's PIO transfers in Blackwall
+
+The emulator ran the checked-in JBD4010 row-write driver against a bounded MSPI0 capture fixture. Both builds wrote three frames with all 480 addresses in order and two zero tail bytes per row. Every packed pixel matched the independent expected frame. The black plane contained zero nonzero bytes. The sweep added four offset writes before centering. The packed frame hashes were identical across the two builds. [PIO capture receipt](evidence/emulator-panel-pio-and-edge-scanout.json)
+
+An optional scanout fixture retained seeded dim rows at the top and bottom, using different seeds for each eye. It reproduced the reported appearance during the clean black frame by assumption. The model has no physical JBD4010 scanout, reset timing, or optics and does not predict whether the hardware sweep clears the symptom. [Replay instructions](firmware/standalone/hardware/panel/README.md#replay-the-panel-write-in-blackwall)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
