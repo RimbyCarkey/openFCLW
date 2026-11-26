@@ -68,6 +68,10 @@ Apply [the replay and Band press patch](android/q25-replay-and-band-press.patch)
 
 When the standalone app aborts an image replay window, capture the `standalone replay blocked` log alongside the firmware receipt. It reports the first image candidate's message ID, lens, required and received ACK masks, age, and replay window size. Its reason distinguishes NACK, a due deadline, and a message included because of queue order. The patch also adds a middle-finger press command to the emulator lab. [Replay commands](../../../RUNBOOK.md#2127-identify-the-unresolved-replay-message-and-exercise-press-before-hold)
 
+## Trace the Band menu on the Q25
+
+Apply [the Band menu route patch](android/q25-band-menu-route.patch) after the replay and Band press patch. Rebuild the app bundle using the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab), then assemble the lab APK. During the live menu check, capture the native `FaceclawBandLab` and the NativeScript `JS` tags. Filter the latter for `FaceclawBandRoute`. Compare `band=queued`, the controller decision, and the shell decision for the same hold. Pair the result with the corresponding display frame and the wearer's observation. [Emulator baseline](../../../RUNBOOK.md#222-trace-the-band-menu-through-the-controller-and-shell)
+
 ## Run on the qualified development pair
 
 Use the development pair and case from [Milestone 20](../../../RUNBOOK.md#207-development-pair-recovery-acceptance) with the already-installed custom recovery bootloader. The current bench uses case 1.2.57 and the verified `observed-00` profile. The source here does not install that bootloader.

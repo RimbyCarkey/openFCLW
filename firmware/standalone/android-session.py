@@ -63,6 +63,8 @@ def main():
                         help="exercise the phone's Neural Band gesture handler with the Neural Band lab APK")
     parser.add_argument("--band-press-before-hold", action="store_true",
                         help="include a simulated middle-finger press before the hold")
+    parser.add_argument("--band-menu-route-check", action="store_true",
+                        help="verify and trace a Band menu hold with the glasses locked and unlocked")
     mode.add_argument("--phone-keyboard-check", action="store_true",
                         help="exercise the Android keyboard UI and check both standalone displays")
     mode.add_argument("--mixed-mic-check", action="store_true",
@@ -78,6 +80,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.band_menu_route_check and not args.band_press_before_hold:
+        parser.error("--band-menu-route-check requires --band-press-before-hold")
     if args.band_press_before_hold and not args.neural_band_check:
         parser.error("--band-press-before-hold requires --neural-band-check")
     if args.right_present_ack_delay_ms and not (args.zlib_source and 1 <= args.right_present_ack_delay_ms <= 15000):
@@ -120,6 +124,8 @@ def main():
         tags = ["FaceclawComm", "FaceclawBle"]
         if args.band_press_before_hold:
             tags.append("FaceclawBandLab")
+        if args.band_menu_route_check:
+            tags.append("JS")
         return adb("logcat", "-d", "--pid", pid, "-s", *tags).decode() if pid else ""
 
     def wait_for_session():
@@ -277,7 +283,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     proof = android_input_check.check_watch_messages(adb, radio, current_app_log, wait_for)
                 elif args.neural_band_check:
                     proof = android_input_check.check_neural_band(
-                        adb, radio, current_app_log, wait_for, press_before_hold=args.band_press_before_hold)
+                        adb, radio, current_app_log, wait_for,
+                        press_before_hold=args.band_press_before_hold, trace_menu_route=args.band_menu_route_check)
                 elif args.phone_keyboard_check:
                     proof = android_input_check.check_phone_keyboard(adb, radio, current_app_log, wait_for)
                 elif args.mixed_mic_check:
@@ -397,7 +404,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 (radio / "runner.pid").write_text(str(process.pid) + "\n")
                 (radio / "proof-complete").touch()
         finally:
-            if args.right_present_ack_delay_ms:
+            if args.right_present_ack_delay_ms or args.band_menu_route_check:
                 try:
                     (root / "phone-session.log").write_text(current_app_log())
                 except (subprocess.SubprocessError, OSError) as error:

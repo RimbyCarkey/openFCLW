@@ -1,0 +1,125 @@
+--- a/app/g2/neural-band.ts
++++ b/app/g2/neural-band.ts
+@@ -162,15 +162,26 @@
+   }
+
+   private handleGesture(gesture: string, finger: number | undefined): void {
+-    if (!neuralBandEnabledSetting.get()) return;
+-    if (suppressedWhileWriting(gesture, this.handwritingListener !== null, Date.now() - this.lastCharacterAtMs)) return;
++    const trace = gesture === "hold" && finger === 1;
++    if (!neuralBandEnabledSetting.get()) {
++      if (trace) console.log("FaceclawBandRoute band=disabled");
++      return;
++    }
++    if (suppressedWhileWriting(gesture, this.handwritingListener !== null, Date.now() - this.lastCharacterAtMs)) {
++      if (trace) console.log("FaceclawBandRoute band=handwriting");
++      return;
++    }
+     if (gesture === "hold" && finger !== undefined) {
+-      if (!this.takesInput()) return;
++      if (!this.takesInput()) {
++        if (trace) console.log("FaceclawBandRoute band=unavailable");
++        return;
++      }
+       if (finger === 0) {
+         this.inject("short-then-long-press", "app");
+         return;
+       }
+       this.holding.add(finger);
++      if (trace) console.log("FaceclawBandRoute band=queued");
+       this.inject("long-press-start", "system");
+       return;
+     }
+--- a/app/g2/dashboard-controller.ts
++++ b/app/g2/dashboard-controller.ts
+@@ -2558,6 +2558,7 @@
+   }
+
+   private async handleInputEvent(event: RawInputEvent, menu?: "app" | "system"): Promise<void> {
++    const traceMenu = menu === "system";
+     const frameId =
+       event.frameId > 0 ? event.frameId : frameTimings.startFrame(`input:${event.kind} (untracked source)`);
+     frameTimings.logFrame(frameId, `TS input handler start: ${event.kind} ${eventLabel(event.kind, event.eventType)}`);
+@@ -2578,13 +2579,18 @@
+       const inputEvent = rawInputEventToInputEvent(event);
+       if (menu === "system" && inputEvent.type === "long-press") inputEvent.explicitSystemMenu = true;
+       if (menu === "app" && inputEvent.type === "short-then-long-press") inputEvent.explicitAppMenu = true;
+-      if (!acceptInput(inputEvent)) return;
++      if (traceMenu) console.log(`FaceclawBandRoute controller=input type=${inputEvent.type} screen_on=${shell.isScreenOn()}`);
++      if (!acceptInput(inputEvent)) {
++        if (traceMenu) console.log("FaceclawBandRoute controller=filtered");
++        return;
++      }
+       // The gesture, plus which app is on screen and whether input goes to it,
+       // the sidebar, or a shell overlay. Java only knows the raw event codes,
+       // and without the target the export says what was pressed but not who
+       // spent the time drawing the answer.
+       frameTimings.annotateFrame(frameId, `${inputEvent.type} ${shell.describeInputTarget()}`);
+       if (this.drivingSession.active) {
++        if (traceMenu) console.log("FaceclawBandRoute controller=driving");
+         if (inputEvent.type === "click" &&
+             this.drivingSession.toggleNavigation(shell.isScreenOn(), Boolean(this.phoneNavigation.guidance))) {
+           this.requestShellRender(frameId);
+@@ -2599,6 +2605,7 @@
+         return;
+       }
+       if (this.glassesLocked) {
++        if (traceMenu) console.log("FaceclawBandRoute controller=locked");
+         const ringDoubleTap =
+           inputEvent.type === "double-click" &&
+           (event.eventSource === EventSourceType.TOUCH_EVENT_FROM_RING ||
+@@ -2624,6 +2631,7 @@
+         return;
+       }
+       if (this.speedometerPreview && shell.isScreenOn()) {
++        if (traceMenu) console.log("FaceclawBandRoute controller=speedometer");
+         this.handleSpeedometerPreviewInput(inputEvent);
+         frameTimings.finishFrame(frameId, "speedometer preview input");
+         frameOwned = true;
+@@ -2637,6 +2645,7 @@
+         if (glanceEvent?.type === "dismiss") {
+           this.glance.dismiss();
+         } else if (glanceEvent) {
++          if (traceMenu) console.log("FaceclawBandRoute controller=glanceboard");
+           frameTimings.annotateFrame(frameId, `glanceboard ${glanceEvent.type}`);
+           await this.glance.handleEvent(glanceEvent, frameId);
+           frameOwned = true;
+@@ -2668,6 +2677,7 @@
+         // The shell consumes its reserved gestures and forwards the rest to
+         // the focused window; the outcome says which surfaces changed.
+         outcome = await shell.receiveInput(inputEvent, frameId);
++        if (traceMenu) console.log(`FaceclawBandRoute controller=outcome shell=${outcome.shell} window=${outcome.window}`);
+       } finally {
+         frameTimings.spanEnd(frameId, "handle-input");
+       }
+--- a/app/ui/shell/shell.ts
++++ b/app/ui/shell/shell.ts
+@@ -1207,14 +1207,17 @@
+     // so that holding the press long enough still opens the system menu.
+     if (event.type === "long-press") {
+       if (this.activeVoiceLayer || !this.stack.isAtBase()) {
++        if (event.explicitSystemMenu) console.log("FaceclawBandRoute shell=overlay-active");
+         return { shell: true, window: false };
+       }
+       const window = this.foregroundWindow();
+       if (!window) {
++        if (event.explicitSystemMenu) console.log("FaceclawBandRoute shell=no-foreground");
+         return { shell: true, window: false };
+       }
+       if (event.explicitSystemMenu || (!window.holdToTalk && !window.claimsLongPress?.())) {
+         this.openEscapeMenu();
++        if (event.explicitSystemMenu) console.log("FaceclawBandRoute shell=menu-opened");
+         return { shell: true, window: false };
+       }
+       if (!window.holdToTalk) this.startEscapeMenuTimer();
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -44,6 +44,8 @@
+             "watch-text" -> Triple(5, "/faceclaw/text", """{"seq":5,"text":"12 + 34"}""")
+             "watch-side-back" -> Triple(6, "/faceclaw/input", """{"seq":6,"gesture":"double-click"}""")
+             "watch-sleep-for-side" -> Triple(7, "/faceclaw/command", """{"seq":7,"command":"sleep"}""")
++            "watch-lock" -> Triple(8, "/faceclaw/command", """{"seq":8,"command":"lock"}""")
++            "watch-unlock" -> Triple(9, "/faceclaw/command", """{"seq":9,"command":"unlock"}""")
+             else -> return
+         }
+         FaceclawWearBridge.getInstance(context).handleMessage(object : MessageEvent {

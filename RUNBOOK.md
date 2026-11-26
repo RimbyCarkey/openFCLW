@@ -939,3 +939,15 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
 
 The wearer switched **Use the band** off and back on, and the lab logged the reconnect. The next real index double-tap restored the prior pattern on both temples in frame 10. The middle-finger hold and release and the following index double-tap reached the phone. The wearer still saw no menu. This qualifies live gesture delivery and bilateral wake across reconnect. System menu and dismissal remain open. To repeat, use the [physical Band bench sequence](firmware/standalone/hardware/README.md#prepare-the-physical-neural-band-test) and the trace APK noted in the receipt.
+
+## 22.2. Trace the Band menu through the controller and shell
+
+The disposable phone build records whether the middle hold entered the app's input queue, passed the controller, and opened the shell menu. In the unlocked run, the shell logged `menu-opened` and OCR found the System menu in both virtual lenses. After a simulated watch locked the glasses, the same Band hold reached the phone and was queued but stopped at `controller=locked`. The lab released the hold and unlocked the glasses afterward. This gives the physical trial a way to distinguish a rejected hold from one that opened the menu but failed to render. The real Q25 failure still needs a trace. [Emulator receipt](evidence/android-neural-band-menu-route.json)
+
+Rebuild the disposable Android APK with the [Band route overlay](firmware/standalone/hardware/README.md#trace-the-band-menu-on-the-q25). With Android and both temples emulated, run:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --neural-band-check --band-press-before-hold \
+  --band-menu-route-check --output "$(mktemp -d)/band-route"
+```

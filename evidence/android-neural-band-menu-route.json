@@ -1,0 +1,70 @@
+{
+  "android_api": 37,
+  "apk_sha256": "53f88dbb33638d8395ffbba638e3a50f003c9f58a88f3726945f0e2f2bb4e33a",
+  "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+  "frames": {
+    "dismissed": {
+      "left": {
+        "file": "left-frame-5.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-5.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    },
+    "menu": {
+      "left": {
+        "file": "left-frame-4.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "76199665a748e8f613a36cad10e6ce260464f9acc0f07e32dd5796a8efb653e5"
+      },
+      "right": {
+        "file": "right-frame-4.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "9f189aaf7e384e728cb578c0240984ab1e62bb28f984712bf755ace2592851dc"
+      }
+    },
+    "sleep": {
+      "left": {
+        "file": "left-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      },
+      "right": {
+        "file": "right-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      }
+    },
+    "wake": {
+      "left": {
+        "file": "left-frame-3.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-3.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    }
+  },
+  "menu_route_locked": "controller=locked",
+  "menu_route_unlocked": "shell=menu-opened",
+  "middle_press_before_hold": true,
+  "neural_band_native_gesture_callback": true,
+  "restored_awake_images": true,
+  "system_menu_text_both_eyes": true,
+  "route_markers": [
+    "band=queued",
+    "controller=input type=long-press screen_on=true",
+    "shell=menu-opened",
+    "controller=outcome shell=true window=false",
+    "band=queued",
+    "controller=input type=long-press screen_on=true",
+    "controller=locked"
+  ]
+}

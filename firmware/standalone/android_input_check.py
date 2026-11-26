@@ -354,7 +354,7 @@ def check_phone_keyboard(adb, radio, app_log, wait_for):
                         for stage, frames in (("draft", draft), ("answer", answer))})
 
 
-def check_neural_band(adb, radio, app_log, wait_for, *, press_before_hold=False):
+def check_neural_band(adb, radio, app_log, wait_for, *, press_before_hold=False, trace_menu_route=False):
     initial = first_stereo_frames(radio, wait_for)
     offset = len(app_log())
     set_command(adb, "watch-sleep")
@@ -394,6 +394,24 @@ def check_neural_band(adb, radio, app_log, wait_for, *, press_before_hold=False)
     if any(dismissed[side].read_bytes() != awake[side].read_bytes() for side in dismissed):
         raise SystemExit("Dismissing the menu did not restore both awake images")
 
+    if trace_menu_route:
+        normal_route = app_log()
+        if ("FaceclawBandRoute band=queued" not in normal_route
+                or "FaceclawBandRoute shell=menu-opened" not in normal_route):
+            raise SystemExit("The unlocked Band hold did not trace through to the System menu")
+        send_watch_message(adb, app_log, wait_for, "watch-lock", 8)
+        offset = len(app_log())
+        set_command(adb, "band-system-menu")
+        locked = wait_for("locked Band hold reaching the controller",
+                          lambda: app_log()[offset:] if "FaceclawBandRoute controller=locked" in app_log()[offset:] else None)
+        if "FaceclawBandRoute band=queued" not in locked or "FaceclawBandRoute shell=menu-opened" in locked:
+            raise SystemExit("The locked hold did not stop at the controller")
+        offset = len(app_log())
+        set_command(adb, "band-release")
+        wait_for("release after the locked Band hold",
+                 lambda: "source=fixture gesture=release finger=1" in app_log()[offset:])
+        send_watch_message(adb, app_log, wait_for, "watch-unlock", 9)
+
     frames = {}
     for state, paths in (("sleep", blank), ("wake", awake), ("menu", menu), ("dismissed", dismissed)):
         frames[state] = {}
@@ -404,6 +422,9 @@ def check_neural_band(adb, radio, app_log, wait_for, *, press_before_hold=False)
     result = dict(neural_band_native_gesture_callback=True, restored_awake_images=True, frames=frames)
     if press_before_hold:
         result.update(middle_press_before_hold=True, system_menu_text_both_eyes=True)
+    if trace_menu_route:
+        result["menu_route_unlocked"] = "shell=menu-opened"
+        result["menu_route_locked"] = "controller=locked"
     return result
 
 
