@@ -9,7 +9,8 @@ case ${2:-offset} in
     outermost) variants=(outermost-markers) ;;
     full) variants=(full-border) ;;
     power) variants=(black-vs-off) ;;
-    *) echo 'Choose offset, markers, outermost, full, or power.' >&2; exit 2 ;;
+    emission) variants=(black-vs-emission-off) ;;
+    *) echo 'Choose offset, markers, outermost, full, power, or emission.' >&2; exit 2 ;;
 esac
 mkdir -- "$output"
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
@@ -20,6 +21,7 @@ case ${2:-offset} in
     outermost) flags+=(-DFACECLAW_PANEL_ROW_MARKERS -DFACECLAW_PANEL_OUTERMOST_MARKERS) ;;
     full) flags+=(-DFACECLAW_PANEL_FULL_BORDER) ;;
     power) flags+=(-DFACECLAW_PANEL_FULL_BORDER -DFACECLAW_PANEL_POWER_COMPARE) ;;
+    emission) flags+=(-DFACECLAW_PANEL_FULL_BORDER -DFACECLAW_PANEL_EMISSION_COMPARE) ;;
 esac
 clang "${flags[@]}" -c "$firmware/startup.c" -o "$output/startup.o"
 clang "${flags[@]}" -c "$panel/panel-probe.c" -o "$output/probe.o"

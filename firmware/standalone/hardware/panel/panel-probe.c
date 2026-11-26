@@ -34,6 +34,12 @@ volatile struct {
     uint32_t powered_black_frames, rails_off_checks, rails_off_status;
 } panel_power_report;
 #endif
+#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+extern bool panel_set_emission(bool enabled);
+volatile struct {
+    uint32_t powered_black_frames, disabled_phases, enabled_rail_status, disabled_rail_status;
+} panel_emission_report;
+#endif
 
 enum { MAX_WAIT = 400000 };
 static const uint16_t settings[] = {0x040f, 0x0408, 0x0807, 0x0809};
@@ -318,10 +324,49 @@ static inline bool start_display(void)
     return panel_start();
 }
 
+#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+static bool check_powered_rails(volatile uint32_t *status)
+{
+    uint8_t buck, ldsw;
+    if (!pmic_read(0x0434, &buck) || !pmic_read(0x0804, &ldsw)) return false;
+    *status = (uint32_t)buck << 8 | ldsw;
+    return (buck & 4u) && (ldsw & 12u) == 4u;
+}
+
+static void emission_comparison(void)
+{
+    for (unsigned cycle = 0; cycle < 24; ++cycle) {
+        if (!panel_set_emission(true) || !show(true)) return;
+        panel_report.stage = 4;
+        if (!gpio_bus) feed_existing_watchdog();
+        panel_delay(1000);
+        if (!show(false) || !check_powered_rails(&panel_emission_report.enabled_rail_status)) return;
+        ++panel_emission_report.powered_black_frames;
+        panel_report.stage = 5;
+        for (unsigned interval = 0; interval < 2; ++interval) {
+            if (!gpio_bus) feed_existing_watchdog();
+            panel_delay(3000);
+        }
+
+        if (!panel_set_emission(false) ||
+            !check_powered_rails(&panel_emission_report.disabled_rail_status)) return;
+        panel_report.stage = 6;
+        for (unsigned interval = 0; interval < 2; ++interval) {
+            if (!gpio_bus) feed_existing_watchdog();
+            panel_delay(3000);
+        }
+        if (!check_powered_rails(&panel_emission_report.disabled_rail_status)) return;
+        ++panel_emission_report.disabled_phases;
+    }
+}
+#endif
+
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_POWER_COMPARE)
+#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+    panel_report.magic = 0x52504e4d;
+#elif defined(FACECLAW_PANEL_POWER_COMPARE)
     panel_report.magic = 0x52504e4c;
 #elif defined(FACECLAW_PANEL_FULL_BORDER)
     panel_report.magic = 0x52504e4b;
@@ -403,6 +448,9 @@ void rev45_ram_test(void)
         power_off();
         return;
     }
+#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+    emission_comparison();
+#else
     panel_report.stage = 4;
     /* Alternate steadily for the viewing window. Keep the existing PMIC watchdog fed. */
     for (unsigned cycle = 0; cycle < 24; ++cycle) {
@@ -418,6 +466,7 @@ void rev45_ram_test(void)
         panel_delay(4000);
     }
     (void)show(false);
+#endif
     power_off();
 #endif
 }

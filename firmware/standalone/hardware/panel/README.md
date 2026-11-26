@@ -75,3 +75,13 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/black-
 Run `black-vs-off.bin` on the qualified right temple through the same RAM-only workflow. A brief border cues the start of each cycle. The probe then submits an all-black frame, waits at least six seconds with the panel powered, holds the panel in reset, disables its two supply rails, and waits at least six seconds before the next cue. It starts each cycle only when both rails report inactive and restores the PMIC settings after each cycle.
 
 Check `panel_report` for marker `0x52504e4c` and successful cleanup. The signatures are `84eb77cd` for black and `1e4d614d` for the cue. Read the three 32-bit words at `panel_power_report` for completed powered-black frames, verified supply shutdowns, and the latest off status. The status packs BUCKSTATUS above LDSWSTATUS, with the active bits covered by mask `0x040c`. Confirm both phase counters are nonzero and the active bits are clear. Seat both temples for readback and release to normal boot.
+
+## Disable display output with the panel rails on
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/emission" emission
+```
+
+Run `black-vs-emission-off.bin` on the qualified right temple using the same RAM-only workflow. A brief green border cues each cycle. The probe submits black for six seconds with output enabled, then sends the JBD4010 display-disable command `0xa9` and commit `0x97`. The black payload stays in place for six more seconds. The next cycle starts with display-enable `0xa3` and commit. The probe keeps the reset released and checks the PMIC at the start of the enabled black phase and at both ends of the disabled phase. [Pinned OpenCFW display commands](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/g2/src/apollo-main/drivers/display/display-uled/display_driver_uled_type0_set_offset.c#L39-L53)
+
+Check `panel_report` for marker `0x52504e4d` and verify the black and cue signatures `84eb77cd` and `1e4d614d`. Read the four 32-bit words at `panel_emission_report` for enabled black frames, completed disabled intervals, and the latest rail status in each phase. Both counters should be nonzero, and both status words should yield `0x0404` under mask `0x040c`. These checks verify that the controller sent the commands and the PMIC reported both rails active. The wearer observation supplies the optical result.

@@ -145,6 +145,16 @@ bool panel_start(void)
     return ready;
 }
 
+#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+bool panel_set_emission(bool enabled)
+{
+    if (!ready || panel_variant != PANEL_JBD4010) return false;
+    /* Stock JBD4010 offset handling disables display with A9 and enables it with A3. */
+    serial_mode();
+    return pio_write(enabled ? 0xa3u : 0xa9u, 0, 0) && pio_write(0x97, 0, 0);
+}
+#endif
+
 bool panel_present(const uint8_t *l8)
 {
     return panel_present_gain(l8, 1024);
