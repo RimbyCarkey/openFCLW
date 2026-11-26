@@ -6,7 +6,9 @@ The checked-in OpenCFW reconstruction shows an initialization step the RAM drive
 
 ## Why the image can look smaller
 
-The standalone Android lab center-crops the compositor output to 576 × 288. The firmware places that crop at panel coordinates (32, 96) in a 640 × 480 plane, using the original pixel size. It fills 60% of the addressable height and 90% of the width, with 96 zero-filled rows above and below. These are panel-space measurements. The apparent size and positions through the optics have not been measured. A taller regular Faceclaw layout could account for the wearer's size comparison. [Android lab source](../android/q25-lab.patch) · [Panel placement](panel-wire.c)
+The standalone Android lab center-crops the compositor output to 576 × 288. The right-lens RAM probe generates a separate 576 × 288 canvas locally and insets its rectangle by another 24 pixels on each side. The rectangle spans 528 × 240 pixels, half the height of the 640 × 480 transfer. The driver centers the canvas at (32, 96) without scaling and writes the outermost dashes directly into the packed transfer on rows 0–1 and 478–479. The apparent size through the optics has not been measured. [Android lab source](../android/q25-lab.patch) · [RAM probe](panel-probe.c) · [Panel placement](panel-wire.c)
+
+Regular Faceclaw has the 288-pixel-tall stock Band layout plus Tall and Full Screen layouts that can use the full height. The size difference the wearer reported is consistent with one of the taller layouts. The RAM probe's rectangle dimensions come from its local drawing code. The OpenCFW-derived panel initialization and its effect on physical scanout are a separate question. [Faceclaw layout source](https://github.com/OWNER/PRIVATE-COMPANION/blob/da6c1662/app/ui/dashboard-settings.ts#L457-L493)
 
 The offset sweep leaves the crop and packed pixels unchanged. A follow-up size comparison should use the same known-size pattern in the regular Faceclaw layout and standalone mode, then test a taller canvas separately from the edge-noise probe.
 
