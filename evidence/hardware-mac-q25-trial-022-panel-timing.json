@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case, physical Q25, both temples docked and booted from RAM",
+  "trial_021_readback": {
+    "case_version": "1.2.57",
+    "temples": {
+      "left": {
+        "result_sha256": "23f176aa897f438d7a927e6646ea1a86143e09d8fc1f8512dcf01cbfde169c89",
+        "startup_black_rows": 480,
+        "startup_black_signature": "0x84eb77cd",
+        "present_acks": 1,
+        "bonds": 0,
+        "case_route_restored": true
+      },
+      "right": {
+        "result_sha256": "94f11c6eb10a38c15d74c72ddc0b4ef5f8cc2b9531758a58c94910f0cf5d5402",
+        "startup_black_rows": 480,
+        "startup_black_signature": "0x84eb77cd",
+        "present_acks": 4,
+        "bonds": 0,
+        "case_route_restored": true
+      }
+    }
+  },
+  "trial": 22,
+  "firmware_source_commit": "ee86e96ca242f11864d021077630ffff98944ce3",
+  "image_sha256": {
+    "left": "95c6cb82f643172396a3f7671de06eed6c3542c79b41df3b886deb9e52e393e5",
+    "right": "840ac452fa5a0da7f0e4d0a1062e312addddb6a057e7cfaeefaee2789f67a60d"
+  },
+  "capture_sha256": {
+    "panel-timing.jsonl": "ce560b17d983b42ac8da0e7a788149ead6f49b140e522f9ba764e5c82575df6d",
+    "q25-session.capture.log": "acf04590237a089c33bcb99ef79586ccd7b698c0db27218de796035628ed9ac8",
+    "pairing.capture.log": "e2985a66ef3e5bfe301b0c5fb4edc4b0bb0b937fd4e7ca399f87b1f3039b3fe6"
+  },
+  "startup_black_enabled": true,
+  "offset_sweep_enabled": true,
+  "forced_right_disconnect": false,
+  "timer_clock_hz": 32768,
+  "timer_config": "0x103",
+  "first_completed_cold_panel_timing": {
+    "left": {
+      "ticks": {
+        "power": 44725,
+        "black_commit": 1335,
+        "offset_sweep": 427,
+        "frame_commit": 1685,
+        "total": 52680,
+        "between_phases": 4508
+      },
+      "ms": {
+        "power": 1364.899,
+        "black_commit": 40.741,
+        "offset_sweep": 13.031,
+        "frame_commit": 51.422,
+        "total": 1607.666,
+        "between_phases": 137.573
+      }
+    },
+    "right": {
+      "ticks": {
+        "power": 108837,
+        "black_commit": 1340,
+        "offset_sweep": 21752,
+        "frame_commit": 1691,
+        "total": 364168,
+        "between_phases": 230548
+      },
+      "ms": {
+        "power": 3321.442,
+        "black_commit": 40.894,
+        "offset_sweep": 663.818,
+        "frame_commit": 51.605,
+        "total": 11113.525,
+        "between_phases": 7035.767
+      }
+    }
+  },
+  "app_frame_ack_ages_ms_after_lab_restart": {
+    "3": {
+      "right": 5771,
+      "left": 9956
+    },
+    "4": {
+      "right": 777,
+      "left": 978
+    }
+  },
+  "q25_pairing_helper_confirmed_both": true,
+  "q25_bilateral_os_bond_verified": false,
+  "wearer_observation": null,
+  "case_readback_022_deferred": true,
+  "ram_trial_held": true,
+  "flash_written": false
+}

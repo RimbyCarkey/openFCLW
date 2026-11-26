@@ -1063,6 +1063,25 @@ The frame deadlines tracked late `PRESENT` ACKs. On frame 1 the right `PRESENT` 
 
 The app accepted a right frame on the retry. It accepted no stereo frame during the three-frame capture. Full Q25 HCI logging was returned to its previous setting and Bluetooth was verified on. Both temples were left held in RAM. No flash was written and there was no wearer check.
 
+## 21.43. Measure cold panel startup on both RAM temples
+
+Read back trial 021 from both seated temples. Both reported the expected all-black signature and all 480 startup rows. The firmware counted one left and four right presentation ACKs across the held session, with zero completed bonds per temple. Both case routes were restored to 1.2.57 and normal boot was released.
+
+Trial 022 used that same Mac and Q25 with startup black and the openCFW offset sweep enabled. The forced right disconnect remained disabled. Build and run the [panel timing variant](firmware/standalone/hardware/README.md#time-cold-panel-startup-on-both-temples) and keep it held after both Mac advertisements arrive. Each temple recorded its first completed cold presentation against the existing 32,768 Hz crystal timer. These are temple-side durations through the successful panel commit, including the transfer where applicable. [Trial 022 receipt](evidence/hardware-mac-q25-trial-022-panel-timing.json)
+
+| Phase | Left | Right |
+| --- | ---: | ---: |
+| Power and reset setup | 1,364.9 ms | 3,321.4 ms |
+| Startup black transfer and commit | 40.7 ms | 40.9 ms |
+| Offset sweep through centering and enable | 13.0 ms | 663.8 ms |
+| Final visible frame transfer and commit | 51.4 ms | 51.6 ms |
+| Between the measured phases | 137.6 ms | 7,035.8 ms |
+| Total | 1,607.7 ms | 11,113.5 ms |
+
+The roughly 9.5-second difference is concentrated in power setup, the sweep, and the gaps around the black transfer. The right sweep's five nominal 1 ms waits averaged about 133 ms each when the sweep duration is divided by five. Its 53 nominal milliseconds of reset and settling waits outside the timed phases map to roughly the same 133 ms per nominal millisecond. On the left those two regions averaged about 2.6 ms per nominal millisecond. The measurements implicate the shared `panel_delay()` path. They are consistent with its loop bound expiring while the DWT cycle counter is stalled or advancing too slowly. This build did not record counter progress or the exit condition of individual waits. Use the crystal clock to verify those waits or time each delay directly before changing their programmed duration. Preserve the startup-black transfer and commit order.
+
+The Q25 pairing helper submitted confirmations for both addresses, but bilateral OS bonding was not verified. I restarted the lab app once after it suspended reconnect. The Q25 later acknowledged both sides of frames 3 and 4. Frame 4 ACK ages were 777 ms on the right and 978 ms on the left. The timing advertisements do not identify the app frame, so these app ages are recorded separately. Neither lens received a wearer check. The trial is held in RAM for later readback. No flash was written.
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

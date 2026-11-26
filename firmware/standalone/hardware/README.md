@@ -68,6 +68,12 @@ Apply [the replay and Band press patch](android/q25-replay-and-band-press.patch)
 
 When the standalone app aborts an image replay window, capture the `standalone replay blocked` log alongside the firmware receipt. It reports the first image candidate's message ID, lens, required and received ACK masks, age, and replay window size. Its reason distinguishes NACK, a due deadline, and a message included because of queue order. The patch also adds a middle-finger press command to the emulator lab. [Replay commands](../../../RUNBOOK.md#2127-identify-the-unresolved-replay-message-and-exercise-press-before-hold)
 
+## Time cold panel startup on both temples
+
+Build a fresh stereo RAM pair with `--live-log --panel-timing --no-forced-disconnect` and use `run.sh` with `--hold`. The timing option uses the manufacturer payload in place of PMIC samples. It uses the existing 32,768 Hz system timer and requires the known crystal configuration at both ends of the measurement. No clock controls are written. The Mac scanner records the first completed cold presentation from each temple in `panel-timing.jsonl`. The same five tick counts remain available in RAM for case readback.
+
+The report measures power and reset setup, the black transfer through its commit, the offset sweep through centering and display enable, and the final visible frame through its commit. The total also includes initialization and settling between those phases. To convert raw ticks, multiply by 1,000 and divide by 32,768. The advertisement is sent after firmware submits the presentation ACK. Use the Q25 log for app timeouts and accepted frames. Advertisement receipt time is independent of measured panel timing.
+
 ## Trace display ACKs on the physical Q25
 
 Use the Mac or Linux bench with the USB case, the side-by-side lab app, and wireless ADB explicitly targeting the Q25. Build a fresh RAM-only pair with `--no-forced-disconnect`. The [trial 020 analysis](../../../RUNBOOK.md#2141-trace-the-left-draw-band-ack-deadline-in-trial-020) describes the measurements to compare. The Q25 path provides Android's host-controller boundary. Capture `FaceclawBle` and `FaceclawComm` in parallel using the normal bench runner.
