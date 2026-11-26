@@ -329,6 +329,50 @@
   "post_redock_frame_10_auth_age_ms": 182304,
   "no_link_drop_or_frame_ack_timeout_in_capture": true,
   "final_case_contacts_both_seated": true,
-  "ram_trial_held": true,
-  "flash_written": false
+  "flash_written": false,
+  "ram_held_after_live_check": true,
+  "case_readback": {
+    "temples": {
+      "left": {
+        "result_sha256": "5e3c8d95635265199b662c987a3c18a5ffda9c8d8fb421953a9b1e9ddabe93dc",
+        "normal_boot_acknowledged": true,
+        "case_route_restored": true,
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "presentation_acks": 10,
+        "startup_black_rows": 480,
+        "startup_black_signature": "84eb77cd",
+        "transport_error": 0,
+        "forced_disconnect_attempts": 0,
+        "last_ram_power_snapshot": {
+          "tick": 14910,
+          "vbus": 33,
+          "phone_handle": 3839,
+          "hci_packets": 861
+        }
+      },
+      "right": {
+        "result_sha256": "66f389b2a4b1c5311b4f83467b80323386c59d2d3fcdd29751dae09d690f17e6",
+        "normal_boot_acknowledged": true,
+        "case_route_restored": true,
+        "completed_bonds": 1,
+        "encrypted_reconnects": 1,
+        "presentation_acks": 10,
+        "startup_black_rows": 480,
+        "startup_black_signature": "84eb77cd",
+        "transport_error": 0,
+        "forced_disconnect_attempts": 0,
+        "last_ram_power_snapshot": {
+          "tick": 14740,
+          "vbus": 12,
+          "phone_handle": 3839,
+          "hci_packets": 894
+        }
+      }
+    },
+    "fresh_case_version": "1.2.57",
+    "fresh_case_contacts_both_seated": true,
+    "regular_faceclaw_foreground_on_q25": true,
+    "flash_written": false
+  }
 }
