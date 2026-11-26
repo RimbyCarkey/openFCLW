@@ -12,7 +12,12 @@
   "completed_rows_last_frame": 480,
   "packed_black_fnv1a32": "84eb77cd",
   "packed_border_fnv1a32": "1e4d614d",
-  "wearer_observation": "The static remained visible beyond the border. Faceclaw uses depth, so apparent size was hard to compare.",
+  "wearer_observation": "The border looked larger and had the expected 4:3 shape. Static remained visible beyond it. Comparing apparent size directly with regular Faceclaw was hard because Faceclaw uses depth.",
+  "photo_observations": {
+    "2026-11-26-00-05-23-205.jpg": "All four sides visible. The top and bottom appear broader and brighter than the sides.",
+    "2026-11-26-00-05-39-690.jpg": "Black phase. Two green bands are visible with no vertical sides.",
+    "2026-11-26-00-05-31-991.jpg": "All four sides visible. The top and bottom again appear broader and brighter than the sides."
+  },
   "case_version_after_readback": "1.2.57",
   "case_route_restored": true,
   "default_boot_released": true,

@@ -980,7 +980,9 @@ In both original photos, the bands run outward of the centered ticks and extend 
 
 ## 21.33. Compare a full-transfer border on the right lens
 
-The right-lens RAM probe kept the offset sweep and alternated black with a four-pixel-wide border drawn directly at the edges of the 640 × 480 transfer. The wearer saw static beyond the border and found the apparent size comparison with regular Faceclaw inconclusive because Faceclaw uses depth. The transfer report confirms the submitted pixels and row count. It leaves the physical scanout boundary and source of the static open.
+The right-lens RAM probe kept the offset sweep and alternated black with a four-pixel-wide border drawn directly at the edges of the 640 × 480 transfer. The wearer confirmed the border looked larger than the earlier inset rectangle and had the expected 4:3 shape. Matching its apparent size to regular Faceclaw was harder because Faceclaw uses depth. The wearer still saw static outward of the border.
+
+Two photos show all four sides, with broader green bands at the top and bottom. The black-phase photo shows the two horizontal bands by themselves after the drawn border disappears. These observations demonstrate that the static persists with a verified black payload. The exact physical scanout boundary and source of the light remain open.
 
 Recovery read 10 completed frames, all 480 rows in the last transfer, and the two expected packed-plane signatures. The case restored its route at firmware 1.2.57 and released normal boot. No flash was written. [Build and replay instructions](firmware/standalone/hardware/panel/README.md#show-a-full-640--480-border) · [Hardware receipt](evidence/hardware-right-panel-full-border.json)
 
