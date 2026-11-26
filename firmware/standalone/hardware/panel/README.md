@@ -65,3 +65,13 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/full-b
 ```
 
 Run `full-border.bin` on the right temple through the same RAM-only workflow. The lit phase places a four-pixel-wide border directly at the edges of the packed 640 × 480 transfer. The border uses level 4 of 15 and the interior is black. The offset sweep stays enabled. The expected report marker is `0x52504e4b` and the packed-plane signatures are `84eb77cd` for black and `1e4d614d` for the full border. Compare its apparent size with the regular Faceclaw layout and record where the static sits at the top and bottom. Seat both temples for readback and release to normal boot.
+
+## Compare powered black with the panel off
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/black-vs-off" power
+```
+
+Run `black-vs-off.bin` on the qualified right temple through the same RAM-only workflow. A brief border cues the start of each cycle. The probe then submits an all-black frame, waits at least six seconds with the panel powered, holds the panel in reset, disables its two supply rails, and waits at least six seconds before the next cue. It starts each cycle only when both rails report inactive and restores the PMIC settings after each cycle.
+
+Check `panel_report` for marker `0x52504e4c` and successful cleanup. The signatures are `84eb77cd` for black and `1e4d614d` for the cue. Read the three 32-bit words at `panel_power_report` for completed powered-black frames, verified supply shutdowns, and the latest off status. The status packs BUCKSTATUS above LDSWSTATUS, with the active bits covered by mask `0x040c`. Confirm both phase counters are nonzero and the active bits are clear. Seat both temples for readback and release to normal boot.

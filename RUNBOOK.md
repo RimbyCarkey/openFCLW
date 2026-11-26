@@ -986,6 +986,12 @@ Two photos show all four sides, with broader green bands at the top and bottom. 
 
 Recovery read 10 completed frames, all 480 rows in the last transfer, and the two expected packed-plane signatures. The case restored its route at firmware 1.2.57 and released normal boot. No flash was written. [Build and replay instructions](firmware/standalone/hardware/panel/README.md#show-a-full-640--480-border) · [Hardware receipt](evidence/hardware-right-panel-full-border.json)
 
+## 21.34. Compare powered black with the right panel off
+
+The right-lens RAM probe alternated a brief full-border cue, a powered black frame, and panel shutdown. The wearer reported that both bands disappeared with the panel off and were visible in both powered phases. The artifact depends on the powered display path. This check leaves open whether the light originates in panel scanout or is redirected by the optics.
+
+Recovery read six completed transfers, including three powered black frames, and two verified shutdowns. The last sampled off status was `0x4012`, with both supply-active bits clear under mask `0x040c`. The black and cue signatures matched. The case restored its route at 1.2.57 and released normal boot. No flash was written. [Build and replay instructions](firmware/standalone/hardware/panel/README.md#compare-powered-black-with-the-panel-off) · [Hardware receipt](evidence/hardware-right-panel-black-vs-off.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

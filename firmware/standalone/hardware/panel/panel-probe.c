@@ -29,6 +29,11 @@ bool panel_markers_enabled;
 #if defined(FACECLAW_PANEL_FULL_BORDER)
 bool panel_full_border_enabled;
 #endif
+#if defined(FACECLAW_PANEL_POWER_COMPARE)
+volatile struct {
+    uint32_t powered_black_frames, rails_off_checks, rails_off_status;
+} panel_power_report;
+#endif
 
 enum { MAX_WAIT = 400000 };
 static const uint16_t settings[] = {0x040f, 0x0408, 0x0807, 0x0809};
@@ -194,6 +199,10 @@ static bool power_on(void)
 {
     uint8_t buck, ldsw;
     if (!pmic_read(0x0434, &buck) || !pmic_read(0x0804, &ldsw)) return false;
+#if defined(FACECLAW_PANEL_POWER_COMPARE)
+    /* Only cycle rails that this probe can restore to an inactive baseline. */
+    if ((buck & 4u) || (ldsw & 12u)) return false;
+#endif
     for (unsigned i = 0; i < 4; ++i) if (!pmic_read(settings[i], &saved[i])) return false;
     panel_report.pmic = (uint32_t)ldsw << 24 | (uint32_t)buck << 16 |
                         (uint32_t)saved[0] << 8 | saved[1];
@@ -297,10 +306,24 @@ static bool show(bool border)
     return true;
 }
 
+static inline bool start_display(void)
+{
+    if (!power_on()) return false;
+    panel_report.stage = 3;
+    panel_delay(3);
+    RESET_SET = 1u << 14;
+    panel_delay(15);
+    REG(0x40010444) = 1u << 4;
+    panel_configure(0); /* Standalone JBD4010 device profile for board mode 5. */
+    return panel_start();
+}
+
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_FULL_BORDER)
+#if defined(FACECLAW_PANEL_POWER_COMPARE)
+    panel_report.magic = 0x52504e4c;
+#elif defined(FACECLAW_PANEL_FULL_BORDER)
     panel_report.magic = 0x52504e4b;
 #elif defined(FACECLAW_PANEL_OUTERMOST_MARKERS)
     panel_report.magic = 0x52504e4a;
@@ -337,21 +360,49 @@ void rev45_ram_test(void)
         panel_report.iom_status |= (BUS_LEVEL >> 22 & 3u) << 16;
     }
 
-    if (!power_on()) {
-        power_off();
-        return;
-    }
-    panel_report.stage = 3;
-    panel_delay(3);
-    RESET_SET = 1u << 14;
-    panel_delay(15);
-    REG(0x40010444) = 1u << 4;
-    panel_configure(0); /* Standalone JBD4010 device profile for board mode 5. */
-    if (!panel_start()) {
-        power_off();
-        return;
-    }
+#if defined(FACECLAW_PANEL_POWER_COMPARE)
+    for (unsigned cycle = 0; cycle < 24; ++cycle) {
+        changed = 0;
+        buck_on = false;
+        switch_on = false;
+        panel_report.stage = 3;
+        if (!start_display() || !show(true)) {
+            power_off();
+            return;
+        }
+        panel_report.stage = 4;
+        if (!gpio_bus) feed_existing_watchdog();
+        panel_delay(1000);
+        if (!show(false)) {
+            power_off();
+            return;
+        }
+        ++panel_power_report.powered_black_frames;
+        panel_report.stage = 5;
+        for (unsigned interval = 0; interval < 2; ++interval) {
+            if (!gpio_bus) feed_existing_watchdog();
+            panel_delay(3000);
+        }
 
+        power_off();
+        panel_delay(30);
+        uint8_t buck, ldsw;
+        if (panel_report.cleanup != 1 || !pmic_read(0x0434, &buck) ||
+            !pmic_read(0x0804, &ldsw)) return;
+        panel_power_report.rails_off_status = (uint32_t)buck << 8 | ldsw;
+        if ((buck & 4u) || (ldsw & 12u)) return;
+        ++panel_power_report.rails_off_checks;
+        panel_report.stage = 6;
+        for (unsigned interval = 0; interval < 2; ++interval) {
+            if (!gpio_bus) feed_existing_watchdog();
+            panel_delay(3000);
+        }
+    }
+#else
+    if (!start_display()) {
+        power_off();
+        return;
+    }
     panel_report.stage = 4;
     /* Alternate steadily for the viewing window. Keep the existing PMIC watchdog fed. */
     for (unsigned cycle = 0; cycle < 24; ++cycle) {
@@ -368,4 +419,5 @@ void rev45_ram_test(void)
     }
     (void)show(false);
     power_off();
+#endif
 }
