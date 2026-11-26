@@ -364,7 +364,9 @@ static void emission_comparison(void)
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_EMISSION_COMPARE)
+#if defined(FACECLAW_PANEL_STARTUP_BLACK)
+    panel_report.magic = 0x52504e4e;
+#elif defined(FACECLAW_PANEL_EMISSION_COMPARE)
     panel_report.magic = 0x52504e4d;
 #elif defined(FACECLAW_PANEL_POWER_COMPARE)
     panel_report.magic = 0x52504e4c;

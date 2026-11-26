@@ -19,6 +19,12 @@
 #define WAIT_LIMIT 6000000u
 extern void panel_delay(unsigned ms);
 extern volatile uint32_t panel_wire_status[4];
+extern volatile uint32_t panel_payload_signature;
+#if defined(FACECLAW_PANEL_STARTUP_BLACK)
+volatile struct {
+    uint32_t signature, rows;
+} panel_startup_black_report;
+#endif
 
 static uint8_t transfer[PANEL_STRIDE * PANEL_HEIGHT + 2]
     __attribute__((section(".panel"), aligned(4)));
@@ -80,6 +86,17 @@ static bool init_jbd4010(void)
     if (!pio_write(0x99, 0, 0)) return false;
     panel_delay(50);
     if (!pio_write(0x06, 0, 0) || !pio_write(0x01, 1, 0x10)) return false;
+#if defined(FACECLAW_PANEL_STARTUP_BLACK)
+    /* Stock transfers a full frame here, before moving through the offsets.
+     * Use an all-black payload and the qualified PIO writer for this comparison. */
+    ready = true;
+    bool primed = panel_present_gain(0, 0);
+    ready = false;
+    if (!primed) return false;
+    panel_startup_black_report.signature = panel_payload_signature;
+    panel_startup_black_report.rows = panel_wire_status[3];
+    panel_delay(2);
+#endif
     if (!pio_write(0xa9, 0, 0)) return false;
 #if defined(FACECLAW_PANEL_OFFSET_SWEEP)
     /* Stock startup also visits the four corner offsets before centering. */
@@ -231,7 +248,6 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
 
     uint32_t signature = 2166136261u;
     for (unsigned i = 0; i < sizeof(transfer); ++i) signature = (signature ^ transfer[i]) * 16777619u;
-    extern volatile uint32_t panel_payload_signature;
     panel_payload_signature = signature;
     /* Use addressed PIO rows so no DMA-to-serial handoff is needed. */
     if (panel_variant != PANEL_JBD4010) return false;

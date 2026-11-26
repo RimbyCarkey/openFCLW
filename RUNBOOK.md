@@ -998,6 +998,12 @@ The RAM probe showed a border cue, then black with display output enabled, then 
 
 Recovery read ten transfers, including five enabled black frames, and four complete disabled intervals. The PMIC reported `0x4416` in both phases, with both rails active under mask `0x040c`. The expected cue and black signatures matched. Readback interrupted the probe during an enabled phase and released normal boot on case firmware 1.2.57. No flash was written. The result ties the artifact to enabled display output while leaving the origin of the light open. [Build and replay instructions](firmware/standalone/hardware/panel/README.md#disable-display-output-with-the-panel-rails-on) · [Hardware receipt](evidence/hardware-right-panel-emission-compare.json)
 
+## 21.36. Prime the right lens with black before the offset sweep
+
+The right-lens RAM variant added one complete black transfer and commit before the startup offset sweep. It kept the prior PIO writer, brightness, fixed center, and black/full-border viewing pattern. The wearer reported that both static bands were gone. This isolates the added startup transfer to the right-lens comparison. Left-lens verification remains open. [Stock comparison and replay](firmware/standalone/hardware/panel/README.md#send-a-black-frame-before-the-startup-sweep)
+
+The first case readback timed out on a partial bootloader beacon. A readback-only retry recovered the startup black signature and all 480 startup rows, plus 14 subsequent transfers with the expected black and border signatures. The case restored its route at 1.2.57 and released normal boot. No flash was written. [Hardware receipt](evidence/hardware-right-panel-startup-black.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
