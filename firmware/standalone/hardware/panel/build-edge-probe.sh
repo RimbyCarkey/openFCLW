@@ -6,13 +6,17 @@ output=${1:?Specify a new output directory}
 case ${2:-offset} in
     offset) variants=(control offset-sweep) ;;
     markers) variants=(row-markers) ;;
-    *) echo 'Choose offset or markers.' >&2; exit 2 ;;
+    outermost) variants=(outermost-markers) ;;
+    *) echo 'Choose offset, markers, or outermost.' >&2; exit 2 ;;
 esac
 mkdir -- "$output"
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
        -ffreestanding -fno-builtin -Wall -Wextra -Werror -Oz
        -I "$firmware" -DFACECLAW_REV45_RAM_TEST -DFACECLAW_PANEL_EDGE_PROBE)
-if [[ ${2:-offset} == markers ]]; then flags+=(-DFACECLAW_PANEL_ROW_MARKERS); fi
+case ${2:-offset} in
+    markers) flags+=(-DFACECLAW_PANEL_ROW_MARKERS) ;;
+    outermost) flags+=(-DFACECLAW_PANEL_ROW_MARKERS -DFACECLAW_PANEL_OUTERMOST_MARKERS) ;;
+esac
 clang "${flags[@]}" -c "$firmware/startup.c" -o "$output/startup.o"
 clang "${flags[@]}" -c "$panel/panel-probe.c" -o "$output/probe.o"
 for variant in "${variants[@]}"; do

@@ -182,6 +182,21 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
                     row[x] = (levels[15] << 4) | levels[15];
             }
         }
+#if defined(FACECLAW_PANEL_OUTERMOST_MARKERS)
+        /* Offset the two dashes from the original centered ticks. */
+        static const unsigned edge_rows[] = {0, PANEL_HEIGHT - 2};
+        static const unsigned edge_columns[] = {220, 372};
+        const unsigned level = levels[15] < 8 ? levels[15] * 2u : 15u;
+        for (unsigned i = 0; i < 2; ++i) {
+            for (unsigned y = edge_rows[i]; y < edge_rows[i] + 2; ++y) {
+                for (unsigned j = 0; j < 2; ++j) {
+                    uint8_t *dash = transfer + y * PANEL_STRIDE + edge_columns[j] / 2;
+                    for (unsigned x = 0; x < 24; ++x)
+                        dash[x] = (level << 4) | level;
+                }
+            }
+        }
+#endif
     }
 #endif
 

@@ -45,3 +45,13 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/row-ma
 ```
 
 The probe keeps the previous offset sweep and alternates an all-black transfer with the same dim inset border plus six centered ticks. The ticks are four panel rows high. From the border outward their widths are 72, 48, and 28 pixels on each side. The top ticks start at rows 62, 26, and 2, and the bottom ticks start at 414, 450, and 474. The expected packed-plane FNV-1a signatures are `84eb77cd` for black and `49b8910d` for the marked border. Use the RAM-only case preflight and restore normal boot after observation.
+
+## Mark the first and last two rows
+
+Use the same RAM-only workflow with the `outermost` build:
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/outermost" outermost
+```
+
+The reference ticks remain centered. The lit phase adds two brighter, 48-pixel dashes on rows 0–1 and two on rows 478–479. The dashes start at columns 220 and 372 on each edge. The blank phase is all black. The packed-plane signatures are `84eb77cd` for black and `91d84b0d` for the marked border.

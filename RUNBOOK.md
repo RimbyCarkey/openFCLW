@@ -970,6 +970,12 @@ Recovery read ten completed frames and all 480 rows in the last transfer. The bl
 
 Both original photos put the broad static just outward of the shortest ticks. At the bottom, the short marker appears as a bump on the inner side of the static in each shot. A local green-channel comparison separates that short marker from the brighter band spanning the surrounding columns. The brightest parts of the two bands are farther out than the shortest markers. Some of the band and marker light blends in the photos. The optical projection is uncalibrated, so these observations still do not establish whether the source lies beyond the outermost addressable rows. [Photo-analysis receipt](evidence/hardware-right-panel-row-marker-photo-analysis.json)
 
+## 21.32. Compare the static against the outermost transmitted rows
+
+The right-lens RAM probe added two offset dashes to rows 0–1 and two to rows 478–479. The wearer saw the dashes directly against the inner edges of the static bands, with no visible overlap. This places the visible bands outward of the projected dashes on the first and last rows of our 480-row transfer. It does not establish whether the bands originate in panel scanout, the optics, or another part of the powered display.
+
+Recovery read seven completed frames and the expected black and marked-frame signatures, with all 480 rows in the last transfer. The case restored and released the default application. No firmware was flashed. [Hardware receipt](evidence/hardware-right-panel-outermost-markers.json) · [Build instructions](firmware/standalone/hardware/panel/README.md#mark-the-first-and-last-two-rows)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

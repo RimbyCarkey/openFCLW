@@ -288,7 +288,9 @@ static bool show(bool border)
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
-#if defined(FACECLAW_PANEL_ROW_MARKERS)
+#if defined(FACECLAW_PANEL_OUTERMOST_MARKERS)
+    panel_report.magic = 0x52504e4a;
+#elif defined(FACECLAW_PANEL_ROW_MARKERS)
     panel_report.magic = 0x52504e49;
 #elif defined(FACECLAW_PANEL_EDGE_PROBE)
     panel_report.magic = 0x52504e48;

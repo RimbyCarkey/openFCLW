@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-25",
+  "scope": "Physical right JBD4010 temple, one-time RAM boot with offset sweep",
+  "image_sha256": "51dcd86ae88c275102d4662a6b7307e9a9d533584e75079045382a86b80606a8",
+  "outer_marker_rows_inclusive": [
+    [
+      0,
+      1
+    ],
+    [
+      478,
+      479
+    ]
+  ],
+  "outer_marker_columns_inclusive": [
+    [
+      220,
+      267
+    ],
+    [
+      372,
+      419
+    ]
+  ],
+  "wearer_observation": "The two at the top and bottom are sitting directly on the inner edge of each static line. Not in it however.",
+  "completed_frames": 7,
+  "completed_rows_last_frame": 480,
+  "packed_black_fnv1a32": "84eb77cd",
+  "packed_marked_border_fnv1a32": "91d84b0d",
+  "case_version_after_readback": "1.2.57",
+  "case_route_restored": true,
+  "default_boot_released": true,
+  "flash_written": false
+}
