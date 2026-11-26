@@ -80,8 +80,16 @@ static bool init_jbd4010(void)
     if (!pio_write(0x99, 0, 0)) return false;
     panel_delay(50);
     if (!pio_write(0x06, 0, 0) || !pio_write(0x01, 1, 0x10)) return false;
-    if (!pio_write(0xa9, 0, 0) || !pio_write(0xc0, 2, 0x0a0c)
-        || !pio_write(0x36, 2, 0x4d01) || !pio_write(0x46, 1, 0)
+    if (!pio_write(0xa9, 0, 0)) return false;
+#if defined(FACECLAW_PANEL_OFFSET_SWEEP)
+    /* Stock startup also visits the four corner offsets before centering. */
+    static const uint16_t corner_offsets[] = {0x0000, 0x1400, 0x0018, 0x1418};
+    for (unsigned i = 0; i < sizeof(corner_offsets) / sizeof(corner_offsets[0]); ++i) {
+        if (!pio_write(0xc0, 2, corner_offsets[i]) || !pio_write(0x97, 0, 0)) return false;
+        panel_delay(1);
+    }
+#endif
+    if (!pio_write(0xc0, 2, 0x0a0c) || !pio_write(0x36, 2, 0x4d01) || !pio_write(0x46, 1, 0)
         || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
         || !pio_write(0x97, 0, 0)) return false;
     panel_delay(1);

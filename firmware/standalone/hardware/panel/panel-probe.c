@@ -247,6 +247,16 @@ static void pins(void)
 
 static void pattern(bool border)
 {
+#if defined(FACECLAW_PANEL_EDGE_PROBE)
+    /* Repeat the earlier black frame and the matching 4 px inset border. */
+    for (unsigned y = 0; y < HEIGHT; ++y) {
+        for (unsigned x = 0; x < WIDTH; ++x) {
+            bool inside = x >= 24 && x < WIDTH - 24 && y >= 24 && y < HEIGHT - 24;
+            bool interior = x >= 28 && x < WIDTH - 28 && y >= 28 && y < HEIGHT - 28;
+            canvas[y * WIDTH + x] = border && inside && !interior ? 255 : 0;
+        }
+    }
+#else
     /* Same 528 x 128 border at two known heights. */
     unsigned top = border ? 112u : 40u;
     for (unsigned y = 0; y < HEIGHT; ++y) {
@@ -256,6 +266,7 @@ static void pattern(bool border)
             canvas[y * WIDTH + x] = in_box && !in_center ? 255 : 0;
         }
     }
+#endif
 }
 
 static bool show(bool border)
@@ -271,7 +282,11 @@ static bool show(bool border)
 void rev45_ram_test(void)
 {
     __asm volatile("cpsid i" ::: "memory");
+#if defined(FACECLAW_PANEL_EDGE_PROBE)
+    panel_report.magic = 0x52504e48;
+#else
     panel_report.magic = 0x52504e47;
+#endif
     panel_report.stage = 1;
     panel_report.board = REG(0x2007763c);
     if ((panel_report.board & 0xffffu) != 0x0501u) return;

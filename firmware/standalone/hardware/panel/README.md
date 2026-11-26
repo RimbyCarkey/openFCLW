@@ -1,0 +1,17 @@
+# JBD4010 edge-noise investigation
+
+The wearer observed different top and bottom static in each lens. On the right temple, the static persisted while the displayed image alternated with an all-zero source plane. The RAM buffer hash matched and the Apollo controller completed all 480 rows. A controller completion does not verify the panel's stored pixels or emitted light. The height test confirmed that the border moved and the noise persisted. It did not pin down the artifact's exact physical row locations. [Black-frame check](../../../../RUNBOOK.md#215-compare-black-and-bordered-frames-on-the-right-lens) · [Height check](../../../../RUNBOOK.md#216-move-the-right-lens-border-vertically-from-ram) · [Per-eye observation](../../../../evidence/hardware-mac-neural-band-trial-007.json)
+
+The checked-in OpenCFW reconstruction shows an initialization step the RAM driver skips. Stock visits four corner positions using the JBD4010 offset register, commits each position, then centers the display. It later applies a saved offset. The RAM driver applies a fixed center offset. Panel initialization and scanout are the leading hypothesis. The stock startup differs in other ways, including the initial full-frame transfer and mode timing. [Pinned OpenCFW startup reference](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/9c54a6b8a06e9ceaf279af62fe88ebe6652ed785/g2/src/apollo-main/drivers/display/display-uled/display_driver_uled_type0_configure.c)
+
+## Build the offset comparison
+
+From the repository root, with the [pinned tools](../../../../TOOLCHAIN.md) on PATH:
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/edge-probe"
+```
+
+Both images alternate the same black frame and dim border as the original right-lens test. The offset-sweep build adds the four offset and commit steps before the existing center configuration. Each image includes its readback symbol listing. The expected packed-plane signatures are `84eb77cd` for black and `8e567b4d` for the border. The build has been verified off-device. Optical behavior remains untested.
+
+For the next wearer check, run the swept image on the previously qualified right temple through the [RAM-only recovery workflow](../README.md#run-on-the-qualified-development-pair). Compare against the recorded right-lens black-phase result and use the control image if the comparison is ambiguous. Observe whether the edge artifact changes and whether it disappears when the probe finishes and powers the panel down. A photo is optional. Keep the existing physical recovery preflight and release to normal boot.
