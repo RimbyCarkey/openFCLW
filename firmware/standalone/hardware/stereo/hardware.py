@@ -57,6 +57,8 @@ with session:
                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
+            if 'panel_timing_ticks' in symbols:
+                fields['panel_timing_ticks'] = 5
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_undock_trace' in symbols:

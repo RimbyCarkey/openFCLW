@@ -89,13 +89,22 @@ static bool init_jbd4010(void)
 #if defined(FACECLAW_PANEL_STARTUP_BLACK)
     /* Stock transfers a full frame here, before moving through the offsets.
      * Use an all-black payload and the qualified PIO writer for this comparison. */
+#ifdef PHYSICAL_PANEL_TIMING
+    uint32_t black_started = panel_timing_now();
+#endif
     ready = true;
     bool primed = panel_present_gain(0, 0);
     ready = false;
     if (!primed) return false;
+#ifdef PHYSICAL_PANEL_TIMING
+    panel_timing_record(PANEL_BLACK_COMMIT, black_started);
+#endif
     panel_startup_black_report.signature = panel_payload_signature;
     panel_startup_black_report.rows = panel_wire_status[3];
     panel_delay(2);
+#endif
+#ifdef PHYSICAL_PANEL_TIMING
+    uint32_t sweep_started = panel_timing_now();
 #endif
     if (!pio_write(0xa9, 0, 0)) return false;
 #if defined(FACECLAW_PANEL_OFFSET_SWEEP)
@@ -110,7 +119,11 @@ static bool init_jbd4010(void)
         || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
         || !pio_write(0x97, 0, 0)) return false;
     panel_delay(1);
-    return pio_write(0x73, 0, 0) && pio_write(0x97, 0, 0);
+    bool applied = pio_write(0x73, 0, 0) && pio_write(0x97, 0, 0);
+#ifdef PHYSICAL_PANEL_TIMING
+    if (applied) panel_timing_record(PANEL_OFFSET_SWEEP, sweep_started);
+#endif
+    return applied;
 }
 
 static bool init_hongshi(void)

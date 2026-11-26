@@ -303,9 +303,16 @@ bool physical_read_vbus_event(uint8_t *events, uint8_t *vbus)
 }
 #endif
 
+#ifdef PHYSICAL_PANEL_TIMING
+#include "panel-timing.inc"
+#endif
+
 static bool enable_panel(void)
 {
     if (active) return true;
+#ifdef PHYSICAL_PANEL_TIMING
+    panel_timing_begin();
+#endif
     panel_pins();
     changed = 0;
     buck_on = switch_on = false;
@@ -314,6 +321,9 @@ static bool enable_panel(void)
         RESET_SET = 1u << 14;
         panel_delay(15);
         REG(0x40010444) = 1u << 4;
+#ifdef PHYSICAL_PANEL_TIMING
+        panel_timing_record(PANEL_POWER, panel_timing_started);
+#endif
         panel_configure(0);
         if (panel_start()) {
             active = true;
@@ -335,7 +345,14 @@ void physical_display_stop(void)
 static bool show(const uint8_t *pixels, uint16_t gain)
 {
     if (!gain && !active) return true;
-    if (!enable_panel() || !panel_present_gain(pixels, (gain * 272u + 512u) / 1024u)) return false;
+    if (!enable_panel()) return false;
+#ifdef PHYSICAL_PANEL_TIMING
+    uint32_t frame_started = panel_timing_now();
+#endif
+    if (!panel_present_gain(pixels, (gain * 272u + 512u) / 1024u)) return false;
+#ifdef PHYSICAL_PANEL_TIMING
+    panel_timing_finish(frame_started);
+#endif
     ++panel_report.frames;
     if (gain) physical_visible_checksum = panel_payload_signature;
     return true;

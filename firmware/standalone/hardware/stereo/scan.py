@@ -24,6 +24,17 @@ last_sample = {}
 
 def log_sample(adv):
     data = adv.manufacturer_data.get(0x5245, b'')
+    if trial.get('panel_timing') and len(data) == 27 and data[:5] == b'FCPNL' and data[5] == live_trial:
+        side = {ord('L'): 'left', ord('R'): 'right'}.get(data[6])
+        if side and last_sample.get(side) != data:
+            last_sample[side] = data
+            fields = ('power', 'black_commit', 'offset_sweep', 'frame_commit', 'total')
+            ticks = dict(zip(fields, struct.unpack('<5I', data[7:])))
+            sample = dict(side=side, ticks=ticks, received_unix_ns=time.time_ns())
+            with (out / 'panel-timing.jsonl').open('a') as log:
+                log.write(json.dumps(sample) + '\n')
+            print(f'{side}: first cold panel timing captured.', flush=True)
+        return
     if len(data) not in (15, 20, 27) or data[:5] != b'FCLOG' or data[5] != live_trial:
         return
     side = {ord('L'): 'left', ord('R'): 'right'}.get(data[6])

@@ -6,8 +6,17 @@ enum LogPhase {
 };
 static enum LogPhase log_phase;
 static bool log_restore;
+#ifdef PHYSICAL_PANEL_TIMING
+extern volatile uint32_t panel_timing_ticks[5];
+#define LOG_AD_BYTES 31
+#define LOG_SIGNATURE 'F', 'C', 'P', 'N', 'L'
+#else
 static uint32_t log_tick;
-#ifdef PHYSICAL_UNDOCK_TRACE
+#define LOG_SIGNATURE 'F', 'C', 'L', 'O', 'G'
+#endif
+#if defined(PHYSICAL_PANEL_TIMING)
+/* Panel timing uses the entire manufacturer data payload. */
+#elif defined(PHYSICAL_UNDOCK_TRACE)
 void physical_undock_live(uint8_t record[7]);
 #define LOG_AD_BYTES 31
 #elif defined(PHYSICAL_POWER_STATUS)
@@ -19,7 +28,7 @@ void physical_undock_live(uint8_t record[7]);
 bool physical_read_power_status(uint8_t status[4]);
 #endif
 static uint8_t log_data[36] = {1, 8, 0x20, 32, LOG_AD_BYTES, LOG_AD_BYTES - 1, 0xff, 'E', 'R',
-                               'F', 'C', 'L', 'O', 'G', PHYSICAL_LOG_TRIAL, PHYSICAL_ROLE};
+                               LOG_SIGNATURE, PHYSICAL_LOG_TRIAL, PHYSICAL_ROLE};
 static const uint8_t log_parameters[] = {1, 6, 0x20, 15, 0x20, 3, 0x20, 3, 3, 1,
                                         0, 0, 0, 0, 0, 0, 0, 7, 0};
 static const uint8_t log_disable[] = {1, 0x0a, 0x20, 1, 0};
@@ -34,17 +43,33 @@ static bool log_send(enum LogPhase phase, const uint8_t *command, size_t size)
     return true;
 }
 
+#ifndef PHYSICAL_PANEL_TIMING
 static void log_u16(size_t offset, uint32_t value)
 {
     log_data[offset] = (uint8_t)value;
     log_data[offset + 1] = (uint8_t)(value >> 8);
 }
 
+#endif
+
 void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
                        uint32_t links, uint32_t disconnects, uint32_t presents)
 {
     if (!connected || !ble_notifications_enabled || log_restore
         || (log_phase != LOG_IDLE && log_phase != LOG_ACTIVE)) return;
+#ifdef PHYSICAL_PANEL_TIMING
+    (void)tick;
+    (void)error;
+    (void)links;
+    (void)disconnects;
+    (void)presents;
+    if (log_phase != LOG_IDLE || !panel_timing_ticks[4]) return;
+    for (unsigned i = 0; i < 5; ++i) {
+        uint32_t ticks = panel_timing_ticks[i];
+        for (unsigned byte = 0; byte < 4; ++byte)
+            log_data[16 + 4 * i + byte] = (uint8_t)(ticks >> (8 * byte));
+    }
+#else
 #ifdef PHYSICAL_UNDOCK_TRACE
     uint8_t transition[7];
     physical_undock_live(transition);
@@ -67,6 +92,7 @@ void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
     if (!log_data[24]) {
         for (size_t i = 25; i < 29; ++i) log_data[i] = 0;
     }
+#endif
 #endif
     if (log_phase == LOG_IDLE) {
         (void)log_send(LOG_PARAMETERS, log_parameters, sizeof(log_parameters));
