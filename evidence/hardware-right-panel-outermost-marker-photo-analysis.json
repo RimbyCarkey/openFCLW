@@ -1,0 +1,21 @@
+{
+  "scope": "Visual review of two original photographs of the physical right-lens RAM trial",
+  "hardware_receipt": "hardware-right-panel-outermost-markers.json",
+  "originals": [
+    {
+      "filename": "2026-11-25-23-47-53-182.jpg",
+      "sha256": "6d84cfbdb552c11910039666aedfbde015d840178822b99998ad48301f6e1c19"
+    },
+    {
+      "filename": "2026-11-25-23-47-46-114.jpg",
+      "sha256": "e12a1ef6d7083f6832084e35e659f19ced57fcbc191fb0c533ae7de45ddbff8f"
+    }
+  ],
+  "method": "Compare the broad green bands to the centered ticks and look for localized features at the two off-center dash positions from the hardware receipt.",
+  "observations": [
+    "Both bands sit outward of the centered ticks and span columns outside the two dash positions.",
+    "The offset dashes are easiest to distinguish along the inner edge of the lower band. The centered bump nearest each band is the older shortest tick, separate from the offset dashes.",
+    "The appearance is consistent with the wearer's live report that the offset dashes meet the inner edges of the static without visible overlap."
+  ],
+  "limit": "Adjacent features blend in the photos. They cannot resolve overlap at individual rows or identify the source of the light."
+}

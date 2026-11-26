@@ -976,6 +976,8 @@ The right-lens RAM probe added two offset dashes to rows 0–1 and two to rows 4
 
 Recovery read seven completed frames and the expected black and marked-frame signatures, with all 480 rows in the last transfer. The case restored and released the default application. No firmware was flashed. [Hardware receipt](evidence/hardware-right-panel-outermost-markers.json) · [Build instructions](firmware/standalone/hardware/panel/README.md#mark-the-first-and-last-two-rows)
 
+In both original photos, the bands run outward of the centered ticks and extend across columns beyond the two offset dashes. The offset dashes are easiest to pick out along the inner edge of the lower band. The adjacent green features blend in the photos, so the wearer's live observation supplies the finer distinction at the boundary. The photos do not identify the source of the light. [Photo-analysis receipt](evidence/hardware-right-panel-outermost-marker-photo-analysis.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
