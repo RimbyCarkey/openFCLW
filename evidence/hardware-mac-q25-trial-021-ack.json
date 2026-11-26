@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case, two docked physical RAM temples, physical Q25 and Android H4 capture",
+  "trial": 21,
+  "firmware_source_commit": "e22ace8050ccf0841ea13619424485c17ef96040",
+  "capture_tool_commit": "b147a38",
+  "lab_app_version": "0.9.1",
+  "image_sha256": {
+    "left": "2787beb93ed6f02ebb011a6739909816ece90a656c77a3bfb6c1872bd61a0a5d",
+    "right": "99d52cb8da304e83df6f807eae9b5909fbb22c4e7addfc57ca8560e660d697f4"
+  },
+  "local_capture_sha256": {
+    "q25-ack-wire.final.jsonl": "897d07dba5ccb66b6314fbeb9ec33d9e9453e2f7da61ead4050edad474e5929a",
+    "q25-session.capture.log": "03f51c640c5e174f8734f7da32b4bb35e04b4b7e71c7580565c0f5b5344131a4"
+  },
+  "case_version": "1.2.57",
+  "both_ram_boots_verified": true,
+  "forced_right_disconnect": false,
+  "bilateral_os_bond_not_verified": true,
+  "link_profile_during_measured_writes": {
+    "phy_both_directions_both_sides": "LE 2M",
+    "interval_ms": 15,
+    "peripheral_latency": 1,
+    "exchanged_att_mtu": 64,
+    "encoder_att_mtu_cap": 23
+  },
+  "frame_timeouts_since_schedule_ms": {"1": 9168, "2": 14229, "3": 9128},
+  "complete_write_ack_pairs_at_hci": 52,
+  "observed_write_sequence_gaps": 0,
+  "frame_1_left_bands_sent_and_acked": [114, 115, 116, 117],
+  "frame_2_left_bands_sent_and_acked_in_app": [142, 143, 144, 145, 146, 147, 148, 149, 150, 151],
+  "draw_band_comparison": {
+    "right_109": {"writes": 91, "first_to_last_hci_write_ms": 2985, "last_write_to_hci_ack_ms": 90},
+    "left_148": {
+      "writes": 91,
+      "app_age_ms": 4256,
+      "app_write_batch_end_to_first_hci_write_ms": 1283,
+      "first_to_last_hci_write_ms": 2850,
+      "interleaved_completed_packets": 90,
+      "last_write_to_hci_ack_ms": 118,
+      "hci_ack_to_app_match_ms": 5
+    }
+  },
+  "present_last_hci_write_to_hci_ack_ms": {
+    "frame_1_right_113": 11189,
+    "frame_2_right_141": 105,
+    "frame_2_left_152": 11234,
+    "frame_3_right_166": 11160
+  },
+  "present_ack_after_app_timeout_ms": {"frame_1_right_113": 8077, "frame_2_left_152": 8139, "frame_3_right_166": 8058},
+  "app_accepted_stereo_frame_in_capture": false,
+  "wearer_observation": null,
+  "full_hci_logging_restored_to_previous_setting": true,
+  "ram_trial_held_after_capture": true,
+  "flash_written": false
+}
