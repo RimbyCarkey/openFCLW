@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case, physical Q25, two physical RAM temples and wearer observation",
+  "trial": 25,
+  "firmware_source_commit": "9bbfab74466fb3d51bd19ea165b7ee4dc0fcb873",
+  "pairing_helper_commit": "6589293",
+  "image_sha256": {
+    "left": "56334ef97fc31c8ecb302c49255dbf5374ca0b16269b584b81d4d79e86319a1d",
+    "right": "385cf6af20d40a06211f2ee7aa7232b3b0710e7d6186e65d630521fc2e4e77cd"
+  },
+  "capture_sha256": {
+    "q25-session.worn.log": "349c040daf3d64155293beed588c88df1ef801f53ed8cb356eae69f2758c1c01",
+    "panel-timing.jsonl": "7a0a3b691e5cf57f59d62880d1a15806795240f8095f9fce7d7ceb985e075d61",
+    "pairing-helper.log": "f06614ebe096455c42bb3581f936534cf997c62975c174ec9afdc71e9504106d",
+    "pair-trial.jar": "f7f70040a014c4515ccb31030c3a99991e1eee7be37e9b75199d1d6c909ab87a"
+  },
+  "startup_black_enabled": true,
+  "crystal_panel_delays": true,
+  "forced_right_disconnect": false,
+  "timer_hz": 32768,
+  "left_bond_verified_before_right_boot": true,
+  "q25_bond_order": [
+    "left",
+    "right"
+  ],
+  "accepted_pairing_contexts": {
+    "left": [
+      0,
+      1
+    ],
+    "right": [
+      0,
+      1
+    ]
+  },
+  "q25_os_bonded": {
+    "left": true,
+    "right": true
+  },
+  "q25_app_auth_both": true,
+  "q25_app_link_drops_in_capture": 0,
+  "q25_frame_ack_timeouts_in_capture": 0,
+  "cold_panel_ticks": {
+    "right": {
+      "power": 912,
+      "black_commit": 1340,
+      "offset_sweep": 170,
+      "frame_commit": 1692,
+      "total": 5855
+    },
+    "left": {
+      "power": 912,
+      "black_commit": 1335,
+      "offset_sweep": 170,
+      "frame_commit": 1683,
+      "total": 5841
+    }
+  },
+  "cold_panel_total_ms": {
+    "right": 178.68,
+    "left": 178.253
+  },
+  "q25_bilateral_frame_ack_ages_ms": {
+    "1": {
+      "right": 6125,
+      "left": 11555
+    },
+    "2": {
+      "right": 781,
+      "left": 1070
+    },
+    "3": {
+      "right": 723,
+      "left": 995
+    }
+  },
+  "frame_2_to_frame_3_bilateral_ack_elapsed_ms": 126484,
+  "worn_check": {
+    "approximate_duration_s": 60,
+    "case_contacts_undocked_at_start_and_end": true,
+    "initial_pattern_visible": [
+      "left",
+      "right"
+    ],
+    "both_lenses_on_throughout": true,
+    "alternation_observed": false
+  },
+  "ram_trial_held": true,
+  "flash_written": false
+}

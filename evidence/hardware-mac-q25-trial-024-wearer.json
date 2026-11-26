@@ -112,5 +112,26 @@
       "pairing-timed.filtered.log": "797e7b476549ec1d4b6a8bc1a8a56f9cb0ba037acf0f4fab23c9dbbf0ebe12bd",
       "pairing-helper.alternation.log": "baa3b950134a7cd819d4a774e9cc4bde0dcaed3b91aad0707d36324ac9cdb602"
     }
+  },
+  "case_readback_before_trial_025": {
+    "case_version": "1.2.57",
+    "temples": {
+      "left": {
+        "result_sha256": "8b6f995ce6b876078597914223b36e074004454183d461619dca71bad3a09140",
+        "completed_bonds": 0,
+        "presentations_acknowledged": 10,
+        "startup_black_rows": 480,
+        "live_timing_matched": true,
+        "normal_boot_acknowledged": true
+      },
+      "right": {
+        "result_sha256": "b9189b1015b8b0373fa1c01c4e408c9c46782ba512f57d572d115d1dfffa92d5",
+        "completed_bonds": 1,
+        "presentations_acknowledged": 10,
+        "startup_black_rows": 480,
+        "live_timing_matched": true,
+        "normal_boot_acknowledged": true
+      }
+    }
   }
 }
