@@ -85,7 +85,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
-                    'physical_undock_trace'):
+                    'panel_startup_black_report', 'physical_undock_trace'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -120,6 +120,7 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_UNDOCK_TRACE')
     if args.no_forced_disconnect:
         flags.append('-DPHYSICAL_NO_FORCED_DISCONNECT')
+    flags += ['-DFACECLAW_PANEL_STARTUP_BLACK', '-DFACECLAW_PANEL_OFFSET_SWEEP']
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

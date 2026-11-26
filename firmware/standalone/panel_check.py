@@ -108,7 +108,7 @@ def validate(record, destination, profile, source):
     record["zero_tail_bytes_per_frame"] = 2
 
 
-def validate_hardware_pio(record, destination, *, offset_sweep):
+def validate_hardware_pio(record, destination, *, offset_sweep, startup_black=False):
     if (record["completed"], record["variant"], record["gpu_completions"]) != (3, 1, 3):
         raise ValueError("The hardware PIO driver did not complete three JBD4010 frames")
     if (any(record[key] for key in ("error", "fault_exception", "blocked_mmio", "halted", "gpu_fault",
@@ -121,8 +121,14 @@ def validate_hardware_pio(record, destination, *, offset_sweep):
         raise ValueError("The PIO capture did not apply the expected panel offsets")
     record["panel_offsets_wire_hex"] = offsets
     planes = record.pop("pio_planes")
-    if len(planes) != 3:
-        raise ValueError("Expected three committed sets of PIO rows")
+    if len(planes) != 3 + startup_black:
+        raise ValueError("Unexpected number of committed sets of PIO rows")
+    if startup_black:
+        commands = record["pio_commands"]
+        commit = planes[0]["commit_index"]
+        if ([entry["instruction"] for entry in commands[:commit + 2]]
+                != [0x66, 0x99, 0x06, 0x01, 0x97, 0xa9]):
+            raise ValueError("The startup black plane did not commit before the first offset")
     row_addresses = [(row << 18) | 0xff for row in range(480)]
     captures = []
     for phase, plane in enumerate(planes):
@@ -132,12 +138,16 @@ def validate_hardware_pio(record, destination, *, offset_sweep):
         if any(raw[end - 2:end] != b"\0\0" for end in range(322, len(raw) + 1, 322)):
             raise ValueError(f"PIO phase {phase} had a nonzero row tail")
         packed = b"".join(raw[start:start + 320] for start in range(0, len(raw), 322))
-        pixels = expected_panel(phase)
+        viewing_phase = phase - startup_black
+        pixels = expected_panel(viewing_phase) if viewing_phase >= 0 else bytes(640 * 480)
         expected = bytes(16 * pixels[i] + pixels[i + 1] for i in range(0, len(pixels), 2))
         if packed != expected:
             raise ValueError(f"PIO phase {phase} differs from the independent pixel reference")
         captures.append(packed)
         (destination / f"panel-pio-{phase}.png").write_bytes(preview(packed))
+    if startup_black:
+        record["startup_black_rows"] = 480
+        record["startup_black_sha256"] = hashlib.sha256(captures.pop(0)).hexdigest()
     record["rows_verified_per_frame"] = 480
     record["packed_plane_sha256"] = [hashlib.sha256(packed).hexdigest() for packed in captures]
     record["black_plane_nonzero_bytes"] = sum(map(bool, captures[1]))

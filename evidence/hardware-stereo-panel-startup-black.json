@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-26",
+  "source_base": "ab6a1ea",
+  "blackwall": {
+    "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+    "renode": "1.17.0",
+    "startup_black_rows": 480,
+    "startup_black_sha256": "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+    "panel_offsets_wire_hex": [
+      "0000",
+      "0014",
+      "1800",
+      "1814",
+      "0c0a"
+    ],
+    "packed_plane_sha256": [
+      "87b7126794f7dda25b0bea7adf04e0911bb7ef2b03dfff93e360c8d3e4c62f79",
+      "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+      "bd5242a85da826730902bd76d5230525b924207a4d4670e9ce6538425d6bd3a3"
+    ],
+    "later_frames_match_sweep_control": true
+  },
+  "q25_ram_trial": {
+    "status": "Both temporary bonds succeeded. The first frame timed out, then retries timed out at the prelude.",
+    "image_sha256": {
+      "left": "d9b738752ab60572e578b7e294d0a8a27482452b852457d1b46c828dc0db175f",
+      "right": "6f3b0dab34cbb31378cd1a56e88946c70a603f13f400430e04a6079cd61e7d0f"
+    },
+    "both_returned_to_normal_boot": true,
+    "left": {
+      "completed_present_acks": 0,
+      "startup_rows": 0,
+      "startup_fnv1a32": null
+    },
+    "right": {
+      "completed_present_acks": 1,
+      "startup_rows": 480,
+      "startup_fnv1a32": "84eb77cd"
+    }
+  },
+  "local_bilateral_ram_trial": {
+    "image_sha256_both_temples": "eac6c39993f8ba25599082341d15bfb43906813c12f0d2606bfc2f01193e3e27",
+    "both_images_verified_before_one_time_boot": true,
+    "wearer_observation": "Both lenses visible and clear.",
+    "volatile_panel_readback": "Both attempts per temple timed out after 13 of 16 UART register bytes.",
+    "normal_boot_reset": {
+      "case_version": "1.2.57",
+      "left_present": true,
+      "right_present": true,
+      "reset_confirmed": true
+    }
+  },
+  "flash_written": false
+}

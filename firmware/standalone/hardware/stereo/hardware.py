@@ -55,6 +55,8 @@ with session:
                       'physical_connection_event': 4, 'physical_bonds': 1, 'physical_reencrypted': 1,
                       'present_diagnostics': 8, 'last_present_rows': 1, 'forced_disconnect_attempts': 1, 'physical_acks': 1, 'physical_present_acks': 1, 'physical_visible_checksum': 1, 'physical_acl_event': 3,
                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
+            if 'panel_startup_black_report' in symbols:
+                fields['panel_startup_black_report'] = 2
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_undock_trace' in symbols:

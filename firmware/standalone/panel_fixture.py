@@ -4,6 +4,7 @@ MODES = {
     "normal": 0,
     "hardware-pio": 0,
     "hardware-pio-sweep": 0,
+    "hardware-pio-startup": 0,
     "stalled": 0,
     "hongshi": 6,
     "unknown": 0xff,
@@ -14,7 +15,7 @@ MODES = {
 }
 
 
-HARDWARE_PIO = ("hardware-pio", "hardware-pio-sweep")
+HARDWARE_PIO = ("hardware-pio", "hardware-pio-sweep", "hardware-pio-startup")
 
 def substitute(source, original, replacement):
     if source.count(original) != 1:

@@ -42,7 +42,8 @@ for frame in pio.Frames:
         number = len(pio_planes)
         name = "panel-pio-%d.bin" % number
         File.WriteAllBytes(OUTPUT + "/" + name, Convert.FromHexString("".join(payload for _, payload in pending)))
-        pio_planes.append(dict(addresses=[address for address, _ in pending], file=name))
+        pio_planes.append(dict(addresses=[address for address, _ in pending], file=name,
+                               commit_index=len(commands) - 1))
         pending = []
 replies = [dict(instruction=int(frame.Instruction), address=int(frame.Address),
                 control=int(frame.Control), payload=str(frame.PayloadHex)) for frame in pio.ReceiveFrames]

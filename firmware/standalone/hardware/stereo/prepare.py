@@ -233,7 +233,7 @@ source = replace(source, 'stack_top - 1024', 'stack_top - 3072')
 save('itcm.ld', source)
 
 source = (prior / 'panel-probe.c').read_text()
-source = source[:source.index('static void pattern')]
+source = source[:source.index('#if !defined(FACECLAW_PANEL_FULL_BORDER)\nstatic void pattern')]
 source = source.replace('static uint8_t canvas[WIDTH * HEIGHT]', 'static uint8_t frames[WIDTH * HEIGHT]')
 start = source.index('void panel_delay')
 stop = source.index('static bool command', start)

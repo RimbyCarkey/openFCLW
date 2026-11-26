@@ -1008,6 +1008,14 @@ The first case readback timed out on a partial bootloader beacon. A readback-onl
 
 The case verified the qualified left board word `0x00a60501` before loading the same byte-identical startup-black image that cleared the right lens. The wearer confirmed both static bands were gone on the left. Readback verified all 480 startup rows and the expected black signature, then five viewing transfers with the expected black and full-border signatures. The case restored its route at 1.2.57 and released normal boot. No flash was written. [Stock comparison and replay](firmware/standalone/hardware/panel/README.md#send-a-black-frame-before-the-startup-sweep) · [Hardware receipt](evidence/hardware-left-panel-startup-black.json)
 
+## 21.38. Integrate startup black into the standalone stereo driver
+
+The standalone stereo build enables the same JBD4010 startup black transfer and offset sweep on both temples. Blackwall captured a zero-filled 480-row startup frame committed before the offset sweep. It independently checked all three later frames and found their packed pixels byte-identical to the sweep-only control. [Build and replay](firmware/standalone/hardware/panel/README.md#verify-startup-black-through-the-normal-packed-canvas)
+
+The first Q25 frame timed out and subsequent connects timed out at the prelude. Both temporary bonds completed. The right temple read back one presentation and a valid 480-row startup transfer. The left did not receive a presentation and did not start its panel. The case restored normal boot on both sides. A local stereo pattern was then used to exercise the same integrated panel driver and normal pixel packing on both lenses without the phone transport.
+
+The wearer saw the local pattern on both lenses together and reported that both lenses were clear. The case verified and selected the same RAM image on each side. Local trial readback timed out twice per side on a truncated UART register response. The normal bilateral case reset was acknowledged, and a fresh case session reported firmware 1.2.57 with both temples present. No firmware was flashed. [Bilateral receipt](evidence/hardware-stereo-panel-startup-black.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

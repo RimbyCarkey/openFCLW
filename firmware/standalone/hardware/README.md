@@ -24,7 +24,7 @@ curl -fL https://codeload.github.com/packetcraft-inc/stacks/tar.gz/3656312d -o b
 shasum -a 256 build/deps/cordio.tar.gz
 ```
 
-The Cordio SHA-256 must be `753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13`. The builder also checks it. Compare the default pair's image hashes against the [hardware receipt](../../../evidence/hardware-q25-post-reconnect-stereo.json):
+The Cordio SHA-256 must be `753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13`. The builder also checks it. The current build enables the JBD4010 startup black transfer and offset sweep on both sides:
 
 ```bash
 bench=firmware/standalone/hardware/stereo
@@ -33,7 +33,7 @@ python3 "$bench/build.py" --output build/stereo-reference \
 python3 "$bench/verify_pattern.py" 2
 ```
 
-Use a new output directory and an unused `--pair-index` for each physical pairing round. The default index 5 reproduces the reference image. Android retains its bonds and an ITCM reboot discards the trial's bond. The build manifest records the selected identities, firmware commit, and freshly built image hashes.
+Use a new output directory and an unused `--pair-index` for each physical pairing round. Android retains its bonds and an ITCM reboot discards the trial's bond. The build manifest records the selected identities, firmware commit, and freshly built image hashes.
 
 ## Rebuild the side-by-side phone lab
 

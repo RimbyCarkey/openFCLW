@@ -155,8 +155,10 @@ def main():
         sources += (HERE / "flat-scene.c", panel_source, HERE / "display-panel-test.c")
         if args.panel in panel_fixture.HARDWARE_PIO:
             flags += ("-I", str(HERE), "-DFACECLAW_PANEL_PIO_TEST")
-            if args.panel == "hardware-pio-sweep":
+            if args.panel in ("hardware-pio-sweep", "hardware-pio-startup"):
                 flags += ("-DFACECLAW_PANEL_OFFSET_SWEEP",)
+            if args.panel == "hardware-pio-startup":
+                flags += ("-DFACECLAW_PANEL_STARTUP_BLACK",)
         flags += ("-DFACECLAW_DISPLAY_PANEL_TEST", "-DFACECLAW_APP_DISPLAY", "-DFACECLAW_PANEL_OUTPUT")
     elif frames:
         sources += (HERE / "flat-scene.c", HERE / "display-ring-test.c")
@@ -229,7 +231,8 @@ quit
     if args.panel:
         if args.panel in panel_fixture.HARDWARE_PIO:
             captures = panel_check.validate_hardware_pio(
-                records, destination, offset_sweep=args.panel == "hardware-pio-sweep")
+                records, destination, offset_sweep=args.panel != "hardware-pio",
+                startup_black=args.panel == "hardware-pio-startup")
             if args.model_stale_edge_rows is not None:
                 receipt["hypothetical_scanout"] = panel_check.model_stale_edge_rows(
                     captures, destination, args.model_stale_edge_rows)

@@ -95,3 +95,20 @@ bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/startu
 ```
 
 Run `startup-black.bin` on either qualified temple using the RAM-only workflow and check the selected route and board identity before loading. It adds one all-black transfer, a commit, and a short settling delay immediately after `0x01 0x10`. The sweep then runs with black already in the panel transfer path. The same PIO writer, fixed center, brightness settings, and black/full-border viewing phases let the wearer compare against the earlier full-border trial. Check `panel_report` for marker `0x52504e4e`. Read `panel_startup_black_report` for the startup signature `84eb77cd` and 480 transferred rows. Confirm the later black and border signatures `84eb77cd` and `1e4d614d` separately.
+
+## Verify startup black through the normal packed canvas
+
+The normal standalone stereo build enables the startup black transfer and offset sweep for both temples. To replay its PIO command order and normal canvas packing in Blackwall, run:
+
+```bash
+python3 firmware/standalone/display-smoke.py --panel hardware-pio-startup \
+  --output "$(mktemp -d)/capture"
+```
+
+For a local bilateral RAM check, build the same driver and canvas with:
+
+```bash
+bash firmware/standalone/hardware/panel/build-edge-probe.sh "$(mktemp -d)/startup-black-canvas" prime-canvas
+```
+
+Load the same `startup-black-canvas.bin` into each qualified temple over its own case route. Leave the first lens running while starting the second. Both lenses alternate a local inset border and black. This exercises the normal panel packing path without a phone frame. The expected startup and viewing-black signatures are `84eb77cd`, with `8e567b4d` for the inset border. Verify 480 startup rows on each side, then restore normal boot.

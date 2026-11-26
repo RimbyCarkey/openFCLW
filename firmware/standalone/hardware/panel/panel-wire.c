@@ -204,12 +204,18 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
         }
     }
 #else
-    for (unsigned y = 0; y < HEIGHT; ++y) {
-        uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
-        for (unsigned x = 0; x < WIDTH; x += 2) {
-            *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
+#if defined(FACECLAW_PANEL_STARTUP_BLACK)
+    /* The startup transfer has no scene pixels to pack. */
+    if (l8)
+#endif
+    {
+        for (unsigned y = 0; y < HEIGHT; ++y) {
+            uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
+            for (unsigned x = 0; x < WIDTH; x += 2) {
+                *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
+            }
+            l8 += WIDTH;
         }
-        l8 += WIDTH;
     }
 #endif
 
