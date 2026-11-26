@@ -958,7 +958,9 @@ An optional scanout fixture retained seeded dim rows at the top and bottom, usin
 
 ## 21.30. Check the right lens after the offset sweep
 
-The right temple ran the RAM-only `offset-sweep` variant. The wearer confirmed that the top and bottom static was still visible and captured photos. Recovery read ten completed frames, 480 rows for the last frame, and the expected packed signatures for both black and border. The case restored its route and released default boot. The sweep alone did not eliminate the artifact. The photos had yet to be reviewed, and the check did not measure a change in intensity or observe the panel after power-down. [Hardware receipt](evidence/hardware-right-panel-offset-sweep.json)
+The right temple ran the RAM-only `offset-sweep` variant. The wearer confirmed that the top and bottom static was still visible and captured photos. Recovery read ten completed frames, 480 rows for the last frame, and the expected packed signatures for both black and border. The case restored its route and released default boot. The sweep alone did not eliminate the artifact. The check did not measure a change in intensity or observe the panel after power-down. [Hardware receipt](evidence/hardware-right-panel-offset-sweep.json)
+
+The original photos show two green bands parallel to and outside the intended rectangle. Using the known four-pixel border as a scale and correcting for perspective, the three full-border photos place the band centers near the nominal top and bottom of the 480-row plane. The fitted center estimates at the middle of the display span approximately −6 to −5 and 484 to 485 in panel-space coordinates. These are optical estimates from the photo, with no mapping to actual panel addresses. The photographs make a panel boundary or optical edge effect the next candidate to test and show the edges are more structured than the seeded scatter in the emulator illustration. [Photo-analysis receipt](evidence/hardware-right-panel-edge-photo-analysis.json)
 
 ## 22.1. Test live Neural Band input before and after reconnect
 

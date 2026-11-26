@@ -1,0 +1,73 @@
+{
+  "scope": "right-lens photographs during the physical RAM-only JBD4010 offset sweep",
+  "method": "Use unenhanced JPEGs. Resample the portrait photos to 688 \u00d7 917 for landmark fitting. Fit line centers weighted by green channel excess, intersect the four known border edges, and use a four-point perspective transform to estimate panel-space band centers.",
+  "reference_border_centerline_corners": [
+    [
+      57.5,
+      121.5
+    ],
+    [
+      581.5,
+      121.5
+    ],
+    [
+      581.5,
+      357.5
+    ],
+    [
+      57.5,
+      357.5
+    ]
+  ],
+  "sample_panel_x": [
+    160,
+    320,
+    480
+  ],
+  "nominal_transmitted_row_range": [
+    0,
+    479
+  ],
+  "estimates": [
+    {
+      "original_sha256": "53d565925a9a10947ac25c3fc1768a30bdd90a1fa6e05d300d99cd985931f076",
+      "top": [
+        -5.8,
+        -6.4,
+        -7.0
+      ],
+      "bottom": [
+        485.3,
+        485.3,
+        485.3
+      ]
+    },
+    {
+      "original_sha256": "1cbaa6b2744faf63c91a409b9f6bcda0ee5b603862d9f320030ba659ab646d69",
+      "top": [
+        -5.0,
+        -5.3,
+        -5.6
+      ],
+      "bottom": [
+        485.5,
+        485.4,
+        485.3
+      ]
+    },
+    {
+      "original_sha256": "8808fd79f01379787645bebd289ff86529d00f7ddc931f514609e59ff83e968f",
+      "top": [
+        -5.7,
+        -5.7,
+        -5.6
+      ],
+      "bottom": [
+        484.9,
+        484.2,
+        483.5
+      ]
+    }
+  ],
+  "limitations": "These are approximate positions inferred from photographs. The transform does not calibrate the lens optics or assign the projected bands to hardware scanout rows. Border-phase photos do not establish flicker or measure a change in intensity."
+}
