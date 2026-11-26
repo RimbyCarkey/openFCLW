@@ -1,0 +1,334 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac, physical Q25, physical Neural Band and two physical RAM temples",
+  "trial": 27,
+  "retry_of": 26,
+  "firmware_source_commit": "bf13119634a752a2270d1c58e676257421ccbb54",
+  "image_sha256": {
+    "left": "878867e5828ed855110a99db0e8be1e05ee7b7ad5cac83198d4f21bb100f4ac6",
+    "right": "17f476eba3895725e99cf84f4d99e7837e4ca8b089bbf08e319c2c97b0fe400c"
+  },
+  "capture_sha256": {
+    "q25-session.power-wake.log": "47be64080c3c2acc9aa62df4e2695d2f22897ecf35623753f86e8c69b54693bc",
+    "temple-live.power-wake.jsonl": "de6868f211201be14ededcbd2a9f19d750839b4f1b6d8a85a7ca1801638c1e37",
+    "q25-band.log": "67af8194a17fdff97784de9e53e379ce9c1226c38d5870d26317acd00ac1e67d",
+    "pairing-helper.log": "37ee0b0d13d014f66046e2854da4b9d8049dd13521c66f7629c866e16d90e83a"
+  },
+  "runtime_ticks": 1200,
+  "startup_black_enabled": true,
+  "crystal_panel_delays": true,
+  "forced_right_disconnect": false,
+  "q25_os_bond_order": [
+    "left",
+    "right"
+  ],
+  "accepted_pairing_contexts": {
+    "left": [
+      0,
+      1
+    ],
+    "right": [
+      0,
+      1
+    ]
+  },
+  "q25_app_auth_both": true,
+  "power_samples": {
+    "left": {
+      "last_docked_before_undock": {
+        "tick": 23,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 3,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 17,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 425,
+          "last_hci_event": 19
+        }
+      },
+      "first_undocked": {
+        "tick": 25,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 3,
+        "pmic": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": false,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 428,
+          "last_hci_event": 19
+        }
+      },
+      "first_redocked": {
+        "tick": 60,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 8,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 5,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 626,
+          "last_hci_event": 19
+        }
+      },
+      "last": {
+        "tick": 99,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 10,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 17,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 763,
+          "last_hci_event": 19
+        }
+      }
+    },
+    "right": {
+      "last_docked_before_undock": {
+        "tick": 14,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 3,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 17,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 434,
+          "last_hci_event": 19
+        }
+      },
+      "first_undocked": {
+        "tick": 17,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 3,
+        "pmic": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": false,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 438,
+          "last_hci_event": 19
+        }
+      },
+      "first_redocked": {
+        "tick": 52,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 8,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 5,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 639,
+          "last_hci_event": 19
+        }
+      },
+      "last": {
+        "tick": 87,
+        "links": 2,
+        "disconnects": 1,
+        "presents": 10,
+        "pmic": {
+          "vbus": 33,
+          "charge_state": 3,
+          "charge_error": 0,
+          "charge_error_sensor": 0
+        },
+        "undock": {
+          "pmic_valid": true,
+          "vbus_events": 63,
+          "vbus_present": true,
+          "removal_event_seen": true,
+          "vbus_fall_seen": true,
+          "radio_ready": false,
+          "h4_buffered": false,
+          "transport_ready": true,
+          "phone_handle": 3839,
+          "hci_packets_low16": 767,
+          "last_hci_event": 19
+        }
+      }
+    }
+  },
+  "frame_acknowledgments": {
+    "1": {
+      "ack_age_ms": {
+        "right": 6003,
+        "left": 11571
+      },
+      "expected_frame_hash_by_side": {
+        "right": "5227680a",
+        "left": "20211f4c"
+      }
+    },
+    "3": {
+      "ack_age_ms": {
+        "right": 799,
+        "left": 1071
+      },
+      "expected_frame_hash_by_side": {
+        "right": "4c4e8dc5",
+        "left": "dd368dc5"
+      }
+    },
+    "4": {
+      "ack_age_ms": {
+        "right": 659,
+        "left": 916
+      },
+      "expected_frame_hash_by_side": {
+        "right": "5d0e8dc5",
+        "left": "3b068dc5"
+      }
+    },
+    "5": {
+      "ack_age_ms": {
+        "right": 623,
+        "left": 835
+      },
+      "expected_frame_hash_by_side": {
+        "right": "3b083dc5",
+        "left": "3b083dc5"
+      }
+    },
+    "6": {
+      "ack_age_ms": {
+        "right": 584,
+        "left": 827
+      },
+      "expected_frame_hash_by_side": {
+        "right": "5d0e8dc5",
+        "left": "3b068dc5"
+      }
+    },
+    "9": {
+      "ack_age_ms": {
+        "right": 639,
+        "left": 896
+      },
+      "expected_frame_hash_by_side": {
+        "right": "f75e8dc5",
+        "left": "98268dc5"
+      }
+    },
+    "10": {
+      "ack_age_ms": {
+        "right": 629,
+        "left": 962
+      },
+      "expected_frame_hash_by_side": {
+        "right": "fc1e8dc5",
+        "left": "cbe68dc5"
+      }
+    }
+  },
+  "wearer_observation": {
+    "pattern_visible_in_both_after_undock": true,
+    "both_lenses_dark_after_sleep": true,
+    "woke_both_after_neural_band_index_double_tap": true,
+    "both_temples_reseated": true
+  },
+  "physical_band_event": {
+    "source": "device",
+    "gesture": "double-tap",
+    "finger": 0,
+    "event_to_frame_6_ack_ms": {
+      "right": 707,
+      "left": 950
+    }
+  },
+  "post_redock_frame_10_auth_age_ms": 182304,
+  "no_link_drop_or_frame_ack_timeout_in_capture": true,
+  "final_case_contacts_both_seated": true,
+  "ram_trial_held": true,
+  "flash_written": false
+}
