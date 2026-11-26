@@ -72,6 +72,8 @@ When the standalone app aborts an image replay window, capture the `standalone r
 
 Build a fresh stereo RAM pair with `--live-log --panel-timing --no-forced-disconnect` and use `run.sh` with `--hold`. The timing option uses the manufacturer payload in place of PMIC samples. It uses the existing 32,768 Hz system timer and requires the known crystal configuration at both ends of the measurement. No clock controls are written. The Mac scanner records the first completed cold presentation from each temple in `panel-timing.jsonl`. The same five tick counts remain available in RAM for case readback.
 
+Add `--panel-crystal-delays` to time panel waits with the same crystal while preserving the requested wait lengths and command order. The timed wait returns an error if the resident clock configuration changes or the counter stops advancing.
+
 The report measures power and reset setup, the black transfer through its commit, the offset sweep through centering and display enable, and the final visible frame through its commit. The total also includes initialization and settling between those phases. To convert raw ticks, multiply by 1,000 and divide by 32,768. The advertisement is sent after firmware submits the presentation ACK. Use the Q25 log for app timeouts and accepted frames. Advertisement receipt time is independent of measured panel timing.
 
 ## Trace display ACKs on the physical Q25

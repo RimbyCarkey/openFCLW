@@ -1082,6 +1082,23 @@ The roughly 9.5-second difference is concentrated in power setup, the sweep, and
 
 The Q25 pairing helper submitted confirmations for both addresses, but bilateral OS bonding was not verified. I restarted the lab app once after it suspended reconnect. The Q25 later acknowledged both sides of frames 3 and 4. Frame 4 ACK ages were 777 ms on the right and 978 ms on the left. The timing advertisements do not identify the app frame, so these app ages are recorded separately. Neither lens received a wearer check. The trial is held in RAM for later readback. No flash was written.
 
+## 21.44. Run both panels with crystal-clock startup waits
+
+Trial 022 case readback matched the live timing ticks on both temples and confirmed the 480-row startup-black transfer and expected packed black signature on both. The case restored both routes at 1.2.57 and released normal boot. The rebuilt timing control with crystal waits disabled reproduced both trial 022 RAM images byte for byte.
+
+Trial 023 ran on the Mac and Q25 with `--live-log --panel-timing --panel-crystal-delays --run-ticks 720 --no-forced-disconnect`. The resident 32,768 Hz timer covered the existing power-up and JBD4010 command delays. The startup black transfer still committed before the offset sweep. The RAM build used one temporary advertised pair serial and a distinct test Bluetooth address per temple. [Bench procedure](firmware/standalone/hardware/README.md#time-cold-panel-startup-on-both-temples)
+
+| Phase | Left | Right |
+| --- | ---: | ---: |
+| Power and reset setup | 27.8 ms | 27.8 ms |
+| Startup black transfer and commit | 40.8 ms | 40.9 ms |
+| Offset sweep through centering and enable | 5.2 ms | 5.2 ms |
+| Final visible frame transfer and commit | 51.4 ms | 51.6 ms |
+| Between the measured phases | 53.2 ms | 53.1 ms |
+| Total | 178.3 ms | 178.6 ms |
+
+The crystal waits reduced the right total from 11.11 s to 178.6 ms and the left total from 1.61 s to 178.3 ms. Transfer times stayed within 1 ms of trial 022. The Q25 acknowledged the first frame on both sides at 6,083 ms right and 8,020 ms left. The next frame acknowledged at 773 ms right and 923 ms left. The fresh wearer-check pattern also acknowledged on both links at 612 ms right and 764 ms left. The wearer report is pending. Bilateral Android bonding was not verified. The RAM session remains held and no flash was written. [Trial 023 receipt](evidence/hardware-mac-q25-trial-023-crystal-panel.json)
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)

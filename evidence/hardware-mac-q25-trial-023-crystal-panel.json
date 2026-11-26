@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-26",
+  "scope": "Mac USB case, physical Q25, physical RAM temples",
+  "trial_022_readback": {
+    "case_version": "1.2.57",
+    "temples": {
+      "left": {
+        "result_sha256": "c582d8b76b6407226a4eecf5474e439309b8e9f04ee024831e045814f07ee7eb",
+        "timing_matches_live": true,
+        "startup_black_rows": 480,
+        "startup_black_signature": "0x84eb77cd",
+        "presents": 2,
+        "case_route_restored": true
+      },
+      "right": {
+        "result_sha256": "b58f6a266ae4421e2e58419fd3f8176ac63f6d989d59c8379d643d5354347e1e",
+        "timing_matches_live": true,
+        "startup_black_rows": 480,
+        "startup_black_signature": "0x84eb77cd",
+        "presents": 5,
+        "case_route_restored": true
+      }
+    },
+    "crystal_disabled_control_matches_original_images": true
+  },
+  "trial": 23,
+  "firmware_source_commit": "0b632009c745b2a0e22799c509012b0e94ff6b51",
+  "image_sha256": {
+    "left": "efe4c469dc75d295a87044268fa220f2e32806eea50d7c23fd3a21a47fb53574",
+    "right": "bfc525950f98f62f35088d05fa8831fd0d61ea0b7ab768f198b50c3cfa6b0d74"
+  },
+  "capture_sha256": {
+    "panel-timing.jsonl": "e68a3f1097ccb05e3338b6dd91f8e5eab0752e71742561d7c095ded025ff121d",
+    "q25-session.capture.log": "6aed1cbbaec1edd134e6ec9f41d5cfc86aa303ec2f95d9e307093d8e4e4faada",
+    "pairing.capture.log": "a442d3fc78a8343af4e7879f69f7077f4a546e571e9af6e2994c5a9010b4cca2"
+  },
+  "temporary_pair_serial": "FCG2RAMLINK023",
+  "distinct_temporary_temple_addresses": true,
+  "startup_black_enabled": true,
+  "offset_sweep_enabled": true,
+  "timer_hz": 32768,
+  "timer_config": "0x103",
+  "crystal_panel_delays": true,
+  "forced_right_disconnect": false,
+  "first_completed_cold_panel_timing": {
+    "left": {
+      "ticks": {
+        "power": 911,
+        "black_commit": 1336,
+        "offset_sweep": 170,
+        "frame_commit": 1683,
+        "total": 5842,
+        "between_phases": 1742
+      },
+      "ms": {
+        "power": 27.802,
+        "black_commit": 40.771,
+        "offset_sweep": 5.188,
+        "frame_commit": 51.361,
+        "total": 178.284,
+        "between_phases": 53.162
+      }
+    },
+    "right": {
+      "ticks": {
+        "power": 912,
+        "black_commit": 1340,
+        "offset_sweep": 170,
+        "frame_commit": 1690,
+        "total": 5853,
+        "between_phases": 1741
+      },
+      "ms": {
+        "power": 27.832,
+        "black_commit": 40.894,
+        "offset_sweep": 5.188,
+        "frame_commit": 51.575,
+        "total": 178.619,
+        "between_phases": 53.131
+      }
+    }
+  },
+  "q25_bilateral_frame_ack_ages_ms": {
+    "1": {
+      "right": 6083,
+      "left": 8020
+    },
+    "2": {
+      "right": 773,
+      "left": 923
+    },
+    "5": {
+      "right": 612,
+      "left": 764
+    }
+  },
+  "frame_ack_timeouts_in_capture": 0,
+  "q25_bilateral_os_bond_verified": false,
+  "wearer_observation": null,
+  "case_readback_023_deferred": true,
+  "ram_trial_held": true,
+  "flash_written": false
+}
