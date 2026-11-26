@@ -61,6 +61,8 @@ def main():
                         help="exercise the Android Wear message handler with the watch-message lab APK")
     mode.add_argument("--neural-band-check", action="store_true",
                         help="exercise the phone's Neural Band gesture handler with the Neural Band lab APK")
+    parser.add_argument("--band-press-before-hold", action="store_true",
+                        help="include a simulated middle-finger press before the hold")
     mode.add_argument("--phone-keyboard-check", action="store_true",
                         help="exercise the Android keyboard UI and check both standalone displays")
     mode.add_argument("--mixed-mic-check", action="store_true",
@@ -76,6 +78,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.band_press_before_hold and not args.neural_band_check:
+        parser.error("--band-press-before-hold requires --neural-band-check")
     if args.right_present_ack_delay_ms and not (args.zlib_source and 1 <= args.right_present_ack_delay_ms <= 15000):
         parser.error("right PRESENT ACK delay requires zlib and a delay of 1–15000 ms")
     if args.accessory_cordio and not (args.accessory_link_check and args.bumble_python):
@@ -90,12 +94,13 @@ def main():
         parser.error("--input-stream-check requires --input-check")
     if args.long_run is not None and not 1 <= args.long_run <= 998:
         parser.error("--long-run needs a frame count between 1 and 998")
-    text_check = args.watch_message_check or args.phone_keyboard_check or args.phone_voice_check
+    text_check = (args.watch_message_check or args.phone_keyboard_check or args.phone_voice_check
+                  or args.band_press_before_hold)
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
             or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check or args.accessory_link_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if text_check and shutil.which("tesseract") is None:
-        parser.error("text verification needs tesseract to read the rendered Calculator text")
+        parser.error("text verification needs tesseract to read the rendered display")
     if not re.fullmatch(r"emulator-\d+", args.device):
         parser.error("Use a disposable Android emulator serial")
     root = args.output.resolve()
@@ -112,7 +117,10 @@ def main():
 
     def current_app_log():
         pid = adb("shell", "pidof", APP, check=False).strip().decode()
-        return adb("logcat", "-d", "--pid", pid, "-s", "FaceclawComm", "FaceclawBle").decode() if pid else ""
+        tags = ["FaceclawComm", "FaceclawBle"]
+        if args.band_press_before_hold:
+            tags.append("FaceclawBandLab")
+        return adb("logcat", "-d", "--pid", pid, "-s", *tags).decode() if pid else ""
 
     def wait_for_session():
         def complete():
@@ -268,7 +276,8 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 elif args.watch_message_check:
                     proof = android_input_check.check_watch_messages(adb, radio, current_app_log, wait_for)
                 elif args.neural_band_check:
-                    proof = android_input_check.check_neural_band(adb, radio, current_app_log, wait_for)
+                    proof = android_input_check.check_neural_band(
+                        adb, radio, current_app_log, wait_for, press_before_hold=args.band_press_before_hold)
                 elif args.phone_keyboard_check:
                     proof = android_input_check.check_phone_keyboard(adb, radio, current_app_log, wait_for)
                 elif args.mixed_mic_check:

@@ -1,0 +1,32 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -99,7 +99,18 @@
+                 val oldest = inFlightMessages.firstOrNull()
+                 val replay = CfwMessageWindow.replayWindow(inFlightMessages, now)
+                 if (!replay.isEmpty()) {
+-                    if (standaloneDisplayLab && replay.any { it.kind == "image" }) {
++                    val standaloneImage = if (standaloneDisplayLab) replay.firstOrNull { it.kind == "image" } else null
++                    if (standaloneImage != null) {
++                        val lens = if (standaloneImage.isLeftArmMessage) "left" else "right"
++                        val trigger = when {
++                            standaloneImage.cfwRetryPending -> "nack"
++                            !standaloneImage.isCfwAcked && standaloneImage.ackDeadlineAtMs in 1L..now -> "deadline"
++                            else -> "ordered-tail"
++                        }
++                        logLine("standalone replay blocked id=${standaloneImage.magic} lens=$lens" +
++                                " label=${standaloneImage.label} trigger=$trigger" +
++                                " required=${standaloneImage.cfwRequiredLenses} acked=${standaloneImage.cfwAckLenses}" +
++                                " age_ms=${now - standaloneImage.sentAtMs} window=${replay.size}")
+                         handleTransportFailure("standalone frame ACK timeout")
+                         return 0
+                     }
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/StandaloneDisplayWorkload.kt
+@@ -73,6 +73,7 @@
+     private fun handleInputFixture(input: String) {
+         when (input) {
+             "band-double-tap" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("double-tap", 0)
++            "band-middle-press" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("press", 1)
+             "band-system-menu" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("hold", 1)
+             "band-release" -> FaceclawNeuralBand.getInstance(context).deliverStandaloneFixtureGesture("release", 1)
+             "mixed-mic-start" -> Thread({

@@ -37,7 +37,7 @@ Use a new output directory and an unused `--pair-index` for each physical pairin
 
 ## Rebuild the side-by-side phone lab
 
-Use a disposable checkout of the private phone repo at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. Apply only [q25-lab.patch](android/q25-lab.patch). It already contains the standalone display, onboarding, input-lab helpers, and Hack 15 opt-in fixes from the successful lab tree. Keep the user's working `neural-band` checkout separate.
+Use a disposable checkout of the private phone repo at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. Start with [q25-lab.patch](android/q25-lab.patch). It already contains the standalone display, onboarding, input-lab helpers, and Hack 15 opt-in fixes from the successful lab tree. Keep the user's working `neural-band` checkout separate.
 
 Use Node, a full JDK with `javac` (JDK 21 worked for the lab), Android SDK, and that checkout's normal NativeScript Android preparation. Follow the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab) to produce the shared Kotlin AAR and app assets, then assemble with:
 
@@ -61,6 +61,12 @@ adb -s "$FACECLAW_Q25_SERIAL" logcat -v threadtime \
 ```
 
 The `FaceclawBandLab` tag marks gestures as `source=device` when they came from the band event handler and `source=fixture` when the lab injected them. A real input pass requires device-tagged gestures, corresponding display behavior, and another successful gesture after reconnect. Keep the raw connection log local. Only the trace's event type, finger index, source, and verification result belong in a receipt.
+
+## Add first-frame replay diagnostics
+
+Apply [the replay and Band press patch](android/q25-replay-and-band-press.patch) after the lab and Neural Band trace patches. Rebuild the shared Kotlin AAR and Android APK. The emulator uses the unmodified application ID, while the Q25 uses the side-by-side lab ID from the Gradle init script.
+
+When the standalone app aborts an image replay window, capture the `standalone replay blocked` log alongside the firmware receipt. It reports the first image candidate's message ID, lens, required and received ACK masks, age, and replay window size. Its reason distinguishes NACK, a due deadline, and a message included because of queue order. The patch also adds a middle-finger press command to the emulator lab. [Replay commands](../../../RUNBOOK.md#2127-identify-the-unresolved-replay-message-and-exercise-press-before-hold)
 
 ## Run on the qualified development pair
 

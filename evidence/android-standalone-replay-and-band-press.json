@@ -1,0 +1,74 @@
+{
+  "android_api": 37,
+  "apk_sha256": "aca1a477361b0d936267abdb0f4a2d5b807ae16963b4f76f8511a3e3a42f5653",
+  "firmware_sha256": "acd4a45b8b8ecbe9bf52f90bd722ad4a1d793b304c36920f251a3060f9d2b956",
+  "frames": {
+    "dismissed": {
+      "left": {
+        "file": "left-frame-5.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-6.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    },
+    "menu": {
+      "left": {
+        "file": "left-frame-4.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "76199665a748e8f613a36cad10e6ce260464f9acc0f07e32dd5796a8efb653e5"
+      },
+      "right": {
+        "file": "right-frame-5.raw",
+        "nonzero_pixels": 21735,
+        "sha256": "9f189aaf7e384e728cb578c0240984ab1e62bb28f984712bf755ace2592851dc"
+      }
+    },
+    "sleep": {
+      "left": {
+        "file": "left-frame-2.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      },
+      "right": {
+        "file": "right-frame-3.raw",
+        "nonzero_pixels": 0,
+        "sha256": "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede"
+      }
+    },
+    "wake": {
+      "left": {
+        "file": "left-frame-3.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+      },
+      "right": {
+        "file": "right-frame-4.raw",
+        "nonzero_pixels": 17621,
+        "sha256": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+      }
+    }
+  },
+  "middle_press_before_hold": true,
+  "neural_band_native_gesture_callback": true,
+  "restored_awake_images": true,
+  "right_present_ack_delay": {
+    "message_id": 112,
+    "observed_ms": 9000,
+    "requested_ms": 9000
+  },
+  "system_menu_text_both_eyes": true,
+  "replay_blocked": {
+    "message_id": 112,
+    "lens": "right",
+    "label": "standalone present right",
+    "trigger": "deadline",
+    "required_mask": 2,
+    "received_mask": 0,
+    "age_ms": 3662,
+    "window": 5
+  }
+}

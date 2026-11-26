@@ -354,7 +354,7 @@ def check_phone_keyboard(adb, radio, app_log, wait_for):
                         for stage, frames in (("draft", draft), ("answer", answer))})
 
 
-def check_neural_band(adb, radio, app_log, wait_for):
+def check_neural_band(adb, radio, app_log, wait_for, *, press_before_hold=False):
     initial = first_stereo_frames(radio, wait_for)
     offset = len(app_log())
     set_command(adb, "watch-sleep")
@@ -366,11 +366,25 @@ def check_neural_band(adb, radio, app_log, wait_for):
     awake = wait_for("Neural Band double tap to wake both temples",
                      lambda: changed_stereo_frames(radio, blank, blank=False))
 
+    before_hold = awake
+    if press_before_hold:
+        offset = len(app_log())
+        set_command(adb, "band-middle-press")
+        wait_for("Neural Band middle press reaching the native listener",
+                 lambda: "source=fixture gesture=press finger=1" in app_log()[offset:])
+        time.sleep(0.5)
+        before_hold = latest_frames(radio)
+
     set_command(adb, "band-system-menu")
     menu = wait_for("Neural Band hold to draw new menu frames",
-                    lambda: changed_stereo_frames(radio, awake, blank=False))
-    if any(menu[side].read_bytes() == awake[side].read_bytes() for side in menu):
+                    lambda: changed_stereo_frames(radio, before_hold, blank=False))
+    if any(menu[side].read_bytes() == before_hold[side].read_bytes() for side in menu):
         raise SystemExit("Neural Band hold did not change both display images")
+    if press_before_hold:
+        for side, path in menu.items():
+            text = read_panel_text(path)
+            if "System" not in text or "Return to Home" not in text:
+                raise SystemExit(f"{side}: middle press and hold did not render the System menu")
     set_command(adb, "band-release")
     # Release leaves the system menu open. A second double tap dismisses it.
     time.sleep(0.5)
@@ -387,7 +401,10 @@ def check_neural_band(adb, radio, app_log, wait_for):
             pixels = path.read_bytes()
             frames[state][side] = dict(file=path.name, sha256=hashlib.sha256(pixels).hexdigest(),
                                        nonzero_pixels=sum(bool(pixel) for pixel in pixels))
-    return dict(neural_band_native_gesture_callback=True, restored_awake_images=True, frames=frames)
+    result = dict(neural_band_native_gesture_callback=True, restored_awake_images=True, frames=frames)
+    if press_before_hold:
+        result.update(middle_press_before_hold=True, system_menu_text_both_eyes=True)
+    return result
 
 
 def exercise(adb, radio, get_log, app_log, wait_for, latest_states, process, *, stream_check=False):

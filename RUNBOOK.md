@@ -920,6 +920,20 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 
 Use the message ID in the bridge's `PRESENT_ACK_DELAYED` and `PRESENT_ACK_RELEASED` records to find its corresponding Android event in `phone-session.log`. Keep the raw Android log local. A disconnect discards a held ACK from the old link.
 
+## 21.27. Identify the unresolved replay message and exercise press before hold
+
+The new Android lab logs the image message that blocks the replay window. In the late-ACK emulator run, that was right-lens `PRESENT` ID 112, with required mask 2, received mask 0, and age 3,662 ms at the deadline. The replay window had five records. The message ID matched the bridge's held ACK exactly. This is the app decision for the injected emulator case. The hardware trials need the new phone trace to identify their own blocking message.
+
+After recovery, the fixture added a middle-finger press before the hold and release. OCR found **System** and **Return to Home** on both virtual lenses. Dismissal restored both prior images byte for byte. Adding the missing press step alone did not reproduce the physical Band menu failure. [Receipt](evidence/android-standalone-replay-and-band-press.json)
+
+Build the disposable emulator APK with the [replay and Band press overlay](firmware/standalone/hardware/README.md#add-first-frame-replay-diagnostics) and put Tesseract on PATH. Run a single Android and Blackwall session:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --neural-band-check --band-press-before-hold \
+  --right-present-ack-delay-ms 9000 --output "$(mktemp -d)/replay-and-press"
+```
+
 ## 22.1. Test live Neural Band input before and after reconnect
 
 In held RAM trial 007, the wearer paired the physical Band through the Q25 lab app. The lab sent `watch-sleep` through its app-private workload control and both temples acknowledged black frame 5. A real index double-tap restored the prior stereo pattern in frame 6. The wearer confirmed that wake and sleep affected both eyes together and that different top and bottom edge noise remained visible on each eye during sleep. The app logged `source=device` for middle-finger hold and release, but no menu frame followed and the wearer saw no menu. [Physical receipt](evidence/hardware-mac-neural-band-trial-007.json)
