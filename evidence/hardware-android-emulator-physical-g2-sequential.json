@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-26",
+  "scope": "Android API 37 emulator connected through USB Bluetooth to two physical RAM-booted G2 temples",
+  "source_commit": "4bec47b29406b068fdb5133a3e478882d461adf0",
+  "temple_images_sha256": {
+    "left": "9ca092dc22eef7033bafc6e7cea6887663ade577edf559ec30ed3876bfe641e3",
+    "right": "00dece877537ef695b27cbdf97bf61c1a2ff01f0d166ab4aa92e557b204eec1a"
+  },
+  "injected_ack_delay_ms": 0,
+  "right_started_after_left_bonded": true,
+  "auto_accept_prompts_per_completed_bond": 2,
+  "left_only_control": "With only the first consent accepted, left pairing timed out before DHKey checks.",
+  "right_initial_connection_failure": "HCI reason 0x3e. Right-only reconnect completed the bond.",
+  "app": {
+    "first_security_auth_ack_both": true,
+    "first_prelude_acknowledged": true,
+    "first_stereo_frame_accepted": false,
+    "first_frame_right_present_ack_id_at_bridge": 123,
+    "scheduled_frames": 6,
+    "replay_timeouts": [
+      {
+        "message_id": 119,
+        "side": "left",
+        "trigger": "ordered-tail",
+        "age_ms": 3031
+      },
+      {
+        "message_id": 144,
+        "side": "left",
+        "trigger": "ordered-tail",
+        "age_ms": 3037
+      },
+      {
+        "message_id": 173,
+        "side": "right",
+        "trigger": "deadline",
+        "age_ms": 3076
+      },
+      {
+        "message_id": 194,
+        "side": "left",
+        "trigger": "ordered-tail",
+        "age_ms": 3059
+      },
+      {
+        "message_id": 223,
+        "side": "right",
+        "trigger": "deadline",
+        "age_ms": 3059
+      }
+    ]
+  },
+  "physical_readback": {
+    "left": {
+      "completed_bonds": 1,
+      "encrypted_reconnects": 6,
+      "present_acks_sent": 6,
+      "startup_black_rows": 480,
+      "normal_boot_released": true
+    },
+    "right": {
+      "completed_bonds": 1,
+      "encrypted_reconnects": 6,
+      "present_acks_sent": 6,
+      "startup_black_rows": 480,
+      "normal_boot_released": true
+    }
+  },
+  "wearer_observation": null,
+  "flash_written": false
+}
