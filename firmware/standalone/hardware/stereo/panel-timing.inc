@@ -1,17 +1,10 @@
-/* Observe the resident Apollo system timer without changing its configuration. */
-#define PANEL_TIMER_CONFIG REG(0x40008800u)
-#define PANEL_TIMER_COUNTER REG(0x40008804u)
-#define PANEL_TIMER_XTAL 0x103u
-
 static uint32_t panel_timing_started;
 static bool panel_timing_active;
 volatile uint32_t panel_timing_ticks[PANEL_TIMING_COUNT];
 
 uint32_t panel_timing_now(void)
 {
-    uint32_t first = PANEL_TIMER_COUNTER;
-    uint32_t second = PANEL_TIMER_COUNTER;
-    return first == second ? second : PANEL_TIMER_COUNTER;
+    return panel_clock_now();
 }
 
 static void panel_timing_begin(void)

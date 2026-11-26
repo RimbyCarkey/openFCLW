@@ -17,7 +17,6 @@
 #define Y_ROWS ((PANEL_HEIGHT - HEIGHT) / 2u)
 #define DMA_DONE (1u << 6)
 #define WAIT_LIMIT 6000000u
-extern void panel_delay(unsigned ms);
 extern volatile uint32_t panel_wire_status[4];
 extern volatile uint32_t panel_payload_signature;
 #if defined(FACECLAW_PANEL_STARTUP_BLACK)
@@ -82,9 +81,9 @@ static bool init_jbd4010(void)
         (reply & 0xffff00u) == 0 || (reply & 0xffff00u) == 0xffff00u) return false;
 
     if (!pio_write(0x66, 0, 0)) return false;
-    panel_delay(1);
+    if (!panel_wait(1)) return false;
     if (!pio_write(0x99, 0, 0)) return false;
-    panel_delay(50);
+    if (!panel_wait(50)) return false;
     if (!pio_write(0x06, 0, 0) || !pio_write(0x01, 1, 0x10)) return false;
 #if defined(FACECLAW_PANEL_STARTUP_BLACK)
     /* Stock transfers a full frame here, before moving through the offsets.
@@ -101,7 +100,7 @@ static bool init_jbd4010(void)
 #endif
     panel_startup_black_report.signature = panel_payload_signature;
     panel_startup_black_report.rows = panel_wire_status[3];
-    panel_delay(2);
+    if (!panel_wait(2)) return false;
 #endif
 #ifdef PHYSICAL_PANEL_TIMING
     uint32_t sweep_started = panel_timing_now();
@@ -112,13 +111,13 @@ static bool init_jbd4010(void)
     static const uint16_t corner_offsets[] = {0x0000, 0x1400, 0x0018, 0x1418};
     for (unsigned i = 0; i < sizeof(corner_offsets) / sizeof(corner_offsets[0]); ++i) {
         if (!pio_write(0xc0, 2, corner_offsets[i]) || !pio_write(0x97, 0, 0)) return false;
-        panel_delay(1);
+        if (!panel_wait(1)) return false;
     }
 #endif
     if (!pio_write(0xc0, 2, 0x0a0c) || !pio_write(0x36, 2, 0x4d01) || !pio_write(0x46, 1, 0)
         || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
         || !pio_write(0x97, 0, 0)) return false;
-    panel_delay(1);
+    if (!panel_wait(1)) return false;
     bool applied = pio_write(0x73, 0, 0) && pio_write(0x97, 0, 0);
 #ifdef PHYSICAL_PANEL_TIMING
     if (applied) panel_timing_record(PANEL_OFFSET_SWEEP, sweep_started);

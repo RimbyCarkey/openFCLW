@@ -237,7 +237,11 @@ source = source[:source.index('#if !defined(FACECLAW_PANEL_FULL_BORDER)\nstatic 
 source = source.replace('static uint8_t canvas[WIDTH * HEIGHT]', 'static uint8_t frames[WIDTH * HEIGHT]')
 start = source.index('void panel_delay')
 stop = source.index('static bool command', start)
-source = source[:start] + '''void panel_delay(unsigned ms)
+source = source[:start] + '''#if defined(PHYSICAL_PANEL_TIMING) || defined(PHYSICAL_PANEL_XTAL_DELAYS)
+#include "panel-clock.inc"
+#endif
+#ifndef PHYSICAL_PANEL_XTAL_DELAYS
+void panel_delay(unsigned ms)
 {
     volatile uint32_t *counter = (volatile uint32_t *)0xe0001004u;
     REG(0xe000edfc) |= 1u << 24;
@@ -246,8 +250,11 @@ source = source[:start] + '''void panel_delay(unsigned ms)
     uint32_t cycles = ms * 250000u;
     for (uint32_t wait = 0; wait < cycles && *counter - started < cycles; ++wait) {}
 }
+#endif
 
 ''' + source[stop:]
+for delay in (3, 4):
+    source = replace(source, f'    panel_delay({delay});', f'    if (!panel_wait({delay})) return false;')
 pins = source[source.index('static void pins'):]
 pins = pins.replace('static void pins(void)', 'static void panel_pins(void)')
 pins = pins.replace('    GPIO_PIN(22) = 0x4200;\n    GPIO_PIN(23) = 0x4200;\n', '')
@@ -316,10 +323,12 @@ static bool enable_panel(void)
     panel_pins();
     changed = 0;
     buck_on = switch_on = false;
-    if (power_on()) {
-        panel_delay(3);
+    if (power_on() && panel_wait(3)) {
         RESET_SET = 1u << 14;
-        panel_delay(15);
+        if (!panel_wait(15)) {
+            power_off();
+            return false;
+        }
         REG(0x40010444) = 1u << 4;
 #ifdef PHYSICAL_PANEL_TIMING
         panel_timing_record(PANEL_POWER, panel_timing_started);
