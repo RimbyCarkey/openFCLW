@@ -1000,9 +1000,13 @@ Recovery read ten transfers, including five enabled black frames, and four compl
 
 ## 21.36. Prime the right lens with black before the offset sweep
 
-The right-lens RAM variant added one complete black transfer and commit before the startup offset sweep. It kept the prior PIO writer, brightness, fixed center, and black/full-border viewing pattern. The wearer reported that both static bands were gone. This isolates the added startup transfer to the right-lens comparison. Left-lens verification remains open. [Stock comparison and replay](firmware/standalone/hardware/panel/README.md#send-a-black-frame-before-the-startup-sweep)
+The right-lens RAM variant added one complete black transfer and commit before the startup offset sweep. It kept the prior PIO writer, brightness, fixed center, and black/full-border viewing pattern. The wearer reported that both static bands were gone. This isolates the added startup transfer to the right-lens comparison. [Stock comparison and replay](firmware/standalone/hardware/panel/README.md#send-a-black-frame-before-the-startup-sweep)
 
 The first case readback timed out on a partial bootloader beacon. A readback-only retry recovered the startup black signature and all 480 startup rows, plus 14 subsequent transfers with the expected black and border signatures. The case restored its route at 1.2.57 and released normal boot. No flash was written. [Hardware receipt](evidence/hardware-right-panel-startup-black.json)
+
+## 21.37. Repeat the startup black transfer on the left lens
+
+The case verified the qualified left board word `0x00a60501` before loading the same byte-identical startup-black image that cleared the right lens. The wearer confirmed both static bands were gone on the left. Readback verified all 480 startup rows and the expected black signature, then five viewing transfers with the expected black and full-border signatures. The case restored its route at 1.2.57 and released normal boot. No flash was written. [Stock comparison and replay](firmware/standalone/hardware/panel/README.md#send-a-black-frame-before-the-startup-sweep) · [Hardware receipt](evidence/hardware-left-panel-startup-black.json)
 
 ## 22.1. Test live Neural Band input before and after reconnect
 

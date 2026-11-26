@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-26",
+  "scope": "Physical left JBD4010 temple, one-time RAM boot",
+  "retained_board_word": "0x00a60501",
+  "right_lens_receipt": "hardware-right-panel-startup-black.json",
+  "image_sha256": "6969c029c5bfa9bf9d8459dbdef0dfac6109c068cbcf6131ce17de676db737ea",
+  "report_marker": "0x52504e4e",
+  "startup_rows": 480,
+  "startup_black_fnv1a32": "84eb77cd",
+  "completed_viewing_transfers": 5,
+  "completed_rows_last_frame": 480,
+  "packed_black_fnv1a32": "84eb77cd",
+  "packed_border_fnv1a32": "1e4d614d",
+  "wearer_observation": "Both static bands were gone.",
+  "case_version_after_readback": "1.2.57",
+  "case_route_restored": true,
+  "default_boot_released": true,
+  "flash_written": false
+}
