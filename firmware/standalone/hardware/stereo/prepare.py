@@ -26,6 +26,13 @@ first = source.index('static uint32_t exchange_header')
 last = source.index('static bool accept_connection')
 source = source[:first] + '#include "physical-hci.inc"\n\n' + source[last:]
 source = source.replace('#define MAX_PACKET 255u', '#define MAX_PACKET 260u')
+source = replace(source, 'static volatile uint32_t cordio_tick;', '''static volatile uint32_t cordio_tick;
+#ifdef PHYSICAL_HCI_READ_TRACE
+static uint32_t hci_read_tick(void)
+{
+    return cordio_tick;
+}
+#endif''')
 source = replace(source, 'return write_packet(packet, sizeof(packet));',
                  'return transport_send(packet, sizeof(packet));')
 source = replace(source, '    if (!(POWER_STATUS & IOM6_POWER)) {',

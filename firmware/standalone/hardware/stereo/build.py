@@ -23,6 +23,7 @@ parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
+parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
@@ -32,8 +33,8 @@ if not 340 <= args.run_ticks <= 65535:
     parser.error('--run-ticks must be between 340 and 65535')
 if args.power_status and not args.live_log:
     parser.error('--power-status requires --live-log')
-if args.undock_trace and not args.power_status:
-    parser.error('--undock-trace requires --power-status')
+if args.undock_trace and args.live_log and not args.power_status:
+    parser.error('Broadcasting --undock-trace requires --power-status')
 if args.panel_timing and (not args.live_log or args.power_status):
     parser.error('--panel-timing requires --live-log and uses the advertising payload in place of PMIC data')
 try:
@@ -54,6 +55,8 @@ if args.run_ticks != 340:
     trial['runtime_ticks'] = args.run_ticks
 if args.power_status:
     trial['power_status'] = True
+if args.hci_read_trace:
+    trial['hci_read_trace'] = True
 if args.undock_trace:
     trial['undock_trace'] = True
 if args.panel_crystal_delays:
@@ -93,7 +96,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
-                    'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks'):
+                    'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+                    'physical_hci_read_trace'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -124,6 +128,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:
         flags.append('-DPHYSICAL_POWER_STATUS')
+    if args.hci_read_trace:
+        flags.append('-DPHYSICAL_HCI_READ_TRACE')
     if args.undock_trace:
         flags.append('-DPHYSICAL_UNDOCK_TRACE')
     if args.panel_crystal_delays:

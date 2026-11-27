@@ -7,6 +7,59 @@ volatile uint32_t physical_connection_event[4];
 volatile uint32_t physical_acl_event[3];
 static bool alias_active;
 
+#ifdef PHYSICAL_HCI_READ_TRACE
+static uint32_t hci_read_tick(void);
+
+enum { HCI_READ_TRACE_MAGIC = 0x48434931u };
+volatile struct {
+    uint32_t magic, header_reads, bad_status, empty_header, buffer_overflow;
+    uint32_t ready_low_after_header, fifo_timeout, invalid_h4, packets;
+    uint32_t last_header_tick, last_packet_tick, last_anomaly_tick;
+    uint32_t last_event, disconnect_events, disconnect_tick, disconnect_fields;
+    uint32_t advertising_update_completions, last_advertising_update_tick;
+} physical_hci_read_trace;
+_Static_assert(sizeof(physical_hci_read_trace) == 72, "Unexpected HCI readback layout");
+
+static void hci_read_header(uint32_t header, size_t count)
+{
+    const uint32_t tick = hci_read_tick();
+    physical_hci_read_trace.magic = HCI_READ_TRACE_MAGIC;
+    ++physical_hci_read_trace.header_reads;
+    physical_hci_read_trace.last_header_tick = tick;
+    if ((header & 255u) != 0xc0) {
+        ++physical_hci_read_trace.bad_status;
+    } else if (!count) {
+        ++physical_hci_read_trace.empty_header;
+    } else if (count > sizeof(h4_rx) - h4_used) {
+        ++physical_hci_read_trace.buffer_overflow;
+    } else if (!(READY & RADIO_PIN)) {
+        ++physical_hci_read_trace.ready_low_after_header;
+    } else {
+        return;
+    }
+    physical_hci_read_trace.last_anomaly_tick = tick;
+}
+
+static void hci_read_complete(const uint8_t *packet, size_t length)
+{
+    const uint32_t tick = hci_read_tick();
+    ++physical_hci_read_trace.packets;
+    physical_hci_read_trace.last_packet_tick = tick;
+    if (packet[0] != 4 || length < 3) return;
+    physical_hci_read_trace.last_event = packet[1];
+    if (length == 7 && packet[1] == 5) {
+        ++physical_hci_read_trace.disconnect_events;
+        physical_hci_read_trace.disconnect_tick = tick;
+        physical_hci_read_trace.disconnect_fields =
+            (uint32_t)packet[3] << 24 | (uint32_t)packet[6] << 16 | u16(packet + 4);
+    }
+    if (length >= 7 && packet[1] == 0x0e && u16(packet + 4) == 0x2008) {
+        ++physical_hci_read_trace.advertising_update_completions;
+        physical_hci_read_trace.last_advertising_update_tick = tick;
+    }
+}
+#endif
+
 static void translate_ingress(uint8_t *packet, size_t length)
 {
     size_t offset = 0;
@@ -64,6 +117,9 @@ static size_t read_packet(uint8_t *bytes)
         MMIO(0x40010468) = RADIO_PIN;
         uint32_t header = exchange_header(0x81);
         size_t count = header >> 8;
+#ifdef PHYSICAL_HCI_READ_TRACE
+        hci_read_header(header, count);
+#endif
         if ((header & 255u) != 0xc0 || !count || count > sizeof(h4_rx) - h4_used) {
             MMIO(0x4001044c) = RADIO_PIN;
             return 0;
@@ -75,6 +131,10 @@ static size_t read_packet(uint8_t *bytes)
             if (!wait_fifo(n)) {
                 MMIO(0x4001044c) = RADIO_PIN;
                 h4_used = 0;
+#ifdef PHYSICAL_HCI_READ_TRACE
+                ++physical_hci_read_trace.fifo_timeout;
+                physical_hci_read_trace.last_anomaly_tick = hci_read_tick();
+#endif
                 return 0;
             }
             uint32_t word = IOM(0x108);
@@ -86,6 +146,10 @@ static size_t read_packet(uint8_t *bytes)
         length = packet_size(h4_rx, h4_used);
     }
     if (length > MAX_PACKET) {
+#ifdef PHYSICAL_HCI_READ_TRACE
+        ++physical_hci_read_trace.invalid_h4;
+        physical_hci_read_trace.last_anomaly_tick = hci_read_tick();
+#endif
         h4_used = 0;
         ++transport_report.rejected;
         return 0;
@@ -94,6 +158,9 @@ static size_t read_packet(uint8_t *bytes)
     for (size_t i = 0; i < length; ++i) bytes[i] = h4_rx[i];
     h4_used -= length;
     for (size_t i = 0; i < h4_used; ++i) h4_rx[i] = h4_rx[length + i];
+#ifdef PHYSICAL_HCI_READ_TRACE
+    hci_read_complete(bytes, length);
+#endif
     translate_ingress(bytes, length);
     return length;
 }

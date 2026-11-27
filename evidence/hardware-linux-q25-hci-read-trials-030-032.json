@@ -1,0 +1,365 @@
+{
+  "scope": "physical G2 and Q25 on Linux, RAM only",
+  "source_base": "aba34fbdee4ed4da2ccc4461510516c773e25d4e",
+  "source_patch_sha256": "a96d12ecbe11fdd7d6d81fc0f5d28a29f7cf6747175d0bfcdf166560d2e4e499",
+  "trials": [
+    {
+      "trial": 30,
+      "live_diagnostic_broadcast": true,
+      "image_sha256": {
+        "left": "bda70e3d97ef762be3f3d6735ca40b6b933a889837945e68de1c9903c2de768c",
+        "right": "1a8f65d4d86e74309a9baf00068810f82d3b6119b4541b268acd4c1eb1b96a40"
+      },
+      "app_initial_ack_timeouts": 2,
+      "app_bilateral_baseline": {
+        "id": 4,
+        "action": 1,
+        "ack_ages_ms": {
+          "right": 849,
+          "left": 1092
+        },
+        "auth_age_s": 9.297
+      },
+      "q25_app_disconnects": [
+        {
+          "auth_age_s": 155.099,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.212,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "q25_hci_disconnects": [
+        {
+          "auth_age_s": 155.095,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.21,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "hci_event_counts": {
+        "connected": 5,
+        "acl_completed": 931,
+        "interval": 10,
+        "disconnect": 5,
+        "mtu_exchange": 8,
+        "phy_read": 6,
+        "phy": 6,
+        "write_start": 71,
+        "write_end": 71,
+        "notification": 64
+      },
+      "runner_status": 0,
+      "idle_observation_completed": true,
+      "temples": {
+        "left": {
+          "spi_trace": {
+            "header_reads": 912,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 513,
+            "last_header_tick": 8154,
+            "last_packet_tick": 8154,
+            "last_anomaly_tick": 0,
+            "last_event": 14,
+            "disconnect_events": 2,
+            "disconnect_tick": 2205,
+            "advertising_update_completions": 76,
+            "last_advertising_update_tick": 8154,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 2,
+          "phone_handle_retained": true,
+          "last_ram_tick": 8154,
+          "last_ram_vbus": 12,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "755ac0e4e86abb8e7049629128644d21eeffbdb7b06fe4b571a5580ad00d12b7"
+        },
+        "right": {
+          "spi_trace": {
+            "header_reads": 1768,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 896,
+            "last_header_tick": 7200,
+            "last_packet_tick": 7200,
+            "last_anomaly_tick": 0,
+            "last_event": 14,
+            "disconnect_events": 1,
+            "disconnect_tick": 1287,
+            "advertising_update_completions": 86,
+            "last_advertising_update_tick": 7200,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 1,
+          "phone_handle_retained": true,
+          "last_ram_tick": 7221,
+          "last_ram_vbus": 33,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "dfb40f78867c51da0f72870e60f059e3a7e866fc23c9017d7543be705ca52a0d"
+        }
+      },
+      "capture_sha256": {
+        "q25-session.log": "320c53196a8ea9bbbd5a57961d29fc0748e06def0f4d1087672bcd445b7e127f",
+        "q25-ack-wire.jsonl": "a013dee1013b1295dde01e24dea8a7d94baba0690c33f9be92d188b655cd2837",
+        "temple-live.jsonl": "bc08d587f3f064d4a18b4d2942f205756ad4a2c345057f33c4f256345fc24e79"
+      }
+    },
+    {
+      "trial": 31,
+      "live_diagnostic_broadcast": false,
+      "image_sha256": {
+        "left": "5f099329177cadc2bfa272fc7d6039fe18a0b25b49148838118b80fc3a4ac9ca",
+        "right": "73a1af1866281de74094322ab5d1cbe98d9db388814a2e12b7ce48cf9168324a"
+      },
+      "app_initial_ack_timeouts": 5,
+      "app_bilateral_baseline": null,
+      "q25_app_disconnects": [],
+      "q25_hci_disconnects": [],
+      "hci_event_counts": {
+        "connected": 11,
+        "acl_completed": 1398,
+        "interval": 16,
+        "disconnect": 9,
+        "mtu_exchange": 20,
+        "phy_read": 12,
+        "phy": 12,
+        "write_start": 87,
+        "write_end": 86,
+        "notification": 71
+      },
+      "runner_status": 0,
+      "idle_observation_completed": false,
+      "temples": {
+        "left": {
+          "spi_trace": {
+            "header_reads": 1005,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 527,
+            "last_header_tick": 5671,
+            "last_packet_tick": 5671,
+            "last_anomaly_tick": 0,
+            "last_event": 19,
+            "disconnect_events": 5,
+            "disconnect_tick": 4860,
+            "advertising_update_completions": 1,
+            "last_advertising_update_tick": 1,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 5,
+          "phone_handle_retained": true,
+          "last_ram_tick": 5720,
+          "last_ram_vbus": 12,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "aac7f0d3ec876b230197c21b583c38d2622b0c1121e552d740c963e28ef81f4e"
+        },
+        "right": {
+          "spi_trace": {
+            "header_reads": 3162,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 1475,
+            "last_header_tick": 5414,
+            "last_packet_tick": 5414,
+            "last_anomaly_tick": 0,
+            "last_event": 19,
+            "disconnect_events": 4,
+            "disconnect_tick": 3971,
+            "advertising_update_completions": 1,
+            "last_advertising_update_tick": 0,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 4,
+          "phone_handle_retained": true,
+          "last_ram_tick": 5587,
+          "last_ram_vbus": 12,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "63210342784fdc9f6d9fa5804f979484602d25f6358407060a44b5eceab17276"
+        }
+      },
+      "capture_sha256": {
+        "q25-session.log": "1702651eb152cdc2447919737cd088f440c5ab5ca33951a84491a295d769a12e",
+        "q25-ack-wire.jsonl": "ba9516d7f7fbab06bdf266bd11e6344c86f539832581473e8ca64ee4a2a4c812"
+      }
+    },
+    {
+      "trial": 32,
+      "live_diagnostic_broadcast": false,
+      "image_sha256": {
+        "left": "c47d61ac10b515b16c655a7dbaf84bf1e35105bf953d977ce57fd5bbfc172bbe",
+        "right": "9bdee857fbfb455bb1bf089ace9903c80ee557ff5aeda1bc4b2b2a4b4a6d48b9"
+      },
+      "app_initial_ack_timeouts": 2,
+      "app_bilateral_baseline": {
+        "id": 4,
+        "action": 1,
+        "ack_ages_ms": {
+          "right": 779,
+          "left": 1066
+        },
+        "auth_age_s": 12.689
+      },
+      "q25_app_disconnects": [
+        {
+          "auth_age_s": 155.602,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.73,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "q25_hci_disconnects": [
+        {
+          "auth_age_s": 155.594,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.727,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "hci_event_counts": {
+        "connected": 5,
+        "acl_completed": 929,
+        "interval": 10,
+        "disconnect": 5,
+        "mtu_exchange": 8,
+        "phy_read": 6,
+        "phy": 6,
+        "write_start": 70,
+        "write_end": 70,
+        "notification": 64
+      },
+      "runner_status": 0,
+      "idle_observation_completed": true,
+      "temples": {
+        "left": {
+          "spi_trace": {
+            "header_reads": 851,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 435,
+            "last_header_tick": 7534,
+            "last_packet_tick": 7534,
+            "last_anomaly_tick": 0,
+            "last_event": 19,
+            "disconnect_events": 2,
+            "disconnect_tick": 2157,
+            "advertising_update_completions": 1,
+            "last_advertising_update_tick": 1,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 2,
+          "phone_handle_retained": true,
+          "last_ram_tick": 8116,
+          "last_ram_vbus": 12,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "40120213ab1ca6d3a076bfb983d04732e25285c920de49c8541fb22212c59b41"
+        },
+        "right": {
+          "spi_trace": {
+            "header_reads": 1707,
+            "bad_status": 0,
+            "empty_header": 0,
+            "buffer_overflow": 0,
+            "ready_low_after_header": 0,
+            "fifo_timeout": 0,
+            "invalid_h4": 0,
+            "packets": 805,
+            "last_header_tick": 6639,
+            "last_packet_tick": 6639,
+            "last_anomaly_tick": 0,
+            "last_event": 19,
+            "disconnect_events": 1,
+            "disconnect_tick": 1276,
+            "advertising_update_completions": 1,
+            "last_advertising_update_tick": 0,
+            "last_disconnection_status": 0,
+            "last_disconnection_reason": 19,
+            "last_disconnection_handle_was_zero": true
+          },
+          "reported_disconnects": 1,
+          "phone_handle_retained": true,
+          "last_ram_tick": 7221,
+          "last_ram_vbus": 33,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "readback_sha256": "be3d9dbece0869eeaa674ee806a367e80fa3c7810400e76c75fe9b897f374c2e"
+        }
+      },
+      "capture_sha256": {
+        "q25-session.log": "093af0fd1a96f0655ff7b04d560e109455028da180c97204bd0b05d118dd2860",
+        "q25-ack-wire.jsonl": "d619fbb12f2f0be98642d920364aec70af0593fd1db0108dfb3b0940fced974a"
+      }
+    }
+  ],
+  "date": "2026-11-26",
+  "flash_written": false,
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true
+  }
+}

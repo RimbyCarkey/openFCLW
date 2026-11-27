@@ -69,6 +69,15 @@ with session:
                              'last_hci_event', 'last_hci_disconnect')
                     results['undock_trace'].update(samples=trace[1], last=dict(zip(names, trace[2:10])),
                                                     first_removal=dict(zip(names, trace[10:])))
+            if 'physical_hci_read_trace' in symbols:
+                names = ('magic', 'header_reads', 'bad_status', 'empty_header', 'buffer_overflow',
+                         'ready_low_after_header', 'fifo_timeout', 'invalid_h4', 'packets',
+                         'last_header_tick', 'last_packet_tick', 'last_anomaly_tick', 'last_event',
+                         'disconnect_events', 'disconnect_tick', 'disconnect_fields',
+                         'advertising_update_completions', 'last_advertising_update_tick')
+                words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
+                results['hci_read_trace'] = dict(zip(names, words))
+                results['hci_read_trace']['valid'] = words[0] == 0x48434931
             session.report.update(physical_session=results)
             session.save()
             print(f'{side} diagnostics: {json.dumps(results)}', flush=True)

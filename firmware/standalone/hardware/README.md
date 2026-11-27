@@ -90,6 +90,12 @@ adb -s "$FACECLAW_Q25_SERIAL" shell -T su -c '"cat /data/misc/bluetooth/logs/bts
 
 The decoder timestamps events in Android Unix milliseconds. Compare each side's transfer tail and ACK to the app's log for the same message ID. A controller-bound write shows host submission to the controller. The matching return notification shows that the controller delivered the ACK to Android.
 
+## Read controller SPI ingress from RAM
+
+Add `--hci-read-trace` to the stereo build. The trace counts SPI read headers, bad or empty headers, post-header READY low, receive FIFO timeouts, malformed H4, and fully assembled disconnect events before handle translation. It also records the last packet and anomaly ticks and counts LE Set Advertising Data completions. The trace makes an extra READY read and stores counters in RAM. Existing read and retry decisions stay the same. The case returns the trace under `physical_session.hci_read_trace` during readback.
+
+Use `--undock-trace` to keep PMIC VBUS and controller snapshots in RAM. To compare with diagnostic broadcasts, add `--live-log --power-status` to one build. Those two flags also enable the charger-status reads that populate the broadcasts. Capture the Q25 HCI log in both trials and use the app's bilateral authentication and frame ACKs as the reference.
+
 ## Bond the Q25 test temples one at a time
 
 Run the physical stereo runner with `--hold --sequential-pair`. It boots the left temple from RAM, opens a single GATT connection on the Q25, and starts the normal Faceclaw authentication exchange. The helper confirms the two distinct Android consent contexts for that address once each per bond attempt. The runner requires Android to report the left bonded before it boots the right temple. After the right passes the same check, it opens the stereo lab app and keeps the case readback pending while held. Use a fresh trial identity so both contexts can be observed. The sequential option takes the place of `--auto-pair`. Existing phone bonds and the regular app's preferences are preserved.
