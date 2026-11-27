@@ -1,0 +1,263 @@
+{
+  "trial": 46,
+  "date": "2026-11-26",
+  "scope": "physical Q25 temporary fast-poll Lab Mode APK and two standalone RAM temples",
+  "firmware_commit": "27fdf378fce5c76a34998a6a5f42cf2c39e9dd6c",
+  "image_sha256": {
+    "left": "75e90558c64f7be20db5ecfb8bf1dacd831405207f7ebac62be8745626253ee9",
+    "right": "1ac6ab0c588e07f0eab53fe206c344c04c916054924f633db85e8da70b0f27e3"
+  },
+  "android_base_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+  "temporary_apk_sha256": "b0830a3c8b2bbcb11cf36b23a853efc1079fa7a3a5975b5fe96bd0e8f0d60309",
+  "android_patch_sha256": "3f43d176f2c473ce27ab6f12276c9d41520071cced36f60bff8e5d9a26c6004d",
+  "build_flags": [
+    "--pair-index",
+    "46",
+    "--live-log",
+    "--power-status",
+    "--undock-trace",
+    "--battery-report",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "band_used": false,
+  "flash_written": false,
+  "percentage_source": "RAM-only loaded-voltage estimate on 3.30\u20134.45 V bench scale, capped at 99 until the powered charger reports completion",
+  "charger_source": "nPM1300 VBUS present and a trickle, constant-current, or constant-voltage charger bit",
+  "valid_settings_replies": 69,
+  "reply_counts": [
+    {
+      "battery": 99,
+      "charging": 0,
+      "count": 43
+    },
+    {
+      "battery": 99,
+      "charging": 1,
+      "count": 16
+    },
+    {
+      "battery": 100,
+      "charging": 0,
+      "count": 10
+    }
+  ],
+  "confirmed_interval_reply_counts": {
+    "initial_docked": {
+      "start_s_from_first_reply": 0.0,
+      "end_s_from_first_reply": 12.387,
+      "reply_counts": [
+        {
+          "battery": 99,
+          "charging": 1,
+          "count": 1
+        },
+        {
+          "battery": 100,
+          "charging": 0,
+          "count": 5
+        }
+      ]
+    },
+    "confirmed_undocked": {
+      "start_s_from_first_reply": 32.581,
+      "end_s_from_first_reply": 82.637,
+      "reply_counts": [
+        {
+          "battery": 99,
+          "charging": 0,
+          "count": 31
+        }
+      ]
+    },
+    "confirmed_redocked": {
+      "start_s_from_first_reply": 97.659,
+      "end_s_from_first_reply": 125.894,
+      "reply_counts": [
+        {
+          "battery": 99,
+          "charging": 1,
+          "count": 7
+        },
+        {
+          "battery": 100,
+          "charging": 0,
+          "count": 4
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "name": "docked",
+      "pmic": {
+        "left": {
+          "vbus": 33,
+          "charge_state": 5,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 7.618
+        },
+        "right": {
+          "vbus": 33,
+          "charge_state": 3,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 9.405
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connected"
+      ],
+      "case_confirmed_s_from_first_reply": 6.347,
+      "ui_sample_s_from_first_reply": 12.387
+    },
+    {
+      "name": "undocked",
+      "pmic": {
+        "right": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 46.697
+        },
+        "left": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 50.04
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connected"
+      ],
+      "case_confirmed_s_from_first_reply": 32.581,
+      "ui_sample_s_from_first_reply": 52.637
+    },
+    {
+      "name": "redocked",
+      "pmic": {
+        "left": {
+          "vbus": 33,
+          "charge_state": 17,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 103.571
+        },
+        "right": {
+          "vbus": 33,
+          "charge_state": 17,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_from_first_reply": 104.227
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connecting"
+      ],
+      "case_confirmed_s_from_first_reply": 97.659,
+      "ui_sample_s_from_first_reply": 107.22
+    }
+  ],
+  "faceclaw_charging_transitions": [
+    {
+      "s_from_first_reply": 12.349,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 13.493,
+      "state": "ended_charging_and_started_reconnect"
+    },
+    {
+      "s_from_first_reply": 16.914,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 19.208,
+      "state": "ended_charging_and_started_reconnect"
+    },
+    {
+      "s_from_first_reply": 27.233,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 29.5,
+      "state": "ended_charging_and_started_reconnect"
+    },
+    {
+      "s_from_first_reply": 93.995,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 101.814,
+      "state": "ended_charging_and_started_reconnect"
+    },
+    {
+      "s_from_first_reply": 112.541,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 115.945,
+      "state": "ended_charging_and_started_reconnect"
+    },
+    {
+      "s_from_first_reply": 123.865,
+      "state": "entered_charging"
+    },
+    {
+      "s_from_first_reply": 125.036,
+      "state": "ended_charging_and_started_reconnect"
+    }
+  ],
+  "temples": {
+    "left": {
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "battery_readback": {
+        "samples": 1,
+        "failures": 0,
+        "millivolts": 4458,
+        "percentage": 99,
+        "charging": 1,
+        "vbus": 33,
+        "charger": 9
+      },
+      "ram_readback_sha256": "4ee748753ee4508816530b0a49652b3e674f28766f5cd660f59dc6dbab82573d"
+    },
+    "right": {
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "battery_readback": {
+        "samples": 70,
+        "failures": 0,
+        "millivolts": 4478,
+        "percentage": 100,
+        "charging": 0,
+        "vbus": 33,
+        "charger": 3
+      },
+      "ram_readback_sha256": "736aff0ea39cd3bcab5cacaeeda44376dcb13ea4c3691de695d514fa03aa15c1"
+    }
+  },
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true,
+    "regular_profile_active": true,
+    "daily_exported_settings_match_preinstall": true,
+    "original_apk_restored": true,
+    "daily_settings_match_before_test": true
+  },
+  "capture_sha256": {
+    "q25-ack-wire.jsonl": "67a46c0b6bdd3420a8bb7cf45c2c65a43664278fe5985b9be44c4aac41330ce0",
+    "q25-settings-wire.jsonl": "74295475efe375c37a17feb4a257439e0ab7157b6578fe4173dceeaed552ce88",
+    "temple-live.jsonl": "1447286fc528b3b898a7ecd4f50bee228e43eaf5eb2b8a145e7fb571fcba7d0b",
+    "charging-observation.json": "fa5c850e6e6b2570cc67e2618b5090285cf6ff0027b1157fd5582bb8b3f5e3f8"
+  }
+}

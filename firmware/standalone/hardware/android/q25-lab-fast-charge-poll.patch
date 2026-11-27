@@ -1,0 +1,24 @@
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+index 7ad6a858..757f6d7c 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -155,7 +155,7 @@ internal fun GlassesSessionCore.driveSession(): Long {
+                     messageToWrite = pendingMessages.removeFirst()
+                     logLine("sending pending message (charging): " + messageToWrite.label)
+                 } else if (sessionReady && pendingMessages.isEmpty() && inFlightMessages.isEmpty()
+-                        && now - lastBatteryRefreshAtMs >= ConnectionOptions.CHARGING_BATTERY_POLL_MS) {
++                        && now - lastBatteryRefreshAtMs >= (if (standaloneDisplayLab) 1_000 else ConnectionOptions.CHARGING_BATTERY_POLL_MS)) {
+                     logLine("Writing charging-mode battery poll")
+                     messageToWrite = createBatteryQueryMessageLocked()
+                     lastBatteryRefreshAtMs = now
+@@ -1179,8 +1179,8 @@ internal fun GlassesSessionCore.shouldPollBatteryLocked(now: Long): Boolean {
+             && sessionReady
+             && pendingMessages.isEmpty()
+             && inFlightMessages.isEmpty()
+-            && now - lastConnectionOrInputAtMs >= ConnectionOptions.BATTERY_INPUT_QUIET_MS
+-            && (lastBatteryRefreshAtMs == 0L || now - lastBatteryRefreshAtMs >= ConnectionOptions.BATTERY_REFRESH_INTERVAL_MS)
++            && now - lastConnectionOrInputAtMs >= (if (standaloneDisplayLab) 1_000 else ConnectionOptions.BATTERY_INPUT_QUIET_MS)
++            && (lastBatteryRefreshAtMs == 0L || now - lastBatteryRefreshAtMs >= (if (standaloneDisplayLab) 1_000 else ConnectionOptions.BATTERY_REFRESH_INTERVAL_MS))
+ }
+
+ /**
