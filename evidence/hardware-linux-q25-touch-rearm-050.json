@@ -1,0 +1,107 @@
+{
+  "trial": 50,
+  "date": "2026-11-26",
+  "scope": "Physical Q25 and two standalone RAM temples with a settled undock and two separately cued single taps per side",
+  "firmware_commit": "c748733b2368a84056fcabd9c1c19fcd69b975d2",
+  "image_sha256": {
+    "left": "4c4aee085bb98f1671dfcdf29548cffc3a9dc7b09afd777eeb7e5dae94f6fe85",
+    "right": "1807613c6f2f0aa3d96dd680fcb0dce4b733c74e44ec3346fe62e257f3a73d88"
+  },
+  "android_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "build_flags": [
+    "--pair-index",
+    "50",
+    "--live-log",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect",
+    "--awake-touch"
+  ],
+  "wearer_confirmed_all_four_taps": true,
+  "wearer_reported_visible_display_change": false,
+  "band_used": false,
+  "flash_written": false,
+  "tap_timing_limit": "The physical tap occurred between its cue and wearer reply. Firmware nominal 10 ms timestamps are aligned approximately from each first HCI PRESENT acknowledgment.",
+  "host_cues_s_from_both_out_confirmation": {
+    "undock_cue": -16.767,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 21.213,
+    "left_1_cue": 21.213,
+    "left_1_report": 35.984,
+    "left_2_cue": 44.542,
+    "left_2_report": 60.279,
+    "right_1_cue": 69.22,
+    "right_1_report": 85.151,
+    "right_2_cue": 94.013,
+    "right_2_report": 107.586,
+    "reseat_cue": 107.634,
+    "both_in_confirmed": 128.42
+  },
+  "temple_readback": {
+    "left": {
+      "irq_count": 1,
+      "read_count": 1,
+      "first_present_ms": 15460,
+      "irq_ms": [
+        22180
+      ],
+      "reads": [
+        {
+          "started_ms": 22180,
+          "pointer_done_ms": 22180,
+          "read_done_ms": 22180,
+          "decoded_ms": 22180,
+          "result": "decoded",
+          "subtype_mask": 8192,
+          "frame_prefix_hex": "01 01 00"
+        }
+      ],
+      "estimated_irq_s_from_both_out_confirmation": [
+        -16.028
+      ],
+      "irq_during_own_tap_windows": [
+        0,
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 1
+    },
+    "right": {
+      "irq_count": 1,
+      "read_count": 1,
+      "first_present_ms": 6280,
+      "irq_ms": [
+        13520
+      ],
+      "reads": [
+        {
+          "started_ms": 13520,
+          "pointer_done_ms": 13520,
+          "read_done_ms": 13520,
+          "decoded_ms": 13520,
+          "result": "decode_rejected",
+          "subtype_mask": 0,
+          "frame_prefix_hex": "b2 0a 07"
+        }
+      ],
+      "estimated_irq_s_from_both_out_confirmation": [
+        -16.904
+      ],
+      "irq_during_own_tap_windows": [
+        0,
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 1
+    }
+  },
+  "controller_disconnects_during_check": 0,
+  "touch_system_notifications_in_q25_capture": 0,
+  "restoration": {
+    "both_installed_boots_and_case_routes_restored": true,
+    "both_contacts_seated": true,
+    "daily_apk_unchanged": true,
+    "daily_profile_settings_and_bluetooth_restored": true
+  }
+}
