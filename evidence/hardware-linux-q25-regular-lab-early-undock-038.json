@@ -1,0 +1,371 @@
+{
+  "trial": 38,
+  "date": "2026-11-26",
+  "scope": "physical Q25 regular Faceclaw Lab Mode and both standalone temple applications in RAM",
+  "source_commit": "d9b3de8c2aca41052d05e8062d9c1f1026d7c106",
+  "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+  "q25_version_code": 9018,
+  "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "image_sha256": {
+    "left": "2f55bad0836ca12aba4fd19eed5b0a90938bfb232c37bbb305703b30d8965353",
+    "right": "3116c510d3c7e370ad1e7c4d232c8c91f493560d1b6bbb451f03e78b237096f1"
+  },
+  "build_flags": [
+    "--pair-index",
+    "38",
+    "--undock-trace",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "neural_band_used": false,
+  "active_action_target_cadence_s": 15,
+  "contact_samples": [
+    {
+      "auth_age_s": 20.949,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 29.125,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 41.484,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 49.661,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 59.948,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 71.314,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 79.491,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 89.815,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 101.477,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 109.653,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 119.925,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 131.279,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 139.455,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 149.771,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 161.406,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 169.584,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 179.798,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 191.439,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 199.616,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 209.849,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 221.514,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 229.691,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 237.87,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 246.049,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 254.228,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 262.408,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 270.586,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 278.766,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 286.946,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 295.125,
+      "state": "both_out"
+    }
+  ],
+  "first_both_out_auth_age_s": 29.125,
+  "observation_interval_end_auth_age_s": 231.332,
+  "confirmed_out_observation_s": 202.207,
+  "final_out_of_case_frame": 18,
+  "wearer_report": null,
+  "earlier_pair_timeout_auth_age_s": [
+    176.932,
+    177.052
+  ],
+  "undock_before_earlier_window": true,
+  "hci_coverage_auth_age_s": [
+    -34.849,
+    316.515
+  ],
+  "verified_out_of_case_timeout_sides": [],
+  "bilateral_known_frames": [
+    {
+      "id": 4,
+      "action": 21,
+      "auth_age_s": 14.819,
+      "age_ms": {
+        "right": 786,
+        "left": 922
+      }
+    },
+    {
+      "id": 5,
+      "action": 22,
+      "auth_age_s": 36.059,
+      "age_ms": {
+        "right": 669,
+        "left": 777
+      }
+    },
+    {
+      "id": 6,
+      "action": 21,
+      "auth_age_s": 54.433,
+      "age_ms": {
+        "right": 567,
+        "left": 688
+      }
+    },
+    {
+      "id": 7,
+      "action": 22,
+      "auth_age_s": 65.909,
+      "age_ms": {
+        "right": 645,
+        "left": 796
+      }
+    },
+    {
+      "id": 8,
+      "action": 21,
+      "auth_age_s": 84.373,
+      "age_ms": {
+        "right": 582,
+        "left": 762
+      }
+    },
+    {
+      "id": 9,
+      "action": 22,
+      "auth_age_s": 96.001,
+      "age_ms": {
+        "right": 605,
+        "left": 727
+      }
+    },
+    {
+      "id": 10,
+      "action": 21,
+      "auth_age_s": 114.465,
+      "age_ms": {
+        "right": 562,
+        "left": 744
+      }
+    },
+    {
+      "id": 11,
+      "action": 22,
+      "auth_age_s": 125.73,
+      "age_ms": {
+        "right": 516,
+        "left": 652
+      }
+    },
+    {
+      "id": 12,
+      "action": 21,
+      "auth_age_s": 144.285,
+      "age_ms": {
+        "right": 594,
+        "left": 715
+      }
+    },
+    {
+      "id": 13,
+      "action": 22,
+      "auth_age_s": 155.941,
+      "age_ms": {
+        "right": 601,
+        "left": 738
+      }
+    },
+    {
+      "id": 14,
+      "action": 21,
+      "auth_age_s": 174.362,
+      "age_ms": {
+        "right": 632,
+        "left": 768
+      }
+    },
+    {
+      "id": 15,
+      "action": 22,
+      "auth_age_s": 186.0,
+      "age_ms": {
+        "right": 656,
+        "left": 761
+      }
+    },
+    {
+      "id": 16,
+      "action": 21,
+      "auth_age_s": 204.362,
+      "age_ms": {
+        "right": 576,
+        "left": 714
+      }
+    },
+    {
+      "id": 17,
+      "action": 22,
+      "auth_age_s": 216.031,
+      "age_ms": {
+        "right": 597,
+        "left": 719
+      }
+    },
+    {
+      "id": 18,
+      "action": 21,
+      "auth_age_s": 231.332,
+      "age_ms": {
+        "right": 706,
+        "left": 889
+      }
+    }
+  ],
+  "q25_hci_disconnects": [],
+  "hci_decoded_events": 2301,
+  "q25_android_disconnects": [],
+  "post_baseline_ack_timeouts": 0,
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true,
+    "regular_profile_active": true,
+    "daily_exported_settings_match_preinstall": true
+  },
+  "flash_written": false,
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 18,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "38a2ee8ee56b917a5662ffab61fd677a199d1104e4dd4d6ab9563f6b08e91b8c"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 18,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "a1e2add3bbcb2d7faa1b84a55ecd889a44683bcc692244bdb08f947f8c301584"
+    }
+  },
+  "capture_sha256": {
+    "q25-session.log": "e0302ead0ea120407fba069cca0fbf058bf7f740fe0d16f94c62986c39b71cd7",
+    "q25-ack-wire.jsonl": "62eb61e858143b62b28e8718ec8b1b7baa22436f735e3f3e70849b5659dbc8eb",
+    "out-of-case-observation.json": "d27bfa12c83f5acea01601f15bfc00aca4e28eff83429e19b5cfc22110a87c93"
+  },
+  "earlier_timeout_window_contact_brackets": [
+    {
+      "auth_age_s": 169.584,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 179.798,
+      "state": "both_out"
+    }
+  ],
+  "earlier_timeout_window_frame_brackets": [
+    {
+      "id": 14,
+      "action": 21,
+      "auth_age_s": 174.362,
+      "age_ms": {
+        "right": 632,
+        "left": 768
+      }
+    },
+    {
+      "id": 15,
+      "action": 22,
+      "auth_age_s": 186.0,
+      "age_ms": {
+        "right": 656,
+        "left": 761
+      }
+    }
+  ],
+  "first_stereo_ack_auth_age_s": 8.593,
+  "bilateral_known_frames_while_out": 14
+}
