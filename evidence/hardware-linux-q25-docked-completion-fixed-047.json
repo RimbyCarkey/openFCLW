@@ -1,0 +1,76 @@
+{
+  "trial": 47,
+  "date": "2026-11-26",
+  "scope": "Physical Q25, regular Faceclaw Lab Mode, both custom standalone RAM temples",
+  "firmware_commit": "df07ea42494f55a997f3c4d85c1aae2d9aa106a5",
+  "image_sha256": {
+    "left": "974df70d85a3a759fe81b0e099fede6051a1e4023f485cf97672a0b0e5455064",
+    "right": "a843f68d9c5fa9874d2d6592d65588c5b3948daec295820cab37a73d9718d68a"
+  },
+  "android_commit": "52e77e21c0ea7ba15100af6c79bcef182924aaea",
+  "temporary_apk_sha256": "756e09084c395c84d633c89470079e517de764d7461a880632f8770079fdaba5",
+  "temporary_poll_patch_sha256": "3f43d176f2c473ce27ab6f12276c9d41520071cced36f60bff8e5d9a26c6004d",
+  "build_flags": [
+    "--pair-index",
+    "47",
+    "--live-log",
+    "--power-status",
+    "--undock-trace",
+    "--battery-report",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "band_used": false,
+  "flash_written": false,
+  "timing_origin": "First CRC-valid right-temple settings reply, 99 percent with charging active",
+  "seated_charge_completion": {
+    "first_100_percent_noncharging_s": 2.325,
+    "valid_occupied_case_replies_before_undock": 19,
+    "docked_ui_snapshots_s": [
+      9.785,
+      22.3
+    ],
+    "both_pmic_charge_complete_with_vbus_at_second_snapshot": true,
+    "charge_flag_briefly_returned_during_hold": true,
+    "same_two_controller_links_through_completion": true
+  },
+  "undock": {
+    "first_valid_empty_case_reply_s": 30.362,
+    "both_contacts_out_confirmed_s": 37.324,
+    "app_rebuilt_display_session": true,
+    "known_frame": 2,
+    "known_frame_action": 21,
+    "render_ack_age_ms": {
+      "left": 903,
+      "right": 753
+    },
+    "wearer_confirmed_visible_and_clean_on_both_lenses": true,
+    "controller_disconnect_events_before_cleanup": 0
+  },
+  "reseat": {
+    "charging_ui_snapshots_s": [
+      81.414,
+      84.495,
+      87.386
+    ],
+    "both_pmic_vbus_present_and_trickle_observed": true,
+    "transient_valid_empty_case_reply_s": 87.079,
+    "battery_at_transient_empty_reply_percent": 99,
+    "both_contacts_confirmed_seated_for_cleanup": true,
+    "second_charge_completion_verified": false
+  },
+  "restoration": {
+    "original_apk_restored": true,
+    "daily_settings_match_before_test": true,
+    "both_installed_firmware_boots_and_case_routes_restored": true,
+    "q25_bluetooth_settings_restored": true,
+    "regular_profile_active": true
+  },
+  "caveats": [
+    "Temporary one-second Lab Mode polls. Production polling latency remains unverified.",
+    "The observer filtered for the animated depth actions and timed out on the static test action. The app log and wearer independently verified both lenses.",
+    "The reseated interval included a transient empty case reply and logical reconnect at 99 percent near the cleanup boundary. The cause and repeatability were not established."
+  ]
+}
