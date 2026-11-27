@@ -3,8 +3,10 @@
 #include <stdint.h>
 
 #include "ble-session.h"
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 #include "input-peer.h"
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
 #include "mic-stream.h"
 #ifdef FACECLAW_ACCESSORY_LINK_FIXTURE
 #include "accessory-link.h"
@@ -291,18 +293,8 @@ static bool notify_touch(uint16_t connection, const struct TouchInput *input, ui
             }
             continue;
         }
-        uint8_t event;
-        switch (subtype) {
-        case TOUCH_TAP: event = 0; break;
-        case TOUCH_DOUBLE_TAP: event = 3; break;
-        case TOUCH_SCROLL_TOP: event = 1; break;
-        case TOUCH_SCROLL_BOTTOM: event = 2; break;
-        case TOUCH_PRESS: case TOUCH_HOLD: event = 9; break;
-        case TOUCH_RELEASE: event = 10; break;
-        case TOUCH_TAP_HOLD: event = 11; break;
-        default: continue;
-        }
-        if (!ble_notify_foreground_touch(connection, source, event)) return false;
+        uint8_t event = touch_foreground_event(subtype);
+        if (event != UINT8_MAX && !ble_notify_foreground_touch(connection, source, event)) return false;
     }
     return true;
 }
@@ -436,6 +428,37 @@ void transport_ready_irq(void)
     }
 }
 
+#ifdef PHYSICAL_AWAKE_TOUCH
+/* Decoded tap, failed peer writes, and accepted peer tap. */
+volatile uint32_t physical_touch_report[3];
+
+static void awake_touch_poll(uint16_t connection)
+{
+    struct TouchInput touch;
+    const uint8_t source = ble_touch_source();
+    if (touch_read_pending(&touch) && control_state.framebuffer_active) {
+        for (unsigned index = 0; index < touch.count; ++index) {
+            if (touch.subtype[index] != TOUCH_TAP) continue;
+            ++physical_touch_report[0];
+            if (source == 0) {
+                const uint8_t data[9] = {0, 1, TOUCH_TAP};
+                if (!input_peer_send(INPUT_PEER_TOUCH, data)) ++physical_touch_report[1];
+            } else {
+                (void)ble_notify_foreground_touch(connection, source, touch_foreground_event(TOUCH_TAP));
+            }
+        }
+    }
+    struct InputPeerRecord record;
+    for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
+        if (source == 1 && control_state.framebuffer_active && record.kind == INPUT_PEER_TOUCH
+            && record.data[1] == 1 && record.data[2] == TOUCH_TAP) {
+            ++physical_touch_report[2];
+            (void)ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
+        }
+    }
+}
+#endif
+
 void transport_run(void)
 {
     if (!display_start()) {
@@ -448,7 +471,7 @@ void transport_run(void)
         return;
     }
 #endif
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
     if (!input_peer_start()) {
         transport_report.error = 17;
         return;
@@ -515,7 +538,9 @@ void transport_run(void)
             transport_accepting_ingress = 0;
             if (received != transport_report.interrupts) break;
 #endif
-#ifdef FACECLAW_TOUCH_GPIO
+#ifdef PHYSICAL_AWAKE_TOUCH
+            awake_touch_poll((uint16_t)transport_report.handle);
+#elif defined(FACECLAW_TOUCH_GPIO)
             struct TouchInput touch;
             bool touch_ready = touch_read_pending(&touch);
 #ifndef FACECLAW_INPUT_FIXTURE

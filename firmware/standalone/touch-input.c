@@ -62,6 +62,20 @@ bool touch_decode(const uint8_t frame[16], struct TouchInput *input)
     return true;
 }
 
+uint8_t touch_foreground_event(uint8_t subtype)
+{
+    switch (subtype) {
+    case TOUCH_TAP: return 0;
+    case TOUCH_DOUBLE_TAP: return 3;
+    case TOUCH_SCROLL_TOP: return 1;
+    case TOUCH_SCROLL_BOTTOM: return 2;
+    case TOUCH_PRESS: case TOUCH_HOLD: return 9;
+    case TOUCH_RELEASE: return 10;
+    case TOUCH_TAP_HOLD: return 11;
+    default: return UINT8_MAX;
+    }
+}
+
 static bool wait_iom(void)
 {
     // A stalled peripheral must give control back to the radio loop.

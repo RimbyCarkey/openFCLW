@@ -31,7 +31,7 @@ static bool render_subscribed;
 #define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
 #endif
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
 #else
@@ -225,7 +225,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
     case 0x02: /* Exchange MTU */
         if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
 #endif
             return reply(connection, mtu, sizeof(mtu));
@@ -315,7 +315,7 @@ uint8_t ble_touch_source(void)
 
 bool ble_restart_advertising(void)
 {
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
     peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;
@@ -372,13 +372,28 @@ static bool reply_tpl(uint16_t connection, uint8_t sequence, uint8_t sid,
     return send_tpl(connection, sequence, sid, 0, body, length);
 }
 
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 static bool input_link_ready(uint16_t connection, size_t body_length)
 {
     return connection && ble_notifications_enabled && board_identity.role == 'R'
         && peer_mtu >= 13 + body_length;
 }
 
+static bool notify_system_event(uint16_t connection, uint8_t event, uint8_t source)
+{
+    const uint8_t body[] = {8, 2, 0x6a, 6, 0x1a, 4, 8, event, 16, source};
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 0xe0, 1, body, sizeof(body));
+}
+
+bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t event)
+{
+    if (source > 1 || (event > 3 && event != 9 && event != 10 && event != 11)) return true;
+    return notify_system_event(connection, event, source == 0 ? 3 : 1);
+}
+#endif
+
+#ifdef FACECLAW_INPUT_FIXTURE
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
 bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size)
 {
@@ -504,25 +519,11 @@ bool ble_notify_wear(uint16_t connection, uint8_t wearing)
         || send_tpl(connection, 0, 0x10, 1, body, sizeof(body));
 }
 
-static bool notify_system_event(uint16_t connection, uint8_t event, uint8_t source)
-{
-    const uint8_t body[] = {8, 2, 0x6a, 6, 0x1a, 4, 8, event, 16, source};
-    return !input_link_ready(connection, sizeof(body))
-        || send_tpl(connection, 0, 0xe0, 1, body, sizeof(body));
-}
-
 bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)
 {
     /* Lift (6) and return (7) from the pinned input dispatcher. */
     if (subtype != 6 && subtype != 7) return true;
     return notify_system_event(connection, subtype == 6 ? 12 : 15, 0);
-}
-
-bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t event)
-{
-    /* Here the fixture supplies an already-classified SysEvent from a temple. */
-    if (source > 1 || (event > 3 && event != 9 && event != 10 && event != 11)) return true;
-    return notify_system_event(connection, event, source == 0 ? 3 : 1);
 }
 
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11])

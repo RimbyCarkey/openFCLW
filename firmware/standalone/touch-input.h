@@ -21,6 +21,8 @@ struct TouchInput {
     uint8_t subtype[7];
 };
 
+uint8_t touch_foreground_event(uint8_t subtype);
+
 bool touch_start(void);
 void touch_irq(void);
 bool touch_read_pending(struct TouchInput *input);

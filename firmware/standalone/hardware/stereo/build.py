@@ -28,6 +28,7 @@ parser.add_argument('--hci-read-trace', action='store_true', help='Record contro
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
+parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
 if not 340 <= args.run_ticks <= 65535:
@@ -68,6 +69,8 @@ if args.panel_timing:
     trial['panel_timing'] = True
 if args.no_forced_disconnect:
     trial['forced_right_disconnect'] = False
+if args.awake_touch:
+    trial['awake_touch'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -100,7 +103,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
-                    'physical_hci_read_trace', 'physical_battery_report'):
+                    'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
+                    'touch_frames_read', 'touch_invalid_frames', 'touch_last_result'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -143,6 +147,9 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_PANEL_TIMING')
     if args.no_forced_disconnect:
         flags.append('-DPHYSICAL_NO_FORCED_DISCONNECT')
+    if args.awake_touch:
+        sources.extend([fw / 'touch-input.c', fw / 'input-peer.c'])
+        flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
     flags += ['-DFACECLAW_PANEL_STARTUP_BLACK', '-DFACECLAW_PANEL_OFFSET_SWEEP']
     image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
