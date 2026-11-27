@@ -1,0 +1,93 @@
+{
+  "trial": 36,
+  "date": "2026-11-26",
+  "status": "accepted physical Band wake and clean stereo baseline",
+  "source_commit": "03a8f6114029986ca2986794be086a4aa692804f",
+  "image_sha256": {
+    "left": "08103e6a667b630a9fd16944e308b6b15aec215b6105eb76b4c6e8016e675bf2",
+    "right": "87d75fe55e58804e4a2df23d81c223d5964cf9381ddb3306ef04c4ec491588f4"
+  },
+  "q25_lab_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "band_enrollment": {
+    "initial_owner_change_confirmed": true,
+    "trust_ack_received": true,
+    "initial_link_setup_completed": false,
+    "reconnected_after_lab_restart_with_saved_identity": true
+  },
+  "blank": {
+    "frame": 5,
+    "action": 0,
+    "expected_pixels_fnv1a32": {
+      "right": "3b083dc5",
+      "left": "3b083dc5"
+    },
+    "acknowledgment_age_ms": {
+      "right": 615,
+      "left": 754
+    }
+  },
+  "band_gesture": "index double-tap",
+  "gesture_source": "device",
+  "wake": {
+    "frame": 6,
+    "action": 0,
+    "expected_pixels_fnv1a32": {
+      "right": "c96e8dc5",
+      "left": "7fc68dc5"
+    },
+    "acknowledgment_age_ms": {
+      "right": 557,
+      "left": 754
+    }
+  },
+  "known_pattern": {
+    "frame": 7,
+    "action": 21,
+    "expected_pixels_fnv1a32": {
+      "right": "362e8dc5",
+      "left": "00b68dc5"
+    },
+    "acknowledgment_age_ms": {
+      "right": 622,
+      "left": 789
+    }
+  },
+  "wearer_check": {
+    "physical_band_wake_confirmed": true,
+    "both_displays_visible": true,
+    "static_seen": false,
+    "pattern_clean": true
+  },
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "packed_panel_fnv1a32": "46b18dcd",
+      "startup_black_rows": 480,
+      "presentation_acks": 7,
+      "transport_error": 0,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "2eeeade9d3621b5d1d99d6d2f936664a9311b1247ea08ac5a122eb2fdec865c8"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "packed_panel_fnv1a32": "a4907dcd",
+      "startup_black_rows": 480,
+      "presentation_acks": 7,
+      "transport_error": 0,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "126d4f53d9b4aea09315088f1b1beaaa7c2e131119fddc7a634ce5f7ff7891ed"
+    }
+  },
+  "capture_sha256": {
+    "q25-session.log": "3cee6e71b63f6ed5af4bd75c9e707fe3b861bf8f603521537df5cd1e06dfdda9",
+    "band-display.log": "97eb3df0fbe1c2d97446b436689ae7f14bc3e027a15fab10a0cc819896069c27"
+  },
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_contacts_seated": true,
+    "regular_faceclaw_foreground": true
+  },
+  "flash_written": false
+}
