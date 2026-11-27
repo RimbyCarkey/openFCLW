@@ -1,0 +1,71 @@
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+index 1299fef2..543955c9 100644
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -207,16 +207,36 @@ class FaceclawBleCommunicator(context: Context, rightAddress: String?, leftAddre
+     /** Drive an Even G1 on g1v0 (two arms, as a G2 pair's addresses). */
+     fun useG1() = core.useG1()
+
+-    private var labPattern = 20
++    private var labDepthSweepRunning = false
+
+     fun sendLabPattern(): Boolean {
+-        val action = if (labPattern == 21) 22 else 21
++        if (labDepthSweepRunning) return true
++        val depths = intArrayOf(-32, -16, 0, 16, 32, 16, 0, -16)
+         val pixels = ByteArray(640 * 480)
+-        val x = 64 + action * 12
+-        for (row in 120 until 192) pixels.fill(0xe0.toByte(), row * 640 + x, row * 640 + x + 64)
+-        for (row in 290 until 330) pixels.fill(0x60, row * 640 + 208, row * 640 + 432)
+-        if (!core.submitStandaloneDisplayPattern(action, pixels)) return false
+-        labPattern = action
++        for (row in 208 until 272) {
++            pixels.fill(0xe0.toByte(), row * 640 + 288, row * 640 + 352)
++        }
++        if (!core.submitStandaloneDisplayPattern(30, pixels, depths[0])) return false
++        labDepthSweepRunning = true
++        val sweep = object : Runnable {
++            private var next = 1
++            private val end = android.os.SystemClock.uptimeMillis() + 120_000
++
++            override fun run() {
++                if (activeInstance !== this@FaceclawBleCommunicator ||
++                    android.os.SystemClock.uptimeMillis() >= end) {
++                    labDepthSweepRunning = false
++                    return
++                }
++                if (core.submitStandaloneDisplayPattern(30 + next, pixels, depths[next])) {
++                    next = (next + 1) % depths.size
++                    mainHandler.postDelayed(this, 900)
++                } else {
++                    mainHandler.postDelayed(this, 250)
++                }
++            }
++        }
++        mainHandler.postDelayed(sweep, 900)
+         return true
+     }
+
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+index 3674ddbb..a46c61e0 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -1694,7 +1694,7 @@ class GlassesSessionCore(
+      * follow a merged call with an unmerged one.
+      */
+     /** Use the ordinary compositor to send a deterministic G2 lab image. */
+-    fun submitStandaloneDisplayPattern(action: Int, pixels: ByteArray): Boolean = monitor.withLock {
++    fun submitStandaloneDisplayPattern(action: Int, pixels: ByteArray, depth: Int): Boolean = monitor.withLock {
+         if (!running || !sessionReady || !standaloneDisplayLab || chargingMode || shutdownRequested
+                 || standaloneFrameInFlight || desiredFingerprintSnapshot() != lastEnqueuedFingerprint) return false
+         standaloneLabAction = action
+@@ -1702,7 +1702,8 @@ class GlassesSessionCore(
+         standaloneLabFrameId = frameTimings.startFrame("standalone lab $action")
+         val id = "standalone-stereo-benchmark"
+         configureSurface(id, 0, 0, 640, 480, 100000, SurfaceCompositor.TRANSPARENCY_OPAQUE)
+-        setSurfaceDepth(id, 4)
++        setSurfaceDepth(id, depth)
++        logLine("standalone lab depth action=$action depth=$depth")
+         submitSurfaceFrame(ArrayByteReader(pixels), id, 0, 0, 640, 480, "lab-$action", 0,
+             standaloneLabFrameId, null)
+         true

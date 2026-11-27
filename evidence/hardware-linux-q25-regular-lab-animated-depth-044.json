@@ -1,0 +1,248 @@
+{
+  "trial": 44,
+  "date": "2026-11-26",
+  "scope": "Q25 Lab Mode with physical G2 temples in RAM, temples out of the case for viewing",
+  "firmware_commit": "a8e5062374ac85ad27a430195e3b2f9b501d0473",
+  "firmware_sha256": {
+    "left": "8a3205217da806acdf135f7eccf666db3a6c6200b11d0ede9e289ab3ba79159e",
+    "right": "96ef77eb6e6a0672ac58277dbbeeb2ea6cf484210d532f76e90475be0ec6d63c"
+  },
+  "android_base_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+  "temporary_android_apk_sha256": "3563fc70232fc9e007b9bca852c4b74dfb1576ffd12805ff77b5972fba4fdf59",
+  "android_patch_sha256": "a26d75f6db8ecdd6bfc1315f8c1ae4d609f47ff1a208742c49cb3af09fbfd747",
+  "band_used": false,
+  "flash_written": false,
+  "depth_sequence_px": [
+    -32,
+    -16,
+    0,
+    16,
+    32,
+    16,
+    0,
+    -16
+  ],
+  "depth_actions_seen": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+  ],
+  "bilateral_depth_frames": 61,
+  "all_composed_checksums_match_known_square": true,
+  "first_cycle": [
+    {
+      "id": 2,
+      "action": 30,
+      "depth": -32,
+      "eye_offsets_px": {
+        "left": -16,
+        "right": 16
+      },
+      "phone_checksums": {
+        "right": "8a453dc5",
+        "left": "0c453dc5"
+      },
+      "ack_ms": {
+        "right": 731,
+        "left": 869
+      },
+      "matches_known_target": true,
+      "auth_age_s": 25.005
+    },
+    {
+      "id": 3,
+      "action": 31,
+      "depth": -16,
+      "eye_offsets_px": {
+        "left": -8,
+        "right": 8
+      },
+      "phone_checksums": {
+        "right": "dfc53dc5",
+        "left": "6a453dc5"
+      },
+      "ack_ms": {
+        "right": 703,
+        "left": 853
+      },
+      "matches_known_target": true,
+      "auth_age_s": 25.892
+    },
+    {
+      "id": 4,
+      "action": 32,
+      "depth": 0,
+      "eye_offsets_px": {
+        "left": 0,
+        "right": 0
+      },
+      "phone_checksums": {
+        "right": "0bc53dc5",
+        "left": "0bc53dc5"
+      },
+      "ack_ms": {
+        "right": 670,
+        "left": 834
+      },
+      "matches_known_target": true,
+      "auth_age_s": 26.774
+    },
+    {
+      "id": 5,
+      "action": 33,
+      "depth": 16,
+      "eye_offsets_px": {
+        "left": 8,
+        "right": -8
+      },
+      "phone_checksums": {
+        "right": "6a453dc5",
+        "left": "dfc53dc5"
+      },
+      "ack_ms": {
+        "right": 727,
+        "left": 894
+      },
+      "matches_known_target": true,
+      "auth_age_s": 27.737
+    },
+    {
+      "id": 6,
+      "action": 34,
+      "depth": 32,
+      "eye_offsets_px": {
+        "left": 16,
+        "right": -16
+      },
+      "phone_checksums": {
+        "right": "0c453dc5",
+        "left": "8a453dc5"
+      },
+      "ack_ms": {
+        "right": 737,
+        "left": 874
+      },
+      "matches_known_target": true,
+      "auth_age_s": 28.623
+    },
+    {
+      "id": 7,
+      "action": 35,
+      "depth": 16,
+      "eye_offsets_px": {
+        "left": 8,
+        "right": -8
+      },
+      "phone_checksums": {
+        "right": "6a453dc5",
+        "left": "dfc53dc5"
+      },
+      "ack_ms": {
+        "right": 570,
+        "left": 706
+      },
+      "matches_known_target": true,
+      "auth_age_s": 29.358
+    },
+    {
+      "id": 8,
+      "action": 36,
+      "depth": 0,
+      "eye_offsets_px": {
+        "left": 0,
+        "right": 0
+      },
+      "phone_checksums": {
+        "right": "0bc53dc5",
+        "left": "0bc53dc5"
+      },
+      "ack_ms": {
+        "right": 582,
+        "left": 748
+      },
+      "matches_known_target": true,
+      "auth_age_s": 30.301
+    },
+    {
+      "id": 9,
+      "action": 37,
+      "depth": -16,
+      "eye_offsets_px": {
+        "left": -8,
+        "right": 8
+      },
+      "phone_checksums": {
+        "right": "dfc53dc5",
+        "left": "6a453dc5"
+      },
+      "ack_ms": {
+        "right": 562,
+        "left": 702
+      },
+      "matches_known_target": true,
+      "auth_age_s": 31.16
+    }
+  ],
+  "last_stereo_depth_frame": {
+    "id": 62,
+    "action": 34,
+    "depth": 32,
+    "eye_offsets_px": {
+      "left": 16,
+      "right": -16
+    },
+    "phone_checksums": {
+      "right": "0c453dc5",
+      "left": "8a453dc5"
+    },
+    "ack_ms": {
+      "right": 592,
+      "left": 728
+    },
+    "matches_known_target": true,
+    "auth_age_s": 79.143
+  },
+  "q25_disconnects_after_authentication_before_readback": [],
+  "wearer_report": "The wearer saw the green square clearly move closer and farther with both eyes open.",
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "presentation_acks": 69,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "436b750a71b320d44c27f397b49076b3eb2df467920ef11b7fb8860a66ce8c70"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "presentation_acks": 70,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "d31f5fe3638dee78f1013be85e8d9d1077039a5da4c8a39e2045153e5dd9907a"
+    }
+  },
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true,
+    "regular_profile_active": true,
+    "daily_exported_settings_match_preinstall": true,
+    "original_apk_restored": true,
+    "daily_settings_match_before_test": true,
+    "temporary_lab_layout_removed": true
+  },
+  "capture_sha256": {
+    "q25-session.log": "def1e1bfc44a22e994f0a7ea3559d3d8aa32072d0bc54577b33b1d3709e58177",
+    "q25-ack-wire.jsonl": "44811b1fe20ead647fbbb3ebc5cd4bf99ad682bcb223e0af177259573ca2b899"
+  }
+}
