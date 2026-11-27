@@ -1,0 +1,73 @@
+{
+  "trial": 48,
+  "date": "2026-11-26",
+  "scope": "Physical Q25 and both standalone RAM temples, awake display, one single tap per side",
+  "firmware_build_parent": "d9bd8ad2758738c192e750fdb952f8c05b2ee576",
+  "firmware_diagnostic_commit": "cd29d1bc1c6789016d9981d978f17bda2af5a6f4",
+  "tested_diff_sha256": "031e252a3677ddc06b896eb6e88f818886932b2274a6f12dffedb2b3149feb80",
+  "image_sha256": {
+    "left": "fa2e3cbcc06bc107425df2752b10ef9cd01c33e80244a9020e877e5cf571b9a9",
+    "right": "83083109e8ccadbc0375131710ceff6257b6f1be372cdd9c0f44a5b579284d87"
+  },
+  "android_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "build_flags": [
+    "--pair-index",
+    "48",
+    "--live-log",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect",
+    "--awake-touch"
+  ],
+  "band_used": false,
+  "flash_written": false,
+  "both_contacts_out_confirmed_during_touch_check": true,
+  "startup_stereo_confirmed_by_bilateral_render_acks": true,
+  "controller_disconnects_during_touch_check": 0,
+  "temple_readback": {
+    "left": {
+      "touch_read_attempts": 1,
+      "rejected_reads": 0,
+      "last_valid_report": {
+        "proximity_code": 1,
+        "event_count": 1,
+        "first_subtype": "press"
+      },
+      "classified_single_taps": 0,
+      "failed_peer_writes": 0,
+      "received_peer_taps": 0,
+      "present_acks": 1
+    },
+    "right": {
+      "touch_read_attempts": 1,
+      "rejected_reads": 1,
+      "last_valid_report": null,
+      "classified_single_taps": 0,
+      "failed_peer_writes": 0,
+      "received_peer_taps": 0,
+      "present_acks": 1
+    }
+  },
+  "touch_system_notifications_in_q25_capture": 0,
+  "wearer_saw_visible_response": {
+    "left": false,
+    "right": false
+  },
+  "restoration": {
+    "installed_firmware_boots_and_case_routes_restored": true,
+    "both_contacts_seated": true,
+    "daily_apk_unchanged": true,
+    "daily_profile_settings_and_bluetooth_restored": true
+  },
+  "regression_checks": {
+    "blackwall_gpio_iom5_cases_passed": 4,
+    "trial_047_images_without_touch_option_byte_identical": true
+  },
+  "limits": [
+    "Counters aggregate the RAM run and do not time-align the individual bus reads with the wearer taps.",
+    "The right rejection counter combines transaction timeout and invalid payload cases.",
+    "The left-to-right gesture relay and Faceclaw action were not reached by a classified tap.",
+    "The comparison used the documented patched-stock single-tap gesture. A fresh patched-stock hardware control was not run."
+  ]
+}
