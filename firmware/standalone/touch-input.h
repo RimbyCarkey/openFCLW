@@ -23,6 +23,11 @@ struct TouchInput {
 
 uint8_t touch_foreground_event(uint8_t subtype);
 
+#ifdef PHYSICAL_AWAKE_TOUCH
+uint32_t touch_trace_clock_ms(void);
+void touch_trace_mark_present(void);
+#endif
+
 bool touch_start(void);
 void touch_irq(void);
 bool touch_read_pending(struct TouchInput *input);

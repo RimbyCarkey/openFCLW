@@ -66,6 +66,23 @@ with session:
                               touch_invalid_frames=1, touch_last_result=1)
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_touch_trace' in symbols:
+                trace_address = symbols['physical_touch_trace']
+                capacity = 16
+                irq_count, read_count, present_ms = struct.unpack('<3I', helper.read(trace_address, 12))
+                irq_ms = list(struct.unpack('<16I', helper.read(trace_address + 12, 64)))[:min(irq_count, capacity)]
+                stages = ('not_recorded', 'pointer_timeout', 'pointer_complete', 'read_timeout',
+                          'read_complete', 'decode_rejected', 'decoded')
+                names = ('started_ms', 'pointer_done_ms', 'read_done_ms', 'decoded_ms',
+                         'result', 'frame_prefix', 'subtype_mask')
+                reads = []
+                for index in range(min(read_count, capacity)):
+                    raw = helper.read(trace_address + 76 + index * 28, 28)
+                    row = dict(zip(names, struct.unpack('<7I', raw)))
+                    row['result'] = stages[row['result']] if row['result'] < len(stages) else 'unknown'
+                    reads.append(row)
+                results['touch_trace'] = {'irq_count': irq_count, 'read_count': read_count,
+                                          'first_present_ms': present_ms, 'irq_ms': irq_ms, 'reads': reads}
             if 'physical_undock_trace' in symbols:
                 trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
                 results['undock_trace'] = {'valid': trace[0] == 0x554e4431}

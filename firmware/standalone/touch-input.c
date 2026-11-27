@@ -1,4 +1,5 @@
 #include "touch-input.h"
+#include <stddef.h>
 
 #define MMIO(address) (*(volatile uint32_t *)(address))
 #define IOM5(offset) MMIO(0x40055000u + (offset))
@@ -10,6 +11,28 @@ volatile uint32_t touch_frames_read;
 volatile uint32_t touch_invalid_frames;
 volatile uint32_t touch_last_result;
 static uint8_t proximity;
+
+#ifdef PHYSICAL_AWAKE_TOUCH
+#define TOUCH_TRACE_CAPACITY 16u
+
+struct TouchReadTrace {
+    uint32_t started_ms;
+    uint32_t pointer_done_ms;
+    uint32_t read_done_ms;
+    uint32_t decoded_ms;
+    uint32_t result;
+    uint32_t frame_prefix;
+    uint32_t subtype_mask;
+};
+
+volatile struct {
+    uint32_t irq_count;
+    uint32_t read_count;
+    uint32_t first_present_ms;
+    uint32_t irq_ms[TOUCH_TRACE_CAPACITY];
+    struct TouchReadTrace reads[TOUCH_TRACE_CAPACITY];
+} physical_touch_trace;
+#endif
 
 bool touch_start(void)
 {
@@ -36,6 +59,10 @@ void touch_irq(void)
         // Mask the input until the task owns the pending transaction.
         MMIO(0x40010530) &= ~TOUCH_PIN;
         MMIO(0x40010538) = TOUCH_PIN;
+#ifdef PHYSICAL_AWAKE_TOUCH
+        uint32_t index = physical_touch_trace.irq_count++;
+        if (index < TOUCH_TRACE_CAPACITY) physical_touch_trace.irq_ms[index] = touch_trace_clock_ms();
+#endif
         pending = true;
         __asm volatile("sev" ::: "memory");
     }
@@ -90,11 +117,23 @@ bool touch_read_pending(struct TouchInput *input)
     if (!pending) return false;
     pending = false;
 
+#ifdef PHYSICAL_AWAKE_TOUCH
+    uint32_t index = physical_touch_trace.read_count++;
+    volatile struct TouchReadTrace *trace = index < TOUCH_TRACE_CAPACITY
+        ? &physical_touch_trace.reads[index] : NULL;
+    if (trace) trace->started_ms = touch_trace_clock_ms();
+#endif
     uint8_t frame[16];
     IOM5(0x11c) = 0x10;
     IOM5(0x10c) = 3;
     IOM5(0x120) = 0x101;
     bool valid = wait_iom();
+#ifdef PHYSICAL_AWAKE_TOUCH
+    if (trace) {
+        trace->pointer_done_ms = touch_trace_clock_ms();
+        trace->result = valid ? 2u : 1u;
+    }
+#endif
     if (valid) {
         IOM5(0x120) = 0x1002;
         for (unsigned offset = 0; offset < sizeof(frame); offset += 4) {
@@ -105,11 +144,31 @@ bool touch_read_pending(struct TouchInput *input)
             }
         }
         valid = wait_iom();
+#ifdef PHYSICAL_AWAKE_TOUCH
+        if (trace) {
+            trace->read_done_ms = touch_trace_clock_ms();
+            trace->result = valid ? 4u : 3u;
+            trace->frame_prefix = (uint32_t)frame[0] | (uint32_t)frame[1] << 8
+                                  | (uint32_t)frame[2] << 16;
+        }
+#endif
     }
     if (valid) IOM5(0x11c) = 0;
     MMIO(0x40010530) |= TOUCH_PIN;
     ++touch_frames_read;
-    if (!valid || !touch_decode(frame, input)) {
+    bool decoded = valid && touch_decode(frame, input);
+#ifdef PHYSICAL_AWAKE_TOUCH
+    if (trace && valid) {
+        trace->decoded_ms = touch_trace_clock_ms();
+        trace->result = decoded ? 6u : 5u;
+        if (decoded) {
+            uint32_t subtypes = 0;
+            for (unsigned item = 0; item < input->count; ++item) subtypes |= 1u << input->subtype[item];
+            trace->subtype_mask = subtypes;
+        }
+    }
+#endif
+    if (!decoded) {
         ++touch_invalid_frames;
         touch_last_result = 0;
         return false;
@@ -123,3 +182,12 @@ bool touch_read_pending(struct TouchInput *input)
     if (input->count) touch_last_result |= input->subtype[0];
     return true;
 }
+
+#ifdef PHYSICAL_AWAKE_TOUCH
+void touch_trace_mark_present(void)
+{
+    if (!physical_touch_trace.first_present_ms) {
+        physical_touch_trace.first_present_ms = touch_trace_clock_ms();
+    }
+}
+#endif

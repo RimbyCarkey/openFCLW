@@ -432,6 +432,11 @@ void transport_ready_irq(void)
 /* Decoded tap, failed peer writes, and accepted peer tap. */
 volatile uint32_t physical_touch_report[3];
 
+uint32_t touch_trace_clock_ms(void)
+{
+    return scene_clock_ms;
+}
+
 static void awake_touch_poll(uint16_t connection)
 {
     struct TouchInput touch;
@@ -897,7 +902,12 @@ void transport_run(void)
                 ++transport_report.rejected;
                 continue;
             }
-            if (scene_result == SCENE_PRESENTED) transport_report.rendered = 1;
+            if (scene_result == SCENE_PRESENTED) {
+                transport_report.rendered = 1;
+#ifdef PHYSICAL_AWAKE_TOUCH
+                touch_trace_mark_present();
+#endif
+            }
 #else
             if (message.length == 1 && message.body[0] == PRESENT && !transport_report.rendered) {
                 if (!display_submit(true, ++frame_id)) {
