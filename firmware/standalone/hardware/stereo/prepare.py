@@ -106,7 +106,12 @@ source = replace(source, '        if (lease_tick >= 340u) {',
 #endif
         if (lease_tick >= 340u) {''')
 source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL_LOG_TRIAL
-        physical_log_poll(lease_tick, transport_report.handle && physical_present_acks,
+#ifdef FACECLAW_PHYSICAL_BATTERY
+        bool log_connected = transport_report.handle != 0;
+#else
+        bool log_connected = transport_report.handle && physical_present_acks;
+#endif
+        physical_log_poll(lease_tick, log_connected,
                           transport_report.error, physical_links, physical_disconnects,
                           physical_present_acks);
 #endif
@@ -273,6 +278,10 @@ static bool active;
 static bool pmic_ready;
 volatile uint32_t physical_visible_checksum;
 
+#ifdef FACECLAW_PHYSICAL_BATTERY
+#include "physical-battery.inc"
+#endif
+
 bool display_start(void)
 {
     panel_report.board = REG(0x2007763c);
@@ -292,6 +301,10 @@ bool display_start(void)
     uint8_t status;
     pmic_ready = iom_read(0x0434, &status);
     if (pmic_ready) feed_existing_watchdog();
+#ifdef FACECLAW_PHYSICAL_BATTERY
+    uint8_t percentage, charging;
+    (void)physical_battery_sample(&percentage, &charging);
+#endif
     return pmic_ready;
 }
 

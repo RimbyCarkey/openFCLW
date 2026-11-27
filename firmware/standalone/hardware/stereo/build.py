@@ -22,6 +22,7 @@ parser.add_argument('--cordio-archive', type=Path, required=True)
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
+parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
@@ -55,6 +56,8 @@ if args.run_ticks != 340:
     trial['runtime_ticks'] = args.run_ticks
 if args.power_status:
     trial['power_status'] = True
+if args.battery_report:
+    trial['battery_report'] = True
 if args.hci_read_trace:
     trial['hci_read_trace'] = True
 if args.undock_trace:
@@ -97,7 +100,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
-                    'physical_hci_read_trace'):
+                    'physical_hci_read_trace', 'physical_battery_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -128,6 +131,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:
         flags.append('-DPHYSICAL_POWER_STATUS')
+    if args.battery_report:
+        flags.append('-DFACECLAW_PHYSICAL_BATTERY')
     if args.hci_read_trace:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
     if args.undock_trace:

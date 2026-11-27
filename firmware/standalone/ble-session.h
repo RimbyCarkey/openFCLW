@@ -37,7 +37,7 @@ bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t ev
 #ifdef FACECLAW_CORDIO_SESSION
 bool ble_reply_authentication(uint16_t connection, uint8_t sequence, uint8_t magic);
 #endif
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY)
 bool ble_case_info(const uint8_t *tpl, size_t length, uint8_t *magic);
 bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic);
 #endif

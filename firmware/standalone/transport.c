@@ -809,7 +809,7 @@ void transport_run(void)
                 continue;
             }
 #endif
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY)
             if (settings == SETTINGS_IGNORED && !prelude && ble_case_info(tpl, tpl_length, &magic)) {
                 if (!ble_reply_case_info((uint16_t)transport_report.handle, tpl[2], magic)) {
                     transport_report.error = 10;

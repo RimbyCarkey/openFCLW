@@ -31,7 +31,7 @@ static bool render_subscribed;
 #define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
 #endif
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
 #else
@@ -47,6 +47,10 @@ static bool battery_sample(uint8_t *percentage, uint8_t *charging)
     *charging = (uint8_t)((sample >> 8) & 1u);
     return (sample & 0x10000u) && !(sample & ~0x101ffu) && *percentage <= 100;
 }
+#elif defined(FACECLAW_PHYSICAL_BATTERY)
+bool physical_battery_sample(uint8_t *percentage, uint8_t *charging);
+bool physical_battery_docked(void);
+#define battery_sample physical_battery_sample
 #endif
 #define UUID(tail, group) 0x##tail, 0x##group, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
@@ -221,7 +225,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
     case 0x02: /* Exchange MTU */
         if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
 #endif
             return reply(connection, mtu, sizeof(mtu));
@@ -311,7 +315,7 @@ uint8_t ble_touch_source(void)
 
 bool ble_restart_advertising(void)
 {
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_INPUT_FIXTURE)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE)
     peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;
@@ -585,7 +589,7 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
     size_t length = 4;
     if (magic >= 128) body[length++] = 1;
     body[length++] = 0x22;
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY)
     uint8_t percentage, charging;
     if (peer_mtu >= 27 && battery_sample(&percentage, &charging)) {
         body[length++] = 4;
@@ -607,7 +611,7 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
     return reply_tpl(connection, sequence, 9, body, length);
 }
 
-#ifdef FACECLAW_BATTERY_FIXTURE
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY)
 bool ble_case_info(const uint8_t *tpl, size_t length, uint8_t *magic)
 {
     if (length < 16 || length > 17 || tpl[0] != 0xaa || tpl[1] != 0x21
@@ -627,8 +631,12 @@ bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic)
     size_t length = 4;
     if (magic >= 128) body[length++] = 1;
     body[length++] = 0x1a;
+#ifdef FACECLAW_PHYSICAL_BATTERY
+    if (physical_battery_docked()) {
+#else
     uint8_t percentage, charging;
     if (battery_sample(&percentage, &charging) && charging) {
+#endif
         body[length++] = 2;
         body[length++] = 0x20; /* inCaseStatus */
         body[length++] = 1;

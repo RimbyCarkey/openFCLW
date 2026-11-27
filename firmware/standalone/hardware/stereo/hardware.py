@@ -59,6 +59,8 @@ with session:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:
                 fields['panel_timing_ticks'] = 5
+            if 'physical_battery_report' in symbols:
+                fields['physical_battery_report'] = 7
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_undock_trace' in symbols:
