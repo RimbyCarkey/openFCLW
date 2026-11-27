@@ -1,0 +1,357 @@
+{
+  "date": "2026-11-26",
+  "scope": "physical Linux development USB case and Q25, RAM only",
+  "runtime_ticks": 1200,
+  "startup_black_enabled": true,
+  "crystal_panel_delays": true,
+  "forced_right_disconnect": false,
+  "flash_written": false,
+  "periodic_frame_cadence_seconds": 15,
+  "trial_order": [
+    28,
+    29
+  ],
+  "trials": [
+    {
+      "trial": 28,
+      "paired_frames": [
+        {
+          "id": 3,
+          "action": 0,
+          "ack_ages_ms": {
+            "right": 5541,
+            "left": 7495
+          },
+          "auth_age_s": 7.954
+        },
+        {
+          "id": 4,
+          "action": 1,
+          "ack_ages_ms": {
+            "right": 786,
+            "left": 956
+          },
+          "auth_age_s": 8.914
+        }
+      ],
+      "initial_app_ack_timeouts": 2,
+      "post_baseline_app_ack_timeouts": 0,
+      "post_baseline_q25_drops": [
+        {
+          "auth_age_s": 155.542,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.703,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "hci_event_counts": {
+        "connected": 5,
+        "acl_completed": 931,
+        "interval": 10,
+        "disconnect": 5,
+        "mtu_exchange": 8,
+        "phy_read": 6,
+        "phy": 6,
+        "write_start": 71,
+        "write_end": 71,
+        "notification": 64
+      },
+      "post_baseline_hci_drops": [
+        {
+          "auth_age_s": 155.538,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.699,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "temples": {
+        "left": {
+          "unique_samples": 29,
+          "vbus_values": [
+            33
+          ],
+          "last_sample_auth_age_s": 148.005,
+          "continued": true,
+          "route_restored": true,
+          "completed_bonds": 1,
+          "encrypted_reconnects": 2,
+          "presentation_acks": 2,
+          "disconnect_count": 2,
+          "startup_black_rows": 480,
+          "transport_error": 0,
+          "phone_handle_retained": true,
+          "last_hci_event": 19,
+          "readback_vbus": 12,
+          "last_live_disconnect_count": 2,
+          "last_live_vbus": 33,
+          "readback_sha256": "000a15a4dbe91f1f7dc0de43962131cb6e887e01988282eff797a12ce132053f"
+        },
+        "right": {
+          "unique_samples": 33,
+          "vbus_values": [
+            12,
+            33
+          ],
+          "last_sample_auth_age_s": 147.503,
+          "continued": true,
+          "route_restored": true,
+          "completed_bonds": 1,
+          "encrypted_reconnects": 1,
+          "presentation_acks": 4,
+          "disconnect_count": 1,
+          "startup_black_rows": 480,
+          "transport_error": 0,
+          "phone_handle_retained": true,
+          "last_hci_event": 19,
+          "readback_vbus": 12,
+          "last_live_disconnect_count": 1,
+          "last_live_vbus": 33,
+          "readback_sha256": "db5e2564cae9f80548311c3e114a8ab27c304c272b95ef280b4ea7ca59096c65"
+        }
+      },
+      "condition": "idle",
+      "image_sha256": {
+        "left": "8cc412b3111f4fc3f9144d51c044fec779a9b82d8b40e2133f32772351ebca70",
+        "right": "68e3c6686a7b2ac7989a41fad8915f044a1e98f12070a801f08ab17144159ad5"
+      },
+      "source_commit": "a77ba823eba115b98470094a7275cf0257173876",
+      "normal_boot_released_both": true,
+      "probe_action": 2,
+      "periodic_actions_sent": 0,
+      "capture_sha256": {
+        "q25-session.log": "a22f1095a8e79f75de80e440e319cd41ef3b3c74d6b67c79a5adc3c8c2139cee",
+        "q25-ack-wire.jsonl": "6fccac971e8d33893212c3ad704457512b1b156695cc7814333259091d8fe820",
+        "temple-live.jsonl": "756c65f7b3ca48446319779b94d9d6a34702005e6eca75365924585c8a8d146b"
+      },
+      "sequential_bond_order": [
+        "left",
+        "right"
+      ],
+      "probe_auth_age_approx_s": 274.0,
+      "probe_bilateral_ack": false,
+      "periodic_actions_acknowledged_both": 0
+    },
+    {
+      "trial": 29,
+      "paired_frames": [
+        {
+          "id": 3,
+          "action": 0,
+          "ack_ages_ms": {
+            "right": 5845,
+            "left": 11220
+          },
+          "auth_age_s": 11.716
+        },
+        {
+          "id": 4,
+          "action": 1,
+          "ack_ages_ms": {
+            "right": 829,
+            "left": 1143
+          },
+          "auth_age_s": 12.868
+        },
+        {
+          "id": 5,
+          "action": 2,
+          "ack_ages_ms": {
+            "right": 700,
+            "left": 972
+          },
+          "auth_age_s": 28.336
+        },
+        {
+          "id": 6,
+          "action": 3,
+          "ack_ages_ms": {
+            "right": 675,
+            "left": 946
+          },
+          "auth_age_s": 43.26
+        },
+        {
+          "id": 7,
+          "action": 4,
+          "ack_ages_ms": {
+            "right": 599,
+            "left": 873
+          },
+          "auth_age_s": 58.111
+        },
+        {
+          "id": 8,
+          "action": 5,
+          "ack_ages_ms": {
+            "right": 644,
+            "left": 906
+          },
+          "auth_age_s": 73.111
+        },
+        {
+          "id": 9,
+          "action": 6,
+          "ack_ages_ms": {
+            "right": 717,
+            "left": 973
+          },
+          "auth_age_s": 88.561
+        },
+        {
+          "id": 10,
+          "action": 7,
+          "ack_ages_ms": {
+            "right": 717,
+            "left": 989
+          },
+          "auth_age_s": 103.472
+        },
+        {
+          "id": 11,
+          "action": 8,
+          "ack_ages_ms": {
+            "right": 704,
+            "left": 978
+          },
+          "auth_age_s": 118.397
+        },
+        {
+          "id": 12,
+          "action": 9,
+          "ack_ages_ms": {
+            "right": 710,
+            "left": 984
+          },
+          "auth_age_s": 133.337
+        },
+        {
+          "id": 13,
+          "action": 10,
+          "ack_ages_ms": {
+            "right": 669,
+            "left": 926
+          },
+          "auth_age_s": 148.202
+        }
+      ],
+      "initial_app_ack_timeouts": 2,
+      "post_baseline_app_ack_timeouts": 0,
+      "post_baseline_q25_drops": [
+        {
+          "auth_age_s": 155.42,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.536,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "hci_event_counts": {
+        "connected": 5,
+        "acl_completed": 1325,
+        "interval": 10,
+        "disconnect": 5,
+        "mtu_exchange": 8,
+        "phy_read": 6,
+        "phy": 6,
+        "write_start": 250,
+        "write_end": 250,
+        "notification": 244
+      },
+      "post_baseline_hci_drops": [
+        {
+          "auth_age_s": 155.415,
+          "side": "left",
+          "reason": 8
+        },
+        {
+          "auth_age_s": 155.534,
+          "side": "right",
+          "reason": 8
+        }
+      ],
+      "temples": {
+        "left": {
+          "unique_samples": 27,
+          "vbus_values": [
+            33
+          ],
+          "last_sample_auth_age_s": 148.716,
+          "continued": true,
+          "route_restored": true,
+          "completed_bonds": 1,
+          "encrypted_reconnects": 2,
+          "presentation_acks": 11,
+          "disconnect_count": 2,
+          "startup_black_rows": 480,
+          "transport_error": 0,
+          "phone_handle_retained": true,
+          "last_hci_event": 19,
+          "readback_vbus": 33,
+          "last_live_disconnect_count": 2,
+          "last_live_vbus": 33,
+          "readback_sha256": "81dcc87377a2209176328fbf3571e19951054e81fb35560d979bd03a193e8cee"
+        },
+        "right": {
+          "unique_samples": 32,
+          "vbus_values": [
+            33
+          ],
+          "last_sample_auth_age_s": 149.976,
+          "continued": true,
+          "route_restored": true,
+          "completed_bonds": 1,
+          "encrypted_reconnects": 1,
+          "presentation_acks": 13,
+          "disconnect_count": 1,
+          "startup_black_rows": 480,
+          "transport_error": 0,
+          "phone_handle_retained": true,
+          "last_hci_event": 19,
+          "readback_vbus": 12,
+          "last_live_disconnect_count": 1,
+          "last_live_vbus": 33,
+          "readback_sha256": "e250bf05a223f5a5db43181fbbb185e4b59c6182e9a0b745019b94fbc08d2363"
+        }
+      },
+      "condition": "active",
+      "image_sha256": {
+        "left": "b7caa16a137cdcd94f8508aa35d98d2c593dc99cd92864b8863cf3fc08c81d83",
+        "right": "ddf9e9e0cbac01d090bf917038bb052ca87188c3f15ae4bdb46cd80626e78191"
+      },
+      "source_commit": "a77ba823eba115b98470094a7275cf0257173876",
+      "normal_boot_released_both": true,
+      "probe_action": 20,
+      "periodic_actions_sent": 18,
+      "capture_sha256": {
+        "q25-session.log": "c1abdaa5d5d33e8d3918343293b09f36779d5bcf3b78f901e6bcabd5f85adc7e",
+        "q25-ack-wire.jsonl": "bc90e0d52dfafd471a187392552961f2de81e32bdb57c891fa81640a57506915",
+        "temple-live.jsonl": "4870fa5868e8799b59571c13563ee2e592c8cc6552ac14db45f0d56a60f59cec"
+      },
+      "sequential_bond_order": [
+        "left",
+        "right"
+      ],
+      "probe_auth_age_approx_s": 300.4,
+      "probe_bilateral_ack": false,
+      "periodic_actions_acknowledged_both": 9
+    }
+  ],
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true
+  }
+}
