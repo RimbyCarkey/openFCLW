@@ -1,0 +1,164 @@
+{
+  "trial": 45,
+  "date": "2026-11-26",
+  "scope": "physical Q25 regular Faceclaw Lab Mode, diagnostic-only charger sampling, both temple applications in RAM",
+  "firmware_commit": "9119cdd554c7206749bd086c17b4f2767af6df32",
+  "image_sha256": {
+    "left": "283c7f0bc0d44b4c0c6e07c33d59166ba90e3a5963974f8ae951063411dfb123",
+    "right": "47c24ae6abaaf756ed811f8da0c42d5011071bd3efaa1826ec964a34afe15b32"
+  },
+  "apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "build_flags": [
+    "--pair-index",
+    "45",
+    "--live-log",
+    "--power-status",
+    "--undock-trace",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "band_used": false,
+  "flash_written": false,
+  "result": "Physical charger transitions observed. Standalone firmware did not report battery or charging to Faceclaw.",
+  "settings_replies": [
+    {
+      "side": "right",
+      "battery": null,
+      "charging": null,
+      "settings_group_empty": true,
+      "standalone_display": true
+    }
+  ],
+  "steps": [
+    {
+      "name": "docked",
+      "pmic": {
+        "right": {
+          "vbus": 33,
+          "charge_state": 3,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 9.261
+        },
+        "left": {
+          "vbus": 33,
+          "charge_state": 3,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 11.203
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connected"
+      ],
+      "case_confirmed_s_after_reply": 6.104,
+      "ui_captured_s_after_reply": 14.16
+    },
+    {
+      "name": "undocked",
+      "pmic": {
+        "right": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 29.486
+        },
+        "left": {
+          "vbus": 12,
+          "charge_state": 0,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 29.864
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connected"
+      ],
+      "case_confirmed_s_after_reply": 29.18,
+      "ui_captured_s_after_reply": 32.856
+    },
+    {
+      "name": "redocked",
+      "pmic": {
+        "right": {
+          "vbus": 33,
+          "charge_state": 5,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 45.619
+        },
+        "left": {
+          "vbus": 33,
+          "charge_state": 3,
+          "charge_error": 0,
+          "charge_error_sensor": 0,
+          "s_after_reply": 51.575
+        }
+      },
+      "faceclaw_connection_labels": [
+        "Connected"
+      ],
+      "case_confirmed_s_after_reply": 42.705,
+      "ui_captured_s_after_reply": 54.31
+    }
+  ],
+  "redock_samples_before_readback": [
+    {
+      "side": "right",
+      "vbus": 33,
+      "charge_state": 5,
+      "charge_error": 0,
+      "charge_error_sensor": 0,
+      "s_after_reply": 45.619
+    },
+    {
+      "side": "left",
+      "vbus": 33,
+      "charge_state": 3,
+      "charge_error": 0,
+      "charge_error_sensor": 0,
+      "s_after_reply": 51.575
+    },
+    {
+      "side": "right",
+      "vbus": 33,
+      "charge_state": 3,
+      "charge_error": 0,
+      "charge_error_sensor": 0,
+      "s_after_reply": 54.259
+    }
+  ],
+  "q25_disconnects_from_settings_reply_through_dock_cycle": [],
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "d6ef0effb00e98d13ab5d6cf21410d6efe40a674594a0cd4d3e21d9833f1360b"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "8c52d6731139707ff8c7326e1deed956dd1c0e3ccb2337b2e949290e862064a3"
+    }
+  },
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true,
+    "regular_profile_active": true,
+    "daily_exported_settings_match_preinstall": true
+  },
+  "capture_sha256": {
+    "q25-ack-wire.jsonl": "61c82e8581b3c533f94f384f75e5e1631aad42a2f83820404e9aca11c11421e7",
+    "q25-settings-wire.jsonl": "d147a0bf2e9567181af1c513ac3e7ce438ef9bf4ad8dc23943487a96dc8b8482",
+    "temple-live.jsonl": "895e156323f6cebbac0c2cc9a4ebde5c1e32648550b2967cf51aa2ae27d95891",
+    "charging-observation.json": "f954cb74efecc244dcc600d9fa286b9850a563f017b7d725f793b4bd67deab6f"
+  }
+}
