@@ -1,0 +1,264 @@
+{
+  "date": "2026-11-26",
+  "scope": "Custom standalone G2 application in ITCM and Faceclaw Q25 lab app on physical hardware",
+  "source_commit": "44d018f3df2dadfeb817e9a3db7a477c07652ccf",
+  "q25_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "trial": 35,
+  "image_sha256": {
+    "left": "7271f0114b239723181841899989bd3e893e72f37cf83bc34e6664b0bdd7045f",
+    "right": "e62aa44f2a004ad1f8e908f08dddb5b9f6c38dea4a7f01bcd5f0356ea93cbe2c"
+  },
+  "build_flags": [
+    "--undock-trace",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "preliminary_trial_33": {
+    "prelude_timeout_count": 5,
+    "baseline_stereo": false,
+    "normal_boot_released_both": true
+  },
+  "active_action_cadence_s": 15,
+  "actions_sent": [
+    {
+      "kind": "active",
+      "action": 2,
+      "auth_age_s": 30.42
+    },
+    {
+      "kind": "active",
+      "action": 3,
+      "auth_age_s": 45.44
+    },
+    {
+      "kind": "active",
+      "action": 4,
+      "auth_age_s": 60.41
+    },
+    {
+      "kind": "active",
+      "action": 5,
+      "auth_age_s": 75.33
+    },
+    {
+      "kind": "active",
+      "action": 6,
+      "auth_age_s": 90.25
+    },
+    {
+      "kind": "active",
+      "action": 7,
+      "auth_age_s": 105.57
+    },
+    {
+      "kind": "active",
+      "action": 8,
+      "auth_age_s": 120.49
+    },
+    {
+      "kind": "active",
+      "action": 9,
+      "auth_age_s": 135.41
+    },
+    {
+      "kind": "active",
+      "action": 10,
+      "auth_age_s": 150.34
+    },
+    {
+      "kind": "active",
+      "action": 11,
+      "auth_age_s": 165.36
+    },
+    {
+      "kind": "active",
+      "action": 12,
+      "auth_age_s": 180.28
+    }
+  ],
+  "bilateral_frames": [
+    {
+      "id": 1,
+      "action": 0,
+      "ack_ages_ms": {
+        "right": 6021,
+        "left": 11500
+      },
+      "auth_age_s": 12.407
+    },
+    {
+      "id": 2,
+      "action": 0,
+      "ack_ages_ms": {
+        "right": 700,
+        "left": 1318
+      },
+      "auth_age_s": 14.177
+    },
+    {
+      "id": 3,
+      "action": 1,
+      "ack_ages_ms": {
+        "right": 841,
+        "left": 1131
+      },
+      "auth_age_s": 15.318
+    },
+    {
+      "id": 4,
+      "action": 2,
+      "ack_ages_ms": {
+        "right": 679,
+        "left": 979
+      },
+      "auth_age_s": 31.966
+    },
+    {
+      "id": 5,
+      "action": 3,
+      "ack_ages_ms": {
+        "right": 644,
+        "left": 897
+      },
+      "auth_age_s": 46.862
+    },
+    {
+      "id": 6,
+      "action": 4,
+      "ack_ages_ms": {
+        "right": 647,
+        "left": 919
+      },
+      "auth_age_s": 61.863
+    },
+    {
+      "id": 7,
+      "action": 5,
+      "ack_ages_ms": {
+        "right": 705,
+        "left": 946
+      },
+      "auth_age_s": 76.774
+    },
+    {
+      "id": 8,
+      "action": 6,
+      "ack_ages_ms": {
+        "right": 709,
+        "left": 935
+      },
+      "auth_age_s": 91.684
+    },
+    {
+      "id": 9,
+      "action": 7,
+      "ack_ages_ms": {
+        "right": 686,
+        "left": 959
+      },
+      "auth_age_s": 107.017
+    },
+    {
+      "id": 10,
+      "action": 8,
+      "ack_ages_ms": {
+        "right": 729,
+        "left": 988
+      },
+      "auth_age_s": 121.989
+    },
+    {
+      "id": 11,
+      "action": 9,
+      "ack_ages_ms": {
+        "right": 734,
+        "left": 991
+      },
+      "auth_age_s": 136.912
+    },
+    {
+      "id": 12,
+      "action": 10,
+      "ack_ages_ms": {
+        "right": 714,
+        "left": 954
+      },
+      "auth_age_s": 151.898
+    },
+    {
+      "id": 13,
+      "action": 11,
+      "ack_ages_ms": {
+        "right": 712,
+        "left": 999
+      },
+      "auth_age_s": 166.869
+    }
+  ],
+  "q25_hci_disconnects": [
+    {
+      "auth_age_s": 176.932,
+      "side": "left",
+      "reason": 8
+    },
+    {
+      "auth_age_s": 177.052,
+      "side": "right",
+      "reason": 8
+    }
+  ],
+  "post_baseline_ack_timeouts": 0,
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 13,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "b9bab3b4273fdf81540dca164ff7ad3bbc011623a0d19a83c953aa33ef55f08a"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 13,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "b33ecf6756468fd7a804c5f17c4f2569e6d874ecbd1c2e0a08eb0e79042c2e3f"
+    }
+  },
+  "capture_sha256": {
+    "q25-session.log": "f5e98624549538537a3a7af89e48ce961fb4b2bbf5e9d960743d9c11c230645b",
+    "q25-ack-wire.jsonl": "259adf097c412ba0cc70efe5e7a0e59172bd04263e46b1992fa17119bd7a2b00"
+  },
+  "flash_written": false,
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true
+  },
+  "band_display_baseline": {
+    "status": "prepared, physical wearer check pending",
+    "trial": 34,
+    "image_sha256": {
+      "left": "8eb68f6bb3ce626567c1b7ead48b1e0820ec797bb0cf690c14bbeeff36c4e62f",
+      "right": "b6a6732265a6b223a1f9658542ef285abf762436b04b416f9425a858af13a586"
+    },
+    "pattern": 21,
+    "logical_hashes": {
+      "left": "00b68dc5",
+      "right": "362e8dc5"
+    },
+    "packed_panel_hashes": {
+      "left": "46b18dcd",
+      "right": "a4907dcd"
+    }
+  }
+}
