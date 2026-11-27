@@ -1,0 +1,463 @@
+{
+  "trials": [
+    {
+      "trial": 39,
+      "date": "2026-11-26",
+      "scope": "physical Q25 regular Faceclaw Lab Mode, both temples seated and loaded in RAM",
+      "source_commit": "47f1de5da10d0a6c9277e7f0b85c8a60c7495ec1",
+      "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+      "q25_version_code": 9018,
+      "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+      "image_sha256": {
+        "left": "4e58bd2ac03e64b66f1edb729e60ef79c3b501d3ec5486d6817c839a0b5195ee",
+        "right": "14682fc7495a31174daf6c14ece5e35f0388c2230c80d01222e18489fabc4abd"
+      },
+      "build_flags": [
+        "--pair-index",
+        "39",
+        "--undock-trace",
+        "--run-ticks",
+        "1200",
+        "--panel-crystal-delays",
+        "--no-forced-disconnect"
+      ],
+      "neural_band_used": false,
+      "flash_written": false,
+      "lab_profile_settings_override": {},
+      "manual_test_frames_sent": 0,
+      "first_bilateral_frame": 1,
+      "first_stereo_ack_auth_age_s": 8.071,
+      "observation_end_auth_age_s": 206.916,
+      "seconds_after_last_frame_scheduled": 27.923,
+      "seconds_after_last_stereo_ack": 26.885,
+      "earlier_pair_timeout_auth_age_s": [
+        176.932,
+        177.052
+      ],
+      "earlier_timeout_window_contact_brackets": [
+        {
+          "auth_age_s": 170.222,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 179.396,
+          "both_seated": true
+        }
+      ],
+      "contact_samples": [
+        {
+          "auth_age_s": 14.27,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 23.444,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 32.619,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 41.792,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 50.965,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 60.138,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 69.312,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 78.485,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 87.658,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 96.831,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 106.005,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 115.178,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 124.351,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 133.526,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 142.7,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 151.873,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 161.047,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 170.222,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 179.396,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 188.569,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 197.742,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 206.916,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 211.591,
+          "both_seated": true
+        }
+      ],
+      "scheduled_frames": [
+        {
+          "id": 1,
+          "action": 0,
+          "auth_age_s": 0.558
+        },
+        {
+          "id": 2,
+          "action": 0,
+          "auth_age_s": 8.401
+        },
+        {
+          "id": 3,
+          "action": 0,
+          "auth_age_s": 59.03
+        },
+        {
+          "id": 4,
+          "action": 0,
+          "auth_age_s": 119.015
+        },
+        {
+          "id": 5,
+          "action": 0,
+          "auth_age_s": 120.424
+        },
+        {
+          "id": 6,
+          "action": 0,
+          "auth_age_s": 178.993
+        }
+      ],
+      "bilateral_frames": [
+        {
+          "id": 1,
+          "auth_age_s": 8.071
+        },
+        {
+          "id": 2,
+          "auth_age_s": 9.378
+        },
+        {
+          "id": 3,
+          "auth_age_s": 60.079
+        },
+        {
+          "id": 4,
+          "auth_age_s": 120.077
+        },
+        {
+          "id": 5,
+          "auth_age_s": 121.43
+        },
+        {
+          "id": 6,
+          "auth_age_s": 180.031
+        }
+      ],
+      "post_authentication_frame_ack_timeouts": 0,
+      "q25_hci_coverage_auth_age_s": [
+        -30.922,
+        225.283
+      ],
+      "q25_hci_connect_auth_age_s": {
+        "left": -1.372,
+        "right": -8.602
+      },
+      "q25_hci_post_auth_events": {
+        "ack_trace_acl_completed": 651,
+        "ack_trace_write_start": 132,
+        "ack_trace_write_end": 132,
+        "ack_trace_notification": 132
+      },
+      "q25_hci_disconnects": [],
+      "q25_android_disconnects": [],
+      "temples": {
+        "left": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 6,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "ff0d9af7b6e17cb9c5121a5bf6719b6f969162cde1d56f0e3df7bd8d226a0777"
+        },
+        "right": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 6,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "aee0ccd7931c4892298a4890f53a22de64479e1d63776284a7cb3cdcdbce02c6"
+        }
+      },
+      "closing_preflight": {
+        "case_version": "1.2.57",
+        "both_temples_seated": true,
+        "q25_bluetooth_on": true,
+        "q25_snoop_setting_restored": true,
+        "regular_faceclaw_foreground": true,
+        "regular_profile_active": true,
+        "daily_exported_settings_match_preinstall": true
+      },
+      "capture_sha256": {
+        "q25-session.log": "7f1687adfa7b3f46a10747e0e5d56ce5d6dd6a51813693000247bc1e05636123",
+        "q25-ack-wire.jsonl": "f9b7dbd54364832df27f5992e87654c5670f4df7040cea1c05ed12fa97af60ce",
+        "idle-observation.json": "883b157da15e77cb8919922ad5446bde2987b9a8273e75eac1c2a4ac64607db9"
+      }
+    },
+    {
+      "trial": 40,
+      "date": "2026-11-26",
+      "scope": "physical Q25 regular Faceclaw Lab Mode, both temples seated and loaded in RAM",
+      "source_commit": "47f1de5da10d0a6c9277e7f0b85c8a60c7495ec1",
+      "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+      "q25_version_code": 9018,
+      "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+      "image_sha256": {
+        "left": "0428cff13f9f1c39122ad166f97ea0d9b51df50af842481ad7ba78db8eb8fdc3",
+        "right": "525634ef7f566c31a33f480636c2f3fbb7f259f135701f6de17f619d1c9b9368"
+      },
+      "build_flags": [
+        "--pair-index",
+        "40",
+        "--undock-trace",
+        "--run-ticks",
+        "1200",
+        "--panel-crystal-delays",
+        "--no-forced-disconnect"
+      ],
+      "neural_band_used": false,
+      "flash_written": false,
+      "lab_profile_settings_override": {
+        "display.appSwitcherPosition": "popup",
+        "display.statusBarVisibility": "switcher"
+      },
+      "manual_test_frames_sent": 0,
+      "first_bilateral_frame": 1,
+      "first_stereo_ack_auth_age_s": 7.998,
+      "observation_end_auth_age_s": 206.652,
+      "seconds_after_last_frame_scheduled": 206.104,
+      "seconds_after_last_stereo_ack": 198.654,
+      "earlier_pair_timeout_auth_age_s": [
+        176.932,
+        177.052
+      ],
+      "earlier_timeout_window_contact_brackets": [
+        {
+          "auth_age_s": 169.953,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 179.129,
+          "both_seated": true
+        }
+      ],
+      "contact_samples": [
+        {
+          "auth_age_s": 14.004,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 23.178,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 32.352,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 41.525,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 50.698,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 59.872,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 69.045,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 78.218,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 87.391,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 96.565,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 105.738,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 114.912,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 124.085,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 133.259,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 142.432,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 151.605,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 160.779,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 169.953,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 179.129,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 188.303,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 197.478,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 206.652,
+          "both_seated": true
+        },
+        {
+          "auth_age_s": 211.326,
+          "both_seated": true
+        }
+      ],
+      "scheduled_frames": [
+        {
+          "id": 1,
+          "action": 0,
+          "auth_age_s": 0.548
+        }
+      ],
+      "bilateral_frames": [
+        {
+          "id": 1,
+          "auth_age_s": 7.998
+        }
+      ],
+      "post_authentication_frame_ack_timeouts": 0,
+      "q25_hci_coverage_auth_age_s": [
+        -36.275,
+        225.0
+      ],
+      "q25_hci_connect_auth_age_s": {
+        "left": -1.745,
+        "right": -1.549
+      },
+      "q25_hci_post_auth_events": {
+        "ack_trace_acl_completed": 386,
+        "ack_trace_write_start": 22,
+        "ack_trace_write_end": 22,
+        "ack_trace_notification": 22
+      },
+      "q25_hci_disconnects": [],
+      "q25_android_disconnects": [],
+      "temples": {
+        "left": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 1,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "b0bc89c93057b0d804e76243402b3ea5e8febab6d0d32d2721c0f9e2f6a5fc55"
+        },
+        "right": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 1,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "35fa65f11b14c5fb1ab3f13ddca73cdaf429607200f280e79ac19c9ee855183c"
+        }
+      },
+      "closing_preflight": {
+        "case_version": "1.2.57",
+        "both_temples_seated": true,
+        "q25_bluetooth_on": true,
+        "q25_snoop_setting_restored": true,
+        "regular_faceclaw_foreground": true,
+        "regular_profile_active": true,
+        "daily_exported_settings_match_preinstall": true,
+        "temporary_lab_layout_removed": true
+      },
+      "capture_sha256": {
+        "q25-session.log": "b32620efeafea988b98910e1b312574f3282b0e146bc0668f51b2b54939a823c",
+        "q25-ack-wire.jsonl": "af4c299424fe12c4e58f9e9cfff00fde917ba34d429e476681f55e8188bbd1b1",
+        "idle-observation.json": "67ad441263328b12d7acc5486046f11a6bfc8faeb6e01183bc5c21a8ee57479b"
+      }
+    }
+  ]
+}
