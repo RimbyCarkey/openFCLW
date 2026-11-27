@@ -1,0 +1,619 @@
+{
+  "trial": 37,
+  "date": "2026-11-26",
+  "scope": "physical Q25 regular Faceclaw Lab Mode and both standalone temple applications in RAM",
+  "source_commit": "94b5cddd1675a2d5da4cd81685bce5551c687051",
+  "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+  "q25_version_code": 9018,
+  "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "image_sha256": {
+    "left": "7ad04e45948222e7b7907b29abc0f56c52265dc5da0cab821b9aabe9cb2f7639",
+    "right": "4939bd387a838b83456b728a67de7c0c12ce171d42d4e66a9e713f0649d17ae6"
+  },
+  "build_flags": [
+    "--pair-index",
+    "37",
+    "--undock-trace",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect"
+  ],
+  "neural_band_used": false,
+  "active_action_target_cadence_s": 15,
+  "contact_samples": [
+    {
+      "auth_age_s": 20.203,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 28.38,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 40.77,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 48.945,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 59.186,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 70.588,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 78.764,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 89.075,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 100.873,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 109.048,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 119.316,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 130.724,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 138.9,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 149.291,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 160.602,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 168.778,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 179.115,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 190.828,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 199.005,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 209.238,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 220.606,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 228.781,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 239.018,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 250.656,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 258.831,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 269.185,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 280.467,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 288.642,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 298.981,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 310.765,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 318.941,
+      "state": "both_seated"
+    },
+    {
+      "auth_age_s": 340.642,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 348.819,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 359.196,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 370.563,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 378.74,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 390.159,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 401.662,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 409.841,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 420.008,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 430.698,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 438.876,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 449.112,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 460.837,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 469.015,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 479.249,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 490.553,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 498.73,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 508.993,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 520.612,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 528.791,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 539.077,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 547.259,
+      "state": "both_out"
+    },
+    {
+      "auth_age_s": 555.441,
+      "state": "both_out"
+    }
+  ],
+  "first_both_out_auth_age_s": 340.642,
+  "observation_interval_end_auth_age_s": 546.154,
+  "confirmed_out_observation_s": 205.512,
+  "final_out_of_case_frame": 38,
+  "wearer_report": "No drops noticed during the undocked observation. The bright square visibly updated.",
+  "hci_coverage_auth_age_s": [
+    -33.0,
+    576.961
+  ],
+  "verified_out_of_case_timeout_sides": [],
+  "bilateral_known_frames": [
+    {
+      "id": 3,
+      "action": 21,
+      "auth_age_s": 14.062,
+      "age_ms": {
+        "right": 759,
+        "left": 912
+      }
+    },
+    {
+      "id": 4,
+      "action": 22,
+      "auth_age_s": 35.345,
+      "age_ms": {
+        "right": 672,
+        "left": 777
+      }
+    },
+    {
+      "id": 5,
+      "action": 21,
+      "auth_age_s": 53.661,
+      "age_ms": {
+        "right": 553,
+        "left": 674
+      }
+    },
+    {
+      "id": 6,
+      "action": 22,
+      "auth_age_s": 65.107,
+      "age_ms": {
+        "right": 600,
+        "left": 721
+      }
+    },
+    {
+      "id": 7,
+      "action": 21,
+      "auth_age_s": 83.557,
+      "age_ms": {
+        "right": 561,
+        "left": 683
+      }
+    },
+    {
+      "id": 8,
+      "action": 22,
+      "auth_age_s": 95.378,
+      "age_ms": {
+        "right": 571,
+        "left": 708
+      }
+    },
+    {
+      "id": 9,
+      "action": 21,
+      "auth_age_s": 113.785,
+      "age_ms": {
+        "right": 545,
+        "left": 667
+      }
+    },
+    {
+      "id": 10,
+      "action": 22,
+      "auth_age_s": 125.258,
+      "age_ms": {
+        "right": 617,
+        "left": 737
+      }
+    },
+    {
+      "id": 11,
+      "action": 21,
+      "auth_age_s": 143.769,
+      "age_ms": {
+        "right": 561,
+        "left": 682
+      }
+    },
+    {
+      "id": 12,
+      "action": 22,
+      "auth_age_s": 155.079,
+      "age_ms": {
+        "right": 558,
+        "left": 680
+      }
+    },
+    {
+      "id": 13,
+      "action": 21,
+      "auth_age_s": 173.665,
+      "age_ms": {
+        "right": 627,
+        "left": 750
+      }
+    },
+    {
+      "id": 14,
+      "action": 22,
+      "auth_age_s": 185.351,
+      "age_ms": {
+        "right": 603,
+        "left": 725
+      }
+    },
+    {
+      "id": 15,
+      "action": 21,
+      "auth_age_s": 203.71,
+      "age_ms": {
+        "right": 556,
+        "left": 676
+      }
+    },
+    {
+      "id": 16,
+      "action": 22,
+      "auth_age_s": 215.065,
+      "age_ms": {
+        "right": 541,
+        "left": 663
+      }
+    },
+    {
+      "id": 17,
+      "action": 21,
+      "auth_age_s": 233.485,
+      "age_ms": {
+        "right": 550,
+        "left": 671
+      }
+    },
+    {
+      "id": 18,
+      "action": 22,
+      "auth_age_s": 245.127,
+      "age_ms": {
+        "right": 552,
+        "left": 675
+      }
+    },
+    {
+      "id": 19,
+      "action": 21,
+      "auth_age_s": 263.651,
+      "age_ms": {
+        "right": 545,
+        "left": 667
+      }
+    },
+    {
+      "id": 20,
+      "action": 22,
+      "auth_age_s": 274.944,
+      "age_ms": {
+        "right": 554,
+        "left": 676
+      }
+    },
+    {
+      "id": 21,
+      "action": 21,
+      "auth_age_s": 293.533,
+      "age_ms": {
+        "right": 631,
+        "left": 755
+      }
+    },
+    {
+      "id": 22,
+      "action": 22,
+      "auth_age_s": 305.262,
+      "age_ms": {
+        "right": 563,
+        "left": 697
+      }
+    },
+    {
+      "id": 23,
+      "action": 21,
+      "auth_age_s": 323.818,
+      "age_ms": {
+        "right": 645,
+        "left": 783
+      }
+    },
+    {
+      "id": 24,
+      "action": 22,
+      "auth_age_s": 335.113,
+      "age_ms": {
+        "right": 553,
+        "left": 675
+      }
+    },
+    {
+      "id": 25,
+      "action": 21,
+      "auth_age_s": 353.652,
+      "age_ms": {
+        "right": 539,
+        "left": 659
+      }
+    },
+    {
+      "id": 26,
+      "action": 22,
+      "auth_age_s": 365.023,
+      "age_ms": {
+        "right": 542,
+        "left": 664
+      }
+    },
+    {
+      "id": 27,
+      "action": 21,
+      "auth_age_s": 384.628,
+      "age_ms": {
+        "right": 552,
+        "left": 674
+      }
+    },
+    {
+      "id": 28,
+      "action": 22,
+      "auth_age_s": 396.136,
+      "age_ms": {
+        "right": 552,
+        "left": 677
+      }
+    },
+    {
+      "id": 29,
+      "action": 21,
+      "auth_age_s": 414.496,
+      "age_ms": {
+        "right": 555,
+        "left": 693
+      }
+    },
+    {
+      "id": 30,
+      "action": 22,
+      "auth_age_s": 425.174,
+      "age_ms": {
+        "right": 558,
+        "left": 679
+      }
+    },
+    {
+      "id": 31,
+      "action": 21,
+      "auth_age_s": 443.624,
+      "age_ms": {
+        "right": 576,
+        "left": 712
+      }
+    },
+    {
+      "id": 32,
+      "action": 22,
+      "auth_age_s": 455.342,
+      "age_ms": {
+        "right": 555,
+        "left": 708
+      }
+    },
+    {
+      "id": 33,
+      "action": 21,
+      "auth_age_s": 473.775,
+      "age_ms": {
+        "right": 607,
+        "left": 728
+      }
+    },
+    {
+      "id": 34,
+      "action": 22,
+      "auth_age_s": 485.071,
+      "age_ms": {
+        "right": 588,
+        "left": 723
+      }
+    },
+    {
+      "id": 35,
+      "action": 21,
+      "auth_age_s": 503.415,
+      "age_ms": {
+        "right": 504,
+        "left": 625
+      }
+    },
+    {
+      "id": 36,
+      "action": 22,
+      "auth_age_s": 515.071,
+      "age_ms": {
+        "right": 541,
+        "left": 662
+      }
+    },
+    {
+      "id": 37,
+      "action": 21,
+      "auth_age_s": 533.552,
+      "age_ms": {
+        "right": 555,
+        "left": 677
+      }
+    },
+    {
+      "id": 38,
+      "action": 22,
+      "auth_age_s": 546.154,
+      "age_ms": {
+        "right": 534,
+        "left": 672
+      }
+    }
+  ],
+  "q25_hci_disconnects": [],
+  "hci_decoded_events": 4298,
+  "q25_android_disconnects": [],
+  "post_baseline_ack_timeouts": 0,
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "q25_bluetooth_on": true,
+    "q25_snoop_setting_restored": true,
+    "regular_faceclaw_foreground": true,
+    "regular_profile_active": true,
+    "daily_exported_settings_match_preinstall": true
+  },
+  "flash_written": false,
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 38,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "43d41dec4a87b18da3a6a7a8054a33a1efc1d61de0be074564c560bdffda30f8"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "phone_handle_retained": true,
+      "presentation_acks": 38,
+      "transport_error": 0,
+      "startup_black_rows": 480,
+      "readback_sha256": "ce0801aa21e2cee307adbaebce35669522f36ac3a29f3bf8c083c77a1acb2e84"
+    }
+  },
+  "capture_sha256": {
+    "q25-session.log": "95214f3e445f071897c35e917dac6d2fc238717fab35ec26dedcdc03076dcd71",
+    "q25-ack-wire.jsonl": "feaacd8de278cb0d00641b8004d58e8da387254b2879d5ddc74f2153acf943e9",
+    "out-of-case-observation.json": "62c9e5f4379b39eff58fcb16b737e57bfb5506b165c3f4062df06f61d0541028"
+  }
+}
