@@ -1,0 +1,84 @@
+{
+  "trial": 34,
+  "date": "2026-11-26",
+  "status": "accepted simulated Band input baseline on physical displays",
+  "source_commit": "44d018f3df2dadfeb817e9a3db7a477c07652ccf",
+  "image_sha256": {
+    "left": "8eb68f6bb3ce626567c1b7ead48b1e0820ec797bb0cf690c14bbeeff36c4e62f",
+    "right": "b6a6732265a6b223a1f9658542ef285abf762436b04b416f9425a858af13a586"
+  },
+  "q25_lab_apk_sha256": "b0105d4b7d073bfa18ed962d9140807b8ddbca44b1c20825f2bbec150aaf9c10",
+  "physical_band_path": {
+    "status": "unverified",
+    "blocked_at": "lab app stored identity rejected by Band",
+    "reclaim_attempted": false
+  },
+  "display_black": {
+    "frame": 6,
+    "expected_fnv1a32": "3b083dc5",
+    "acknowledged_both": true
+  },
+  "gesture_source": "fixture",
+  "wake": {
+    "frame": 7,
+    "action": 0,
+    "expected_pixels_fnv1a32": {
+      "right": "c96e8dc5",
+      "left": "7fc68dc5"
+    },
+    "acknowledgment_age_ms": {
+      "right": 628,
+      "left": 782
+    }
+  },
+  "known_pattern": {
+    "frame": 8,
+    "action": 21,
+    "expected_pixels_fnv1a32": {
+      "right": "362e8dc5",
+      "left": "00b68dc5"
+    },
+    "acknowledgment_age_ms": {
+      "right": 711,
+      "left": 893
+    }
+  },
+  "wearer": {
+    "both_displays_visible": true,
+    "edge_static_seen": false,
+    "pattern_clean": true
+  },
+  "temples": {
+    "left": {
+      "ram_boot_verified": true,
+      "packed_panel_fnv1a32": "46b18dcd",
+      "startup_black_rows": 480,
+      "presentation_acks": 6,
+      "transport_error": 0,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "644baf564796211c6fce0f8e08f1971cd89ba8853edb7e7c25d5923e8983e514"
+    },
+    "right": {
+      "ram_boot_verified": true,
+      "packed_panel_fnv1a32": "a4907dcd",
+      "startup_black_rows": 480,
+      "presentation_acks": 8,
+      "transport_error": 0,
+      "normal_boot_released": true,
+      "case_route_restored": true,
+      "readback_sha256": "2d86135780bf3161b1f75724d54e102b6e93707ae7c52dfdd375cead329ed997"
+    }
+  },
+  "capture_sha256": {
+    "q25-session.log": "46bd7af75613d4c1d84587471d866c04e79e7ab8f0c408ff332dd59ee2d408b9",
+    "physical-band-display.log": "e1e96bcfd9c69057c87a7b29aa12e20724fe3f3d0c120fef425d81adc846441e",
+    "band-display.log": "d9dda934f78aed56a536ba8f3de2b79e5ac8f8a04e44c849ac0024d560e0bfe6"
+  },
+  "closing_preflight": {
+    "case_version": "1.2.57",
+    "both_contacts_seated": true,
+    "regular_faceclaw_foreground": true
+  },
+  "flash_written": false
+}

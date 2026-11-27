@@ -1,4 +1,4 @@
-"""Check a physical Band display wake, then send and verify a known stereo frame."""
+"""Check a Band display wake, then send and verify a known stereo frame."""
 import argparse
 import json
 from pathlib import Path
@@ -52,7 +52,9 @@ def send(command):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trial', type=Path)
-    root = parser.parse_args().trial
+    parser.add_argument('--simulate', action='store_true', help='Inject the lab Band gesture fixture')
+    args = parser.parse_args()
+    root = args.trial
     path = root / 'band-display.log'
     with path.open('x') as output:
         logcat = subprocess.Popen([*adb(), 'logcat', '-v', 'epoch', '-T', '1', 'FaceclawComm:I',
@@ -68,14 +70,19 @@ def main():
             send('watch-sleep')
             blank = wait_frame(root, offset, dict.fromkeys(SIDES, BLACK))
             offset = len(path.read_text(errors='replace'))
-            print('Both lenses acknowledged black. Double-tap the index finger to the thumb once.', flush=True)
+            if args.simulate:
+                gesture_source = 'fixture'
+                send('band-double-tap')
+            else:
+                gesture_source = 'device'
+                print('Both lenses acknowledged black. Double-tap the index finger to the thumb once.', flush=True)
             wake = wait_frame(root, offset, expected(2),
-                              event='source=device gesture=double-tap finger=0', timeout=45)
+                              event=f'source={gesture_source} gesture=double-tap finger=0', timeout=45)
             offset = len(path.read_text(errors='replace'))
             send(f'burst {PATTERN} {PATTERN}')
             frame = wait_frame(root, offset, expected(PATTERN), action=PATTERN)
             print('Both lenses acknowledged the new pattern. Check both lenses for edge static.', flush=True)
-            result = {'blank': blank, 'physical_band_gesture': 'index double-tap',
+            result = {'blank': blank, 'band_gesture': 'index double-tap', 'gesture_source': gesture_source,
                       'wake': wake, 'known_pattern': frame, 'wearer_check': 'pending'}
             (root / 'band-display-check.json').write_text(json.dumps(result, indent=2) + '\n')
         finally:
