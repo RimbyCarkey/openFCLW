@@ -1,0 +1,606 @@
+{
+  "trials": [
+    {
+      "trial": 41,
+      "date": "2026-11-26",
+      "scope": "physical Q25 regular Faceclaw Lab Mode, both temples loaded in RAM, then removed from the case",
+      "source_commit": "36ca1c8a30035f499f59fe63bd0a85def97bc9a3",
+      "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+      "q25_version_code": 9018,
+      "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+      "image_sha256": {
+        "left": "650e71f4c212f2b2a1479671e78d5ef15a5bb429ea123e305a8b5679e78ccab4",
+        "right": "91d940633d4c64e3984ff845c864c58a5458151c58442939ce980034f6dd8528"
+      },
+      "build_flags": [
+        "--pair-index",
+        "41",
+        "--undock-trace",
+        "--run-ticks",
+        "1200",
+        "--panel-crystal-delays",
+        "--no-forced-disconnect"
+      ],
+      "neural_band_used": false,
+      "flash_written": false,
+      "lab_profile_settings_override": {
+        "display.appSwitcherPosition": "popup",
+        "display.statusBarVisibility": "switcher"
+      },
+      "bench_test_patterns_sent": 0,
+      "wearer_report": "The glasses visibly responded when the wearer moved controls in the Faceclaw app.",
+      "first_both_out_auth_age_s": 23.253,
+      "confirmed_both_out_observation_s": 201.842,
+      "early_reseat": false,
+      "first_bilateral_frame": 1,
+      "first_stereo_ack_auth_age_s": 7.909,
+      "observation_end_auth_age_s": 225.095,
+      "seconds_after_last_frame_scheduled": 153.832,
+      "seconds_after_last_stereo_ack": 150.09,
+      "earlier_pair_timeout_auth_age_s": [
+        176.932,
+        177.052
+      ],
+      "earlier_timeout_window_contact_brackets": [
+        {
+          "auth_age_s": 170.048,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 179.223,
+          "left_present": false,
+          "right_present": false
+        }
+      ],
+      "contact_samples": [
+        {
+          "auth_age_s": 14.079,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 23.253,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 32.427,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 41.602,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 50.777,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 59.951,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 69.125,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 78.301,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 87.476,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 96.65,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 105.825,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 115.0,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 124.175,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 133.35,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 142.525,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 151.699,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 160.874,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 170.048,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 179.223,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 188.397,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 197.571,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 206.745,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 215.92,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 225.095,
+          "left_present": false,
+          "right_present": false
+        }
+      ],
+      "scheduled_frames": [
+        {
+          "id": 1,
+          "action": 0,
+          "auth_age_s": 0.5
+        },
+        {
+          "id": 2,
+          "action": 0,
+          "auth_age_s": 27.111
+        },
+        {
+          "id": 3,
+          "action": 0,
+          "auth_age_s": 41.979
+        },
+        {
+          "id": 4,
+          "action": 0,
+          "auth_age_s": 71.263
+        }
+      ],
+      "bilateral_frames": [
+        {
+          "id": 1,
+          "auth_age_s": 7.909
+        },
+        {
+          "id": 2,
+          "auth_age_s": 33.14
+        },
+        {
+          "id": 3,
+          "auth_age_s": 46.397
+        },
+        {
+          "id": 4,
+          "auth_age_s": 75.005
+        }
+      ],
+      "post_authentication_frame_ack_timeouts": 0,
+      "q25_hci_coverage_auth_age_s": [
+        -37.266,
+        252.855
+      ],
+      "q25_hci_connect_auth_age_s": {
+        "left": -1.474,
+        "right": -1.581
+      },
+      "q25_hci_post_auth_events": {
+        "ack_trace_acl_completed": 1111,
+        "ack_trace_write_start": 84,
+        "ack_trace_write_end": 84,
+        "ack_trace_notification": 84
+      },
+      "q25_hci_pre_authentication_disconnects": [
+        {
+          "auth_age_s": -29.726,
+          "side": "left",
+          "reason": "0x16"
+        },
+        {
+          "auth_age_s": -2.401,
+          "side": "right",
+          "reason": "0x08"
+        }
+      ],
+      "q25_hci_disconnects": [],
+      "q25_android_disconnects": [],
+      "temples": {
+        "left": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 4,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "89a6a4e663ae77b7ad441c09575451afd09c04ace1aa536e3379bb5b0bcdbe72"
+        },
+        "right": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 4,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "b7586f811a0c58d5bdf64eb7609d4b533d61ceeaae05d021f2bfb8c55eae8ae9"
+        }
+      },
+      "closing_preflight": {
+        "case_version": "1.2.57",
+        "both_temples_seated": true,
+        "q25_bluetooth_on": true,
+        "q25_snoop_setting_restored": true,
+        "regular_faceclaw_foreground": true,
+        "regular_profile_active": true,
+        "daily_exported_settings_match_preinstall": true,
+        "temporary_lab_layout_removed": true
+      },
+      "capture_sha256": {
+        "q25-session.log": "fa54d5ca5e7eeffdfe07aea5391fdb3de649c84c63eaec46ab8d871f05c6258c",
+        "q25-ack-wire.jsonl": "f42cbb596bbbec783e0ed5e9b7ceee5098a69d1ebb3cd51717bb6717cc1066c3",
+        "idle-observation.json": "c5a8e9b5a6b1878b5ac225eb1e14e9f5114b242948f84972e2be3a9bcad1ff67"
+      }
+    },
+    {
+      "trial": 42,
+      "date": "2026-11-26",
+      "scope": "physical Q25 regular Faceclaw Lab Mode, both temples loaded in RAM, then removed from the case",
+      "source_commit": "36ca1c8a30035f499f59fe63bd0a85def97bc9a3",
+      "android_source_commit": "3b83ebc7eca45b3cfc769590dd31e8c1c5c139aa",
+      "q25_version_code": 9018,
+      "q25_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+      "image_sha256": {
+        "left": "573ac0f1db453eea74ff62e5195b5530993b56bf0c5736e63b8d00fd91ba25c4",
+        "right": "e93f70533a798f45462fe9a21350bf2a168d10d93e1e81b6826395e1692d34da"
+      },
+      "build_flags": [
+        "--pair-index",
+        "42",
+        "--undock-trace",
+        "--run-ticks",
+        "1200",
+        "--panel-crystal-delays",
+        "--no-forced-disconnect"
+      ],
+      "neural_band_used": false,
+      "flash_written": false,
+      "lab_profile_settings_override": {
+        "display.appSwitcherPosition": "popup",
+        "display.statusBarVisibility": "switcher"
+      },
+      "bench_test_patterns_sent": 0,
+      "wearer_report": null,
+      "first_both_out_auth_age_s": 151.8,
+      "confirmed_both_out_observation_s": 201.842,
+      "early_reseat": false,
+      "first_bilateral_frame": 1,
+      "first_stereo_ack_auth_age_s": 7.954,
+      "observation_end_auth_age_s": 353.642,
+      "seconds_after_last_frame_scheduled": 353.146,
+      "seconds_after_last_stereo_ack": 345.688,
+      "earlier_pair_timeout_auth_age_s": [
+        176.932,
+        177.052
+      ],
+      "earlier_timeout_window_contact_brackets": [
+        {
+          "auth_age_s": 170.149,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 179.324,
+          "left_present": false,
+          "right_present": false
+        }
+      ],
+      "contact_samples": [
+        {
+          "auth_age_s": 14.192,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 23.367,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 32.541,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 41.715,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 50.889,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 60.064,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 69.238,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 78.412,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 87.585,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 96.759,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 105.932,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 115.105,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 124.278,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 133.453,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 142.626,
+          "left_present": true,
+          "right_present": true
+        },
+        {
+          "auth_age_s": 151.8,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 160.975,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 170.149,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 179.324,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 188.498,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 197.674,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 206.848,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 216.022,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 225.196,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 234.371,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 243.545,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 252.72,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 261.895,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 271.07,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 280.245,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 289.42,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 298.595,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 307.769,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 316.944,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 326.119,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 335.294,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 344.468,
+          "left_present": false,
+          "right_present": false
+        },
+        {
+          "auth_age_s": 353.642,
+          "left_present": false,
+          "right_present": false
+        }
+      ],
+      "scheduled_frames": [
+        {
+          "id": 1,
+          "action": 0,
+          "auth_age_s": 0.496
+        }
+      ],
+      "bilateral_frames": [
+        {
+          "id": 1,
+          "auth_age_s": 7.954
+        }
+      ],
+      "post_authentication_frame_ack_timeouts": 0,
+      "q25_hci_coverage_auth_age_s": [
+        -31.038,
+        380.662
+      ],
+      "q25_hci_connect_auth_age_s": {
+        "left": -1.382,
+        "right": -8.703
+      },
+      "q25_hci_post_auth_events": {
+        "ack_trace_acl_completed": 395,
+        "ack_trace_write_start": 22,
+        "ack_trace_write_end": 22,
+        "ack_trace_notification": 22
+      },
+      "q25_hci_pre_authentication_disconnects": [
+        {
+          "auth_age_s": -23.758,
+          "side": "left",
+          "reason": "0x16"
+        }
+      ],
+      "q25_hci_disconnects": [],
+      "q25_android_disconnects": [],
+      "temples": {
+        "left": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 1,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "42415bc581d5bdcbb367d923358edaf8e6dfefb274c43300f56bdcc28867eb18"
+        },
+        "right": {
+          "ram_boot_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "phone_handle_retained": true,
+          "presentation_acks": 1,
+          "transport_error": 0,
+          "startup_black_rows": 480,
+          "readback_sha256": "3dcfd1ca5ba6bd63307dde920a41319df8c993f2d3e766524fef3e2e7e9f2793"
+        }
+      },
+      "closing_preflight": {
+        "case_version": "1.2.57",
+        "both_temples_seated": true,
+        "q25_bluetooth_on": true,
+        "q25_snoop_setting_restored": true,
+        "regular_faceclaw_foreground": true,
+        "regular_profile_active": true,
+        "daily_exported_settings_match_preinstall": true,
+        "temporary_lab_layout_removed": true
+      },
+      "capture_sha256": {
+        "q25-session.log": "d4434bd0041795ee24238f9fe4d489754a76078b3eb95383a256e05c89e9d54b",
+        "q25-ack-wire.jsonl": "8b763489794d3009205a73dd7432dd3c1c226e2e9263623bebccd0eda2287da3",
+        "idle-observation.json": "6c15aa128c71592ab1e097e7091900643f307655b4f313e3912ed73fcbff7ea4"
+      }
+    }
+  ]
+}
