@@ -445,19 +445,15 @@ static void send_awake_peer_gesture(uint8_t subtype)
 
 static bool is_awake_gesture(uint8_t subtype)
 {
-#ifdef PHYSICAL_AWAKE_SWIPE_CHECK
     if (subtype == TOUCH_SCROLL_TOP || subtype == TOUCH_SCROLL_BOTTOM) return true;
-#endif
     return subtype == TOUCH_TAP || subtype == TOUCH_DOUBLE_TAP || subtype == TOUCH_HOLD || subtype == TOUCH_RELEASE;
 }
 
 static uint8_t awake_gesture_event(uint8_t subtype)
 {
-#ifdef PHYSICAL_AWAKE_SWIPE_CHECK
     // Match patched-stock Faceclaw direction after decoding the physical swipe.
     if (subtype == TOUCH_SCROLL_TOP) return touch_foreground_event(TOUCH_SCROLL_BOTTOM);
     if (subtype == TOUCH_SCROLL_BOTTOM) return touch_foreground_event(TOUCH_SCROLL_TOP);
-#endif
     return touch_foreground_event(subtype);
 }
 

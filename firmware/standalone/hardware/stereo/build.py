@@ -30,7 +30,7 @@ parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
 parser.add_argument('--awake-swipe-check', action='store_true',
-                    help='Forward physical up and down swipes during an awake Lab Mode check')
+                    help='Compatibility flag for older commands. Awake touch always forwards swipes.')
 parser.add_argument('--peer-uart-trace', action='store_true', help='Retain UART0 relay bytes and parser decisions in RAM')
 parser.add_argument('--peer-uart-probe', action='store_true', help='Send two known left touch records during a local awake capture')
 parser.add_argument('--touch-bus-input', action='store_true', help='Enable input buffers for the IOM5 pin trace')
@@ -106,7 +106,6 @@ if args.no_forced_disconnect:
     trial['forced_right_disconnect'] = False
 if args.awake_touch:
     trial['awake_touch'] = True
-if args.awake_swipe_check:
     trial['awake_swipe_check'] = True
 if args.peer_uart_trace:
     trial['peer_uart_trace'] = True
@@ -210,8 +209,6 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.awake_touch:
         sources.extend([fw / 'touch-input.c', fw / 'input-peer.c'])
         flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
-    if args.awake_swipe_check:
-        flags.append('-DPHYSICAL_AWAKE_SWIPE_CHECK')
     if args.peer_uart_trace:
         flags.append('-DPHYSICAL_PEER_UART_TRACE')
     if args.peer_uart_probe:
