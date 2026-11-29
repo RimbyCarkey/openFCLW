@@ -86,7 +86,8 @@ with session:
             if 'physical_touch_gpio_trace' in symbols:
                 trace_address = symbols['physical_touch_gpio_trace']
                 count, = struct.unpack('<I', helper.read(trace_address, 4))
-                stages = ('poll_change', 'configured', 'before_rearm', 'after_rearm')
+                stages = ('poll_change', 'configured', 'before_rearm', 'after_rearm',
+                          'before_low_reread', 'after_low_reread')
                 samples = []
                 if count:
                     raw = helper.read(trace_address + 4, min(count, 32) * 12)

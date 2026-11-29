@@ -154,11 +154,19 @@ static bool wait_iom(void)
     return false;
 }
 
-bool touch_read_pending(struct TouchInput *input)
+static void touch_rearm(void)
 {
-    if (!pending) return false;
-    pending = false;
+#ifdef PHYSICAL_AWAKE_TOUCH
+    touch_trace_gpio(2, touch_trace_clock_ms());
+#endif
+    MMIO(0x40010530) |= TOUCH_PIN;
+#ifdef PHYSICAL_AWAKE_TOUCH
+    touch_trace_gpio(3, touch_trace_clock_ms());
+#endif
+}
 
+static bool touch_read_report(struct TouchInput *input)
+{
 #ifdef PHYSICAL_AWAKE_TOUCH
     uint32_t index = physical_touch_trace.read_count++;
     volatile struct TouchReadTrace *trace = index < TOUCH_TRACE_CAPACITY
@@ -196,12 +204,8 @@ bool touch_read_pending(struct TouchInput *input)
 #endif
     }
     if (valid) IOM5(0x11c) = 0;
-#ifdef PHYSICAL_AWAKE_TOUCH
-    touch_trace_gpio(2, touch_trace_clock_ms());
-#endif
-    MMIO(0x40010530) |= TOUCH_PIN;
-#ifdef PHYSICAL_AWAKE_TOUCH
-    touch_trace_gpio(3, touch_trace_clock_ms());
+#ifndef PHYSICAL_TOUCH_LOW_REREAD
+    touch_rearm();
 #endif
     ++touch_frames_read;
     bool decoded = valid && touch_decode(frame, input);
@@ -229,6 +233,31 @@ bool touch_read_pending(struct TouchInput *input)
     touch_last_result = (uint32_t)input->proximity << 16 | (uint32_t)input->count << 8;
     if (input->count) touch_last_result |= input->subtype[0];
     return true;
+}
+
+bool touch_read_pending(struct TouchInput *input)
+{
+    if (!pending) return false;
+    pending = false;
+    bool decoded = touch_read_report(input);
+#ifdef PHYSICAL_TOUCH_LOW_REREAD
+    if (!(MMIO(0x40010404) & TOUCH_PIN)) {
+        struct TouchInput retry;
+        touch_trace_gpio(4, touch_trace_clock_ms());
+        bool retry_decoded = touch_read_report(&retry);
+        touch_trace_gpio(5, touch_trace_clock_ms());
+        if (retry_decoded) {
+            for (unsigned item = 0; item < retry.count; ++item) {
+                if (retry.subtype[item] != TOUCH_TAP) continue;
+                *input = retry;
+                decoded = true;
+                break;
+            }
+        }
+    }
+    touch_rearm();
+#endif
+    return decoded;
 }
 
 #ifdef PHYSICAL_AWAKE_TOUCH
