@@ -451,6 +451,16 @@ static bool is_awake_gesture(uint8_t subtype)
     return subtype == TOUCH_TAP || subtype == TOUCH_DOUBLE_TAP || subtype == TOUCH_HOLD || subtype == TOUCH_RELEASE;
 }
 
+static uint8_t awake_gesture_event(uint8_t subtype)
+{
+#ifdef PHYSICAL_AWAKE_SWIPE_CHECK
+    // Trial 074 observed the opposite scroll direction on both physical temples.
+    if (subtype == TOUCH_SCROLL_TOP) return touch_foreground_event(TOUCH_SCROLL_BOTTOM);
+    if (subtype == TOUCH_SCROLL_BOTTOM) return touch_foreground_event(TOUCH_SCROLL_TOP);
+#endif
+    return touch_foreground_event(subtype);
+}
+
 #ifdef PHYSICAL_PEER_UART_PROBE
 static void awake_peer_probe(void)
 {
@@ -486,7 +496,7 @@ static void awake_touch_poll(uint16_t connection)
             if (source == 0) {
                 send_awake_peer_gesture(subtype);
             } else {
-                (void)ble_notify_foreground_touch(connection, source, touch_foreground_event(subtype));
+                (void)ble_notify_foreground_touch(connection, source, awake_gesture_event(subtype));
             }
         }
     }
@@ -499,7 +509,7 @@ static void awake_touch_poll(uint16_t connection)
 #endif
         if (accepted) {
             ++physical_touch_report[2];
-            const bool result = ble_notify_foreground_touch(connection, 0, touch_foreground_event(record.data[2]));
+            const bool result = ble_notify_foreground_touch(connection, 0, awake_gesture_event(record.data[2]));
 #ifdef PHYSICAL_PEER_UART_TRACE
             input_peer_trace_notify(result);
 #endif
