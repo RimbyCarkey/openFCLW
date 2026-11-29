@@ -67,6 +67,8 @@ with session:
                               touch_invalid_frames=1, touch_last_result=1)
             if 'physical_touch_local_picture' in symbols:
                 fields['physical_touch_local_picture'] = 1
+            if 'physical_local_wake_report' in symbols:
+                fields['physical_local_wake_report'] = 5
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_peer_uart_trace' in symbols:

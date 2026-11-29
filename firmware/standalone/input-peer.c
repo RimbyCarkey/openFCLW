@@ -72,6 +72,14 @@ static void input_peer_read_pads(void)
 
 static void input_peer_mux_forward(bool right)
 {
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+    // Either temple can originate a wake request over the peer UART.
+    (void)right;
+    MMIO(0x40010400) = 0x73;
+    MMIO(0x40010000) = (MMIO(0x40010000) & ~0x31fu) | 0x104u;
+    MMIO(0x40010008) = (MMIO(0x40010008) & ~0x31fu) | 0x14u;
+    MMIO(0x40010400) = 0;
+#else
     const uint32_t pin = right ? 2u : 0u;
     const uint32_t pad = 0x40010000u + pin * 4;
     // Function 4, with the receiver input or transmitter push-pull output enabled.
@@ -79,6 +87,7 @@ static void input_peer_mux_forward(bool right)
     MMIO(0x40010400) = 0x73;
     MMIO(pad) = (MMIO(pad) & ~0x31fu) | mode;
     MMIO(0x40010400) = 0;
+#endif
 }
 
 static uint8_t length_for(uint8_t kind)

@@ -445,6 +445,11 @@ void transport_ready_irq(void)
 /* Local gestures queued for delivery, failed peer writes, and accepted peer gestures. */
 volatile uint32_t physical_touch_report[3];
 
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+// Local taps, peer requests, visible commits, black commits, and the last visible signature.
+volatile uint32_t physical_local_wake_report[5];
+#endif
+
 uint32_t touch_trace_clock_ms(void)
 {
     return scene_clock_ms;
@@ -502,13 +507,24 @@ static void awake_touch_poll(uint16_t connection)
     static bool hold_active;
     if (!control_state.framebuffer_active) hold_active = false;
     touch_trace_poll_gpio();
+#ifndef PHYSICAL_TOUCH_LOCAL_WAKE
     // Clear expired offers so the next connected double-tap can start a new one.
     (void)session_take_fallback(&control_state, wake_now_ms());
+#endif
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
     if (touch_read_pending(&touch)) {
         for (unsigned index = 0; index < touch.count; ++index) {
             const uint8_t subtype = touch.subtype[index];
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+            if (!connection && subtype == TOUCH_DOUBLE_TAP) {
+                static const uint8_t request = 1;
+                ++physical_local_wake_report[0];
+                (void)offer_wake(0, true);
+                if (!input_peer_send(INPUT_PEER_WAKE, &request)) ++physical_touch_report[1];
+                continue;
+            }
+#endif
             if (control_state.framebuffer_active ? !is_awake_gesture(subtype)
                                                  : !physical_idle_double_tap(subtype)) continue;
             if (subtype == TOUCH_HOLD) {
@@ -528,6 +544,13 @@ static void awake_touch_poll(uint16_t connection)
     }
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+        if (!connection && record.kind == INPUT_PEER_WAKE && record.data[0] == 1) {
+            ++physical_local_wake_report[1];
+            (void)offer_wake(0, true);
+            continue;
+        }
+#endif
         const bool accepted = source == 1 && record.kind == INPUT_PEER_TOUCH && record.data[1] == 1
             && (control_state.framebuffer_active ? is_awake_gesture(record.data[2])
                                                  : physical_idle_double_tap(record.data[2]));
@@ -546,22 +569,59 @@ static void awake_touch_poll(uint16_t connection)
 }
 #endif
 
-#ifdef PHYSICAL_TOUCH_LOCAL_DISPLAY
+#if defined(PHYSICAL_TOUCH_LOCAL_DISPLAY) || defined(PHYSICAL_TOUCH_LOCAL_WAKE)
 extern struct SceneSurface display_scene_surface(bool right);
+extern void display_scene_seed(bool from_front);
 extern bool display_present_scene_gain(uint32_t id, uint16_t gain);
+
+static bool present_touch_pattern(bool visible, uint32_t id)
+{
+    display_scene_seed(false);
+    struct SceneSurface surface = display_scene_surface(ble_touch_source() == 1);
+    if (visible) {
+        for (unsigned y = 64; y < 160; ++y) {
+            for (unsigned x = 100; x < 300; ++x) {
+                surface.pixels[y * surface.stride + x] = 160;
+            }
+        }
+    }
+    return display_present_scene_gain(id, 1024);
+}
+#endif
+
+#ifdef PHYSICAL_TOUCH_LOCAL_DISPLAY
 volatile uint32_t physical_touch_local_picture;
 
 static bool show_touch_local_pattern(void)
 {
-    struct SceneSurface surface = display_scene_surface(ble_touch_source() == 1);
-    for (unsigned y = 64; y < 160; ++y) {
-        for (unsigned x = 100; x < 300; ++x) {
-            surface.pixels[y * surface.stride + x] = 160;
-        }
-    }
-    if (!display_present_scene_gain(1, 1024)) return false;
+    if (!present_touch_pattern(true, 1)) return false;
     physical_touch_local_picture = 1;
     touch_trace_mark_present();
+    return true;
+}
+#endif
+
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+extern volatile uint32_t physical_visible_checksum;
+
+static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
+{
+    static bool visible;
+    static uint32_t shown_ms;
+    const uint32_t now = wake_now_ms();
+    const bool fallback = session_take_fallback(&control_state, now);
+    if (!connected && fallback) {
+        if (!present_touch_pattern(true, ++*frame_id)) return false;
+        ++physical_local_wake_report[2];
+        physical_local_wake_report[4] = physical_visible_checksum;
+        visible = true;
+        shown_ms = wake_now_ms();
+    } else if (visible && (connected || now - shown_ms >= 3000u)) {
+        visible = false;
+        if (control_state.framebuffer_active) return true;
+        if (!present_touch_pattern(false, ++*frame_id)) return false;
+        ++physical_local_wake_report[3];
+    }
     return true;
 }
 #endif
@@ -640,6 +700,13 @@ void transport_run(void)
     }
 #endif
     uint32_t frame_id = 0;
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+    if (!present_touch_pattern(false, ++frame_id)) {
+        transport_report.error = 9;
+        return;
+    }
+    ++physical_local_wake_report[3];
+#endif
     for (uint32_t received = 0;;) {
 #ifdef FACECLAW_LIVE_HCI
         transport_accepting_ingress = 1;
@@ -656,6 +723,12 @@ void transport_run(void)
             awake_peer_probe();
 #endif
             awake_touch_poll((uint16_t)transport_report.handle);
+#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+            if (!poll_touch_local_wake(&frame_id, transport_report.handle != 0)) {
+                transport_report.error = 9;
+                return;
+            }
+#endif
 #elif defined(FACECLAW_TOUCH_GPIO)
             struct TouchInput touch;
             bool touch_ready = touch_read_pending(&touch);
