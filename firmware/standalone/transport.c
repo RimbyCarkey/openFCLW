@@ -445,11 +445,10 @@ static void send_awake_peer_gesture(uint8_t subtype)
 
 static bool is_awake_gesture(uint8_t subtype)
 {
-#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
-    return subtype == TOUCH_TAP || subtype == TOUCH_DOUBLE_TAP || subtype == TOUCH_HOLD || subtype == TOUCH_RELEASE;
-#else
-    return subtype == TOUCH_TAP;
+#ifdef PHYSICAL_AWAKE_SWIPE_CHECK
+    if (subtype == TOUCH_SCROLL_TOP || subtype == TOUCH_SCROLL_BOTTOM) return true;
 #endif
+    return subtype == TOUCH_TAP || subtype == TOUCH_DOUBLE_TAP || subtype == TOUCH_HOLD || subtype == TOUCH_RELEASE;
 }
 
 #ifdef PHYSICAL_PEER_UART_PROBE
@@ -467,10 +466,8 @@ static void awake_peer_probe(void)
 
 static void awake_touch_poll(uint16_t connection)
 {
-#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
     static bool hold_active;
     if (!control_state.framebuffer_active) hold_active = false;
-#endif
     touch_trace_poll_gpio();
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
@@ -478,7 +475,6 @@ static void awake_touch_poll(uint16_t connection)
         for (unsigned index = 0; index < touch.count; ++index) {
             const uint8_t subtype = touch.subtype[index];
             if (!is_awake_gesture(subtype)) continue;
-#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
             if (subtype == TOUCH_HOLD) {
                 if (hold_active) continue;
                 hold_active = true;
@@ -486,7 +482,6 @@ static void awake_touch_poll(uint16_t connection)
                 if (!hold_active) continue;
                 hold_active = false;
             }
-#endif
             ++physical_touch_report[0];
             if (source == 0) {
                 send_awake_peer_gesture(subtype);
