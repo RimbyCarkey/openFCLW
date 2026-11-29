@@ -1,0 +1,177 @@
+{
+  "trial": 72,
+  "build_commit": "f6e024d5d85286349c754a89ae19cb6a24eb3248",
+  "image_sha256": {
+    "left": "d0ed034c179e8533ed99d438f7e2b0aeefc0fda589873f6c1b3ac5d81c4cb3ef",
+    "right": "ac12151e21c1fdc39f88dbdb63dbd1cdd646e726c7908d7e1b352b1930118385"
+  },
+  "scope": "Physical RAM test worn awake with the Q25 Lab Mode frame and integrated UART0 mux.",
+  "stereo": {
+    "frame": 2,
+    "app_render_ack_left": true,
+    "app_render_ack_right": true,
+    "known_lab_pattern": true
+  },
+  "right_then_left_bonds_verified": true,
+  "wearer_confirmed_stereo_pattern_and_all_four_cues": true,
+  "cue_seconds_from_both_out": {
+    "undock_cue": -20.141,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 18.442,
+    "left_1_cue": 18.442,
+    "left_1_report": 32.119,
+    "left_2_cue": 36.216,
+    "left_2_report": 49.615,
+    "right_1_cue": 53.711,
+    "right_1_report": 64.844,
+    "right_2_cue": 68.941,
+    "right_2_report": 81.747,
+    "reseat_cue": 81.792,
+    "reseat_report": 111.577,
+    "both_in_confirmed": 119.296
+  },
+  "q25_touch_notifications": [
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 0,
+      "tap_window": "left_1"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_1"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_2"
+    }
+  ],
+  "faceclaw_decoded_events": [
+    {
+      "app_frame": 12,
+      "source": 3,
+      "type": 0,
+      "tap_window": "left_1",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 8
+    },
+    {
+      "app_frame": 14,
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_1",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 8
+    },
+    {
+      "app_frame": 17,
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_2",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 6
+    }
+  ],
+  "tap_window_link_disconnects": 0,
+  "lab_setup_verified": {
+    "temporary_apk_installed": true,
+    "lab_profile_active": true,
+    "original_app_and_settings_backed_up": true,
+    "original_btsnoop_setting_restored": true
+  },
+  "temples": {
+    "left": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 0,
+        "config": 260,
+        "function": 4,
+        "input_enabled": false
+      },
+      "display_ack_count": 2,
+      "decoded_reports": 7,
+      "gesture_subtype_masks": [
+        0,
+        8192,
+        16384,
+        1,
+        8192,
+        16384,
+        0
+      ],
+      "gpio27_high_after_reads": 7,
+      "awake_touch_counters": {
+        "local_taps": 1,
+        "peer_write_failures": 0,
+        "accepted_peer_taps": 0
+      },
+      "uart_totals": {
+        "tx_byte": 13,
+        "tx_timeout": 0,
+        "rx_byte": 0,
+        "rx_error": 0,
+        "rx_sync_reject": 0,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 0,
+        "rx_discard": 0,
+        "foreground_route": 0,
+        "ble_notify_result": 0
+      },
+      "uart_trace_event_count": 13,
+      "uart_trace_events_retained": 13
+    },
+    "right": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 2,
+        "config": 20,
+        "function": 4,
+        "input_enabled": true
+      },
+      "display_ack_count": 2,
+      "decoded_reports": 8,
+      "gesture_subtype_masks": [
+        0,
+        8192,
+        16384,
+        1,
+        8192,
+        16384,
+        1,
+        0
+      ],
+      "gpio27_high_after_reads": 8,
+      "awake_touch_counters": {
+        "local_taps": 2,
+        "peer_write_failures": 0,
+        "accepted_peer_taps": 1
+      },
+      "uart_totals": {
+        "tx_byte": 0,
+        "tx_timeout": 0,
+        "rx_byte": 100,
+        "rx_error": 53,
+        "rx_sync_reject": 34,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 1,
+        "rx_discard": 0,
+        "foreground_route": 1,
+        "ble_notify_result": 1
+      },
+      "uart_trace_event_count": 190,
+      "uart_trace_events_retained": 64
+    }
+  },
+  "case_flash_writes": false,
+  "ordinary_gpio_emulator_cases_passed": 4,
+  "peer_input_fixture_compiled": true
+}
