@@ -29,8 +29,8 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
-parser.add_argument('--touch-hal-clock-side', choices=('left', 'right'),
-                    help='Use the Apollo510 HAL I2C clock profile on one side')
+parser.add_argument('--touch-hal-clock-side', choices=('left', 'right', 'both'),
+                    help='Use the Apollo510 HAL I2C clock profile on the selected side or both sides')
 parser.add_argument('--touch-bus-input', action='store_true', help='Enable input buffers for the IOM5 pin trace')
 bus_diagnostics = parser.add_mutually_exclusive_group()
 bus_diagnostics.add_argument('--touch-bus-bits', action='store_true', help='Capture consecutive pin and flag samples around the first IOM5 pointer write')
@@ -203,7 +203,7 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_TOUCH_BUS_INPUT')
     if args.touch_bus_bits:
         flags.append('-DPHYSICAL_TOUCH_BUS_BITS')
-    if args.touch_hal_clock_side == side:
+    if args.touch_hal_clock_side in (side, 'both'):
         flags.append('-DPHYSICAL_TOUCH_HAL_CLOCK')
     if args.touch_bus_trace:
         flags.append('-DPHYSICAL_TOUCH_BUS_TRACE')
