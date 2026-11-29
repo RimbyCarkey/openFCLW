@@ -465,6 +465,26 @@ static void awake_touch_poll(uint16_t connection)
 }
 #endif
 
+#ifdef PHYSICAL_TOUCH_LOCAL_DISPLAY
+extern struct SceneSurface display_scene_surface(bool right);
+extern bool display_present_scene_gain(uint32_t id, uint16_t gain);
+volatile uint32_t physical_touch_local_picture;
+
+static bool show_touch_local_pattern(void)
+{
+    struct SceneSurface surface = display_scene_surface(ble_touch_source() == 1);
+    for (unsigned y = 64; y < 160; ++y) {
+        for (unsigned x = 100; x < 300; ++x) {
+            surface.pixels[y * surface.stride + x] = 160;
+        }
+    }
+    if (!display_present_scene_gain(1, 1024)) return false;
+    physical_touch_local_picture = 1;
+    touch_trace_mark_present();
+    return true;
+}
+#endif
+
 void transport_run(void)
 {
     if (!display_start()) {
@@ -532,6 +552,12 @@ void transport_run(void)
     transport_report.ready = 1;
 #endif
 
+#ifdef PHYSICAL_TOUCH_LOCAL_DISPLAY
+    if (!show_touch_local_pattern()) {
+        transport_report.error = 9;
+        return;
+    }
+#endif
     uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {
 #ifdef FACECLAW_LIVE_HCI

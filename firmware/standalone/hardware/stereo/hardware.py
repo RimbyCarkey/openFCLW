@@ -64,6 +64,8 @@ with session:
             if 'physical_touch_report' in symbols:
                 fields.update(physical_touch_report=3, touch_frames_read=1,
                               touch_invalid_frames=1, touch_last_result=1)
+            if 'physical_touch_local_picture' in symbols:
+                fields['physical_touch_local_picture'] = 1
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_touch_trace' in symbols:
