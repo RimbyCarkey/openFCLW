@@ -1,0 +1,32 @@
+{
+  "trial": 76,
+  "scope": "physical Q25 Lab Mode, standalone RAM only",
+  "firmware_commit": "906508466b6937ebd3437a23b694ef032e3242e9",
+  "image_sha256": {
+    "left": "23769521c67ce54800fcc88d947d6c0626eb1ed1a3a49c1516ff2f0e17b8c45f",
+    "right": "c500614c485c76f9519c06997d308b8f276f355d7cc42e34e767a5dc1cc06627"
+  },
+  "stock_reference": {
+    "source": "wearer report",
+    "toward_lens": "scroll_up",
+    "toward_ear": "scroll_down",
+    "stock_ble_capture": false
+  },
+  "same_live_frame_acknowledged_on_both_lenses": true,
+  "both_displays_awake_confirmed_by_wearer": true,
+  "swipes": [
+    {"temple": "left", "direction": "toward_lens", "event_type": 1, "event_source": 3, "notifications": 4},
+    {"temple": "left", "direction": "toward_ear", "event_type": 2, "event_source": 3, "notifications": 3},
+    {"temple": "right", "direction": "toward_lens", "event_type": 1, "event_source": 1, "notifications": 3},
+    {"temple": "right", "direction": "toward_ear", "event_type": 2, "event_source": 1, "notifications": 2}
+  ],
+  "wearer_confirmed_ui_direction_for_all_four_swipes": true,
+  "other_gesture_notifications_in_cue_windows": 0,
+  "link_drops_in_cue_windows": 0,
+  "left_peer_records_accepted": 7,
+  "right_peer_crc_rejects": 0,
+  "both_temples_reseated_and_restored": true,
+  "lab_mode_left_active": true,
+  "previous_bluetooth_capture_setting_restored": true,
+  "flash_written": false
+}
