@@ -584,6 +584,9 @@ void transport_run(void)
         return;
     }
 #ifdef PHYSICAL_PEER_UART_PROBE
+#ifdef PHYSICAL_PEER_UART_PROBE_MUX
+    input_peer_probe_mux_forward(ble_touch_source() == 1);
+#endif
     input_peer_probe_read_pads();
 #endif
 #endif
