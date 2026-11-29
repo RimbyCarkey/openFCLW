@@ -1,0 +1,50 @@
+{
+  "trial": 81,
+  "scope": "physical regular Faceclaw in Lab Mode, both BLE links held, standalone RAM only",
+  "firmware_commit": "ea3ff9fe251a24ab6b25829783667a849409406a",
+  "image_sha256": {
+    "left": "282acfb7e0414bba4482d7e9b0fc525b5496a12afab9503ad9791b76912e3556",
+    "right": "dd53c8caac4ff2f9f6adbc0dfe6976c7632bf9096eb9a198a2f0a08fc4c7436a"
+  },
+  "unchanged_faceclaw_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "lab_suspend_evenhub_when_screen_off": true,
+  "cycles": [
+    {
+      "wake_temple": "left",
+      "black_frame": 16,
+      "shutdown_sent_on": "right",
+      "shutdown_acknowledged": false,
+      "wake_event_type": 3,
+      "wake_event_source": 3,
+      "first_visible_stereo_frame": 18,
+      "wearer_confirmed_both_displays_woke": true
+    },
+    {
+      "wake_temple": "right",
+      "black_frame": 30,
+      "shutdown_sent_on": "right",
+      "shutdown_acknowledged": false,
+      "wake_event_type": 3,
+      "wake_event_source": 1,
+      "first_visible_stereo_frame": 32,
+      "wearer_confirmed_both_displays_woke": true
+    }
+  ],
+  "framebuffer_releases_between_first_sleep_cue_and_last_wake_report": 0,
+  "takeover_acquires_between_first_sleep_cue_and_last_wake_report": 0,
+  "wake_offers_between_first_sleep_cue_and_last_wake_report": 0,
+  "claim_writes_between_first_sleep_cue_and_last_wake_report": 0,
+  "ready_writes_between_first_sleep_cue_and_last_wake_report": 0,
+  "app_ble_link_drops_between_first_sleep_cue_and_last_wake_report": 0,
+  "per_temple_ram_readback": {
+    "framebuffer_acquires": 4,
+    "framebuffer_releases": 0,
+    "framebuffer_active": true,
+    "wake_acquires": 0,
+    "wake_active": false
+  },
+  "both_temples_restored_to_installed_firmware": true,
+  "original_lab_and_daily_preferences_verified": true,
+  "original_bluetooth_capture_setting_restored": true,
+  "flash_written": false
+}
