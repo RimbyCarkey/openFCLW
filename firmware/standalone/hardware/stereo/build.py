@@ -29,6 +29,8 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--touch-hal-clock-side', choices=('left', 'right'),
+                    help='Use the Apollo510 HAL I2C clock profile on one side')
 parser.add_argument('--touch-bus-input', action='store_true', help='Enable input buffers for the IOM5 pin trace')
 bus_diagnostics = parser.add_mutually_exclusive_group()
 bus_diagnostics.add_argument('--touch-bus-bits', action='store_true', help='Capture consecutive pin and flag samples around the first IOM5 pointer write')
@@ -40,6 +42,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.touch_hal_clock_side and not args.touch_bus_bits:
+    parser.error('--touch-hal-clock-side requires --touch-bus-bits')
 if args.touch_bus_bits and not (args.touch_bus_input and args.touch_wait_cmdact):
     parser.error('--touch-bus-bits requires --touch-bus-input and --touch-wait-cmdact')
 if args.touch_bus_input and not (args.touch_bus_trace or args.touch_bus_bits):
@@ -112,6 +116,8 @@ if args.touch_bus_input:
     trial['touch_bus_input'] = True
 if args.touch_bus_bits:
     trial['touch_bus_bits'] = True
+if args.touch_hal_clock_side:
+    trial['touch_hal_clock_side'] = args.touch_hal_clock_side
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -197,6 +203,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_TOUCH_BUS_INPUT')
     if args.touch_bus_bits:
         flags.append('-DPHYSICAL_TOUCH_BUS_BITS')
+    if args.touch_hal_clock_side == side:
+        flags.append('-DPHYSICAL_TOUCH_HAL_CLOCK')
     if args.touch_bus_trace:
         flags.append('-DPHYSICAL_TOUCH_BUS_TRACE')
     if args.touch_local_display:
