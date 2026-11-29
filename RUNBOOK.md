@@ -1418,3 +1418,20 @@ Repeat 22.18 with firmware `d60ad5cea3c4fdaeff9b6a2a0c8f8417b12b5b28`, `--pair-i
 **Passed at the worn RAM event-delivery boundary.** Both displays acknowledged the known Lab Mode frame. The Q25 received source 3 events 9 and 10 for the left hold, source 1 events 9 and 10 for the right hold, and event 3 from the correct source for both double taps. All six reached Faceclaw's JavaScript listener. The left wrote three complete CRC-valid peer records and the right accepted all three with zero CRC rejects. The wearer reported no visible change for either hold or the left double tap. The wearer reported that the image went dark after the final right double tap. Both eyes acknowledged frame 3 after that gesture. Both links stayed up during the cues. The comparison used the patched-stock event contract and did not replay the gestures on stock hardware.
 
 Right UART0 discarded 88 other receive words during the run. The recorder retained 64 events and could not establish when most discarded words arrived. The left GPIO trace also reached its retention limit after preserving the gesture IRQs and reads. Four ordinary GPIO fixture cases passed. Both temples returned to installed firmware and no flash was written. Lab Mode stayed selected on the Q25. The gesture path remains opt-in. Physical Neural Band handwriting is deferred until the standalone build is usable day to day. [Trial 073 receipt](evidence/hardware-linux-q25-touch-double-hold-073.json)
+
+## 22.20. Check directional swipes on both awake temples
+
+Build firmware `ea4861709ffde4cb01847420a01711b676987590` with the trial 073 physical flags, `--pair-index 74`, and `--awake-swipe-check` in place of `--awake-gesture-check`. The awake driver now enables the previously verified double taps and hold/release pairs by default. The swipe option forwards the existing scroll subtypes as event 1 (up) and event 2 (down). Keep the Q25 in Lab Mode with both displays awake. Cue one swipe toward the lens and one toward the ear for each temple, with the temples settled and the gestures separated. Even's G2 controls reference maps lensward motion to up and earward motion to down. [G2 controls reference](https://support.evenrealities.com/hc/en-us/articles/13754911116047-How-to-Control)
+
+The request for a static test pattern did not yield matching acknowledgments for that pattern. Both lenses acknowledged the same live Faceclaw frame, and the wearer confirmed both were on before the cues. The Q25 recorded the following source-qualified events.
+
+| Cue | Scroll up | Scroll down | Other events in the window |
+| --- | ---: | ---: | --- |
+| Left toward lens | 0 | 2 | None |
+| Left toward ear | 6 | 2 | One click |
+| Right toward lens | 0 | 3 | One click and two double-clicks |
+| Right toward ear | 2 | 0 | None |
+
+The left submitted 11 peer records and the right accepted all 11 with zero CRC rejects. Phone BLE capture verified scroll delivery from both temples. The available Faceclaw timing exports confirmed JavaScript receipt for eight scroll events, all left-source, and logged unchanged surfaces for those eight. They did not retain the right-source scroll records. The wearer noticed a visible change after the final right swipe and suggested earlier changes may have been too slow to notice. The app was rendering live frames during the test, so the visible change cannot be attributed to a specific scroll event from this capture.
+
+This verifies the swipe transport in RAM and leaves direction and gesture classification open. The clear one-direction windows reported the opposite code from the expected G2 direction. Repeat direction checks before making the swipe option a default. Both links stayed connected during the cues. Both temples returned to installed firmware, no flash was written, and Lab Mode stayed selected. Both physical images also compiled with the swipe option disabled. Four ordinary GPIO fixture cases passed. [Trial 074 receipt](evidence/hardware-linux-q25-touch-swipes-074.json)

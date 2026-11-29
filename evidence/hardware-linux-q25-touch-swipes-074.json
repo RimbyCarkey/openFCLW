@@ -1,0 +1,402 @@
+{
+  "trial": 74,
+  "build_commit": "ea4861709ffde4cb01847420a01711b676987590",
+  "image_sha256": {
+    "left": "580b5278eb0686d284aefda37de12dfe2035b933fdb5264cf0866080192290be",
+    "right": "cf4341aefbaa90089540e9e632b3b1d0fe10c999a7e9b616e2fa1ffc5a1cd7dd"
+  },
+  "plain_awake_default_also_compiled": true,
+  "stereo": {
+    "frame": 17,
+    "app_render_ack_left": true,
+    "app_render_ack_right": true,
+    "known_lab_pattern": false,
+    "source": "Faceclaw live frames",
+    "checked_at": 1795989121.9212136
+  },
+  "both_displays_confirmed_awake": true,
+  "cue_seconds_from_both_out": {
+    "undock_cue": -15.018,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 9.554,
+    "left_up_cue": 9.554,
+    "left_up_report": 31.159,
+    "left_down_cue": 34.708,
+    "left_down_report": 54.211,
+    "right_up_cue": 57.757,
+    "right_up_report": 92.525,
+    "right_down_cue": 96.098,
+    "right_down_report": 141.717,
+    "reseat_cue": 141.762,
+    "reseat_report": 171.794,
+    "both_in_confirmed": 179.298
+  },
+  "reference_direction": {
+    "toward_lens": "scroll_up",
+    "toward_ear": "scroll_down"
+  },
+  "q25_events_by_cue": {
+    "left_up": {
+      "scroll_down": 2
+    },
+    "left_down": {
+      "click": 1,
+      "scroll_up": 6,
+      "scroll_down": 2
+    },
+    "right_up": {
+      "click": 1,
+      "double_click": 2,
+      "scroll_down": 3
+    },
+    "right_down": {
+      "scroll_up": 2
+    }
+  },
+  "q25_touch_notifications": [
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_up",
+      "ms_from_cue": 7530
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_up",
+      "ms_from_cue": 7591
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 0,
+      "gesture_window": "left_down",
+      "ms_from_cue": 8222
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 8507
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_down",
+      "ms_from_cue": 8612
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_down",
+      "ms_from_cue": 8897
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 9212
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 9257
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 10383
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 10458
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_from_cue": 10533
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 0,
+      "gesture_window": "right_up",
+      "ms_from_cue": 11230
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 3,
+      "gesture_window": "right_up",
+      "ms_from_cue": 11710
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 3,
+      "gesture_window": "right_up",
+      "ms_from_cue": 13360
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 2,
+      "gesture_window": "right_up",
+      "ms_from_cue": 18040
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 2,
+      "gesture_window": "right_up",
+      "ms_from_cue": 18145
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 2,
+      "gesture_window": "right_up",
+      "ms_from_cue": 18250
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 1,
+      "gesture_window": "right_down",
+      "ms_from_cue": 10118
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 1,
+      "gesture_window": "right_down",
+      "ms_from_cue": 10224
+    }
+  ],
+  "available_faceclaw_timing_records": [
+    {
+      "source": 3,
+      "type": 0,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 5,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": false
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 46,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 5,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 2,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 5,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 3,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 5,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 6,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 6,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 3,
+      "type": 1,
+      "gesture_window": "left_down",
+      "ms_after_nearest_matching_ble_notification": 7,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": true
+    },
+    {
+      "source": 1,
+      "type": 3,
+      "gesture_window": "right_up",
+      "ms_after_nearest_matching_ble_notification": 5,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": false
+    },
+    {
+      "source": 1,
+      "type": 3,
+      "gesture_window": "right_up",
+      "ms_after_nearest_matching_ble_notification": 3,
+      "native_decode_logged": true,
+      "received_in_javascript": true,
+      "surface_unchanged": false
+    }
+  ],
+  "wearer_visible_outcomes": {
+    "left_up": "no change noticed",
+    "left_down": "no change noticed",
+    "right_up": "no change noticed",
+    "right_down": "visible change",
+    "wearer_observation": "Earlier updates may have been too slow to notice."
+  },
+  "tap_window_link_disconnects": 0,
+  "lab_setup_verified": {
+    "temporary_apk_installed": true,
+    "lab_profile_active": true,
+    "original_app_and_settings_backed_up": true,
+    "original_btsnoop_setting_restored": true
+  },
+  "case_flash_writes": false,
+  "temples": {
+    "left": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 0,
+        "config": 260,
+        "function": 4,
+        "input_enabled": false
+      },
+      "display_ack_count": 89,
+      "touch_reads": 18,
+      "touch_reads_retained": 16,
+      "retained_subtype_masks": [
+        0,
+        8192,
+        32,
+        16416,
+        8192,
+        16384,
+        1,
+        8192,
+        16,
+        32,
+        32,
+        16,
+        16400,
+        8192,
+        16,
+        16
+      ],
+      "local_gestures": 11,
+      "peer_write_failures": 0,
+      "accepted_peer_gestures": 0,
+      "uart_totals": {
+        "tx_byte": 143,
+        "tx_timeout": 0,
+        "rx_byte": 0,
+        "rx_error": 0,
+        "rx_sync_reject": 0,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 0,
+        "rx_discard": 0,
+        "foreground_route": 0,
+        "ble_notify_result": 0
+      }
+    },
+    "right": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 2,
+        "config": 20,
+        "function": 4,
+        "input_enabled": true
+      },
+      "display_ack_count": 90,
+      "touch_reads": 21,
+      "touch_reads_retained": 16,
+      "retained_subtype_masks": [
+        0,
+        8192,
+        16384,
+        1,
+        8192,
+        16384,
+        8192,
+        16386,
+        8192,
+        16384,
+        8192,
+        16386,
+        8192,
+        32,
+        32,
+        32
+      ],
+      "local_gestures": 8,
+      "peer_write_failures": 0,
+      "accepted_peer_gestures": 11,
+      "uart_totals": {
+        "tx_byte": 0,
+        "tx_timeout": 0,
+        "rx_byte": 233,
+        "rx_error": 56,
+        "rx_sync_reject": 34,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 11,
+        "rx_discard": 0,
+        "foreground_route": 11,
+        "ble_notify_result": 11
+      }
+    }
+  },
+  "ordinary_gpio_emulator_cases_passed": 4
+}
