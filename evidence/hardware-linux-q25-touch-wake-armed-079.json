@@ -1,0 +1,32 @@
+{
+  "trial": 79,
+  "scope": "physical Q25 Lab Mode, both BLE links held, standalone RAM only",
+  "firmware_commit": "21010621da470e568e37f3e10b6af6f5cc5525c9",
+  "image_sha256": {
+    "left": "e885ef74536d4424c35fb3f3920f4e64184002f00c7c2fa0a787b3ee14268bee",
+    "right": "5a25e75ca9fb71c5ceb66d9103cfa3bd3e80bb3e633361c1edacd42e11c2dd71"
+  },
+  "phone_base_commit": "52e77e21c0ea7ba15100af6c79bcef182924aaea",
+  "temporary_signed_apk_sha256": "9c03125f95078ea22dedbd65feafa0e2372785d22c5f3a4ed349668260d03a30",
+  "black_frame_acknowledged_by_both": 24,
+  "last_wake_acquire_to_first_framebuffer_release_ms": 13,
+  "release_through_last_wake_report": {
+    "app_link_drops": 0,
+    "wake_lease_releases": 0,
+    "touch_notifications": 0,
+    "wake_notifications": 0,
+    "claim_writes": 0,
+    "ready_writes": 0,
+    "framebuffer_reacquires": 0,
+    "visible_frames_acknowledged": 0
+  },
+  "wearer_observation": {"left_double_tap": "stayed dark", "right_double_tap": "stayed dark"},
+  "ram_readback": {
+    "left": {"wake_acquires": 3, "wake_active": true, "framebuffer_releases": 1, "framebuffer_active": false, "double_tap_reports_in_session": 1},
+    "right": {"wake_acquires": 3, "wake_active": true, "framebuffer_releases": 1, "framebuffer_active": false, "double_tap_reports_in_session": 3}
+  },
+  "both_temples_restored_to_installed_firmware": true,
+  "original_q25_apk_and_preferences_restored": true,
+  "original_bluetooth_capture_setting_restored": true,
+  "flash_written": false
+}

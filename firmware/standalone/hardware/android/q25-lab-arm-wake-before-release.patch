@@ -1,0 +1,13 @@
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -2025,5 +2025,8 @@
+         }
+         // The standalone hardware bench exercises an explicit release with BLE held.
+-        if (suspended && standaloneDisplayLab) return releaseFaceclawFramebufferLease()
++        if (suspended && standaloneDisplayLab) {
++            if (!setFaceclawWakeLeaseEnabled(true)) return false
++            return releaseFaceclawFramebufferLease()
++        }
+         return suspended
+     }
