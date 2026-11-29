@@ -1,0 +1,812 @@
+{
+  "trial": 62,
+  "scope": "Physical RAM boot with local awake rectangles on both lenses.",
+  "source_commit": "fb571608330bc06f42054220c8771ad55d87ec3c",
+  "image_sha256": {
+    "left": "e605fda3ef305553fc46266e4789d705b594321e491a6d28a6d716a23b3c5451",
+    "right": "5317a48da40b3f3406aa75a393f02ce657a57b597d5d70c93a6b01e93fbaaebc"
+  },
+  "cues_s_from_both_out_confirmation": {
+    "left_boot_confirmed": -33.694,
+    "right_boot_confirmed": -15.126,
+    "undock_cue": -13.114,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 14.182,
+    "left_1_cue": 14.182,
+    "left_1_report": 25.951,
+    "right_1_cue": 30.049,
+    "right_1_report": 38.9,
+    "reseat_cue": 38.944,
+    "reseat_report": 53.856,
+    "both_in_confirmed": 60.998
+  },
+  "wearer_confirmed_awake_rectangles_and_both_cued_taps": true,
+  "traces": {
+    "left": {
+      "touch_bus_bits": {
+        "count": 704,
+        "device_address": 12,
+        "clock_config": 1,
+        "runs": [
+          {
+            "first_sample": 0,
+            "length": 41,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 41,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 51,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 60,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 70,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 79,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 89,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 98,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 108,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 117,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 127,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 136,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 146,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 155,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 165,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 174,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 184,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 193,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 203,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 212,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 222,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 231,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 241,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 250,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 260,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 269,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 278,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 288,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 297,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 307,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 316,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 326,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 335,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 345,
+            "length": 359,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 513
+          }
+        ]
+      },
+      "touch_iom_trace": {
+        "count": 8,
+        "samples": [
+          {
+            "at_ms": 12890,
+            "stage": "before_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 0
+          },
+          {
+            "at_ms": 12890,
+            "stage": "after_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 4
+          },
+          {
+            "at_ms": 12890,
+            "stage": "pointer_command",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 12890,
+            "stage": "after_pointer_wait",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 12890,
+            "stage": "read_command",
+            "command": 4098,
+            "command_status": 192,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 6
+          },
+          {
+            "at_ms": 12890,
+            "stage": "receive_wait_timeout",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 12890,
+            "stage": "after_read_wait",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 12890,
+            "stage": "after_transfer",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 0
+          }
+        ]
+      },
+      "touch_trace": {
+        "irq_count": 1,
+        "read_count": 1,
+        "first_present_ms": 60,
+        "irq_ms": [
+          12890
+        ],
+        "reads": [
+          {
+            "started_ms": 12890,
+            "pointer_done_ms": 12890,
+            "read_done_ms": 12890,
+            "decoded_ms": 0,
+            "result": "rx_fifo_timeout",
+            "frame_prefix": 0,
+            "subtype_mask": 0
+          }
+        ]
+      },
+      "touch_gpio_trace": {
+        "count": 3,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 12890,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 12890,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      }
+    },
+    "right": {
+      "touch_bus_bits": {
+        "count": 704,
+        "device_address": 12,
+        "clock_config": 1,
+        "runs": [
+          {
+            "first_sample": 0,
+            "length": 44,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 44,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 53,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 63,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 72,
+            "length": 10,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 82,
+            "length": 9,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 91,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 100,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 110,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 119,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 129,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 138,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 148,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 157,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 167,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 176,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 186,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 195,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 205,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 214,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 224,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 233,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 243,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 252,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 262,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 271,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": true,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 281,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 290,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 300,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 309,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 319,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 328,
+            "length": 10,
+            "scl_high": false,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 338,
+            "length": 9,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 0
+          },
+          {
+            "first_sample": 347,
+            "length": 357,
+            "scl_high": true,
+            "sda_high": false,
+            "interrupt_status": 513
+          }
+        ]
+      },
+      "touch_iom_trace": {
+        "count": 8,
+        "samples": [
+          {
+            "at_ms": 5710,
+            "stage": "before_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "after_pointer_push",
+            "command": 0,
+            "command_status": 128,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "pointer_command",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "after_pointer_wait",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "read_command",
+            "command": 4098,
+            "command_status": 192,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 6
+          },
+          {
+            "at_ms": 5710,
+            "stage": "receive_wait_timeout",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "after_read_wait",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          },
+          {
+            "at_ms": 5710,
+            "stage": "after_transfer",
+            "command": 4098,
+            "command_status": 4224,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 513,
+            "status": 4
+          }
+        ]
+      },
+      "touch_trace": {
+        "irq_count": 1,
+        "read_count": 1,
+        "first_present_ms": 60,
+        "irq_ms": [
+          5710
+        ],
+        "reads": [
+          {
+            "started_ms": 5710,
+            "pointer_done_ms": 5710,
+            "read_done_ms": 5710,
+            "decoded_ms": 0,
+            "result": "rx_fifo_timeout",
+            "frame_prefix": 0,
+            "subtype_mask": 0
+          }
+        ]
+      },
+      "touch_gpio_trace": {
+        "count": 3,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 5710,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 5710,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      }
+    }
+  },
+  "closing_state": {
+    "both_contacts_seated": true,
+    "normal_temple_boots_and_case_routes_restored": true,
+    "case_flash_writes": false,
+    "q25": {
+      "temporary_apk_installed": true,
+      "lab_profile_active": true
+    }
+  },
+  "ordinary_gpio_fixture_cases": 4
+}
