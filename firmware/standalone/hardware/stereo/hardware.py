@@ -96,6 +96,21 @@ with session:
                                         'mask_enabled': bool(state & 2), 'gpio_status': bool(state & 4),
                                         'nvic_pending': bool(state & 8)})
                 results['touch_gpio_trace'] = {'count': count, 'samples': samples}
+            if 'physical_touch_iom_trace' in symbols:
+                trace_address = symbols['physical_touch_iom_trace']
+                count, = struct.unpack('<I', helper.read(trace_address, 4))
+                stages = ('before_pointer_push', 'after_pointer_push', 'pointer_command',
+                          'after_pointer_wait', 'read_command', 'before_word_pop',
+                          'receive_wait_timeout', 'after_read_wait', 'after_transfer')
+                samples = []
+                for start in range(0, min(count, 32), 8):
+                    raw = helper.read(trace_address + 4 + start * 28, min(8, min(count, 32) - start) * 28)
+                    for at_ms, stage, cmd, cmd_status, fifo, ints, status in struct.iter_unpack('<7I', raw):
+                        samples.append({'at_ms': at_ms, 'stage': stages[stage], 'command': cmd,
+                                        'command_status': cmd_status, 'fifo': fifo,
+                                        'tx_bytes': fifo & 0xff, 'rx_bytes': (fifo >> 16) & 0xff,
+                                        'interrupt_status': ints, 'status': status})
+                results['touch_iom_trace'] = {'count': count, 'samples': samples}
             if 'physical_undock_trace' in symbols:
                 trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
                 results['undock_trace'] = {'valid': trace[0] == 0x554e4431}

@@ -145,6 +145,34 @@ uint8_t touch_foreground_event(uint8_t subtype)
     }
 }
 
+#ifdef PHYSICAL_TOUCH_IOM_TRACE
+struct TouchIomSample {
+    uint32_t at_ms, stage, command, command_status, fifo, interrupt_status, status;
+};
+
+volatile struct {
+    uint32_t count;
+    struct TouchIomSample samples[32];
+} physical_touch_iom_trace;
+
+static void touch_trace_iom(uint32_t stage)
+{
+    uint32_t index = physical_touch_iom_trace.count++;
+    if (index >= 32) return;
+    volatile struct TouchIomSample *sample = &physical_touch_iom_trace.samples[index];
+    sample->at_ms = touch_trace_clock_ms();
+    sample->stage = stage;
+    sample->command = IOM5(0x120);
+    sample->command_status = IOM5(0x12c);
+    sample->fifo = IOM5(0x100);
+    sample->interrupt_status = IOM5(0x204);
+    sample->status = IOM5(0x248);
+}
+#define TRACE_IOM(stage) touch_trace_iom(stage)
+#else
+#define TRACE_IOM(stage) ((void)0)
+#endif
+
 static bool wait_iom(void)
 {
     // A stalled peripheral must give control back to the radio loop.
@@ -191,9 +219,13 @@ static bool touch_read_report(struct TouchInput *input)
     uint8_t frame[16];
 #endif
     IOM5(0x11c) = 0x10;
+    TRACE_IOM(0);
     IOM5(0x10c) = 3;
+    TRACE_IOM(1);
     IOM5(0x120) = 0x101;
+    TRACE_IOM(2);
     bool valid = wait_iom();
+    TRACE_IOM(3);
 #ifdef PHYSICAL_AWAKE_TOUCH
     if (trace) {
         trace->pointer_done_ms = touch_trace_clock_ms();
@@ -202,20 +234,24 @@ static bool touch_read_report(struct TouchInput *input)
 #endif
     if (valid) {
         IOM5(0x120) = 0x1002;
+        TRACE_IOM(4);
         for (unsigned offset = 0; offset < sizeof(frame); offset += 4) {
 #ifdef PHYSICAL_TOUCH_WAIT_RX
             if (!touch_wait_rx_word()) {
                 rx_timeout = true;
+                TRACE_IOM(6);
                 break;
             }
 #endif
             // The stock polling operation drains one word at a time.
+            TRACE_IOM(5);
             uint32_t word = IOM5(0x108);
             for (unsigned byte = 0; byte < 4; ++byte) {
                 frame[offset + byte] = (uint8_t)(word >> (8 * byte));
             }
         }
         valid = wait_iom();
+        TRACE_IOM(7);
 #ifdef PHYSICAL_AWAKE_TOUCH
         if (trace) {
             trace->read_done_ms = touch_trace_clock_ms();
@@ -229,6 +265,7 @@ static bool touch_read_report(struct TouchInput *input)
 #endif
     }
     if (valid) IOM5(0x11c) = 0;
+    TRACE_IOM(8);
 #ifdef PHYSICAL_TOUCH_WAIT_RX
     if (rx_timeout) valid = false;
 #endif
