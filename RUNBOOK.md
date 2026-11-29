@@ -1376,3 +1376,15 @@ Both temples decoded eight complete 16-byte reports and GPIO27 returned high aft
 The left logged two local taps and zero peer write failures. The right recorded zero accepted left peer taps. This narrows the remaining left-side fault to the path between submitting the frames to left UART0 and accepting them in the right foreground handler. The trial did not capture raw UART0 bytes or verify which stage dropped them.
 
 All four ordinary GPIO fixture cases passed against the integrated clock. All RAM-loaded temples resumed installed firmware after readback and the case routes were restored. No flash was written. The Q25 Lab Mode APK and profile stayed active, and the earlier Bluetooth capture setting was restored. [Trials 065–067 receipt](evidence/hardware-linux-q25-touch-clock-default-065-067.json)
+
+## 22.16. Trace UART0 touch relay bytes on both temples
+
+Repeat 22.15 using `bf5ce856c40ecd1ef44d9662939e1a648f719c63`, `--pair-index 68`, and `--peer-uart-trace`. The diagnostic retains UART startup registers, event totals and the 64 most recent entries in RAM. It records each transmitted byte submitted to UART0, transmit timeouts, raw receive words with their error bits, parser decisions, bytes drained during clear, and the foreground routing outcome. A successful software write records acceptance at the UART data register. A physical line capture is needed to verify the signal at the pad.
+
+Trial 068 checksum-verified both RAM loads and completed the right bond. The left never established a link. Neither panel received a Faceclaw frame and no physical taps were cued. Both RAM boots were released. The Lab Mode APK and profile and the original persistent Bluetooth capture property were verified before the phone disconnected.
+
+For a seated test independent of the phone, repeat the trial 068 build from `6e0465f6d844305b6f9525993f55942b8b3f314e` with `--pair-index 69 --touch-local-display --peer-uart-probe`. Keep every trial 068 diagnostic flag. Boot the right receiver first and then the left. Leave both temples seated and both local patterns active. The left schedules two known touch relay records at firmware scene times 1,500 and 6,500 ms through the same writer as a live left tap. Allow both scheduled writes to finish before reading back the right and then the left.
+
+Trial 069 recorded two identical 13-byte frames at the left UART0 data register. Each was `a7 04 00 01 00 00 00 00 00 00 00 84 34` with a verified CRC and no write timeout. Right UART0 returned zero receive words and the trace recorded zero error words, discards, parser rejects or valid frames. Neither Q25 nor the wearer participated in this run. The result establishes the software UART boundary under seated conditions. Pin-level transmission, the physical wire path, receiver pin sampling, and worn Lab Mode delivery remain open.
+
+Both local patterns were confirmed by firmware presentation readback. All four ordinary GPIO emulator cases passed. Both temples were seated and released to installed firmware, and all case routes were restored without a flash write. [Trials 068 and 069 receipt](evidence/hardware-linux-touch-uart0-relay-068-069.json)

@@ -481,11 +481,11 @@ static void awake_touch_poll(uint16_t connection)
 #endif
         if (accepted) {
             ++physical_touch_report[2];
-            const bool failed = ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
+            const bool result = ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
 #ifdef PHYSICAL_PEER_UART_TRACE
-            input_peer_trace_notify(failed);
+            input_peer_trace_notify(result);
 #endif
-            (void)failed;
+            (void)result;
         }
     }
 }

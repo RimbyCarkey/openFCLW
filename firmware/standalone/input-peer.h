@@ -21,7 +21,7 @@ bool input_peer_poll(struct InputPeerRecord *record);
 void input_peer_clear(void);
 #ifdef PHYSICAL_PEER_UART_TRACE
 void input_peer_trace_route(const struct InputPeerRecord *record, bool right, bool awake, bool accepted);
-void input_peer_trace_notify(bool failed);
+void input_peer_trace_notify(bool result);
 #endif
 
 #endif

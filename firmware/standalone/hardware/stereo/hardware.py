@@ -72,7 +72,7 @@ with session:
             if 'physical_peer_uart_trace' in symbols:
                 address = symbols['physical_peer_uart_trace']
                 stages = ('tx_byte', 'tx_timeout', 'rx_byte', 'rx_error', 'rx_sync_reject', 'rx_kind_reject',
-                          'rx_crc_reject', 'rx_frame', 'rx_discard', 'foreground_route', 'ble_notify_failed')
+                          'rx_crc_reject', 'rx_frame', 'rx_discard', 'foreground_route', 'ble_notify_result')
                 names = ('flags', 'integer_divisor', 'fractional_divisor', 'line_control', 'control', 'dma_control')
                 count, *header = struct.unpack('<18I', helper.read(address, 72))
                 capacity = 64

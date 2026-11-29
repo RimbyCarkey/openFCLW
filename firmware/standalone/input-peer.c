@@ -39,9 +39,9 @@ void input_peer_trace_route(const struct InputPeerRecord *record, bool right, bo
     peer_trace(PEER_ROUTE, (uint32_t)record->kind << 16 | flags);
 }
 
-void input_peer_trace_notify(bool failed)
+void input_peer_trace_notify(bool result)
 {
-    peer_trace(PEER_BLE_NOTIFY, failed);
+    peer_trace(PEER_BLE_NOTIFY, result);
 }
 #define TRACE_PEER(stage, value) peer_trace(stage, value)
 #else

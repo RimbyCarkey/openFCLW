@@ -1,0 +1,297 @@
+{
+  "trial_068": {
+    "source_commit": "bf5ce856c40ecd1ef44d9662939e1a648f719c63",
+    "image_sha256": {
+      "left": "88538fec42b94299c4aea92796be1a1cfe5bc64b6a23d378d898a1396a1be6a3",
+      "right": "d8bfcf2e538b35577c14195fb00ae65bd4436fed378b4b9f8ead033f147d76cc"
+    },
+    "temples": {
+      "left": {
+        "normal_boot_and_route_restored": true,
+        "phone_links": 0,
+        "bonds": 0,
+        "faceclaw_presents": 0,
+        "local_display_presented": false,
+        "uart": {
+          "count": 0,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 0,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_failed": 0
+          },
+          "events": []
+        }
+      },
+      "right": {
+        "normal_boot_and_route_restored": true,
+        "phone_links": 1,
+        "bonds": 1,
+        "faceclaw_presents": 0,
+        "local_display_presented": false,
+        "uart": {
+          "count": 0,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 0,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_failed": 0
+          },
+          "events": []
+        }
+      }
+    },
+    "paired_right_first": true,
+    "stereo_ready": false,
+    "physical_taps_cued": false,
+    "phone_setup_before_disconnect": {
+      "temporary_apk_installed": true,
+      "lab_profile_active": true,
+      "original_persistent_btsnoop_setting_restored": true
+    }
+  },
+  "trial_069": {
+    "source_commit": "6e0465f6d844305b6f9525993f55942b8b3f314e",
+    "image_sha256": {
+      "left": "ce24b3035b6a1b6f689b7106da3a3b221bd7ecde8bf8bf0c71e673d95bbcfc51",
+      "right": "4ca96a59fdd68431090c0703a689761ec0a611ed0abd493049e5626e17296d58"
+    },
+    "temples": {
+      "left": {
+        "normal_boot_and_route_restored": true,
+        "phone_links": 0,
+        "bonds": 0,
+        "faceclaw_presents": 0,
+        "local_display_presented": true,
+        "uart": {
+          "count": 26,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 26,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_result": 0
+          },
+          "events": [
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 52
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 52
+            }
+          ]
+        }
+      },
+      "right": {
+        "normal_boot_and_route_restored": true,
+        "phone_links": 0,
+        "bonds": 0,
+        "faceclaw_presents": 0,
+        "local_display_presented": true,
+        "uart": {
+          "count": 0,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 0,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_result": 0
+          },
+          "events": []
+        }
+      }
+    },
+    "both_temples_seated": true,
+    "scope": "Two scheduled left UART0 records with both local displays active.",
+    "left_tx_frames_hex": [
+      "a7 04 00 01 00 00 00 00 00 00 00 84 34",
+      "a7 04 00 01 00 00 00 00 00 00 00 84 34"
+    ],
+    "right_received_words": 0,
+    "faceclaw_delivery_tested": false
+  },
+  "case_flash_writes": false,
+  "ordinary_gpio_emulator_cases_passed": 4
+}
