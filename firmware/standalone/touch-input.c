@@ -78,12 +78,8 @@ bool touch_start(void)
     MMIO(0x40021004) |= TOUCH_POWER;
     if (!(MMIO(0x40021008) & TOUCH_POWER)) return false;
 
-#ifdef PHYSICAL_TOUCH_HAL_CLOCK
     // Apollo510 I2C 400 kHz profile: HFRC 24 MHz, total 0x1d, low 0x0e.
     IOM5(0x118) = 0x1d0e2301;
-#else
-    IOM5(0x118) = 1;
-#endif
     IOM5(0x110) = 2;
     IOM5(0x2c0) = 0x3f270;
     IOM5(0x2c4) = 0x0c;
