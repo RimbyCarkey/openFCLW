@@ -1,0 +1,173 @@
+{
+  "build_commit": "51a25c8b7b6b1c6f65c465fc79e3041195673a90",
+  "image_sha256": {
+    "left": "ea3c811b18be47c5dae7acf9642b7304660d9a2cb7ada731cf2b51235d981158",
+    "right": "a36cf4c9aa074a6551c904151d8c21851a957fc12ba073bb498da475f23c6c41"
+  },
+  "scope": "Physical RAM boot with Faceclaw Lab Mode providing the stereo frame.",
+  "attempts": {
+    "065": {
+      "pairing_order": "left first",
+      "left_consents_accepted": 2,
+      "phone_smp_failure_reason": "0x0b",
+      "stereo_ready": false,
+      "tap_cues_given": false,
+      "readback": {
+        "left": {
+          "normal_boot_and_case_route_restored": true,
+          "flash_written": false,
+          "phone_links": 1,
+          "bonds": 0
+        }
+      }
+    },
+    "066": {
+      "pairing_initiator": "Faceclaw Lab Mode",
+      "host_saw_bilateral_advertisement_overlap": false,
+      "app_reported_right_connection_timeout": true,
+      "stereo_ready": false,
+      "tap_cues_given": false,
+      "readback": {
+        "left": {
+          "normal_boot_and_case_route_restored": true,
+          "flash_written": false,
+          "phone_links": 0,
+          "bonds": 0
+        },
+        "right": {
+          "normal_boot_and_case_route_restored": true,
+          "flash_written": false,
+          "phone_links": 0,
+          "bonds": 0
+        }
+      }
+    },
+    "067": {
+      "pairing_order": "right first",
+      "both_bonds_verified": true,
+      "known_awake_frame": {
+        "frame": 2,
+        "app_render_ack_left": true,
+        "app_render_ack_right": true,
+        "known_lab_pattern": true
+      },
+      "wearer_confirmed_pattern_and_four_taps": true,
+      "readback": {
+        "left": {
+          "normal_boot_and_case_route_restored": true,
+          "flash_written": false,
+          "phone_links": 1,
+          "bonds": 1
+        },
+        "right": {
+          "normal_boot_and_case_route_restored": true,
+          "flash_written": false,
+          "phone_links": 2,
+          "bonds": 1
+        }
+      }
+    }
+  },
+  "cue_seconds_from_both_out_confirmation": {
+    "undock_cue": -13.637,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 15.21,
+    "left_1_cue": 15.21,
+    "left_1_report": 27.935,
+    "left_2_cue": 32.032,
+    "left_2_report": 43.286,
+    "right_1_cue": 47.385,
+    "right_1_report": 57.819,
+    "right_2_cue": 61.917,
+    "right_2_report": 72.756,
+    "reseat_cue": 72.801,
+    "reseat_report": 93.362,
+    "both_in_confirmed": 100.905
+  },
+  "temple_touch": {
+    "left": {
+      "present_acks": 2,
+      "decoded_reports": 8,
+      "gesture_subtype_masks": [
+        0,
+        8192,
+        16384,
+        1,
+        8192,
+        16384,
+        1,
+        0
+      ],
+      "gpio27_high_after_reads": 8,
+      "awake_touch_counters": {
+        "local_taps": 2,
+        "peer_write_failures": 0,
+        "accepted_peer_taps": 0
+      }
+    },
+    "right": {
+      "present_acks": 2,
+      "decoded_reports": 8,
+      "gesture_subtype_masks": [
+        0,
+        8192,
+        16384,
+        1,
+        8192,
+        16384,
+        1,
+        0
+      ],
+      "gpio27_high_after_reads": 8,
+      "awake_touch_counters": {
+        "local_taps": 2,
+        "peer_write_failures": 0,
+        "accepted_peer_taps": 0
+      }
+    }
+  },
+  "q25_touch_notifications": [
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_1"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_2"
+    }
+  ],
+  "faceclaw_decoded_events": [
+    {
+      "app_frame": 10,
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_1",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "outcome_no_image_change": true,
+      "ms_after_bluetooth_notification": 8
+    },
+    {
+      "app_frame": 11,
+      "source": 1,
+      "type": 0,
+      "tap_window": "right_2",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "outcome_no_image_change": true,
+      "ms_after_bluetooth_notification": 6
+    }
+  ],
+  "tap_window_link_disconnects": 0,
+  "lab_setup_verified": {
+    "temporary_apk_installed": true,
+    "lab_profile_active": true,
+    "original_app_and_settings_backed_up": true,
+    "original_btsnoop_setting_restored": true
+  },
+  "ordinary_gpio_emulator_cases_passed": 4
+}
