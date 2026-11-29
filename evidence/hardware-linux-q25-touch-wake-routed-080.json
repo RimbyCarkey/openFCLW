@@ -1,0 +1,43 @@
+{
+  "trial": 80,
+  "scope": "connected physical wake, Q25 diagnostic Lab Mode, standalone RAM only",
+  "firmware_commit": "8172a3376500bfcda2b8542ce3d278b61f231e06",
+  "image_sha256": {
+    "left": "eb20fbfc8f5a1efe85859466cffabe1a74f45a2a6144a7965bb8b6efefde0c4f",
+    "right": "f7de26cd19048d31619ab324c7d19a84ebda68923f3ec4db29ebd0e19f3e92aa"
+  },
+  "diagnostic_apk_sha256": "9c03125f95078ea22dedbd65feafa0e2372785d22c5f3a4ed349668260d03a30",
+  "cycles": [
+    {
+      "gesture_temple": "left",
+      "black_frame": 19,
+      "restored_visible_frame": 20,
+      "wake_offer_ble_link": "right",
+      "wake_offer_nonce": 1,
+      "claim_after_offer_ms": {"right": 10, "left": 18},
+      "ready_after_offer_ms": {"right": 2269, "left": 2276},
+      "both_framebuffer_leases_reacquired": true,
+      "wearer_confirmed_both_displays_woke": true
+    },
+    {
+      "gesture_temple": "right",
+      "black_frame": 36,
+      "restored_visible_frame": 37,
+      "wake_offer_ble_link": "right",
+      "wake_offer_nonce": 2,
+      "claim_after_offer_ms": {"right": 14, "left": 24},
+      "ready_after_offer_ms": {"right": 2286, "left": 2296},
+      "both_framebuffer_leases_reacquired": true,
+      "wearer_confirmed_both_displays_woke": true
+    }
+  ],
+  "disconnects_between_first_sleep_cue_and_last_wake_report": 0,
+  "existing_gpio_fixture_cases_passed": 4,
+  "left_uart_bytes_submitted": 13,
+  "right_uart_records_accepted": 1,
+  "right_uart_crc_rejects": 0,
+  "both_temples_restored_to_installed_firmware": true,
+  "original_q25_app_and_preferences_restored": true,
+  "original_bluetooth_capture_setting_restored": true,
+  "flash_written": false
+}
