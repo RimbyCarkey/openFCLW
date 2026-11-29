@@ -104,7 +104,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
-                    'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace'):
+                    'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace',
+                    'physical_touch_gpio_trace'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})

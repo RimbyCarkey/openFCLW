@@ -32,6 +32,45 @@ volatile struct {
     uint32_t irq_ms[TOUCH_TRACE_CAPACITY];
     struct TouchReadTrace reads[TOUCH_TRACE_CAPACITY];
 } physical_touch_trace;
+
+struct TouchGpioSample {
+    uint32_t at_ms;
+    uint32_t stage;
+    uint32_t state;
+};
+
+volatile struct {
+    uint32_t count;
+    struct TouchGpioSample samples[32];
+} physical_touch_gpio_trace;
+
+static uint32_t last_gpio_state = UINT32_MAX;
+static uint32_t last_gpio_poll_ms;
+
+static void touch_trace_gpio(uint32_t stage, uint32_t now)
+{
+    const uint32_t state = ((MMIO(0x40010404) & TOUCH_PIN) ? 1u : 0u)
+                           | ((MMIO(0x40010530) & TOUCH_PIN) ? 2u : 0u)
+                           | ((MMIO(0x40010534) & TOUCH_PIN) ? 4u : 0u)
+                           | ((MMIO(0xe000e204) & (1u << (56 - 32))) ? 8u : 0u);
+    if (stage == 0 && state == last_gpio_state) return;
+    last_gpio_state = state;
+    uint32_t index = physical_touch_gpio_trace.count++;
+    if (index < 32) {
+        physical_touch_gpio_trace.samples[index].at_ms = now;
+        physical_touch_gpio_trace.samples[index].stage = stage;
+        physical_touch_gpio_trace.samples[index].state = state;
+    }
+}
+
+void touch_trace_poll_gpio(void)
+{
+    const uint32_t now = touch_trace_clock_ms();
+    if (now == last_gpio_poll_ms) return;
+    last_gpio_poll_ms = now;
+    touch_trace_gpio(0, now);
+}
+
 #endif
 
 bool touch_start(void)
@@ -50,6 +89,9 @@ bool touch_start(void)
     MMIO(0x40010538) = TOUCH_PIN;
     MMIO(0x40010530) |= TOUCH_PIN;
     MMIO(0xe000e104) = 1u << (56 - 32);
+#ifdef PHYSICAL_AWAKE_TOUCH
+    touch_trace_gpio(1, touch_trace_clock_ms());
+#endif
     return true;
 }
 
@@ -154,7 +196,13 @@ bool touch_read_pending(struct TouchInput *input)
 #endif
     }
     if (valid) IOM5(0x11c) = 0;
+#ifdef PHYSICAL_AWAKE_TOUCH
+    touch_trace_gpio(2, touch_trace_clock_ms());
+#endif
     MMIO(0x40010530) |= TOUCH_PIN;
+#ifdef PHYSICAL_AWAKE_TOUCH
+    touch_trace_gpio(3, touch_trace_clock_ms());
+#endif
     ++touch_frames_read;
     bool decoded = valid && touch_decode(frame, input);
 #ifdef PHYSICAL_AWAKE_TOUCH

@@ -26,6 +26,7 @@ uint8_t touch_foreground_event(uint8_t subtype);
 #ifdef PHYSICAL_AWAKE_TOUCH
 uint32_t touch_trace_clock_ms(void);
 void touch_trace_mark_present(void);
+void touch_trace_poll_gpio(void);
 #endif
 
 bool touch_start(void);

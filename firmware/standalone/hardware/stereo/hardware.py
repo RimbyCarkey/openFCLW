@@ -83,6 +83,18 @@ with session:
                     reads.append(row)
                 results['touch_trace'] = {'irq_count': irq_count, 'read_count': read_count,
                                           'first_present_ms': present_ms, 'irq_ms': irq_ms, 'reads': reads}
+            if 'physical_touch_gpio_trace' in symbols:
+                trace_address = symbols['physical_touch_gpio_trace']
+                count, = struct.unpack('<I', helper.read(trace_address, 4))
+                stages = ('poll_change', 'configured', 'before_rearm', 'after_rearm')
+                samples = []
+                if count:
+                    raw = helper.read(trace_address + 4, min(count, 32) * 12)
+                    for at_ms, stage, state in struct.iter_unpack('<3I', raw):
+                        samples.append({'at_ms': at_ms, 'stage': stages[stage], 'pin_high': bool(state & 1),
+                                        'mask_enabled': bool(state & 2), 'gpio_status': bool(state & 4),
+                                        'nvic_pending': bool(state & 8)})
+                results['touch_gpio_trace'] = {'count': count, 'samples': samples}
             if 'physical_undock_trace' in symbols:
                 trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
                 results['undock_trace'] = {'valid': trace[0] == 0x554e4431}

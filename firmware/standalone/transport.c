@@ -439,6 +439,7 @@ uint32_t touch_trace_clock_ms(void)
 
 static void awake_touch_poll(uint16_t connection)
 {
+    touch_trace_poll_gpio();
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
     if (touch_read_pending(&touch) && control_state.framebuffer_active) {
