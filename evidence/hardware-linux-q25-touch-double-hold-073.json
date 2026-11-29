@@ -1,0 +1,243 @@
+{
+  "trial": 73,
+  "build_commit": "d60ad5cea3c4fdaeff9b6a2a0c8f8417b12b5b28",
+  "image_sha256": {
+    "left": "fbdb04abfddf32328b192755c89d8274146cb76098082d83dffacec3da0492e3",
+    "right": "9ba436f6fb244f5c22e41481ddfc5aa8bc8120eba3b11823aab18b789d13e412"
+  },
+  "scope": "Physical RAM test begun awake with Faceclaw Lab Mode and opt-in double-tap and hold forwarding.",
+  "foreground_stock_contract": {
+    "double_click": 3,
+    "long_press": 9,
+    "long_press_release": 10,
+    "reference": "g2flash Faceclaw/45 and Faceclaw app protocol"
+  },
+  "wearer_visible_outcomes": {
+    "left_hold": "no change",
+    "right_hold": "no change",
+    "left_double": "no change",
+    "right_double": "image darkened"
+  },
+  "both_eyes_rendered_frame_3_after_right_double": true,
+  "stereo": {
+    "frame": 2,
+    "app_render_ack_left": true,
+    "app_render_ack_right": true,
+    "known_lab_pattern": true
+  },
+  "right_then_left_bonds_verified": true,
+  "wearer_confirmed_stereo_pattern_and_all_four_cues": true,
+  "cue_seconds_from_both_out": {
+    "undock_cue": -14.578,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 9.845,
+    "left_hold_cue": 9.845,
+    "left_hold_report": 30.055,
+    "right_hold_cue": 33.603,
+    "right_hold_report": 51.288,
+    "left_double_cue": 54.836,
+    "left_double_report": 71.81,
+    "right_double_cue": 75.358,
+    "right_double_report": 95.679,
+    "reseat_cue": 95.724,
+    "reseat_report": 117.09,
+    "both_in_confirmed": 124.067
+  },
+  "q25_touch_notifications": [
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 9,
+      "tap_window": "left_hold"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 10,
+      "tap_window": "left_hold"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 9,
+      "tap_window": "right_hold"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 10,
+      "tap_window": "right_hold"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 3,
+      "type": 3,
+      "tap_window": "left_double"
+    },
+    {
+      "ble_link_side": "right",
+      "source": 1,
+      "type": 3,
+      "tap_window": "right_double"
+    }
+  ],
+  "faceclaw_decoded_events": [
+    {
+      "app_frame": 11,
+      "source": 3,
+      "type": 9,
+      "tap_window": "left_hold",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 8
+    },
+    {
+      "app_frame": 14,
+      "source": 3,
+      "type": 10,
+      "tap_window": "left_hold",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 7
+    },
+    {
+      "app_frame": 18,
+      "source": 1,
+      "type": 9,
+      "tap_window": "right_hold",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 6
+    },
+    {
+      "app_frame": 21,
+      "source": 1,
+      "type": 10,
+      "tap_window": "right_hold",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 7
+    },
+    {
+      "app_frame": 24,
+      "source": 3,
+      "type": 3,
+      "tap_window": "left_double",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 7
+    },
+    {
+      "app_frame": 282,
+      "source": 1,
+      "type": 3,
+      "tap_window": "right_double",
+      "decoded_from_ble": true,
+      "received_in_javascript": true,
+      "ms_after_bluetooth_notification": 7
+    }
+  ],
+  "tap_window_link_disconnects": 0,
+  "lab_setup_verified": {
+    "temporary_apk_installed": true,
+    "lab_profile_active": true,
+    "original_app_and_settings_backed_up": true,
+    "original_btsnoop_setting_restored": true
+  },
+  "temples": {
+    "left": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 0,
+        "config": 260,
+        "function": 4,
+        "input_enabled": false
+      },
+      "display_ack_count": 3,
+      "decoded_reports": 11,
+      "gesture_subtype_masks": [
+        0,
+        0,
+        0,
+        8192,
+        8,
+        16384,
+        8192,
+        16384,
+        8192,
+        16386,
+        0
+      ],
+      "gpio27_high_samples_retained": 10,
+      "gpio_trace_event_count": 34,
+      "gpio_trace_events_retained": 32,
+      "awake_touch_counters": {
+        "local_gestures": 3,
+        "peer_write_failures": 0,
+        "accepted_peer_gestures": 0
+      },
+      "uart_totals": {
+        "tx_byte": 39,
+        "tx_timeout": 0,
+        "rx_byte": 0,
+        "rx_error": 0,
+        "rx_sync_reject": 0,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 0,
+        "rx_discard": 0,
+        "foreground_route": 0,
+        "ble_notify_result": 0
+      },
+      "uart_trace_event_count": 39,
+      "uart_trace_events_retained": 39
+    },
+    "right": {
+      "normal_boot_and_route_restored": true,
+      "selected_uart_pad": {
+        "pin": 2,
+        "config": 20,
+        "function": 4,
+        "input_enabled": true
+      },
+      "display_ack_count": 3,
+      "decoded_reports": 9,
+      "gesture_subtype_masks": [
+        0,
+        8192,
+        8,
+        16384,
+        8192,
+        16384,
+        8192,
+        16386,
+        0
+      ],
+      "gpio27_high_samples_retained": 9,
+      "gpio_trace_event_count": 28,
+      "gpio_trace_events_retained": 28,
+      "awake_touch_counters": {
+        "local_gestures": 3,
+        "peer_write_failures": 0,
+        "accepted_peer_gestures": 3
+      },
+      "uart_totals": {
+        "tx_byte": 0,
+        "tx_timeout": 0,
+        "rx_byte": 127,
+        "rx_error": 54,
+        "rx_sync_reject": 34,
+        "rx_kind_reject": 0,
+        "rx_crc_reject": 0,
+        "rx_frame": 3,
+        "rx_discard": 0,
+        "foreground_route": 3,
+        "ble_notify_result": 3
+      },
+      "uart_trace_event_count": 224,
+      "uart_trace_events_retained": 64
+    }
+  },
+  "case_flash_writes": false,
+  "ordinary_gpio_emulator_cases_passed": 4
+}
