@@ -950,7 +950,7 @@ void transport_run(void)
             if (settings == SETTINGS_IGNORED && !prelude && ble_is_shutdown(tpl, tpl_length, &magic)) {
                 app_suspended = true;
 #if defined(FACECLAW_APP_DISPLAY) && !defined(FACECLAW_INPUT_FIXTURE)
-                cfw_record_reset();
+                // The phone retains this link's compression stream across suspend.
                 if (!ble_reply_shutdown((uint16_t)transport_report.handle, tpl[2], magic)) {
                     transport_report.error = 8;
                     return;
