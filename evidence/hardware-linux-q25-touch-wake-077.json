@@ -1,0 +1,37 @@
+{
+  "trial": 77,
+  "scope": "physical connected display wake, Q25 Lab Mode, standalone RAM only",
+  "firmware_commit": "15e95707e1a68aac5ee1b1da42adaa721b8e6a46",
+  "image_sha256": {
+    "left": "e97f450fa4805da5f0d1244b59e00e34d815aef6e1aeed4c2c2b03c78b22bca1",
+    "right": "8f7e334e36b766687f5c5900a29c48f18afbf3152d23f7bfec12707e54315973"
+  },
+  "default_swipe_rebuild_matches_trial_076_images": true,
+  "display_session_kept_active_while_black": true,
+  "cycles": [
+    {
+      "wake_temple": "left",
+      "event_type": 3,
+      "event_source": 3,
+      "black_frame": 21,
+      "restored_visible_frame": 22,
+      "visible_frame_ack_age_ms": {"right": 1288, "left": 1741},
+      "wearer_confirmed_both_dark_then_visible": true
+    },
+    {
+      "wake_temple": "right",
+      "event_type": 3,
+      "event_source": 1,
+      "black_frame": 30,
+      "restored_visible_frame": 31,
+      "visible_frame_ack_age_ms": {"right": 1896, "left": 2125},
+      "wearer_confirmed_both_dark_then_visible": true,
+      "extra_scroll_up_notifications_in_wake_window": 2
+    }
+  ],
+  "app_ble_link_drops_in_test_sequence": 0,
+  "both_temples_reseated_and_restored": true,
+  "previous_bluetooth_capture_setting_restored": true,
+  "lab_mode_left_active": true,
+  "flash_written": false
+}
