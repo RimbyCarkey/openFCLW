@@ -154,6 +154,17 @@ static bool wait_iom(void)
     return false;
 }
 
+#ifdef PHYSICAL_TOUCH_WAIT_RX
+static bool touch_wait_rx_word(void)
+{
+    // FIFOPTR.FIFO1SIZ is the number of bytes available to FIFOPOP.
+    for (unsigned attempts = 0; attempts < 10000; ++attempts) {
+        if (((IOM5(0x100) >> 16) & 0xffu) >= 4) return true;
+    }
+    return false;
+}
+#endif
+
 static void touch_rearm(void)
 {
 #ifdef PHYSICAL_AWAKE_TOUCH
@@ -173,7 +184,12 @@ static bool touch_read_report(struct TouchInput *input)
         ? &physical_touch_trace.reads[index] : NULL;
     if (trace) trace->started_ms = touch_trace_clock_ms();
 #endif
+#ifdef PHYSICAL_TOUCH_WAIT_RX
+    uint8_t frame[16] = {0};
+    bool rx_timeout = false;
+#else
     uint8_t frame[16];
+#endif
     IOM5(0x11c) = 0x10;
     IOM5(0x10c) = 3;
     IOM5(0x120) = 0x101;
@@ -187,6 +203,12 @@ static bool touch_read_report(struct TouchInput *input)
     if (valid) {
         IOM5(0x120) = 0x1002;
         for (unsigned offset = 0; offset < sizeof(frame); offset += 4) {
+#ifdef PHYSICAL_TOUCH_WAIT_RX
+            if (!touch_wait_rx_word()) {
+                rx_timeout = true;
+                break;
+            }
+#endif
             // The stock polling operation drains one word at a time.
             uint32_t word = IOM5(0x108);
             for (unsigned byte = 0; byte < 4; ++byte) {
@@ -198,12 +220,18 @@ static bool touch_read_report(struct TouchInput *input)
         if (trace) {
             trace->read_done_ms = touch_trace_clock_ms();
             trace->result = valid ? 4u : 3u;
+#ifdef PHYSICAL_TOUCH_WAIT_RX
+            if (rx_timeout) trace->result = 7u;
+#endif
             trace->frame_prefix = (uint32_t)frame[0] | (uint32_t)frame[1] << 8
                                   | (uint32_t)frame[2] << 16;
         }
 #endif
     }
     if (valid) IOM5(0x11c) = 0;
+#ifdef PHYSICAL_TOUCH_WAIT_RX
+    if (rx_timeout) valid = false;
+#endif
 #ifndef PHYSICAL_TOUCH_LOW_REREAD
     touch_rearm();
 #endif

@@ -72,7 +72,7 @@ with session:
                 irq_count, read_count, present_ms = struct.unpack('<3I', helper.read(trace_address, 12))
                 irq_ms = list(struct.unpack('<16I', helper.read(trace_address + 12, 64)))[:min(irq_count, capacity)]
                 stages = ('not_recorded', 'pointer_timeout', 'pointer_complete', 'read_timeout',
-                          'read_complete', 'decode_rejected', 'decoded')
+                          'read_complete', 'decode_rejected', 'decoded', 'rx_fifo_timeout')
                 names = ('started_ms', 'pointer_done_ms', 'read_done_ms', 'decoded_ms',
                          'result', 'frame_prefix', 'subtype_mask')
                 reads = []

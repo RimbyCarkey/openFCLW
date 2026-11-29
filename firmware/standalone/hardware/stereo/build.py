@@ -29,9 +29,12 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each touch RX word before draining it')
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.touch_wait_rx and not args.awake_touch:
+    parser.error('--touch-wait-rx requires --awake-touch')
 if args.touch_low_reread and not args.awake_touch:
     parser.error('--touch-low-reread requires --awake-touch')
 if not 340 <= args.run_ticks <= 65535:
@@ -76,6 +79,8 @@ if args.awake_touch:
     trial['awake_touch'] = True
 if args.touch_low_reread:
     trial['touch_low_reread'] = True
+if args.touch_wait_rx:
+    trial['touch_wait_rx'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -156,6 +161,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.awake_touch:
         sources.extend([fw / 'touch-input.c', fw / 'input-peer.c'])
         flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
+    if args.touch_wait_rx:
+        flags.append('-DPHYSICAL_TOUCH_WAIT_RX')
     if args.touch_low_reread:
         flags.append('-DPHYSICAL_TOUCH_LOW_REREAD')
     flags += ['-DFACECLAW_PANEL_STARTUP_BLACK', '-DFACECLAW_PANEL_OFFSET_SWEEP']
