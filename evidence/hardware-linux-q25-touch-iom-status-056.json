@@ -1,0 +1,362 @@
+{
+  "trial": 56,
+  "date": "2026-11-29",
+  "scope": "Physical Q25 and two standalone RAM temples with IOM5 register status traces and one cued tap per side",
+  "firmware_commit": "2d2f048f1a72fda7224a16dd6bc18b4794ed7b38",
+  "firmware_diagnostic_commit": "8a4df8af1cdd68857fdf9d5d9a19fd34c57264ae",
+  "tested_diff_sha256": "22a72e93668d6ee25472f826b538b8d763c767340f56d95470b73fbc758fc30c",
+  "android_lab_base_commit": "52e77e21c0ea7ba15100af6c79bcef182924aaea",
+  "android_lab_change": "Add 9000 ms to standalone Lab Mode image acknowledgments. No other app code change.",
+  "android_lab_patch_sha256": "128866fcd4ae37ce8c361546a0c2954c3cbb333006c3c5fa9fb122749e9b7193",
+  "android_temp_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "image_sha256": {
+    "left": "f214730d68c9feb58671a9819fe549bf150a95ca06f3a264b16c301958a403a5",
+    "right": "81e80809543cb8b958e969ac11b946ef1864f7c2569d118fe4b748d522d5a38a"
+  },
+  "daily_apk_backup_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "build_flags": [
+    "--pair-index",
+    "56",
+    "--live-log",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect",
+    "--awake-touch",
+    "--touch-wait-rx",
+    "--touch-iom-trace"
+  ],
+  "wearer_confirmed_both_taps": true,
+  "wearer_reported_visible_display_change": false,
+  "band_used": false,
+  "flash_written": false,
+  "gpio_poll_limit": "Changes sampled at most once per nominal 10 ms and immediately before and after rearm. Faster transients may be missed.",
+  "tap_timing_limit": "The physical tap occurred between its cue and wearer reply. Firmware nominal 10 ms timestamps are aligned approximately from each first HCI PRESENT acknowledgment.",
+  "host_cues_s_from_both_out_confirmation": {
+    "undock_cue": -18.356,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 9.069,
+    "left_1_cue": 9.069,
+    "left_1_report": 26.235,
+    "right_1_cue": 35.825,
+    "right_1_report": 49.818,
+    "reseat_cue": 49.863,
+    "both_in_confirmed": 65.273
+  },
+  "temple_readback": {
+    "left": {
+      "irq_count": 1,
+      "read_count": 1,
+      "first_present_ms": 30520,
+      "irq_ms": [
+        41380
+      ],
+      "reads": [
+        {
+          "started_ms": 41380,
+          "pointer_done_ms": 41380,
+          "read_done_ms": 41380,
+          "decoded_ms": 0,
+          "result": "rx_fifo_timeout",
+          "subtype_mask": 0,
+          "frame_prefix_hex": "00 00 00"
+        }
+      ],
+      "gpio_trace": {
+        "count": 3,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 41380,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 41380,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      },
+      "iom_trace": {
+        "count": 8,
+        "samples": [
+          {
+            "at_ms": 41380,
+            "stage": "before_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 0
+          },
+          {
+            "at_ms": 41380,
+            "stage": "after_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 4
+          },
+          {
+            "at_ms": 41380,
+            "stage": "pointer_command",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 6
+          },
+          {
+            "at_ms": 41380,
+            "stage": "after_pointer_wait",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 6
+          },
+          {
+            "at_ms": 41380,
+            "stage": "read_command",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 64,
+            "status": 6
+          },
+          {
+            "at_ms": 41380,
+            "stage": "receive_wait_timeout",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 4
+          },
+          {
+            "at_ms": 41380,
+            "stage": "after_read_wait",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 4
+          },
+          {
+            "at_ms": 41380,
+            "stage": "after_transfer",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 0
+          }
+        ]
+      },
+      "estimated_irq_s_from_both_out_confirmation": [
+        -21.486
+      ],
+      "irq_during_own_tap_windows": [
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 1
+    },
+    "right": {
+      "irq_count": 1,
+      "read_count": 1,
+      "first_present_ms": 6750,
+      "irq_ms": [
+        32260
+      ],
+      "reads": [
+        {
+          "started_ms": 32260,
+          "pointer_done_ms": 32260,
+          "read_done_ms": 32260,
+          "decoded_ms": 0,
+          "result": "rx_fifo_timeout",
+          "subtype_mask": 0,
+          "frame_prefix_hex": "00 00 00"
+        }
+      ],
+      "gpio_trace": {
+        "count": 3,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 32260,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 32260,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      },
+      "iom_trace": {
+        "count": 8,
+        "samples": [
+          {
+            "at_ms": 32260,
+            "stage": "before_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 0
+          },
+          {
+            "at_ms": 32260,
+            "stage": "after_pointer_push",
+            "command": 0,
+            "command_status": 0,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 0
+          },
+          {
+            "at_ms": 32260,
+            "stage": "pointer_command",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 6
+          },
+          {
+            "at_ms": 32260,
+            "stage": "after_pointer_wait",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 0,
+            "status": 6
+          },
+          {
+            "at_ms": 32260,
+            "stage": "read_command",
+            "command": 257,
+            "command_status": 192,
+            "fifo": 536878084,
+            "tx_bytes": 4,
+            "rx_bytes": 0,
+            "interrupt_status": 64,
+            "status": 6
+          },
+          {
+            "at_ms": 32260,
+            "stage": "receive_wait_timeout",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 4
+          },
+          {
+            "at_ms": 32260,
+            "stage": "after_read_wait",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 4
+          },
+          {
+            "at_ms": 32260,
+            "stage": "after_transfer",
+            "command": 257,
+            "command_status": 128,
+            "fifo": 536879104,
+            "tx_bytes": 0,
+            "rx_bytes": 0,
+            "interrupt_status": 577,
+            "status": 4
+          }
+        ]
+      },
+      "estimated_irq_s_from_both_out_confirmation": [
+        -45.078
+      ],
+      "irq_during_own_tap_windows": [
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 3
+    }
+  },
+  "regression_checks": {
+    "blackwall_gpio_iom5_cases_passed": 4,
+    "ordinary_gpio_fixture_passed": true
+  },
+  "controller_disconnects_during_check": 0,
+  "touch_system_notifications_in_q25_capture": 0,
+  "closing_state": {
+    "both_installed_boots_and_case_routes_restored": true,
+    "both_contacts_seated": true,
+    "q25_lab_setup_held": {
+      "temporary_apk_installed": true,
+      "lab_profile_active": true,
+      "original_app_and_settings_backed_up": true,
+      "original_btsnoop_setting_restored": true
+    }
+  }
+}
