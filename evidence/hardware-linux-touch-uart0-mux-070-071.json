@@ -1,0 +1,1130 @@
+{
+  "scope": "Physical seated RAM-only UART0 comparison with both local displays awake",
+  "frame_hex": "a7 04 00 01 00 00 00 00 00 00 00 84 34",
+  "frames_per_run": 2,
+  "flash_written": false,
+  "trial_070_baseline": {
+    "source_commit": "bb3debfafa64fa4fd12d8327c400809a816d3214",
+    "image_sha256": {
+      "left": "f12beadc2034f31a5742826d10b1abd6fad405fb3484e8b935ef6f0e4828c2d3",
+      "right": "2760f78e480157fb2cc2a825aab563a1ad5d70838e5f5576ab937e9b39195812"
+    },
+    "temples": {
+      "left": {
+        "normal_boot_and_route_restored": true,
+        "local_display_presented": true,
+        "uart": {
+          "count": 26,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 26,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_result": 0
+          },
+          "events": [
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 52
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 52
+            }
+          ]
+        },
+        "pads": [
+          {
+            "pin": 0,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 2,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 12,
+            "config": 57475,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 20,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 21,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 30,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 32,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 34,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 36,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 41,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 43,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 45,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 47,
+            "config": 16896,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 53,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 55,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 60,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 62,
+            "config": 1,
+            "function": 1,
+            "input_enabled": false
+          },
+          {
+            "pin": 66,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 68,
+            "config": 387,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 72,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 74,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 78,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          }
+        ]
+      },
+      "right": {
+        "normal_boot_and_route_restored": true,
+        "local_display_presented": true,
+        "uart": {
+          "count": 0,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 0,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_result": 0
+          },
+          "events": []
+        },
+        "pads": [
+          {
+            "pin": 0,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 2,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 12,
+            "config": 57475,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 20,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 21,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 30,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 32,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 34,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 36,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 41,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 43,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 45,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 47,
+            "config": 16896,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 53,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 55,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 60,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 62,
+            "config": 1,
+            "function": 1,
+            "input_enabled": false
+          },
+          {
+            "pin": 66,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 68,
+            "config": 387,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 72,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 74,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 78,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          }
+        ]
+      }
+    }
+  },
+  "trial_071_forward_mux": {
+    "source_commit": "91847862f40c26d2cb12dd1d714c3b4880358cd7",
+    "image_sha256": {
+      "left": "4fde97a37c2114e20511fe87929e3f6fc9f8772c8af847ca38abb8d8709ac616",
+      "right": "c89244be2fb469cb71cce8d9b4f06c59720c6b2e066d343d6a3967b754cee838"
+    },
+    "temples": {
+      "left": {
+        "normal_boot_and_route_restored": true,
+        "local_display_presented": true,
+        "uart": {
+          "count": 26,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 26,
+            "tx_timeout": 0,
+            "rx_byte": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 0,
+            "rx_discard": 0,
+            "foreground_route": 0,
+            "ble_notify_result": 0
+          },
+          "events": [
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 1500,
+              "stage": "tx_byte",
+              "value": 52
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 6500,
+              "stage": "tx_byte",
+              "value": 52
+            }
+          ]
+        },
+        "pads": [
+          {
+            "pin": 0,
+            "config": 260,
+            "function": 4,
+            "input_enabled": false
+          },
+          {
+            "pin": 2,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 12,
+            "config": 57475,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 20,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 21,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 30,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 32,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 34,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 36,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 41,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 43,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 45,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 47,
+            "config": 16896,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 53,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 55,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 60,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 62,
+            "config": 1,
+            "function": 1,
+            "input_enabled": false
+          },
+          {
+            "pin": 66,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 68,
+            "config": 387,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 72,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 74,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 78,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          }
+        ]
+      },
+      "right": {
+        "normal_boot_and_route_restored": true,
+        "local_display_presented": true,
+        "uart": {
+          "count": 36,
+          "initial_uart": {
+            "flags": 406,
+            "integer_divisor": 13,
+            "fractional_divisor": 1,
+            "line_control": 112,
+            "control": 793,
+            "dma_control": 0
+          },
+          "totals": {
+            "tx_byte": 0,
+            "tx_timeout": 0,
+            "rx_byte": 29,
+            "rx_error": 1,
+            "rx_sync_reject": 2,
+            "rx_kind_reject": 0,
+            "rx_crc_reject": 0,
+            "rx_frame": 2,
+            "rx_discard": 0,
+            "foreground_route": 2,
+            "ble_notify_result": 0
+          },
+          "events": [
+            {
+              "at_ms": 180,
+              "stage": "rx_byte",
+              "value": 202
+            },
+            {
+              "at_ms": 180,
+              "stage": "rx_sync_reject",
+              "value": 202
+            },
+            {
+              "at_ms": 180,
+              "stage": "rx_byte",
+              "value": 320
+            },
+            {
+              "at_ms": 180,
+              "stage": "rx_error",
+              "value": 320
+            },
+            {
+              "at_ms": 180,
+              "stage": "rx_byte",
+              "value": 156
+            },
+            {
+              "at_ms": 180,
+              "stage": "rx_sync_reject",
+              "value": 156
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_byte",
+              "value": 52
+            },
+            {
+              "at_ms": 8660,
+              "stage": "rx_frame",
+              "value": 4
+            },
+            {
+              "at_ms": 8660,
+              "stage": "foreground_route",
+              "value": 262145
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 167
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 4
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 1
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 0
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 132
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_byte",
+              "value": 52
+            },
+            {
+              "at_ms": 13640,
+              "stage": "rx_frame",
+              "value": 4
+            },
+            {
+              "at_ms": 13640,
+              "stage": "foreground_route",
+              "value": 262145
+            }
+          ]
+        },
+        "pads": [
+          {
+            "pin": 0,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 2,
+            "config": 20,
+            "function": 4,
+            "input_enabled": true
+          },
+          {
+            "pin": 12,
+            "config": 57475,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 20,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 21,
+            "config": 0,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 30,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 32,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 34,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 36,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 41,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 43,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 45,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 47,
+            "config": 16896,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 53,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 55,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 60,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 62,
+            "config": 1,
+            "function": 1,
+            "input_enabled": false
+          },
+          {
+            "pin": 66,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 68,
+            "config": 387,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 72,
+            "config": 3200,
+            "function": 0,
+            "input_enabled": false
+          },
+          {
+            "pin": 74,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          },
+          {
+            "pin": 78,
+            "config": 3,
+            "function": 3,
+            "input_enabled": false
+          }
+        ]
+      }
+    },
+    "right_rx_matches_both_probe_frames": true,
+    "right_probe_frames_hex": [
+      "a7 04 00 01 00 00 00 00 00 00 00 84 34",
+      "a7 04 00 01 00 00 00 00 00 00 00 84 34"
+    ],
+    "right_other_received_words_hex": [
+      "0ca",
+      "140",
+      "09c"
+    ]
+  },
+  "ordinary_gpio_emulator_cases_passed": 4
+}
