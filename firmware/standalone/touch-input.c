@@ -85,6 +85,11 @@ bool touch_start(void)
 
     MMIO(0x40010400) = 0x73;
     MMIO(0x4001006c) = 0x53;
+#ifdef PHYSICAL_TOUCH_BUS_INPUT
+    // Leave the IOM5 mux, open-drain mode and pull-ups as found during RAM boot.
+    MMIO(0x400100bc) |= 1u << 4;
+    MMIO(0x400100c0) |= 1u << 4;
+#endif
     MMIO(0x40010400) = 0;
     MMIO(0x40010538) = TOUCH_PIN;
     MMIO(0x40010530) |= TOUCH_PIN;

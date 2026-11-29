@@ -29,6 +29,7 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--touch-bus-input', action='store_true', help='Enable input buffers for the IOM5 pin trace')
 parser.add_argument('--touch-bus-trace', action='store_true', help='Sample IOM5 pin levels during the touch pointer write')
 parser.add_argument('--touch-local-display', action='store_true', help='Show a local pattern during a touch-only hardware check')
 parser.add_argument('--touch-wait-cmdact', action='store_true', help='Wait for IOM5 STATUS.CMDACT to clear')
@@ -37,6 +38,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.touch_bus_input and not args.touch_bus_trace:
+    parser.error('--touch-bus-input requires --touch-bus-trace')
 if args.touch_bus_trace and not args.awake_touch:
     parser.error('--touch-bus-trace requires --awake-touch')
 if args.touch_local_display and not args.awake_touch:
@@ -101,6 +104,8 @@ if args.touch_local_display:
     trial['touch_local_display'] = True
 if args.touch_bus_trace:
     trial['touch_bus_trace'] = True
+if args.touch_bus_input:
+    trial['touch_bus_input'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -181,6 +186,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.awake_touch:
         sources.extend([fw / 'touch-input.c', fw / 'input-peer.c'])
         flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
+    if args.touch_bus_input:
+        flags.append('-DPHYSICAL_TOUCH_BUS_INPUT')
     if args.touch_bus_trace:
         flags.append('-DPHYSICAL_TOUCH_BUS_TRACE')
     if args.touch_local_display:
