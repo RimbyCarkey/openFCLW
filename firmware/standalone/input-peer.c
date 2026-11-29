@@ -8,6 +8,46 @@
 
 static uint8_t frame[15], used, expected;
 
+#ifdef PHYSICAL_PEER_UART_TRACE
+#define PEER_TRACE_CAPACITY 64u
+enum PeerTraceStage {
+    PEER_TX_BYTE, PEER_TX_TIMEOUT, PEER_RX_BYTE, PEER_RX_ERROR,
+    PEER_RX_SYNC_REJECT, PEER_RX_KIND_REJECT, PEER_RX_CRC_REJECT,
+    PEER_RX_FRAME, PEER_RX_DISCARD, PEER_ROUTE, PEER_BLE_NOTIFY,
+};
+
+volatile struct {
+    uint32_t count, initial_uart[6], total[11];
+    struct {
+        uint32_t at_ms, detail;
+    } events[PEER_TRACE_CAPACITY];
+} physical_peer_uart_trace;
+
+extern uint32_t touch_trace_clock_ms(void);
+
+static void peer_trace(enum PeerTraceStage stage, uint32_t value)
+{
+    const uint32_t index = physical_peer_uart_trace.count++;
+    ++physical_peer_uart_trace.total[stage];
+    physical_peer_uart_trace.events[index % PEER_TRACE_CAPACITY].at_ms = touch_trace_clock_ms();
+    physical_peer_uart_trace.events[index % PEER_TRACE_CAPACITY].detail = (uint32_t)stage << 24 | value;
+}
+
+void input_peer_trace_route(const struct InputPeerRecord *record, bool right, bool awake, bool accepted)
+{
+    const uint32_t flags = (uint32_t)right | (uint32_t)awake << 1 | (uint32_t)accepted << 2;
+    peer_trace(PEER_ROUTE, (uint32_t)record->kind << 16 | flags);
+}
+
+void input_peer_trace_notify(bool failed)
+{
+    peer_trace(PEER_BLE_NOTIFY, failed);
+}
+#define TRACE_PEER(stage, value) peer_trace(stage, value)
+#else
+#define TRACE_PEER(stage, value) ((void)0)
+#endif
+
 static uint8_t length_for(uint8_t kind)
 {
     switch (kind) {
@@ -28,6 +68,14 @@ bool input_peer_start(void)
         UART0(0x2c) = 0x70;
         UART0(0x38) = 0;
         UART0(0x30) = 0x319;
+#ifdef PHYSICAL_PEER_UART_TRACE
+        physical_peer_uart_trace.initial_uart[0] = UART0(0x18);
+        physical_peer_uart_trace.initial_uart[1] = UART0(0x24);
+        physical_peer_uart_trace.initial_uart[2] = UART0(0x28);
+        physical_peer_uart_trace.initial_uart[3] = UART0(0x2c);
+        physical_peer_uart_trace.initial_uart[4] = UART0(0x30);
+        physical_peer_uart_trace.initial_uart[5] = UART0(0x48);
+#endif
         return true;
     }
     return false;
@@ -38,9 +86,11 @@ static bool send_byte(uint8_t value)
     for (unsigned tries = 0; tries < 1000; ++tries) {
         if (!(UART0(0x18) & (1u << 5))) {
             UART0(0) = value;
+            TRACE_PEER(PEER_TX_BYTE, value);
             return true;
         }
     }
+    TRACE_PEER(PEER_TX_TIMEOUT, value);
     return false;
 }
 
@@ -63,15 +113,21 @@ bool input_peer_poll(struct InputPeerRecord *record)
 {
     for (unsigned budget = 0; budget < 32 && !(UART0(0x18) & (1u << 4)); ++budget) {
         uint32_t value = UART0(0);
+        TRACE_PEER(PEER_RX_BYTE, value & 0xfffu);
         if (value > UINT8_MAX) {
+            TRACE_PEER(PEER_RX_ERROR, value & 0xfffu);
             used = 0;
             UART0(4) = 0;
             continue;
         }
-        if (!used && value != FRAME_START) continue;
+        if (!used && value != FRAME_START) {
+            TRACE_PEER(PEER_RX_SYNC_REJECT, value);
+            continue;
+        }
         if (used == 1) {
             uint8_t length = length_for((uint8_t)value);
             if (!length) {
+                TRACE_PEER(PEER_RX_KIND_REJECT, value);
                 used = value == FRAME_START ? 1 : 0;
                 continue;
             }
@@ -81,9 +137,13 @@ bool input_peer_poll(struct InputPeerRecord *record)
         if (used < 2 || used != expected) continue;
         used = 0;
         uint16_t crc = (uint16_t)(frame[expected - 2] | frame[expected - 1] << 8);
-        if (faceclaw_crc(frame, expected - 2) != crc) continue;
+        if (faceclaw_crc(frame, expected - 2) != crc) {
+            TRACE_PEER(PEER_RX_CRC_REJECT, (uint32_t)frame[1] << 16 | crc);
+            continue;
+        }
         record->kind = frame[1];
         for (unsigned index = 0; index < expected - 4u; ++index) record->data[index] = frame[index + 2];
+        TRACE_PEER(PEER_RX_FRAME, record->kind);
         return true;
     }
     return false;
@@ -92,5 +152,9 @@ bool input_peer_poll(struct InputPeerRecord *record)
 void input_peer_clear(void)
 {
     used = 0;
-    for (unsigned budget = 0; budget < 32 && !(UART0(0x18) & (1u << 4)); ++budget) (void)UART0(0);
+    for (unsigned budget = 0; budget < 32 && !(UART0(0x18) & (1u << 4)); ++budget) {
+        const uint32_t value = UART0(0);
+        TRACE_PEER(PEER_RX_DISCARD, value & 0xfffu);
+        (void)value;
+    }
 }

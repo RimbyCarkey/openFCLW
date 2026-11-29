@@ -456,10 +456,18 @@ static void awake_touch_poll(uint16_t connection)
     }
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
-        if (source == 1 && control_state.framebuffer_active && record.kind == INPUT_PEER_TOUCH
-            && record.data[1] == 1 && record.data[2] == TOUCH_TAP) {
+        const bool accepted = source == 1 && control_state.framebuffer_active && record.kind == INPUT_PEER_TOUCH
+            && record.data[1] == 1 && record.data[2] == TOUCH_TAP;
+#ifdef PHYSICAL_PEER_UART_TRACE
+        input_peer_trace_route(&record, source == 1, control_state.framebuffer_active, accepted);
+#endif
+        if (accepted) {
             ++physical_touch_report[2];
-            (void)ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
+            const bool failed = ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
+#ifdef PHYSICAL_PEER_UART_TRACE
+            input_peer_trace_notify(failed);
+#endif
+            (void)failed;
         }
     }
 }

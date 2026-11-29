@@ -69,6 +69,22 @@ with session:
                 fields['physical_touch_local_picture'] = 1
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_peer_uart_trace' in symbols:
+                address = symbols['physical_peer_uart_trace']
+                stages = ('tx_byte', 'tx_timeout', 'rx_byte', 'rx_error', 'rx_sync_reject', 'rx_kind_reject',
+                          'rx_crc_reject', 'rx_frame', 'rx_discard', 'foreground_route', 'ble_notify_failed')
+                names = ('flags', 'integer_divisor', 'fractional_divisor', 'line_control', 'control', 'dma_control')
+                count, *header = struct.unpack('<18I', helper.read(address, 72))
+                capacity = 64
+                retained = min(count, capacity)
+                data = b''.join(helper.read(address + 72 + start * 8, min(24, retained - start) * 8)
+                                for start in range(0, retained, 24))
+                slots = list(struct.iter_unpack('<II', data))
+                events = [{'at_ms': slots[index % capacity][0], 'stage': stages[slots[index % capacity][1] >> 24],
+                           'value': slots[index % capacity][1] & 0xffffff}
+                          for index in range(count - retained, count)]
+                results['peer_uart_trace'] = {'count': count, 'initial_uart': dict(zip(names, header[:6])),
+                                              'totals': dict(zip(stages, header[6:])), 'events': events}
             if 'physical_touch_trace' in symbols:
                 trace_address = symbols['physical_touch_trace']
                 capacity = 16
