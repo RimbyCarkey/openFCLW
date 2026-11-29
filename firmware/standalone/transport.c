@@ -429,7 +429,7 @@ void transport_ready_irq(void)
 }
 
 #ifdef PHYSICAL_AWAKE_TOUCH
-/* Decoded tap, failed peer writes, and accepted peer tap. */
+/* Local gestures queued for delivery, failed peer writes, and accepted peer gestures. */
 volatile uint32_t physical_touch_report[3];
 
 uint32_t touch_trace_clock_ms(void)
@@ -437,10 +437,19 @@ uint32_t touch_trace_clock_ms(void)
     return scene_clock_ms;
 }
 
-static void send_awake_peer_tap(void)
+static void send_awake_peer_gesture(uint8_t subtype)
 {
-    const uint8_t data[9] = {0, 1, TOUCH_TAP};
+    const uint8_t data[9] = {0, 1, subtype};
     if (!input_peer_send(INPUT_PEER_TOUCH, data)) ++physical_touch_report[1];
+}
+
+static bool is_awake_gesture(uint8_t subtype)
+{
+#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
+    return subtype == TOUCH_TAP || subtype == TOUCH_DOUBLE_TAP || subtype == TOUCH_HOLD || subtype == TOUCH_RELEASE;
+#else
+    return subtype == TOUCH_TAP;
+#endif
 }
 
 #ifdef PHYSICAL_PEER_UART_PROBE
@@ -451,37 +460,51 @@ static void awake_peer_probe(void)
     if (ble_touch_source() == 0 && sent < sizeof(send_at_ms) / sizeof(send_at_ms[0])
         && scene_clock_ms >= send_at_ms[sent]) {
         ++sent;
-        send_awake_peer_tap();
+        send_awake_peer_gesture(TOUCH_TAP);
     }
 }
 #endif
 
 static void awake_touch_poll(uint16_t connection)
 {
+#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
+    static bool hold_active;
+    if (!control_state.framebuffer_active) hold_active = false;
+#endif
     touch_trace_poll_gpio();
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
     if (touch_read_pending(&touch) && control_state.framebuffer_active) {
         for (unsigned index = 0; index < touch.count; ++index) {
-            if (touch.subtype[index] != TOUCH_TAP) continue;
+            const uint8_t subtype = touch.subtype[index];
+            if (!is_awake_gesture(subtype)) continue;
+#ifdef PHYSICAL_AWAKE_GESTURE_CHECK
+            if (subtype == TOUCH_HOLD) {
+                if (hold_active) continue;
+                hold_active = true;
+            } else if (subtype == TOUCH_RELEASE) {
+                if (!hold_active) continue;
+                hold_active = false;
+            }
+#endif
             ++physical_touch_report[0];
             if (source == 0) {
-                send_awake_peer_tap();
+                send_awake_peer_gesture(subtype);
             } else {
-                (void)ble_notify_foreground_touch(connection, source, touch_foreground_event(TOUCH_TAP));
+                (void)ble_notify_foreground_touch(connection, source, touch_foreground_event(subtype));
             }
         }
     }
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
         const bool accepted = source == 1 && control_state.framebuffer_active && record.kind == INPUT_PEER_TOUCH
-            && record.data[1] == 1 && record.data[2] == TOUCH_TAP;
+            && record.data[1] == 1 && is_awake_gesture(record.data[2]);
 #ifdef PHYSICAL_PEER_UART_TRACE
         input_peer_trace_route(&record, source == 1, control_state.framebuffer_active, accepted);
 #endif
         if (accepted) {
             ++physical_touch_report[2];
-            const bool result = ble_notify_foreground_touch(connection, 0, touch_foreground_event(TOUCH_TAP));
+            const bool result = ble_notify_foreground_touch(connection, 0, touch_foreground_event(record.data[2]));
 #ifdef PHYSICAL_PEER_UART_TRACE
             input_peer_trace_notify(result);
 #endif
