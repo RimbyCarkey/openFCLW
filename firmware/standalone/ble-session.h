@@ -19,6 +19,12 @@ bool ble_restart_advertising(void);
 bool ble_is_prelude(const uint8_t *tpl, size_t length);
 bool ble_reply_prelude(uint16_t connection, uint8_t sequence);
 bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic);
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
+bool ble_is_shutdown(const uint8_t *tpl, size_t length, uint8_t *magic);
+#endif
+#ifdef FACECLAW_APP_DISPLAY
+bool ble_reply_shutdown(uint16_t connection, uint8_t sequence, uint8_t magic);
+#endif
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 bool ble_notify_foreground_touch(uint16_t connection, uint8_t source, uint8_t event);
 bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
@@ -28,7 +34,6 @@ bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled);
 bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES]);
 bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms);
-bool ble_is_shutdown(const uint8_t *tpl, size_t length);
 bool ble_notify_wake_word(uint16_t connection);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
 bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size);

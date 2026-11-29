@@ -210,6 +210,8 @@ static uint8_t lease_subticks;
 #endif
 #ifdef FACECLAW_INPUT_FIXTURE
 static volatile uint32_t wake_clock_ms;
+#endif
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
 static bool app_suspended;
 #endif
 static volatile bool clock_running;
@@ -683,7 +685,7 @@ void transport_run(void)
             session_expire(&control_state, lease_tick);
             if (!blank_released_frame(&frame_id)) return;
 #ifdef FACECLAW_APP_DISPLAY
-            if (!scene_session_poll(scene_clock_ms, &frame_id, ble_touch_source() == 1u)) {
+            if (!app_suspended && !scene_session_poll(scene_clock_ms, &frame_id, ble_touch_source() == 1u)) {
                 transport_report.error = 9;
                 return;
             }
@@ -867,8 +869,10 @@ void transport_run(void)
             transport_report.handle = 0;
             phone_acl.size = phone_acl.target = 0;
             session_disconnect(&control_state);
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
             app_suspended = false;
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
             input_peer_clear();
 #endif
 #ifdef FACECLAW_APP_DISPLAY
@@ -941,10 +945,17 @@ void transport_run(void)
             if (mic_handled) continue;
 #endif
             bool prelude = settings == SETTINGS_IGNORED && ble_is_prelude(tpl, tpl_length);
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
             if (prelude) app_suspended = false;
-            if (settings == SETTINGS_IGNORED && !prelude && ble_is_shutdown(tpl, tpl_length)) {
+            if (settings == SETTINGS_IGNORED && !prelude && ble_is_shutdown(tpl, tpl_length, &magic)) {
                 app_suspended = true;
+#if defined(FACECLAW_APP_DISPLAY) && !defined(FACECLAW_INPUT_FIXTURE)
+                cfw_record_reset();
+                if (!ble_reply_shutdown((uint16_t)transport_report.handle, tpl[2], magic)) {
+                    transport_report.error = 8;
+                    return;
+                }
+#endif
                 continue;
             }
 #endif
@@ -989,6 +1000,12 @@ void transport_run(void)
 #ifdef FACECLAW_COMPRESSED
         if (valid_att(packet, length) && length >= 19 && packet[9] == 0x52
             && u16(packet + 10) == BLE_WRITE_HANDLE && packet[18] == SID) {
+#ifdef FACECLAW_APP_DISPLAY
+            if (app_suspended) {
+                ++transport_report.rejected;
+                continue;
+            }
+#endif
             struct CfwRecord message;
             enum RecordResult result = cfw_record_receive(packet + 12, length - 12, &message);
             if (result == RECORD_PARTIAL) continue;

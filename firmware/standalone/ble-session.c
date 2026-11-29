@@ -477,7 +477,10 @@ bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES])
     return reply(connection, att, sizeof(att));
 }
 
-bool ble_is_shutdown(const uint8_t *tpl, size_t length)
+#endif
+
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
+bool ble_is_shutdown(const uint8_t *tpl, size_t length, uint8_t *magic)
 {
     if (length < 18 || length > 19 || tpl[0] != 0xaa || tpl[1] != 0x21
         || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1
@@ -487,8 +490,11 @@ bool ble_is_shutdown(const uint8_t *tpl, size_t length)
     if (u16(body + size) != faceclaw_crc(body, size)
         || body[0] != 8 || body[1] != 9 || body[2] != 0x10) return false;
     size_t end_magic = (body[3] & 0x80) ? 5 : 4;
-    return size == end_magic + 4 && body[end_magic] == 0x5a
-        && body[end_magic + 1] == 2 && body[end_magic + 2] == 8 && body[end_magic + 3] == 0;
+    if (size != end_magic + 4 || (end_magic == 5 && body[4] != 1)
+        || body[end_magic] != 0x5a || body[end_magic + 1] != 2
+        || body[end_magic + 2] != 8 || body[end_magic + 3] != 0) return false;
+    *magic = body[3];
+    return true;
 }
 
 #endif
@@ -574,6 +580,19 @@ bool ble_reply_prelude(uint16_t connection, uint8_t sequence)
     static const uint8_t body[] = {8, 2, 0x10, 0x9c, 1};
     return reply_tpl(connection, sequence, 1, body, sizeof(body));
 }
+
+#ifdef FACECLAW_APP_DISPLAY
+bool ble_reply_shutdown(uint16_t connection, uint8_t sequence, uint8_t magic)
+{
+    uint8_t ack[] = {8, 9, 16, magic, 0};
+    size_t ack_length = 4;
+    if (magic >= 128) ack[ack_length++] = 1;
+    // EvenHub SYSTEM_EXIT completes the phone's shutdown wait.
+    static const uint8_t exited[] = {8, 2, 0x6a, 6, 0x1a, 4, 8, 7, 16, 1};
+    return reply_tpl(connection, sequence, 0xe0, ack, ack_length)
+        && send_tpl(connection, 0, 0xe0, 1, exited, sizeof(exited));
+}
+#endif
 
 #ifdef FACECLAW_CORDIO_SESSION
 bool ble_reply_authentication(uint16_t connection, uint8_t sequence, uint8_t magic)
