@@ -491,6 +491,9 @@ bool ble_is_shutdown(const uint8_t *tpl, size_t length)
         && body[end_magic + 1] == 2 && body[end_magic + 2] == 8 && body[end_magic + 3] == 0;
 }
 
+#endif
+
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 static bool notify_field102(uint16_t connection, uint8_t code, uint16_t data)
 {
     const uint8_t body[] = {8, 3, 16, 0, 0xb2, 6, 6, 'F', 'C', 1, code, (uint8_t)data, (uint8_t)(data >> 8)};
@@ -498,17 +501,19 @@ static bool notify_field102(uint16_t connection, uint8_t code, uint16_t data)
         || send_tpl(connection, 0, 9, 1, body, sizeof(body));
 }
 
+bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce)
+{
+    return !nonce || (event != 1 && event != 5) || notify_field102(connection, event, nonce);
+}
+#endif
+
+#ifdef FACECLAW_INPUT_FIXTURE
 bool ble_notify_wake_word(uint16_t connection)
 {
     /* Even AI control notification, status WAKE_UP. */
     const uint8_t body[] = {8, 1, 0x1a, 2, 8, 1};
     return !input_link_ready(connection, sizeof(body))
         || send_tpl(connection, 0, 7, 1, body, sizeof(body));
-}
-
-bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce)
-{
-    return !nonce || (event != 1 && event != 5) || notify_field102(connection, event, nonce);
 }
 
 bool ble_notify_wear(uint16_t connection, uint8_t wearing)

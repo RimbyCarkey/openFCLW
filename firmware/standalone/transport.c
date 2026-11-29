@@ -262,13 +262,24 @@ static bool blank_released_frame(uint32_t *frame_id)
     return true;
 }
 
-#ifdef FACECLAW_INPUT_FIXTURE
-static bool offer_wake(uint16_t connection, bool double_tap)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
+static uint32_t wake_now_ms(void)
 {
-    uint16_t nonce = session_offer_wake(&control_state, wake_clock_ms, double_tap);
-    return ble_notify_wake(connection, double_tap ? 1 : 5, nonce);
+#ifdef FACECLAW_INPUT_FIXTURE
+    return wake_clock_ms;
+#else
+    return scene_clock_ms;
+#endif
 }
 
+static bool offer_wake(uint16_t connection, bool double_tap)
+{
+    uint16_t nonce = session_offer_wake(&control_state, wake_now_ms(), double_tap);
+    return ble_notify_wake(connection, double_tap ? 1 : 5, nonce);
+}
+#endif
+
+#ifdef FACECLAW_INPUT_FIXTURE
 static bool show_wake_fallback(uint32_t *frame_id)
 {
     if (!session_take_fallback(&control_state, wake_clock_ms)) return true;
@@ -457,6 +468,20 @@ static uint8_t awake_gesture_event(uint8_t subtype)
     return touch_foreground_event(subtype);
 }
 
+static bool physical_idle_double_tap(uint8_t subtype)
+{
+    return control_state.wake_active && subtype == TOUCH_DOUBLE_TAP;
+}
+
+static bool physical_notify_touch(uint16_t connection, uint8_t source, uint8_t subtype)
+{
+    if (control_state.framebuffer_active) {
+        return ble_notify_foreground_touch(connection, source, awake_gesture_event(subtype));
+    }
+    // Keep the outstanding offer intact while Faceclaw claims and presents it.
+    return control_state.wake_nonce || offer_wake(connection, true);
+}
+
 #ifdef PHYSICAL_PEER_UART_PROBE
 static void awake_peer_probe(void)
 {
@@ -475,12 +500,15 @@ static void awake_touch_poll(uint16_t connection)
     static bool hold_active;
     if (!control_state.framebuffer_active) hold_active = false;
     touch_trace_poll_gpio();
+    // Clear expired offers so the next connected double-tap can start a new one.
+    (void)session_take_fallback(&control_state, wake_now_ms());
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
-    if (touch_read_pending(&touch) && control_state.framebuffer_active) {
+    if (touch_read_pending(&touch)) {
         for (unsigned index = 0; index < touch.count; ++index) {
             const uint8_t subtype = touch.subtype[index];
-            if (!is_awake_gesture(subtype)) continue;
+            if (control_state.framebuffer_active ? !is_awake_gesture(subtype)
+                                                 : !physical_idle_double_tap(subtype)) continue;
             if (subtype == TOUCH_HOLD) {
                 if (hold_active) continue;
                 hold_active = true;
@@ -492,20 +520,21 @@ static void awake_touch_poll(uint16_t connection)
             if (source == 0) {
                 send_awake_peer_gesture(subtype);
             } else {
-                (void)ble_notify_foreground_touch(connection, source, awake_gesture_event(subtype));
+                (void)physical_notify_touch(connection, source, subtype);
             }
         }
     }
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
-        const bool accepted = source == 1 && control_state.framebuffer_active && record.kind == INPUT_PEER_TOUCH
-            && record.data[1] == 1 && is_awake_gesture(record.data[2]);
+        const bool accepted = source == 1 && record.kind == INPUT_PEER_TOUCH && record.data[1] == 1
+            && (control_state.framebuffer_active ? is_awake_gesture(record.data[2])
+                                                 : physical_idle_double_tap(record.data[2]));
 #ifdef PHYSICAL_PEER_UART_TRACE
         input_peer_trace_route(&record, source == 1, control_state.framebuffer_active, accepted);
 #endif
         if (accepted) {
             ++physical_touch_report[2];
-            const bool result = ble_notify_foreground_touch(connection, 0, awake_gesture_event(record.data[2]));
+            const bool result = physical_notify_touch(connection, 0, record.data[2]);
 #ifdef PHYSICAL_PEER_UART_TRACE
             input_peer_trace_notify(result);
 #endif
@@ -893,8 +922,8 @@ void transport_run(void)
                 continue;
             }
 #endif
-#ifdef FACECLAW_INPUT_FIXTURE
-            uint32_t now_ms = wake_clock_ms;
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
+            uint32_t now_ms = wake_now_ms();
 #else
             uint32_t now_ms = lease_tick * 1000u;
 #endif
