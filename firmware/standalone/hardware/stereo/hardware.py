@@ -1,3 +1,4 @@
+from itertools import groupby
 import json
 import os
 from pathlib import Path
@@ -126,6 +127,21 @@ with session:
                                         'interrupt_status': ints, 'status': status})
                 results['touch_bus_trace'] = {'count': count, 'scl_pad': scl_pad, 'sda_pad': sda_pad,
                                               'samples': samples}
+            if 'physical_touch_bus_bits' in symbols:
+                trace_address = symbols['physical_touch_bus_bits']
+                count, device_address, clock_config = struct.unpack('<3I', helper.read(trace_address, 12))
+                count = min(count, 704)
+                raw = b''.join(helper.read(trace_address + 12 + start * 2, min(112, count - start) * 2)
+                               for start in range(0, count, 112))
+                runs = []
+                start = 0
+                for (sample,), group in groupby(struct.iter_unpack('<H', raw)):
+                    length = sum(1 for _ in group)
+                    runs.append({'first_sample': start, 'length': length, 'scl_high': bool(sample & 1),
+                                 'sda_high': bool(sample & 2), 'interrupt_status': sample >> 2})
+                    start += length
+                results['touch_bus_bits'] = {'count': count, 'device_address': device_address, 'clock_config': clock_config,
+                                             'runs': runs}
             if 'physical_undock_trace' in symbols:
                 trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
                 results['undock_trace'] = {'valid': trace[0] == 0x554e4431}

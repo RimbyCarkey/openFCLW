@@ -214,6 +214,43 @@ static void touch_trace_bus(uint32_t stage, uint32_t poll)
 #define TRACE_BUS(stage, poll) ((void)0)
 #endif
 
+#ifdef PHYSICAL_TOUCH_BUS_BITS
+#define TOUCH_BUS_BIT_CAPACITY 704u
+volatile struct {
+    uint32_t count, device_address, clock_config;
+    uint16_t samples[TOUCH_BUS_BIT_CAPACITY];
+} physical_touch_bus_bits;
+
+static inline uint16_t touch_bus_bit_sample(void)
+{
+    const uint32_t lines = (MMIO(0x40010408) >> 15) & 3u;
+    const uint32_t interrupts = IOM5(0x204) & 0x3ffu;
+    return (uint16_t)(lines | (interrupts << 2));
+}
+
+static void touch_pointer_command(void)
+{
+    if (physical_touch_bus_bits.count) {
+        IOM5(0x120) = 0x101;
+        return;
+    }
+    physical_touch_bus_bits.device_address = IOM5(0x2c4);
+    physical_touch_bus_bits.clock_config = IOM5(0x118);
+    physical_touch_bus_bits.samples[0] = touch_bus_bit_sample();
+    IOM5(0x120) = 0x101;
+    // Keep pin and flag reads consecutive to preserve short line transitions.
+    for (unsigned i = 1; i < TOUCH_BUS_BIT_CAPACITY; ++i) {
+        physical_touch_bus_bits.samples[i] = touch_bus_bit_sample();
+    }
+    physical_touch_bus_bits.count = TOUCH_BUS_BIT_CAPACITY;
+}
+#else
+static inline void touch_pointer_command(void)
+{
+    IOM5(0x120) = 0x101;
+}
+#endif
+
 static bool wait_iom(bool pointer_write)
 {
 #ifndef PHYSICAL_TOUCH_BUS_TRACE
@@ -275,7 +312,7 @@ static bool touch_read_report(struct TouchInput *input)
     IOM5(0x10c) = 3;
     TRACE_IOM(1);
     TRACE_BUS(0, 0);
-    IOM5(0x120) = 0x101;
+    touch_pointer_command();
     TRACE_BUS(1, 0);
     TRACE_IOM(2);
     bool valid = wait_iom(true);
