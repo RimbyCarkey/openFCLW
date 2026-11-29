@@ -1,0 +1,59 @@
+{
+  "scope": "physical regular Faceclaw in Lab Mode, logical EvenHub suspend, standalone RAM only",
+  "unchanged_faceclaw_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "initial_trial": {
+    "trial": 82,
+    "firmware_commit": "89e6106aba1e3279e49c96e8ed71eca9d1c40d39",
+    "image_sha256": {
+      "left": "2b581c105ffa910f472de34459256d2f4e529f06126cb6c27f097c0910e318b1",
+      "right": "41fe4b08f79f164d54437c871fecb346f028fc815c959d28006df8e77638971c"
+    },
+    "shutdown_magic": 139,
+    "shutdown_ack_and_system_exit_observed": true,
+    "first_right_resume_record_sequence": 140,
+    "first_right_resume_record_reset_marker": false,
+    "right_display_ack_before_first_resume_timeout": false,
+    "app_reconnected_after_timeout": true,
+    "wearer_observation_left": "stayed dark",
+    "right_wake_cue_run": false
+  },
+  "corrected_trial": {
+    "trial": 83,
+    "firmware_commit": "274124bcd779adc6687500166719b6951da33026",
+    "image_sha256": {
+      "left": "7f6f3bee2ec41d2dff905637070655f05ed5913366d0149185f001028274303c",
+      "right": "742bfcab54b054f4ff4fee95f794518d6eec487cf4d2ead8b5d21f3cc17bf865"
+    },
+    "cycles": [
+      {
+        "wake_temple": "left",
+        "black_frame": 18,
+        "shutdown_magic": 185,
+        "shutdown_ack_ms": 69,
+        "system_exit_after_shutdown_ms": 85,
+        "first_right_resume_record_sequence": 186,
+        "first_right_resume_record_reset_marker": false,
+        "first_right_resume_record_ack_ms": 95,
+        "first_visible_stereo_frame": 20,
+        "wearer_confirmed_both_displays_woke": true
+      },
+      {
+        "wake_temple": "right",
+        "black_frame": 31,
+        "shutdown_magic": 156,
+        "shutdown_ack_ms": 85,
+        "system_exit_after_shutdown_ms": 100,
+        "first_right_resume_record_sequence": 157,
+        "first_right_resume_record_reset_marker": false,
+        "first_right_resume_record_ack_ms": 140,
+        "first_visible_stereo_frame": 33,
+        "wearer_confirmed_both_displays_woke": true
+      }
+    ],
+    "app_ble_link_drops_through_both_wake_cycles": 0,
+    "framebuffer_lease_releases": 0,
+    "existing_gpio_fixture_cases_passed": 4
+  },
+  "both_trials_restored_installed_firmware_and_original_phone_settings": true,
+  "flash_written": false
+}
