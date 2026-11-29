@@ -1354,3 +1354,13 @@ The left read back CLKCFG `0x1d0e2301`. Its first pointer write captured START a
 The right read back CLKCFG `0x00000001` and reproduced trial 062. No START was resolved. SDA stayed low from rising edge 13, `INTSTAT=0x201` appeared after edge 16, and the receive FIFO timed out empty after the initial interrupt. GPIO27 stayed low and no fresh interrupt was recorded. This verifies the candidate on the left in RAM. The updated right path and phone touch-event delivery remain unverified.
 
 Both displays were awake for all four cues. Both temples returned to installed firmware and restored their case routes. No firmware was flashed. The Q25 lab APK and active profile were verified after readback. All four ordinary GPIO fixture cases passed with diagnostics disabled. [Trial 063 receipt](evidence/hardware-linux-touch-iom-clock-ab-063.json)
+
+## 22.14. Verify the IOM5 clock profile on both temples
+
+Repeat 22.13 using firmware `dea0027de0a22213e7122e6bce16136f10cacbee`, `--pair-index 64`, and `--touch-hal-clock-side both`. Keep the same other diagnostic flags and the local awake rectangle on each lens. Verify both images in RAM, remove both temples, settle at least eight seconds after the case reports both out, cue two light single taps per side a few seconds apart, then reseat.
+
+On both temples, the first pointer write read back CLKCFG `0x1d0e2301` and decoded as START, address `0x0c` write and ACK, pointer `0x03` and ACK, then STOP. The first IOM5 flag was command-complete only. The left completed and decoded seven full 16-byte reports and the right eight. GPIO27 returned high after each read and later gestures produced fresh interrupts on both temples.
+
+Each side emitted two press/release pairs. The left emitted a tap subtype after the second pair. The right emitted a tap subtype after each pair. This trial verifies that the clock change restores repeatable physical IOM5 reads and GPIO27 rearming on both temples. It leaves full gesture classification and phone event delivery open.
+
+Both displays remained awake through the cues. Both temples resumed installed firmware and their normal case routes after readback, with no flash writes. The Q25 Lab Mode APK and selected profile were verified after the test. All four ordinary GPIO fixture cases passed. [Trial 064 receipt](evidence/hardware-linux-touch-iom-clock-both-064.json)
