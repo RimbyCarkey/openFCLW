@@ -177,7 +177,12 @@ static bool wait_iom(void)
 {
     // A stalled peripheral must give control back to the radio loop.
     for (unsigned attempts = 0; attempts < 10000; ++attempts) {
+#ifdef PHYSICAL_TOUCH_WAIT_CMDACT
+        // STATUS.CMDACT stays set until the command and FIFO synchronization finish.
+        if (!(IOM5(0x248) & (1u << 1))) return true;
+#else
         if (!(IOM5(0x12c) & 31u)) return true;
+#endif
     }
     return false;
 }
