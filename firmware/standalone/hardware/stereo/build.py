@@ -157,7 +157,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
                     'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace',
                     'physical_touch_gpio_trace', 'physical_touch_iom_trace', 'physical_touch_local_picture',
-                    'physical_touch_bus_trace', 'physical_touch_bus_bits', 'physical_peer_uart_trace'):
+                    'physical_touch_bus_trace', 'physical_touch_bus_bits', 'physical_peer_uart_trace',
+                    'physical_peer_uart_pads'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})

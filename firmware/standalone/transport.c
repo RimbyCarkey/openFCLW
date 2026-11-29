@@ -583,6 +583,9 @@ void transport_run(void)
         transport_report.error = 9;
         return;
     }
+#ifdef PHYSICAL_PEER_UART_PROBE
+    input_peer_probe_read_pads();
+#endif
 #endif
     uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {

@@ -85,6 +85,15 @@ with session:
                           for index in range(count - retained, count)]
                 results['peer_uart_trace'] = {'count': count, 'initial_uart': dict(zip(names, header[:6])),
                                               'totals': dict(zip(stages, header[6:])), 'events': events}
+            if 'physical_peer_uart_pads' in symbols:
+                trace_address = symbols['physical_peer_uart_pads']
+                count, = struct.unpack('<I', helper.read(trace_address, 4))
+                if count not in (0, 22):
+                    raise RuntimeError('Unexpected UART0 pad snapshot size')
+                raw = helper.read(trace_address + 4, count * 8) if count else b''
+                results['peer_uart_pads'] = [{'pin': pin, 'config': config, 'function': config & 0xf,
+                                              'input_enabled': bool(config & 0x10)}
+                                             for pin, config in struct.iter_unpack('<II', raw)]
             if 'physical_touch_trace' in symbols:
                 trace_address = symbols['physical_touch_trace']
                 capacity = 16

@@ -48,6 +48,28 @@ void input_peer_trace_notify(bool result)
 #define TRACE_PEER(stage, value) ((void)0)
 #endif
 
+#ifdef PHYSICAL_PEER_UART_PROBE
+/* Apollo510 production pins offering UART0TX or UART0RX as function 4. */
+static const uint8_t uart0_pads[] = {0, 2, 12, 20, 21, 30, 32, 34, 36, 41, 43,
+                                   45, 47, 53, 55, 60, 62, 66, 68, 72, 74, 78};
+volatile struct {
+    uint32_t count;
+    struct {
+        uint32_t pin, config;
+    } pads[sizeof(uart0_pads)];
+} physical_peer_uart_pads;
+
+void input_peer_probe_read_pads(void)
+{
+    for (unsigned index = 0; index < sizeof(uart0_pads); ++index) {
+        const uint32_t pin = uart0_pads[index];
+        physical_peer_uart_pads.pads[index].pin = pin;
+        physical_peer_uart_pads.pads[index].config = MMIO(0x40010000u + pin * 4);
+    }
+    physical_peer_uart_pads.count = sizeof(uart0_pads);
+}
+#endif
+
 static uint8_t length_for(uint8_t kind)
 {
     switch (kind) {
