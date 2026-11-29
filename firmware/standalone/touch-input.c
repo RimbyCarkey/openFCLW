@@ -173,10 +173,52 @@ static void touch_trace_iom(uint32_t stage)
 #define TRACE_IOM(stage) ((void)0)
 #endif
 
-static bool wait_iom(void)
+#ifdef PHYSICAL_TOUCH_BUS_TRACE
+#define TOUCH_IOM5_SCL (1u << (47 - 32))
+#define TOUCH_IOM5_SDA (1u << (48 - 32))
+
+struct TouchBusSample {
+    uint32_t stage, poll, lines, command_status, interrupt_status, status;
+};
+
+volatile struct {
+    uint32_t count, scl_pad, sda_pad;
+    struct TouchBusSample samples[48];
+} physical_touch_bus_trace;
+
+static struct TouchBusSample last_bus_sample;
+
+static void touch_trace_bus(uint32_t stage, uint32_t poll)
 {
+    const uint32_t lines = MMIO(0x40010408) & (TOUCH_IOM5_SCL | TOUCH_IOM5_SDA);
+    const uint32_t command_status = IOM5(0x12c);
+    const uint32_t interrupt_status = IOM5(0x204);
+    const uint32_t status = IOM5(0x248);
+    if (stage == 2 && lines == last_bus_sample.lines && command_status == last_bus_sample.command_status
+        && interrupt_status == last_bus_sample.interrupt_status && status == last_bus_sample.status) return;
+    if (stage == 0 && !physical_touch_bus_trace.count) {
+        physical_touch_bus_trace.scl_pad = MMIO(0x400100bc);
+        physical_touch_bus_trace.sda_pad = MMIO(0x400100c0);
+    }
+    last_bus_sample = (struct TouchBusSample){stage, poll, lines, command_status, interrupt_status, status};
+    uint32_t index = physical_touch_bus_trace.count++;
+    if (index < 48) physical_touch_bus_trace.samples[index] = last_bus_sample;
+}
+#define TRACE_BUS(stage, poll) touch_trace_bus(stage, poll)
+#else
+#define TRACE_BUS(stage, poll) ((void)0)
+#endif
+
+static bool wait_iom(bool pointer_write)
+{
+#ifndef PHYSICAL_TOUCH_BUS_TRACE
+    (void)pointer_write;
+#endif
     // A stalled peripheral must give control back to the radio loop.
     for (unsigned attempts = 0; attempts < 10000; ++attempts) {
+#ifdef PHYSICAL_TOUCH_BUS_TRACE
+        if (pointer_write) TRACE_BUS(2, attempts);
+#endif
 #ifdef PHYSICAL_TOUCH_WAIT_CMDACT
         // STATUS.CMDACT stays set until the command and FIFO synchronization finish.
         if (!(IOM5(0x248) & (1u << 1))) return true;
@@ -227,9 +269,12 @@ static bool touch_read_report(struct TouchInput *input)
     TRACE_IOM(0);
     IOM5(0x10c) = 3;
     TRACE_IOM(1);
+    TRACE_BUS(0, 0);
     IOM5(0x120) = 0x101;
+    TRACE_BUS(1, 0);
     TRACE_IOM(2);
-    bool valid = wait_iom();
+    bool valid = wait_iom(true);
+    TRACE_BUS(3, 0);
     TRACE_IOM(3);
 #ifdef PHYSICAL_AWAKE_TOUCH
     if (trace) {
@@ -255,7 +300,7 @@ static bool touch_read_report(struct TouchInput *input)
                 frame[offset + byte] = (uint8_t)(word >> (8 * byte));
             }
         }
-        valid = wait_iom();
+        valid = wait_iom(false);
         TRACE_IOM(7);
 #ifdef PHYSICAL_AWAKE_TOUCH
         if (trace) {

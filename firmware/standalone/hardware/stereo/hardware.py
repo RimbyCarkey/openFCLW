@@ -113,6 +113,19 @@ with session:
                                         'tx_bytes': fifo & 0xff, 'rx_bytes': (fifo >> 16) & 0xff,
                                         'interrupt_status': ints, 'status': status})
                 results['touch_iom_trace'] = {'count': count, 'samples': samples}
+            if 'physical_touch_bus_trace' in symbols:
+                trace_address = symbols['physical_touch_bus_trace']
+                count, scl_pad, sda_pad = struct.unpack('<3I', helper.read(trace_address, 12))
+                stages = ('before_pointer_command', 'after_pointer_command', 'poll_change', 'after_pointer_wait')
+                samples = []
+                for start in range(0, min(count, 48), 8):
+                    raw = helper.read(trace_address + 12 + start * 24, min(8, min(count, 48) - start) * 24)
+                    for stage, poll, lines, cmd_status, ints, status in struct.iter_unpack('<6I', raw):
+                        samples.append({'stage': stages[stage], 'poll': poll, 'scl_high': bool(lines & (1 << 15)),
+                                        'sda_high': bool(lines & (1 << 16)), 'command_status': cmd_status,
+                                        'interrupt_status': ints, 'status': status})
+                results['touch_bus_trace'] = {'count': count, 'scl_pad': scl_pad, 'sda_pad': sda_pad,
+                                              'samples': samples}
             if 'physical_undock_trace' in symbols:
                 trace = struct.unpack('<18I', helper.read(symbols['physical_undock_trace'], 72))
                 results['undock_trace'] = {'valid': trace[0] == 0x554e4431}

@@ -29,6 +29,7 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--touch-bus-trace', action='store_true', help='Sample IOM5 pin levels during the touch pointer write')
 parser.add_argument('--touch-local-display', action='store_true', help='Show a local pattern during a touch-only hardware check')
 parser.add_argument('--touch-wait-cmdact', action='store_true', help='Wait for IOM5 STATUS.CMDACT to clear')
 parser.add_argument('--touch-iom-trace', action='store_true', help='Record IOM5 status and FIFO snapshots during touch reads')
@@ -36,6 +37,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.touch_bus_trace and not args.awake_touch:
+    parser.error('--touch-bus-trace requires --awake-touch')
 if args.touch_local_display and not args.awake_touch:
     parser.error('--touch-local-display requires --awake-touch')
 if args.touch_wait_cmdact and not args.awake_touch:
@@ -96,6 +99,8 @@ if args.touch_wait_cmdact:
     trial['touch_wait_cmdact'] = True
 if args.touch_local_display:
     trial['touch_local_display'] = True
+if args.touch_bus_trace:
+    trial['touch_bus_trace'] = True
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -130,7 +135,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
                     'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace',
-                    'physical_touch_gpio_trace', 'physical_touch_iom_trace', 'physical_touch_local_picture'):
+                    'physical_touch_gpio_trace', 'physical_touch_iom_trace', 'physical_touch_local_picture', 'physical_touch_bus_trace'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -176,6 +181,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.awake_touch:
         sources.extend([fw / 'touch-input.c', fw / 'input-peer.c'])
         flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
+    if args.touch_bus_trace:
+        flags.append('-DPHYSICAL_TOUCH_BUS_TRACE')
     if args.touch_local_display:
         flags.append('-DPHYSICAL_TOUCH_LOCAL_DISPLAY')
     if args.touch_wait_cmdact:
