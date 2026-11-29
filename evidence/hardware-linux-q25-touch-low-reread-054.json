@@ -1,0 +1,221 @@
+{
+  "trial": 54,
+  "date": "2026-11-29",
+  "scope": "Physical Q25 and two standalone RAM temples with one extra IOM5 read while the pin is low, followed by one cued tap per side",
+  "firmware_commit": "939bed79d62fd863bde8a286ce1b0c7d01466a21",
+  "firmware_diagnostic_commit": "6c961994e2f59cb3da648e169300ef6015657bb2",
+  "tested_diff_sha256": "785715371b04fb1f0c870cf4a2247d26757c48c2923735c7a8734add02c22818",
+  "android_lab_base_commit": "52e77e21c0ea7ba15100af6c79bcef182924aaea",
+  "android_lab_change": "Add 9000 ms to standalone Lab Mode image acknowledgments. No other app code change.",
+  "android_lab_patch_sha256": "128866fcd4ae37ce8c361546a0c2954c3cbb333006c3c5fa9fb122749e9b7193",
+  "android_temp_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "image_sha256": {
+    "left": "68fa346f599e29af6c3ad246e1138327ec39be4adf800711af5ac13119c8c8c9",
+    "right": "f94f63b287d1d93eb06dcb1f79e1688d403bafbbd0e8339ad4438b30134f6455"
+  },
+  "android_apk_sha256": "3f660850c78bd8859cb1b21ad025744d1eda43dc114c7b8a5dd65a1b8783a91d",
+  "build_flags": [
+    "--pair-index",
+    "54",
+    "--live-log",
+    "--run-ticks",
+    "1200",
+    "--panel-crystal-delays",
+    "--no-forced-disconnect",
+    "--awake-touch",
+    "--touch-low-reread"
+  ],
+  "wearer_confirmed_both_taps": true,
+  "wearer_reported_visible_display_change": false,
+  "band_used": false,
+  "flash_written": false,
+  "gpio_poll_limit": "Changes sampled at most once per nominal 10 ms and immediately before and after rearm. Faster transients may be missed.",
+  "tap_timing_limit": "The physical tap occurred between its cue and wearer reply. Firmware nominal 10 ms timestamps are aligned approximately from each first HCI PRESENT acknowledgment.",
+  "host_cues_s_from_both_out_confirmation": {
+    "undock_cue": -16.089,
+    "both_out_confirmed": 0.0,
+    "settle_complete": 12.465,
+    "left_1_cue": 12.465,
+    "left_1_report": 30.25,
+    "right_1_cue": 39.305,
+    "right_1_report": 60.116,
+    "reseat_cue": 60.16,
+    "both_in_confirmed": 75.312
+  },
+  "temple_readback": {
+    "left": {
+      "irq_count": 1,
+      "read_count": 2,
+      "first_present_ms": 30020,
+      "irq_ms": [
+        37800
+      ],
+      "reads": [
+        {
+          "started_ms": 37800,
+          "pointer_done_ms": 37800,
+          "read_done_ms": 37800,
+          "decoded_ms": 37800,
+          "result": "decoded",
+          "subtype_mask": 8192,
+          "frame_prefix_hex": "01 01 00"
+        },
+        {
+          "started_ms": 37800,
+          "pointer_done_ms": 37800,
+          "read_done_ms": 37800,
+          "decoded_ms": 37800,
+          "result": "decoded",
+          "subtype_mask": 8192,
+          "frame_prefix_hex": "01 01 00"
+        }
+      ],
+      "gpio_trace": {
+        "count": 5,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 37800,
+            "stage": "before_low_reread",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 37800,
+            "stage": "after_low_reread",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 37800,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 37800,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      },
+      "estimated_irq_s_from_both_out_confirmation": [
+        -14.654
+      ],
+      "irq_during_own_tap_windows": [
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 1
+    },
+    "right": {
+      "irq_count": 1,
+      "read_count": 2,
+      "first_present_ms": 6520,
+      "irq_ms": [
+        28890
+      ],
+      "reads": [
+        {
+          "started_ms": 28890,
+          "pointer_done_ms": 28890,
+          "read_done_ms": 28890,
+          "decoded_ms": 28890,
+          "result": "decode_rejected",
+          "subtype_mask": 0,
+          "frame_prefix_hex": "b2 2a 05"
+        },
+        {
+          "started_ms": 28890,
+          "pointer_done_ms": 28890,
+          "read_done_ms": 28890,
+          "decoded_ms": 28890,
+          "result": "decode_rejected",
+          "subtype_mask": 0,
+          "frame_prefix_hex": "b2 2a 05"
+        }
+      ],
+      "gpio_trace": {
+        "count": 5,
+        "samples": [
+          {
+            "at_ms": 0,
+            "stage": "configured",
+            "pin_high": true,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 28890,
+            "stage": "before_low_reread",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 28890,
+            "stage": "after_low_reread",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 28890,
+            "stage": "before_rearm",
+            "pin_high": false,
+            "mask_enabled": false,
+            "gpio_status": false,
+            "nvic_pending": false
+          },
+          {
+            "at_ms": 28890,
+            "stage": "after_rearm",
+            "pin_high": false,
+            "mask_enabled": true,
+            "gpio_status": false,
+            "nvic_pending": false
+          }
+        ]
+      },
+      "estimated_irq_s_from_both_out_confirmation": [
+        -37.971
+      ],
+      "irq_during_own_tap_windows": [
+        0
+      ],
+      "classified_taps_forwarding_path": 0,
+      "present_acks": 3
+    }
+  },
+  "regression_checks": {
+    "blackwall_gpio_iom5_cases_passed": 4,
+    "ordinary_gpio_fixture_passed": true
+  },
+  "controller_disconnects_during_check": 0,
+  "touch_system_notifications_in_q25_capture": 0,
+  "restoration": {
+    "both_installed_boots_and_case_routes_restored": true,
+    "both_contacts_seated": true,
+    "daily_apk_unchanged": true,
+    "daily_profile_settings_and_bluetooth_restored": true
+  }
+}
