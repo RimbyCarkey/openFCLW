@@ -30,6 +30,7 @@ parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
 parser.add_argument('--peer-uart-trace', action='store_true', help='Retain UART0 relay bytes and parser decisions in RAM')
+parser.add_argument('--peer-uart-probe', action='store_true', help='Send two known left touch records during a local awake capture')
 parser.add_argument('--touch-bus-input', action='store_true', help='Enable input buffers for the IOM5 pin trace')
 bus_diagnostics = parser.add_mutually_exclusive_group()
 bus_diagnostics.add_argument('--touch-bus-bits', action='store_true', help='Capture consecutive pin and flag samples around the first IOM5 pointer write')
@@ -41,6 +42,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.peer_uart_probe and not (args.peer_uart_trace and args.touch_local_display):
+    parser.error('--peer-uart-probe requires --peer-uart-trace and --touch-local-display')
 if args.peer_uart_trace and not args.awake_touch:
     parser.error('--peer-uart-trace requires --awake-touch')
 if args.touch_bus_bits and not (args.touch_bus_input and args.touch_wait_cmdact):
@@ -101,6 +104,8 @@ if args.awake_touch:
     trial['awake_touch'] = True
 if args.peer_uart_trace:
     trial['peer_uart_trace'] = True
+if args.peer_uart_probe:
+    trial['peer_uart_probe'] = True
 if args.touch_low_reread:
     trial['touch_low_reread'] = True
 if args.touch_wait_rx:
@@ -200,6 +205,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.extend(['-DFACECLAW_TOUCH_GPIO', '-DPHYSICAL_AWAKE_TOUCH'])
     if args.peer_uart_trace:
         flags.append('-DPHYSICAL_PEER_UART_TRACE')
+    if args.peer_uart_probe:
+        flags.append('-DPHYSICAL_PEER_UART_PROBE')
     if args.touch_bus_input:
         flags.append('-DPHYSICAL_TOUCH_BUS_INPUT')
     if args.touch_bus_bits:

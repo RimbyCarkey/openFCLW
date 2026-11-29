@@ -437,6 +437,25 @@ uint32_t touch_trace_clock_ms(void)
     return scene_clock_ms;
 }
 
+static void send_awake_peer_tap(void)
+{
+    const uint8_t data[9] = {0, 1, TOUCH_TAP};
+    if (!input_peer_send(INPUT_PEER_TOUCH, data)) ++physical_touch_report[1];
+}
+
+#ifdef PHYSICAL_PEER_UART_PROBE
+static void awake_peer_probe(void)
+{
+    static const uint32_t send_at_ms[] = {1500, 6500};
+    static unsigned sent;
+    if (ble_touch_source() == 0 && sent < sizeof(send_at_ms) / sizeof(send_at_ms[0])
+        && scene_clock_ms >= send_at_ms[sent]) {
+        ++sent;
+        send_awake_peer_tap();
+    }
+}
+#endif
+
 static void awake_touch_poll(uint16_t connection)
 {
     touch_trace_poll_gpio();
@@ -447,8 +466,7 @@ static void awake_touch_poll(uint16_t connection)
             if (touch.subtype[index] != TOUCH_TAP) continue;
             ++physical_touch_report[0];
             if (source == 0) {
-                const uint8_t data[9] = {0, 1, TOUCH_TAP};
-                if (!input_peer_send(INPUT_PEER_TOUCH, data)) ++physical_touch_report[1];
+                send_awake_peer_tap();
             } else {
                 (void)ble_notify_foreground_touch(connection, source, touch_foreground_event(TOUCH_TAP));
             }
@@ -579,6 +597,9 @@ void transport_run(void)
             if (received != transport_report.interrupts) break;
 #endif
 #ifdef PHYSICAL_AWAKE_TOUCH
+#ifdef PHYSICAL_PEER_UART_PROBE
+            awake_peer_probe();
+#endif
             awake_touch_poll((uint16_t)transport_report.handle);
 #elif defined(FACECLAW_TOUCH_GPIO)
             struct TouchInput touch;
