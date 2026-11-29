@@ -48,7 +48,7 @@ void input_peer_trace_notify(bool result)
 #define TRACE_PEER(stage, value) ((void)0)
 #endif
 
-#ifdef PHYSICAL_PEER_UART_PROBE
+#ifdef PHYSICAL_PEER_UART_TRACE
 /* Apollo510 production pins offering UART0TX or UART0RX as function 4. */
 static const uint8_t uart0_pads[] = {0, 2, 12, 20, 21, 30, 32, 34, 36, 41, 43,
                                    45, 47, 53, 55, 60, 62, 66, 68, 72, 74, 78};
@@ -59,7 +59,7 @@ volatile struct {
     } pads[sizeof(uart0_pads)];
 } physical_peer_uart_pads;
 
-void input_peer_probe_read_pads(void)
+static void input_peer_read_pads(void)
 {
     for (unsigned index = 0; index < sizeof(uart0_pads); ++index) {
         const uint32_t pin = uart0_pads[index];
@@ -70,8 +70,7 @@ void input_peer_probe_read_pads(void)
 }
 #endif
 
-#ifdef PHYSICAL_PEER_UART_PROBE_MUX
-void input_peer_probe_mux_forward(bool right)
+static void input_peer_mux_forward(bool right)
 {
     const uint32_t pin = right ? 2u : 0u;
     const uint32_t pad = 0x40010000u + pin * 4;
@@ -81,7 +80,6 @@ void input_peer_probe_mux_forward(bool right)
     MMIO(pad) = (MMIO(pad) & ~0x31fu) | mode;
     MMIO(0x40010400) = 0;
 }
-#endif
 
 static uint8_t length_for(uint8_t kind)
 {
@@ -93,7 +91,7 @@ static uint8_t length_for(uint8_t kind)
     }
 }
 
-bool input_peer_start(void)
+bool input_peer_start(bool right)
 {
     MMIO(0x40021004) |= UART0_POWER;
     for (unsigned tries = 0; tries < 1000; ++tries) {
@@ -103,7 +101,9 @@ bool input_peer_start(void)
         UART0(0x2c) = 0x70;
         UART0(0x38) = 0;
         UART0(0x30) = 0x319;
+        input_peer_mux_forward(right);
 #ifdef PHYSICAL_PEER_UART_TRACE
+        input_peer_read_pads();
         physical_peer_uart_trace.initial_uart[0] = UART0(0x18);
         physical_peer_uart_trace.initial_uart[1] = UART0(0x24);
         physical_peer_uart_trace.initial_uart[2] = UART0(0x28);

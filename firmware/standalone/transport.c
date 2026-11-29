@@ -524,7 +524,7 @@ void transport_run(void)
     }
 #endif
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
-    if (!input_peer_start()) {
+    if (!input_peer_start(ble_touch_source() == 1)) {
         transport_report.error = 17;
         return;
     }
@@ -583,12 +583,6 @@ void transport_run(void)
         transport_report.error = 9;
         return;
     }
-#ifdef PHYSICAL_PEER_UART_PROBE
-#ifdef PHYSICAL_PEER_UART_PROBE_MUX
-    input_peer_probe_mux_forward(ble_touch_source() == 1);
-#endif
-    input_peer_probe_read_pads();
-#endif
 #endif
     uint32_t frame_id = 0;
     for (uint32_t received = 0;;) {
