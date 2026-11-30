@@ -1675,3 +1675,26 @@ Trial 102 confirmed that both Q25 links negotiated and used ATT MTU 64. The sign
 | System menu reopen | 0.500 s | 0.504 s | 22 |
 
 The first open reached the right ACK at 2.219 s and the left at 3.031 s, a 0.812 s right-first gap. The reopen reached the right at 0.298 s and the left at 0.504 s. The app's shell-render-to-stereo-ACK times were 3.573 s and 0.850 s. Each temple reported seven presentations and zero transport errors. Both temples returned to installed firmware, and the original Q25 APK and profiles were restored. No flash was written. [Trial 102 receipt](evidence/hardware-linux-regular-lab-band-menu-102.json)
+
+## 22.40. Compare stereo staging using the Faceclaw phone mirror
+
+Apply the existing [stereo staging overlay](firmware/standalone/hardware/android/q25-stage-stereo-before-present.patch) to regular Faceclaw source `ccf49231dedb2461bb2bad8db7839e89fc733916` and rebuild the shared Android AAR and temporary debug APK with Android build revision 4. This puts all draw bands into the queue before either PRESENT. Keep the integrated per-link ATT policy. Run the regular Lab Mode emulator command from 22.38 with the candidate APK. Compare Android's raw PRESENT ACK and ordered frame callback separately from the virtual panel capture timestamps in the HCI trace.
+
+For a docked Q25 comparison, use the RAM options in 22.36 and fresh pair indices 103 for the staged APK and 104 for the unmodified integrated APK. Verify the installed package and matching signature, back up and restore the original APK and profiles, and use each build's fresh Home as the starting state. With Faceclaw Lab visible on the phone and Touch mirror enabled, hold the phone mirror to open the System menu, then double-tap it to dismiss. Repeat once. On this Q25 the Android UI hierarchy identified a clickable mirror at `[0,109][720,649]`; a 1,750 ms stationary swipe and two quick taps at `(360,360)` exercised the normal app input handlers. Verify the expected menu and Home checksums after each action. Measure the interval between the two PRESENT sends, the interval between raw PRESENT ACKs, and the time to the last ordered frame callback. Both temples stay seated throughout.
+
+In Android Emulator, both variants used ATT 23 and reproduced the app's expected frame checksums before and after reconnect. Staging reduced the virtual panel capture gap from 2.84 to 0.90 seconds on the first connection and from 2.54 to 0.79 seconds after reconnect. The corresponding ordered app callbacks were 10 ms and 2 ms apart with staging. Those callbacks can drain behind older outstanding records, so they cannot substitute for the virtual panel timestamps.
+
+On the Q25, both variants used ATT 64. The staged trial 103 completed both menu cycles. Its first-menu PRESENT sends were 8 ms apart and its raw PRESENT ACKs were 165 ms apart. Trial 104 completed its first open with identical per-eye checksums. The control sent PRESENT 1,600 ms apart and the raw ACKs arrived 1,082 ms apart. The last frame callback was 3.015 s for staged and 3.273 s for control. Trial 104’s trace then recorded a synthetic swipe-left from an unconfirmed source, and the menu closed. The wearer reported the Band may have supplied that swipe. Its subsequent double-tap blanked Home, so the warm sequence from that run is outside the comparison.
+
+Trial 105 repeated the control with an 800 ms mirror hold after the wearer removed the Band. It completed both opens and dismissals. All seven per-eye pixel checksums matched trial 103. These are phone and device acknowledgments from seated hardware, with no physical optical timing capture.
+
+| Docked Q25 measure | Integrated control 105 | Staged candidate 103 |
+| --- | ---: | ---: |
+| First menu PRESENT send gap | 1,431 ms | 8 ms |
+| First menu raw PRESENT ACK gap | 1,068 ms | 165 ms |
+| First menu time to last frame callback | 3,270 ms | 3,015 ms |
+| Reopen PRESENT send gap | 218 ms | 3 ms |
+| Reopen raw PRESENT ACK gap | 185 ms | 15 ms |
+| Reopen time to last frame callback | 561 ms | 484 ms |
+
+Staging delayed the first right raw ACK from 2.202 s to 2.850 s while advancing the first left raw ACK from 3.270 s to 3.015 s. The control retry and staged candidate closed with seven presentations per temple and zero transport errors. Both temporary APKs and all RAM trials were restored, with no flash writes. The queue change remains an overlay for wear testing. [Trials 103–105 receipt](evidence/hardware-linux-docked-phone-mirror-stereo-staging-103-105.json)

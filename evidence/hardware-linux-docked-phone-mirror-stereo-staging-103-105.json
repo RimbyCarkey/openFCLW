@@ -1,0 +1,424 @@
+{
+  "phone_commit": "ccf49231dedb2461bb2bad8db7839e89fc733916",
+  "staging_overlay_sha256": "0cc5d07cecaff81ec6722dfbd372361b1ab438de0ff286a5ab66d755df684d8e",
+  "emulator_android_api": 37,
+  "emulator": {
+    "control": {
+      "apk_sha256": "6da855b4eda6071ec6a9d0a79b0ae699603a94b57b1e3dad6155098fccecd31b",
+      "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+      "before_and_after_reconnect": {
+        "first": {
+          "ordered_frame_callback_ms": {
+            "right": 3215,
+            "left": 6059
+          },
+          "ordered_callback_gap_ms": 2844,
+          "virtual_panel_capture_gap_ms": 2844.1
+        },
+        "reconnect": {
+          "ordered_frame_callback_ms": {
+            "right": 2856,
+            "left": 5396
+          },
+          "ordered_callback_gap_ms": 2540,
+          "virtual_panel_capture_gap_ms": 2541.12
+        }
+      },
+      "per_lens_frame_checksums_verified": true,
+      "mtu_by_session": {
+        "first": {
+          "left": {
+            "gatt_writes": 789,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          },
+          "right": {
+            "gatt_writes": 773,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          }
+        },
+        "second": {
+          "left": {
+            "gatt_writes": 694,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          },
+          "right": {
+            "gatt_writes": 679,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          }
+        }
+      }
+    },
+    "staged": {
+      "apk_sha256": "7bf81e7239a998a981756d8d1fc92a86c3454ad0863f3894713d3d4f9d51171b",
+      "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+      "before_and_after_reconnect": {
+        "first": {
+          "ordered_frame_callback_ms": {
+            "right": 6422,
+            "left": 6432
+          },
+          "ordered_callback_gap_ms": 10,
+          "virtual_panel_capture_gap_ms": 895.92
+        },
+        "reconnect": {
+          "ordered_frame_callback_ms": {
+            "right": 6542,
+            "left": 6544
+          },
+          "ordered_callback_gap_ms": 2,
+          "virtual_panel_capture_gap_ms": 793.42
+        }
+      },
+      "per_lens_frame_checksums_verified": true,
+      "mtu_by_session": {
+        "first": {
+          "left": {
+            "gatt_writes": 776,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          },
+          "right": {
+            "gatt_writes": 760,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          }
+        },
+        "second": {
+          "left": {
+            "gatt_writes": 778,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          },
+          "right": {
+            "gatt_writes": 791,
+            "max_gatt_value_bytes": 20,
+            "negotiated_mtu": 64,
+            "write_mtu": 23
+          }
+        }
+      }
+    }
+  },
+  "physical_input_source": "Faceclaw phone mirror hold and double-tap while both temples were seated",
+  "physical_optical_timing_measured": false,
+  "both_physical_variants_used_mtu_64": true,
+  "matching_frame_ids_between_staged_and_control_retry": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+  ],
+  "physical": {
+    "control": {
+      "trial": 105,
+      "firmware_commit": "44a2908151220c55ca8db31ed0def2a3e9f047df",
+      "image_sha256": {
+        "left": "1fff6f00cb7c25161ff0306cab7afb899ad50b42532a4da9126227c11172021d",
+        "right": "abbad6876816c49f9bac873c3ec5161057d83f3a6de98662543a904022f710d2"
+      },
+      "signed_apk_sha256": "10fdc81923b0c5529c4730dbb300b7d6d7743c25331eb725201d6b23eabb410e",
+      "frames": {
+        "1": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 455,
+            "raw_present_ack_ms": 1410,
+            "frame_callback_ms": 1411
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 1566,
+            "raw_present_ack_ms": 2058,
+            "frame_callback_ms": 2059
+          }
+        },
+        "2": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 1386,
+            "raw_present_ack_ms": 2202,
+            "frame_callback_ms": 2202
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 2817,
+            "raw_present_ack_ms": 3270,
+            "frame_callback_ms": 3270
+          }
+        },
+        "3": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 237,
+            "raw_present_ack_ms": 353,
+            "frame_callback_ms": 354
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 479,
+            "raw_present_ack_ms": 626,
+            "frame_callback_ms": 627
+          }
+        },
+        "4": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 139,
+            "raw_present_ack_ms": 274,
+            "frame_callback_ms": 275
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 295,
+            "raw_present_ack_ms": 412,
+            "frame_callback_ms": 412
+          }
+        },
+        "5": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 235,
+            "raw_present_ack_ms": 376,
+            "frame_callback_ms": 377
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 453,
+            "raw_present_ack_ms": 561,
+            "frame_callback_ms": 561
+          }
+        },
+        "6": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 155,
+            "raw_present_ack_ms": 288,
+            "frame_callback_ms": 289
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 362,
+            "raw_present_ack_ms": 486,
+            "frame_callback_ms": 487
+          }
+        },
+        "7": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 126,
+            "raw_present_ack_ms": 263,
+            "frame_callback_ms": 264
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 285,
+            "raw_present_ack_ms": 398,
+            "frame_callback_ms": 398
+          }
+        }
+      },
+      "present_acks_each_temple": 7,
+      "transport_errors_each_temple": 0,
+      "installed_apk_profiles_and_firmware_restored": true,
+      "flash_written": false
+    },
+    "staged": {
+      "trial": 103,
+      "firmware_commit": "44a2908151220c55ca8db31ed0def2a3e9f047df",
+      "image_sha256": {
+        "left": "f88ac44d21b4a4505387532dd81e2d35971416b705ee1a2fa6f69a9f9e437354",
+        "right": "9acb7f29f26d706f7bea7d54e9c63c048285f869338f25696a80a960fd8080d1"
+      },
+      "signed_apk_sha256": "8d3080ddec99cd08ae4beacd8973e2b3edf302397af2f64b0b5430d55cc66f15",
+      "frames": {
+        "1": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 1360,
+            "raw_present_ack_ms": 1593,
+            "frame_callback_ms": 1594
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 1369,
+            "raw_present_ack_ms": 1699,
+            "frame_callback_ms": 1700
+          }
+        },
+        "2": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 2746,
+            "raw_present_ack_ms": 2850,
+            "frame_callback_ms": 2946
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 2754,
+            "raw_present_ack_ms": 3015,
+            "frame_callback_ms": 3015
+          }
+        },
+        "3": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 360,
+            "raw_present_ack_ms": 490,
+            "frame_callback_ms": 491
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 370,
+            "raw_present_ack_ms": 479,
+            "frame_callback_ms": 492
+          }
+        },
+        "4": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 233,
+            "raw_present_ack_ms": 320,
+            "frame_callback_ms": 320
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 236,
+            "raw_present_ack_ms": 320,
+            "frame_callback_ms": 321
+          }
+        },
+        "5": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 380,
+            "raw_present_ack_ms": 468,
+            "frame_callback_ms": 469
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 383,
+            "raw_present_ack_ms": 483,
+            "frame_callback_ms": 484
+          }
+        },
+        "6": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 319,
+            "raw_present_ack_ms": 437,
+            "frame_callback_ms": 437
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 324,
+            "raw_present_ack_ms": 394,
+            "frame_callback_ms": 437
+          }
+        },
+        "7": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 262,
+            "raw_present_ack_ms": 360,
+            "frame_callback_ms": 360
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 265,
+            "raw_present_ack_ms": 391,
+            "frame_callback_ms": 391
+          }
+        }
+      },
+      "present_acks_each_temple": 7,
+      "transport_errors_each_temple": 0,
+      "installed_apk_profiles_and_firmware_restored": true,
+      "flash_written": false
+    },
+    "interrupted_control": {
+      "trial": 104,
+      "firmware_commit": "44a2908151220c55ca8db31ed0def2a3e9f047df",
+      "image_sha256": {
+        "left": "d5fb3de4615f8f4886a39fee513fcff9ee2390f20aa168ced45e2f784523d7c6",
+        "right": "0625c6510f785f0df0745f07f19e353ad5064724243dc84d91aebbdf1e1b0f07"
+      },
+      "signed_apk_sha256": "10fdc81923b0c5529c4730dbb300b7d6d7743c25331eb725201d6b23eabb410e",
+      "frames": {
+        "1": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 428,
+            "raw_present_ack_ms": 1328,
+            "frame_callback_ms": 1329
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 1551,
+            "raw_present_ack_ms": 2032,
+            "frame_callback_ms": 2033
+          }
+        },
+        "2": {
+          "right": {
+            "checksum": "5fd74c5a",
+            "present_send_ms": 1244,
+            "raw_present_ack_ms": 2191,
+            "frame_callback_ms": 2193
+          },
+          "left": {
+            "checksum": "b3151e48",
+            "present_send_ms": 2844,
+            "raw_present_ack_ms": 3273,
+            "frame_callback_ms": 3273
+          }
+        },
+        "3": {
+          "right": {
+            "checksum": "7eaa3046",
+            "present_send_ms": 160,
+            "raw_present_ack_ms": 290,
+            "frame_callback_ms": 291
+          },
+          "left": {
+            "checksum": "3aa72c68",
+            "present_send_ms": 342,
+            "raw_present_ack_ms": 439,
+            "frame_callback_ms": 440
+          }
+        },
+        "4": {
+          "right": {
+            "checksum": "3b083dc5",
+            "present_send_ms": 87,
+            "raw_present_ack_ms": 298,
+            "frame_callback_ms": 298
+          },
+          "left": {
+            "checksum": "3b083dc5",
+            "present_send_ms": 308,
+            "raw_present_ack_ms": 419,
+            "frame_callback_ms": 419
+          }
+        }
+      },
+      "present_acks_each_temple": 4,
+      "transport_errors_each_temple": 0,
+      "installed_apk_profiles_and_firmware_restored": true,
+      "flash_written": false
+    }
+  }
+}
