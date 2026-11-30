@@ -1,0 +1,182 @@
+{
+  "scope": "physical offline GPIO27 wake with one tested Apollo510 asleep and the UART0 peer awake, standalone RAM only",
+  "trial_086": {
+    "trial": 86,
+    "firmware_commit": "d692f15e292c79086ba29a0339c2e0275c5deb5d",
+    "wearer_confirmed_clean_stereo_then_dark": {
+      "right": true,
+      "left": true
+    },
+    "ble_connections": 0,
+    "q25_bluetooth_and_installed_firmware_restored": true,
+    "flash_written": false,
+    "readbacks": {
+      "left": {
+        "image_sha256": "8a11a1084403e6d21cb2bfe2b0d642d1ced3491bd08a28133f6c380eecfc384e",
+        "sleep": {
+          "attempts": 0,
+          "core_deep_returns": 0,
+          "gpio27_deep_returns": 0,
+          "timer_returns": 0,
+          "other_returns": 0,
+          "last_gpio_power_status": 0,
+          "last_gpio_elapsed_ticks": 0,
+          "double_taps_after_gpio27": 0,
+          "preflight_fault": 1,
+          "system_deep_returns": 0
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416",
+        "uart0_received_frames": 1,
+        "uart0_receive_errors": 35,
+        "uart0_crc_rejects": 0
+      },
+      "right": {
+        "image_sha256": "8c3b725b5f0a47e1f16bfe051945c5374ee8bd2ae63d3d99c678a405d05fb42c",
+        "sleep": {
+          "attempts": 0,
+          "core_deep_returns": 0,
+          "gpio27_deep_returns": 0,
+          "timer_returns": 0,
+          "other_returns": 0,
+          "last_gpio_power_status": 0,
+          "last_gpio_elapsed_ticks": 0,
+          "double_taps_after_gpio27": 0,
+          "preflight_fault": 1,
+          "system_deep_returns": 0
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416",
+        "uart0_received_frames": 1,
+        "uart0_receive_errors": 2,
+        "uart0_crc_rejects": 0
+      }
+    }
+  },
+  "trial_087": {
+    "trial": 87,
+    "firmware_commit": "6fb952694b1fa8b8c191e7dbeb61b89f96367269",
+    "wearer_confirmed_clean_stereo_then_dark": {},
+    "ble_connections": 0,
+    "q25_bluetooth_and_installed_firmware_restored": true,
+    "flash_written": false,
+    "readbacks": {
+      "right": {
+        "image_sha256": "e2de8c74b8e05cd6475c084e58c6db259acbcb0c702ece89ce0e0527bc540bc4",
+        "sleep": {
+          "attempts": 0,
+          "core_deep_returns": 0,
+          "gpio27_deep_returns": 0,
+          "timer_returns": 0,
+          "other_returns": 0,
+          "last_gpio_power_status": 0,
+          "last_gpio_elapsed_ticks": 0,
+          "double_taps_after_gpio27": 0,
+          "preflight_fault": 5,
+          "system_deep_returns": 0,
+          "preflight_device_power": 134225888,
+          "preflight_timer_config": 259,
+          "preflight_timer_irq_enable": 1
+        },
+        "local_double_taps": 0,
+        "peer_wake_requests": 0,
+        "rectangle_commits": 0,
+        "rectangle_signature": "0x00000000",
+        "rail_off_checks": 1,
+        "rail_on_checks": 0,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x0000",
+        "uart0_received_frames": 0,
+        "uart0_receive_errors": 5,
+        "uart0_crc_rejects": 0
+      }
+    }
+  },
+  "trial_088": {
+    "trial": 88,
+    "firmware_commit": "4c65775bb36d25401e4f156b3f8214ff607e8978",
+    "wearer_confirmed_clean_stereo_then_dark": {
+      "right": true,
+      "left": true
+    },
+    "ble_connections": 0,
+    "q25_bluetooth_and_installed_firmware_restored": true,
+    "flash_written": false,
+    "readbacks": {
+      "left": {
+        "image_sha256": "3d8c9d52f13dd6d6f104a11df888bc4250abb9982f01bf8e5adb60a7cd1fb392",
+        "sleep": {
+          "attempts": 5,
+          "core_deep_returns": 5,
+          "gpio27_deep_returns": 1,
+          "timer_returns": 4,
+          "other_returns": 0,
+          "last_gpio_power_status": 1610612739,
+          "last_gpio_elapsed_ticks": 35145,
+          "double_taps_after_gpio27": 1,
+          "preflight_fault": 0,
+          "system_deep_returns": 0,
+          "preflight_device_power": 134242272,
+          "preflight_timer_config": 259,
+          "preflight_timer_irq_enable": 0,
+          "otp_gates": 5,
+          "otp_restores": 5
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416",
+        "uart0_received_frames": 1,
+        "uart0_receive_errors": 36,
+        "uart0_crc_rejects": 0
+      },
+      "right": {
+        "image_sha256": "e1124e6c2d263f0b0768f45489b4bb4cc75260e3bcb33d2fbe236ab550079da5",
+        "sleep": {
+          "attempts": 41,
+          "core_deep_returns": 41,
+          "gpio27_deep_returns": 2,
+          "timer_returns": 39,
+          "other_returns": 0,
+          "last_gpio_power_status": 1610612739,
+          "last_gpio_elapsed_ticks": 9604,
+          "double_taps_after_gpio27": 1,
+          "preflight_fault": 0,
+          "system_deep_returns": 0,
+          "preflight_device_power": 134225888,
+          "preflight_timer_config": 259,
+          "preflight_timer_irq_enable": 0,
+          "otp_gates": 41,
+          "otp_restores": 41
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416",
+        "uart0_received_frames": 1,
+        "uart0_receive_errors": 2,
+        "uart0_crc_rejects": 0
+      }
+    }
+  }
+}
