@@ -1,0 +1,135 @@
+{
+  "scope": "isolated docked integrated resume followed by worn standalone system-deep stereo wake, RAM only",
+  "trial_094": {
+    "firmware_commit": "62a3b6848bec5e6c537effa718e7bd1d6fb55631",
+    "readbacks": {
+      "right": {
+        "image_sha256": "69f887a16373e221b121ba95f1941c74478b7b4ecd97322f5e114a843869ffba",
+        "system_sleep": {
+          "gates": 6,
+          "restores": 5,
+          "gated_device_status": 0,
+          "restored_device_status": 134225888,
+          "gpio27_system_returns": 0,
+          "gpio2_system_returns": 0,
+          "error": 0
+        },
+        "core_deep_returns": 5,
+        "timer_returns": 5,
+        "unclassified_returns": 0,
+        "last_gpio27_power": "0x00000000",
+        "local_double_taps_after_qualified_gpio27": 0,
+        "sleep_preflight_error": 0,
+        "system_deep_returns": 5,
+        "peer": {
+          "gpio2_returns": 0,
+          "last_gpio2_power": 0,
+          "last_gpio2_elapsed_ticks": 0,
+          "requests_sent": 0,
+          "requests_received": 0,
+          "qualified_requests": 0,
+          "acks_received": 0,
+          "qualified_acks": 0,
+          "timeouts": 0
+        },
+        "local_double_taps": 0,
+        "peer_wake_requests": 0,
+        "rectangle_commits": 0,
+        "rectangle_signature": "0x00000000",
+        "rail_off_checks": 1,
+        "rail_on_checks": 0,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x0000"
+      }
+    },
+    "wearer_confirmed_clean_stereo_then_dark": {}
+  },
+  "trial_095": {
+    "firmware_commit": "2ef41b10eac978524387b524587c0d86f5515fb7",
+    "readbacks": {
+      "left": {
+        "image_sha256": "3573e543446b20f53cb946051132829e5793a460e4aa01420cb6803e52b0a65f",
+        "system_sleep": {
+          "gates": 55,
+          "restores": 55,
+          "gated_device_status": 0,
+          "restored_device_status": 134242272,
+          "gpio27_system_returns": 3,
+          "gpio2_system_returns": 6,
+          "error": 0
+        },
+        "core_deep_returns": 55,
+        "timer_returns": 46,
+        "unclassified_returns": 0,
+        "last_gpio27_power": "0xe0000003",
+        "local_double_taps_after_qualified_gpio27": 1,
+        "sleep_preflight_error": 0,
+        "system_deep_returns": 55,
+        "peer": {
+          "gpio2_returns": 6,
+          "last_gpio2_power": 3758096387,
+          "last_gpio2_elapsed_ticks": 38450,
+          "requests_sent": 2,
+          "requests_received": 1,
+          "qualified_requests": 1,
+          "acks_received": 1,
+          "qualified_acks": 1,
+          "timeouts": 0
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416"
+      },
+      "right": {
+        "image_sha256": "bac73538ec9e66dc4cb230b1cbb914471730961af88eacf40cae904617d2504a",
+        "system_sleep": {
+          "gates": 56,
+          "restores": 55,
+          "gated_device_status": 0,
+          "restored_device_status": 134242272,
+          "gpio27_system_returns": 3,
+          "gpio2_system_returns": 1,
+          "error": 0
+        },
+        "core_deep_returns": 55,
+        "timer_returns": 51,
+        "unclassified_returns": 0,
+        "last_gpio27_power": "0xe0000003",
+        "local_double_taps_after_qualified_gpio27": 1,
+        "sleep_preflight_error": 0,
+        "system_deep_returns": 55,
+        "peer": {
+          "gpio2_returns": 1,
+          "last_gpio2_power": 3758096387,
+          "last_gpio2_elapsed_ticks": 21873,
+          "requests_sent": 2,
+          "requests_received": 1,
+          "qualified_requests": 1,
+          "acks_received": 1,
+          "qualified_acks": 1,
+          "timeouts": 0
+        },
+        "local_double_taps": 1,
+        "peer_wake_requests": 1,
+        "rectangle_commits": 2,
+        "rectangle_signature": "0x1daa9d4d",
+        "rail_off_checks": 5,
+        "rail_on_checks": 2,
+        "last_rail_off_status": "0x4012",
+        "last_rail_on_status": "0x4416"
+      }
+    },
+    "wearer_confirmed_clean_stereo_then_dark": {
+      "left": true,
+      "right": true
+    }
+  },
+  "q25_bluetooth_and_installed_firmware_restored": true,
+  "ble_connections": 0,
+  "flash_written": false
+}
