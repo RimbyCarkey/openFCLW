@@ -1,0 +1,76 @@
+{
+  "trial": 85,
+  "scope": "physical offline local wake from JBD4010 rails off, temple MCUs awake, standalone RAM only",
+  "firmware_commit": "377f47281d41c65cea13251d25d548a7eab48067",
+  "image_sha256": {
+    "left": "b2a26c76c34c2fac4dd390d0dad6a734991c94b91e2702632c69d25287bd9dc8",
+    "right": "03654c78e6da0279857ffb072e847ff64faf705d649de8856b9f180fecf9f622"
+  },
+  "phone_bluetooth_off_before_boot_through_reseat": true,
+  "phone_bluetooth_restored": true,
+  "wearer_confirmed_both_lenses_dark_before_first_cue": true,
+  "cycles": [
+    {
+      "double_tap_temple": "left",
+      "both_lenses_showed_clean_green_rectangle": true,
+      "both_lenses_went_dark_again": true
+    },
+    {
+      "double_tap_temple": "right",
+      "both_lenses_showed_clean_green_rectangle": true,
+      "both_lenses_went_dark_again": true
+    }
+  ],
+  "ram_readbacks": {
+    "left": {
+      "ble_connections": 0,
+      "ble_bonds": 0,
+      "ble_disconnects": 0,
+      "rail_off_checks": 5,
+      "rail_on_checks": 2,
+      "last_rail_off_status": "0x4012",
+      "last_rail_on_status": "0x4416",
+      "local_double_taps": 1,
+      "peer_wake_requests": 1,
+      "rectangle_commits": 2,
+      "last_rectangle_signature": "0x1daa9d4d",
+      "last_startup_black_rows": 480,
+      "uart0": {
+        "tx_byte": 5,
+        "tx_timeout": 0,
+        "rx_byte": 69,
+        "rx_error": 37,
+        "rx_sync_reject": 27,
+        "rx_crc_reject": 0,
+        "rx_frame": 1
+      },
+      "returned_to_installed_firmware": true
+    },
+    "right": {
+      "ble_connections": 0,
+      "ble_bonds": 0,
+      "ble_disconnects": 0,
+      "rail_off_checks": 5,
+      "rail_on_checks": 2,
+      "last_rail_off_status": "0x4012",
+      "last_rail_on_status": "0x4416",
+      "local_double_taps": 1,
+      "peer_wake_requests": 1,
+      "rectangle_commits": 2,
+      "last_rectangle_signature": "0x1daa9d4d",
+      "last_startup_black_rows": 480,
+      "uart0": {
+        "tx_byte": 5,
+        "tx_timeout": 0,
+        "rx_byte": 16,
+        "rx_error": 6,
+        "rx_sync_reject": 5,
+        "rx_crc_reject": 0,
+        "rx_frame": 1
+      },
+      "returned_to_installed_firmware": true
+    }
+  },
+  "existing_gpio_fixture_cases_passed": 4,
+  "flash_written": false
+}
