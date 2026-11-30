@@ -1811,3 +1811,18 @@ Use the Q25 Lab Mode and RAM-only procedure from [22.45](#2245-run-synchronized-
 With Home visible on both lenses, cover the right sensor for three seconds with the flashlight off. Uncover the sensor and aim the flashlight at it from the side for about five seconds. Ask the wearer whether both lenses brighten, whether one leads, and how large the change looks. Turn off the light and cover the sensor again for about five seconds. Ask whether both lenses dim together and whether the baseline returns. Reseat, verify both contacts, close the temporary Lab Mode session, and read back both temples before restoring the original phone APK and profiles. Record the selected percentages, sensor range, scheduled commit timing, and wearer observations. The flashlight is an uncalibrated stimulus.
 
 **Trial 112 passed the worn synchronization check for the 35% and 50% levels.** The wearer saw a small increase on both lenses together with the flashlight on and reported barely perceptible dimming together when the light was removed and the sensor covered. The right sensor collected 636 conversion-ready samples from 0 to 20.88 lux. With the default multiplier, the 70% setting starts at 25.46 lux, so this stimulus exercised the first two levels. Each temple counted 14 scheduled commits. The trace retained the first 12 pairs, which alternated between 50% and 35%. Their worst estimated panel-command completion gap was about 1.3 ms after accounting for timer offset uncertainty. The percentage is a pixel-gain setting. Luminance through the lenses and the 70% and 100% settings remain unverified. Both temples reported zero transport errors and returned to installed boot. The right sensor's writable configuration, the Q25 APK, and both profiles were restored. No flash was written. [Trial 112 receipt](evidence/hardware-linux-q25-reference-curve-flashlight-112.json)
+
+## 22.47. Compare the daily brightness and lux journal with the reference curve
+
+On November 30, 2026 the Daily Faceclaw logger on the Q25 recorded 1,515 fresh right-temple samples with approximate lux readings from 0 to 35.6. The median interval between rows was 2.442 seconds, with gaps when reports were unavailable. Brightness analysis uses the 487 rows where Faceclaw requested a visible display and automatic brightness was active. Their median light reading was 2.8 approximate lux.
+
+Replay the nominal OpenCFW curve against the journal's `als_raw` column, which holds the firmware's already-converted ALS value. Apply the documented thresholds directly to that value. The standalone flashlight trial used the raw sensor register and the default multiplier before applying those thresholds. The two captures use different input units.
+
+| Nominal OpenCFW level | Rows with display requested visible | Median Daily Faceclaw target |
+| --- | ---: | ---: |
+| 35% | 76 | 34% |
+| 50% | 409 | 75% |
+| 70% | 2 | 100% |
+| 100% | 0 | — |
+
+Of the visible rows, 360 were between 2 and 5 approximate lux and had a median Daily target of 78%. The temple's reported setting had a median of 35% and matched the latest app request in only six of 487 visible rows. Treat these fields as separate command and setting telemetry. The journal does not measure panel luminance or establish how bright a particular user found the image. This capture covers the low and common indoor range, with sparse evidence for the reference 70% band and none for 100%. Raw records stay local.
