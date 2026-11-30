@@ -37,6 +37,8 @@ Use a new output directory and an unused `--pair-index` for each physical pairin
 
 ## Rebuild the side-by-side phone lab
 
+The current Q25 bench uses regular Faceclaw’s built-in Lab Mode. The separate APK was removed from the Q25 with its app data retained. The pinned side-by-side build remains available for reproducing older trials whose runner expects that package.
+
 Use a disposable checkout of the private phone repo at `8daa61dc7cee3c03c54ce0a91fa02506951e7a06`. Start with [q25-lab.patch](android/q25-lab.patch). It already contains the standalone display, onboarding, input-lab helpers, and Hack 15 opt-in fixes from the successful lab tree. Keep the user's working `neural-band` checkout separate.
 
 Use Node, a full JDK with `javac` (JDK 21 worked for the lab), Android SDK, and that checkout's normal NativeScript Android preparation. Follow the [Android toolchain notes](../../../TOOLCHAIN.md#android-input-lab) to produce the shared Kotlin AAR and app assets, then assemble with:
