@@ -1515,3 +1515,22 @@ Trial 082 acknowledged shutdown and sent SYSTEM_EXIT, but the left double-tap fa
 This covers logical EvenHub suspension while connected. MCU deep sleep, panel power-off wake, and local wake without the phone remain open.
 
 Both trials restored the installed firmware, the previous Lab Mode preferences, and the Bluetooth capture setting. The daily preferences and the unchanged Q25 APK were verified. No firmware was flashed. [Trials 082–083 receipt](evidence/hardware-linux-q25-evenhub-suspend-wake-082-083.json)
+
+## 22.27. Wake both lenses locally without phone links
+
+Build `46c7aa28a540d0e0164f02de3f423bf222687bc4` using the pinned physical stereo toolchain and dependencies.
+
+```sh
+python3 firmware/standalone/hardware/stereo/build.py --output build/trial-084 \
+    --zlib-source build/dock-compare/deps/zlib \
+    --cordio-archive build/dock-compare/deps/cordio.tar.gz \
+    --pair-index 84 --live-log --run-ticks 1200 --panel-crystal-delays \
+    --no-forced-disconnect --awake-touch --touch-local-wake \
+    --touch-wait-rx --touch-iom-trace --touch-wait-cmdact --peer-uart-trace
+```
+
+Turn off Bluetooth on the Q25 and verify the adapter is off. RAM-boot right, then left, using the pinned case recovery route. Verify the adapter is still off. Undock with both touchpads untouched and confirm both lenses start dark. Double-tap the left touchpad and watch for a green rectangle on each lens. Wait for both lenses to go dark again, then repeat on the right. Reseat and verify both case contacts. Confirm the adapter stayed off, read back each temple, and return both temples to installed firmware before restoring the Q25's Bluetooth setting.
+
+**Trial 084 passed on both temples.** The wearer saw the green rectangle on both lenses after each double-tap and confirmed both lenses returned to black each time. Each temple recorded zero BLE connections, bonds, and disconnects, one local double-tap, one peer wake request, two pattern commits, and three powered-black commits including startup. The two pattern signatures matched. Each UART0 sent five bytes and accepted one wake frame with zero CRC rejects. The receive traces also counted UART errors and sync rejects outside the accepted frames. Four existing GPIO fixture cases passed.
+
+The opt-in fallback reuses the fixture's wake state and relays across UART0 in both directions. The physical panels stayed powered during black. Panel-off and MCU deep-sleep wake, automatic fallback after a failed connected takeover, and long-run UART reliability remain unverified. Both temples were read back, installed firmware was restored, and Q25 Bluetooth was turned back on. No firmware was flashed. [Trial 084 receipt](evidence/hardware-linux-local-touch-wake-084.json)
