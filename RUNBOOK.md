@@ -1698,3 +1698,23 @@ Trial 105 repeated the control with an 800 ms mirror hold after the wearer remov
 | Reopen time to last frame callback | 561 ms | 484 ms |
 
 Staging delayed the first right raw ACK from 2.202 s to 2.850 s while advancing the first left raw ACK from 3.270 s to 3.015 s. The control retry and staged candidate closed with seven presentations per temple and zero transport errors. Both temporary APKs and all RAM trials were restored, with no flash writes. The queue change remains an overlay for wear testing. [Trials 103–105 receipt](evidence/hardware-linux-docked-phone-mirror-stereo-staging-103-105.json)
+
+## 22.41. Measure menu compression and qualify ambient-light sampling
+
+### Bluetooth compression
+
+Replay the saved stereo frames from the [Band press emulator test](#2127-identify-the-unresolved-replay-message-and-exercise-press-before-hold) with the host estimator. It reads the captured 4-bit output planes, models the phone's 32-row compact RLE bands and persistent zlib stream per lens, and counts ATT-64 writes including the five-byte Faceclaw record header. The estimator round-trips every compressed record and verifies that modeled partial draws reconstruct the same frame. It excludes return ACKs and controller overhead.
+
+```bash
+python3 firmware/standalone/compression-replay.py "$band_press_run"
+```
+
+For the first System menu, default DEFLATE used an estimated 129 stereo writes. Level 1 needed 158 and level 9 needed 128. The changed-region model needed 130. Dismissal used 20 writes with default full bands and 28 with changed-region bands. These are estimates for one archived workload, not live link results. Keep the existing DEFLATE level. Faceclaw's cross-message compression already captures repeated frame content. A better next candidate is retaining the existing scene and sending the menu overlay as drawing commands rather than resending its flattened pixels. This requires qualifying the subset of retained commands needed by the real menu. The flat standalone decoder currently requires contiguous full-width bands. [Faceclaw patch transport](https://github.com/jimrandomh/g2flash/blob/main/patches/message_transport.h) · [Compression receipt](evidence/compression-replay-system-menu.json)
+
+### Brightness sensor
+
+The RAM diagnostic uses the [OpenCFW ALS bus mapping](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/docs/reference/findings-hardware-drivers.md) and the [TI register definitions](https://www.ti.com/lit/ds/symlink/opt3007.pdf). It powers the shared sensor rail on GPIO134, uses open-drain GPIO25 and GPIO26 on I2C address 0x45, and checks manufacturer and device IDs before writing the sensor config. It waits for a fresh conversion-ready flag before each read and restores and verifies the original writable config at the end.
+
+Build with `bash firmware/standalone/hardware/power/build.sh "$probe" ambient`. Use the pinned recovery checkout and environment from [the physical guide](firmware/standalone/hardware/README.md#run-on-the-qualified-development-pair). Run `python3 "$firmware/standalone/hardware/power/run.py" "$probe" right --probe ambient --image-sha256 "$image_sha256"` through the pinned loader with both temples seated.
+
+The right temple reported identity `0x54493001`. The probe confirmed continuous 100 ms mode as `0xc610`, captured eight conversion-ready samples of 0 to 0.08 lux in the open case, and restored `0xc810`. The case route returned to normal boot without a flash write. The light level was not varied under bench control, so the run establishes register and conversion access only. The standalone JBD startup sends drive-current field `0x46 = 0`. [The OpenCFW JBD driver](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/src/apollo-main/drivers/display/uled-panels/jbd4010/jbd4010_panel.c) identifies that field as six-bit drive current. Faceclaw's existing [passive ALS contract](https://github.com/jimrandomh/g2flash/blob/main/patches/als_sensor.c) is a reference for reporting measured light to the phone and applying a common brightness policy to both eyes. In-use brightness and the perceptual change from the panel register remain unverified. [Ambient-light receipt](evidence/hardware-linux-docked-ambient-light.json)

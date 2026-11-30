@@ -6,13 +6,13 @@ out=$(cd -- "$1" && pwd)
 kind=${2:-docked}
 source="$kind.c"
 case "$kind" in
-    docked) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
+    docked|ambient) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
     wake) defines=(-DFACECLAW_STIMER_WAKE_TEST) ;;
     system-wake)
         source=wake.c
         defines=(-DFACECLAW_STIMER_WAKE_TEST -DFACECLAW_SYSTEM_DEEP_SLEEP_TEST)
         ;;
-    *) echo 'Unknown probe. Choose docked, wake, or system-wake.' >&2; exit 2 ;;
+    *) echo 'Unknown probe. Choose docked, ambient, wake, or system-wake.' >&2; exit 2 ;;
 esac
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
     -ffreestanding -fno-builtin "${defines[@]}" -Wall -Wextra -Werror -Oz)

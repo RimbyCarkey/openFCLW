@@ -18,7 +18,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
-parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake'], default='docked')
+parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient'], default='docked')
 args = parser.parse_args()
 out = args.output.resolve()
 audit = out / args.side
@@ -44,11 +44,12 @@ padded = image + bytes(-len(image) % 16)
 crc = zlib.crc32(padded)
 lines = (out / 'symbols.txt').read_text().splitlines()
 docked = args.probe == 'docked'
-symbol = 'charging_report' if docked else 'wake_report'
+ambient = args.probe == 'ambient'
+symbol = {'docked': 'charging_report', 'ambient': 'ambient_report'}.get(args.probe, 'wake_report')
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128}[args.probe]
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c5333}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -87,6 +88,13 @@ with readback:
             record.update(board=f'{context:08x}',
                           samples=[list(row) for row in struct.iter_unpack('4B', payload[16:])][:samples])
             readback.report['docked_charge'] = record
+        elif ambient:
+            original, active, restored, *raw = struct.unpack_from('<3I8H', payload, 16)
+            raw = raw[:samples]
+            record.update(identity=f'{context:08x}', original_config=f'{original:04x}', active_config=f'{active:04x}',
+                          restored_config=f'{restored:04x}',
+                          raw=raw, centilux=[(sample & 0xfff) << (sample >> 12) for sample in raw])
+            readback.report['ambient_light'] = record
         elif system_wake:
             wakes = [dict(elapsed_ticks=(returned - entered) & 0xffffffff, irq_tick=tick,
                           irq_status=status, exception=exception, system_power=power,
@@ -112,6 +120,8 @@ with readback:
 print(json.dumps(record), flush=True)
 if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
+elif ambient:
+    passed = (magic, context, samples, error) == (complete, 0x54493001, 8, 0)
 elif system_wake:
     passed = record['fresh'] and (magic, samples, error) == (complete, 2, 0) and all(
         wake['exception'] == 48 and wake['irq_status'] & 1 and 2044 <= wake['elapsed_ticks'] < 2144

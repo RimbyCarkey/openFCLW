@@ -1,0 +1,41 @@
+{
+  "scope": "physical right temple seated with case open, RAM only",
+  "image_sha256": "f6ce3ca06b3ac91fb4f85decd1cea16043844024b4a2adab50243a1a14134855",
+  "image_verified": true,
+  "case_version": "1.2.57",
+  "ambient_light": {
+    "marker": "414c5333",
+    "sample_count": 8,
+    "error": "00000000",
+    "identity": "54493001",
+    "original_config": "c810",
+    "active_config": "c610",
+    "restored_config": "c810",
+    "raw": [
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "centilux": [
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "conversion_ready_checked_for_each_sample": true,
+  "case_route_restored": true,
+  "installed_firmware_released": true,
+  "flash_written": false,
+  "lighting_change_controlled": false,
+  "panel_optical_output_measured": false
+}
