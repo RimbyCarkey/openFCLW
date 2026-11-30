@@ -1,0 +1,171 @@
+{
+  "scope": "docked RAM-only system deep sleep with crystal timer wake",
+  "timer_hz": 32768,
+  "compare_ticks": 2048,
+  "retention_mask_bits": [
+    "ITCM vector word",
+    "DTCM stack word",
+    "display SRAM word",
+    "staging SRAM word",
+    "panel SRAM word"
+  ],
+  "trial_92": {
+    "source_commit": "74b466b",
+    "ram_image_sha256": "d33fa02c96a49230c13f176989ef802e3c634656db46179ab0a7703b1d688233",
+    "system_deep_sleep_latch_set": false,
+    "readbacks": {
+      "left": {
+        "marker": "53595732",
+        "sample_count": 2,
+        "error": "00000000",
+        "original_timer_config": 259,
+        "wakes": [
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0x60000003",
+            "retention_mask": 31
+          },
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0x60000003",
+            "retention_mask": 31
+          }
+        ],
+        "power": {
+          "device_enable": 134217728,
+          "device_status": 134217728,
+          "audio_status": 0,
+          "devices_after_gating": 0,
+          "devices_after_restore": 134217728,
+          "original_tcm": 2,
+          "original_sram": 0,
+          "original_scr": 4
+        }
+      },
+      "right": {
+        "marker": "53595732",
+        "sample_count": 2,
+        "error": "00000000",
+        "original_timer_config": 259,
+        "wakes": [
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0x60000003",
+            "retention_mask": 31
+          },
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0x60000003",
+            "retention_mask": 31
+          }
+        ],
+        "power": {
+          "device_enable": 134217728,
+          "device_status": 134217728,
+          "audio_status": 0,
+          "devices_after_gating": 0,
+          "devices_after_restore": 134217728,
+          "original_tcm": 2,
+          "original_sram": 0,
+          "original_scr": 4
+        }
+      }
+    }
+  },
+  "trial_93": {
+    "source_commit": "692a32a",
+    "ram_image_sha256": "8b609c50d9026b735500eb17ce56614ad62006c7ea31df688c884b28b9fc971b",
+    "system_deep_sleep_latch_set": true,
+    "readbacks": {
+      "left": {
+        "marker": "53595734",
+        "sample_count": 2,
+        "error": "00000000",
+        "original_timer_config": 259,
+        "wakes": [
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0xe0000003",
+            "retention_mask": 31
+          },
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0xe0000003",
+            "retention_mask": 31
+          }
+        ],
+        "fresh": true,
+        "power": {
+          "device_enable": 134217728,
+          "device_status": 134217728,
+          "audio_status": 0,
+          "devices_after_gating": 0,
+          "devices_after_restore": 134217728,
+          "original_tcm": 2,
+          "original_sram": 0,
+          "original_scr": 4,
+          "original_core_low_power": 0,
+          "requested_core_low_power": 34,
+          "core_low_power_before_wfi": 34,
+          "cpu_power_control": 0,
+          "mcu_performance": 3758096397,
+          "system_pll_control": 3221225503
+        }
+      },
+      "right": {
+        "marker": "53595734",
+        "sample_count": 2,
+        "error": "00000000",
+        "original_timer_config": 259,
+        "wakes": [
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0xe0000003",
+            "retention_mask": 31
+          },
+          {
+            "elapsed_ticks": 2051,
+            "irq_status": 257,
+            "exception": 48,
+            "system_power": "0xe0000003",
+            "retention_mask": 31
+          }
+        ],
+        "fresh": true,
+        "power": {
+          "device_enable": 134217728,
+          "device_status": 134217728,
+          "audio_status": 0,
+          "devices_after_gating": 0,
+          "devices_after_restore": 134217728,
+          "original_tcm": 2,
+          "original_sram": 0,
+          "original_scr": 4,
+          "original_core_low_power": 0,
+          "requested_core_low_power": 34,
+          "core_low_power_before_wfi": 34,
+          "cpu_power_control": 0,
+          "mcu_performance": 3758096397,
+          "system_pll_control": 3221225503
+        }
+      }
+    }
+  },
+  "normal_sleep_probe_build_unchanged": "0c6e86972cc511c5aa8a483282d11d4818bf8cef1a5ed24a30bc6669bd346f16",
+  "installed_firmware_restored": true,
+  "flash_written": false
+}
