@@ -30,6 +30,8 @@ parser.add_argument('--ambient-live', action='store_true',
                     help='Apply UART-synchronized auto-brightness to live standalone frames')
 parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
+parser.add_argument('--ambient-indoor-curve', action='store_true',
+                    help='Raise the reference curve toward Daily targets while preserving the bright bands')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
@@ -61,6 +63,10 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.ambient_indoor_curve:
+    if not args.ambient_live:
+        parser.error('--ambient-indoor-curve requires --ambient-live')
+    args.ambient_reference_curve = True
 if args.ambient_reference_curve and not args.ambient_live:
     parser.error('--ambient-reference-curve requires --ambient-live')
 if args.ambient_live:
@@ -131,6 +137,8 @@ if args.ambient_live:
     trial['ambient_live'] = True
 if args.ambient_reference_curve:
     trial['ambient_reference_curve'] = True
+if args.ambient_indoor_curve:
+    trial['ambient_indoor_curve'] = True
 if args.live_log:
     trial['live_log'] = args.pair_index
 if args.run_ticks != 340:
@@ -257,6 +265,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_LIVE')
     if args.ambient_reference_curve:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
+    if args.ambient_indoor_curve:
+        flags.append('-DPHYSICAL_AMBIENT_INDOOR_CURVE')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:

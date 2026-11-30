@@ -77,6 +77,10 @@ void physical_ambient_live_poll(bool eligible)
             return;
         }
         if (!ambient_sample(&target) || target == live_level) return;
+#ifdef PHYSICAL_AMBIENT_INDOOR_CURVE
+        const int delta = (int)target - (int)live_level;
+        if (target > 50 && target < 70 && delta > -5 && delta < 5) return;
+#endif
         if (!schedule_from_right(++live_sequence, target)) {
             (void)input_peer_send(INPUT_PEER_AMBIENT_CANCEL, &live_sequence);
             panel_discard_staged();
@@ -87,7 +91,9 @@ void physical_ambient_live_poll(bool eligible)
         struct InputPeerRecord request;
         if (!input_peer_poll(&request) || request.kind != INPUT_PEER_AMBIENT_PREPARE) return;
         target = request.data[1];
-#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE)
+        if (target != 35 && (target < 50 || target > 70) && target != 100) return;
+#elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
         if (target != 35 && target != 50 && target != 70 && target != 100) return;
 #else
         if (target != AMBIENT_LOW && target != AMBIENT_HIGH) return;

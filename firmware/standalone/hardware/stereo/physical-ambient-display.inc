@@ -61,7 +61,9 @@ static bool ambient_sample(uint8_t *target)
         if (centilux > physical_ambient_display_report.max_centilux)
             physical_ambient_display_report.max_centilux = centilux;
         ++physical_ambient_display_report.samples;
-#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE)
+        *target = ambient_indoor_percent(centilux);
+#elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
         *target = ambient_reference_percent(centilux);
 #else
         if (centilux >= 12u) *target = AMBIENT_HIGH;
