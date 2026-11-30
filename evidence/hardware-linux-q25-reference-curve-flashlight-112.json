@@ -1,0 +1,138 @@
+{
+  "trial": 112,
+  "scope": "physical G2 pair, wearer flashlight test in Q25 Faceclaw Lab Mode, RAM only",
+  "source_commit": "499ed5b1b769a989d9cac131e06a5c29bef15a0a",
+  "image_sha256": {
+    "left": "eb1c8a5623d1dfc781ca7fe207c1219c741c7509fee1bffdd29e6875af25bda2",
+    "right": "89d60e625efefb5eb028341d2db4b2b186e65fd69c3180ec0d7902c54cd1a711"
+  },
+  "sensor_samples": 636,
+  "raw_sensor_lux_range": [
+    0.0,
+    20.88
+  ],
+  "sensor_writable_config_restored": true,
+  "right_probe_fault": 0,
+  "left_probe_fault": 0,
+  "total_commits_per_temple": 14,
+  "retained_commit_pairs": 12,
+  "commits": [
+    {
+      "sequence": 1,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 2,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 3,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 4,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 5,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 6,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 7,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 8,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 9,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 10,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 11,
+      "percent": 50,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 12,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    }
+  ],
+  "wearer_observations": {
+    "baseline": "Faceclaw Home visible",
+    "flashlight_on": "both brightened together, with a small visible change",
+    "flashlight_off_sensor_covered": "both dimmed together, barely perceptibly"
+  },
+  "flashlight_luminance_calibrated": false,
+  "installed_boot_released_both": true,
+  "phone_apk_and_profiles_restored": true,
+  "flash_written": false
+}
