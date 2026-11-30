@@ -52,6 +52,12 @@ source = replace(source, '    MMIO(0xe000e104) = 1u << (59 - 32);',
 source = replace(source, '    MMIO(0xe000e014) = 999;', '    MMIO(0xe000e014) = 383999;')
 source = source.replace('MMIO(0xe000e014) = 9999;', 'MMIO(0xe000e014) = 2499999;')
 source = replace(source, 'void transport_run(void)', 'void physical_watchdog_poll(void);\nvoid physical_display_stop(void);\n\nvoid transport_run(void)')
+source = replace(source, '    POWER_ENABLE |= IOM6_POWER;', '''#ifdef PHYSICAL_AMBIENT_DISPLAY
+    extern void physical_ambient_display_run(bool right);
+    physical_ambient_display_run(PHYSICAL_ROLE == 82);
+    return;
+#endif
+    POWER_ENABLE |= IOM6_POWER;''')
 source = replace(source, '    for (uint32_t received = 0;;) {', '    for (uint32_t watchdog_at = 0;;) {')
 source = replace(source, '        while (received == transport_report.interrupts) {',
                  '''        if (cordio_tick - watchdog_at >= 16u) {
@@ -453,4 +459,5 @@ display = (fw / 'display.c').read_text()
 first = display.index('static bool expand_band')
 last = display.index('struct SceneSurface display_scene_surface', first)
 source += display[first:last]
+source += '\n#ifdef PHYSICAL_AMBIENT_DISPLAY\n#include "physical-ambient-display.inc"\n#endif\n'
 save('display-physical.c', source)

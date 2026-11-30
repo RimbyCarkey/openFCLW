@@ -72,8 +72,8 @@ static void input_peer_read_pads(void)
 
 static void input_peer_mux_forward(bool right)
 {
-#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
-    // Either temple can originate a wake request over the peer UART.
+#if defined(PHYSICAL_TOUCH_LOCAL_WAKE) || defined(PHYSICAL_AMBIENT_DISPLAY)
+    // Both temples can send peer records.
     (void)right;
     MMIO(0x40010400) = 0x73;
     MMIO(0x40010000) = (MMIO(0x40010000) & ~0x31fu) | 0x104u;
@@ -96,6 +96,10 @@ static uint8_t length_for(uint8_t kind)
     case INPUT_PEER_RING: return 11;
     case INPUT_PEER_TOUCH: return 9;
     case INPUT_PEER_WAKE: return 1;
+#ifdef PHYSICAL_AMBIENT_DISPLAY
+    case INPUT_PEER_AMBIENT:
+    case INPUT_PEER_AMBIENT_ACK: return 1;
+#endif
 #ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
     case INPUT_PEER_SLEEP_WAKE: return 1;
     case INPUT_PEER_SLEEP_ACK: return 2;

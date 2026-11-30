@@ -1740,3 +1740,23 @@ Hold a fullscreen black or white window on the secondary monitor and leave the g
 The first long sweep returned an invalid report after the RAM boot and was excluded. The short comparison used the verified eight-sample diagnostic with a different completion tag for each plateau. The monitor colors were stimuli at the display's existing settings. They do not specify a calibrated ambient light level.
 
 The successful black–white–black run collected eight conversion-ready samples per plateau. Both black plateaus read 0 lux throughout. The white plateau read 0.16–0.24 lux. The probe restored the sensor config after every plateau and released installed firmware. The secondary stimulus window closed and no firmware was flashed. This verifies response to changing light at the seated sensor. It leaves the two-lens brightness output and behavior in brighter environments unverified. [Monitor response receipt](evidence/hardware-linux-monitor-ambient-response.json)
+
+## 22.43. Drive both panels from the right ambient-light sensor
+
+Use the [qualified recovery pair and bench environment](firmware/standalone/hardware/README.md#run-on-the-qualified-development-pair). Leave both temples seated in the open USB case and point the right temple's sensor at the secondary monitor. This optical setup previously gave about 0 lux on black and 0.16–0.24 lux on white.
+
+```bash
+bench=firmware/standalone/hardware/stereo
+python3 "$bench/build.py" --output build/ambient-display/trial-109 \
+  --zlib-source build/dock-compare/deps/zlib \
+  --cordio-archive build/dock-compare/deps/cordio.tar.gz \
+  --pair-index 109 --panel-crystal-delays --ambient-display
+```
+
+Run `hardware.py` from the pinned recovery checkout with its `tools` directory, the bench directory, and the pinned WebFlasher's `scripts` directory on `PYTHONPATH`. Set the second monitor to fullscreen black. Write `boot` to the trial's `phase` file and run `hardware.py` with the absolute path to the trial's `right` directory, then its `left` directory. Require the RAM image checksum, acknowledged boot selection, and restored case route for each before advancing the monitor. Three seconds after the left boot is verified, use white for five seconds, black for eight, white for five, then black until readback. Wait at least 62 seconds from left boot verification so both one-minute sessions can finish and the right can restore the sensor configuration. Write `readback` to the phase file and run `hardware.py` on right then left. Verify both return to installed boot. Close the stimulus window.
+
+The right temple samples conversion-ready ALS results every 250 ms. It selects the brighter gain at 0.12 lux or above and selects the lower gain at 0.04 lux or below. It relays the level over UART0. Both panels use the same green rectangle and select a gain of 272 or 1024 on the existing 1024-point pixel scale. The panel drive-current field stays at its startup setting. The thresholds fit this monitor setup. General-purpose brightness tuning and Faceclaw app integration are separate checks.
+
+Require five successful commits per panel in the order low, high, low, high, low, with the same payload signature for each level on both temples. Confirm the 480-row startup black, right-only sensor sampling, clean sensor configuration restoration, and no persistent flash. The timing variant records the right crystal ticks from relay start until its own commit is complete and the left's post-commit acknowledgment has arrived. This interval bounds both commits on one clock and includes panel transfer and UART processing.
+
+**Trials 108 and 109 passed the docked panel-commit check.** The right sensor read 0–0.16 lux and supplied 239 fresh samples in each run. Both panels committed the same five gain levels with matching signatures for each level. In trial 109, each of the four changes was confirmed committed on both panels within about 53 ms of the right temple starting the relay (1,714 ticks at 32,768 Hz). The comparison measures panel command completion. The perceived brightness and visible inter-eye timing remain unverified because there was no optical capture aimed through both lenses. Both runs restored the sensor's writable configuration and released both temples to installed firmware. No persistent flash was written. Both default stereo images and the original right-only sensor probe rebuilt byte for byte against the baseline. [Trials 108–109 receipt](evidence/hardware-linux-docked-auto-brightness-108-109.json)

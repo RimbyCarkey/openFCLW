@@ -1,0 +1,201 @@
+{
+  "scope": "docked physical G2 pair, standalone RAM, fixed rectangle, UART0 relay",
+  "monitor": "DP-1 secondary",
+  "monitor_phases": [
+    "black",
+    "white",
+    "black",
+    "white",
+    "black"
+  ],
+  "monitor_luminance_calibrated": false,
+  "optical_brightness_observed": false,
+  "gain_q10": {
+    "low": 272,
+    "high": 1024
+  },
+  "centilux_thresholds": {
+    "brighter_at_or_above": 12,
+    "dimmer_at_or_below": 4
+  },
+  "trials": [
+    {
+      "trial": 108,
+      "base_commit": "264954c7de6e9c93509c6bae91df33724879c3c7",
+      "image_sha256": {
+        "left": "427c32c9ef846d7554993f6e88821a636e12444549a46da937cb767c0c92ffd4",
+        "right": "6877aeb6f0d3b15fd641838a2ada95f9edafcaeec92bf058671c5b4a033beada"
+      },
+      "secondary_window_closed": true,
+      "temples": {
+        "left": {
+          "samples": 0,
+          "lux_range": null,
+          "sensor_config_restored": null,
+          "peer_brightness_packets_received": 200,
+          "startup_black_rows": 480,
+          "installed_boot_released": true,
+          "flash_written": false,
+          "commits": [
+            {
+              "elapsed_crystal_ticks": 0,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 116997,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 289029,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 551174,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 723206,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            }
+          ]
+        },
+        "right": {
+          "samples": 239,
+          "lux_range": [
+            0.0,
+            0.16
+          ],
+          "sensor_config_restored": true,
+          "peer_brightness_packets_sent": 239,
+          "startup_black_rows": 480,
+          "installed_boot_released": true,
+          "flash_written": false,
+          "commits": [
+            {
+              "elapsed_crystal_ticks": 0,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 444183,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 616215,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 878359,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 1050391,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "trial": 109,
+      "base_commit": "264954c7de6e9c93509c6bae91df33724879c3c7",
+      "image_sha256": {
+        "left": "543fc90ea910eb286102456fae7132ead747738e62a7349ead388de06d8c2e72",
+        "right": "ef897041a20a82cea477b13c0922ff50b78d5e94161934c6af3633f82a627393"
+      },
+      "secondary_window_closed": true,
+      "temples": {
+        "left": {
+          "samples": 0,
+          "lux_range": null,
+          "sensor_config_restored": null,
+          "peer_brightness_packets_received": 200,
+          "startup_black_rows": 480,
+          "installed_boot_released": true,
+          "flash_written": false,
+          "commits": [
+            {
+              "elapsed_crystal_ticks": 0,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 116312,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 288345,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 550489,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 722522,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            }
+          ]
+        },
+        "right": {
+          "samples": 239,
+          "lux_range": [
+            0.0,
+            0.16
+          ],
+          "sensor_config_restored": true,
+          "peer_brightness_packets_sent": 239,
+          "startup_black_rows": 480,
+          "installed_boot_released": true,
+          "flash_written": false,
+          "commits": [
+            {
+              "elapsed_crystal_ticks": 0,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 444183,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 616215,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            },
+            {
+              "elapsed_crystal_ticks": 878359,
+              "gain_q10": 1024,
+              "payload_fnv1a": "7d25a7c8"
+            },
+            {
+              "elapsed_crystal_ticks": 1050391,
+              "gain_q10": 272,
+              "payload_fnv1a": "1ea2ed99"
+            }
+          ]
+        }
+      },
+      "both_commits_upper_bound_ms": [
+        52.307,
+        52.307,
+        52.307,
+        52.307
+      ]
+    }
+  ]
+}

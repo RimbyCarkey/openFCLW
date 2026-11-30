@@ -56,6 +56,9 @@ with session:
                       'physical_connection_event': 4, 'physical_bonds': 1, 'physical_reencrypted': 1,
                       'present_diagnostics': 8, 'last_present_rows': 1, 'forced_disconnect_attempts': 1, 'physical_acks': 1, 'physical_present_acks': 1, 'physical_visible_checksum': 1, 'physical_acl_event': 3,
                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
+            if 'physical_ambient_display_report' in symbols:
+                fields = {name: fields[name] for name in
+                          ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:
@@ -79,6 +82,15 @@ with session:
                 fields['physical_system_sleep_report'] = 7
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_ambient_display_report' in symbols:
+                address = symbols['physical_ambient_display_report']
+                names = ('marker', 'fault', 'identity', 'samples', 'min_centilux', 'max_centilux',
+                         'peer_packets', 'commits', 'original_config', 'restored_config')
+                ambient = dict(zip(names, struct.unpack('<10I', helper.read(address, 40))))
+                count = min(ambient['commits'], 12)
+                ambient['events'] = [dict(zip(('crystal_tick', 'level', 'signature', 'relay_ticks'), row))
+                                     for row in struct.iter_unpack('<4I', helper.read(address + 40, count * 16))]
+                results['ambient_display'] = ambient
             if 'physical_peer_sleep_events' in symbols:
                 address = symbols['physical_peer_sleep_events']
                 count, = struct.unpack('<I', helper.read(address, 4))
