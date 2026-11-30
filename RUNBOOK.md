@@ -1778,3 +1778,22 @@ Both temples write all 480 rows before exchanging clock timestamps. The right te
 Require both panels to commit five matching gains, including the initial low gain. Require four numbered acknowledgments and scheduled commit records on both temples, with an estimated completion gap within 2 ms over the measured offset intervals. Verify startup black, right-only sensor sampling, successful cleanup and installed boot on both temples, and zero persistent writes.
 
 **Trial 110 passed.** The right sensor returned 240 fresh samples between 0 and 0.16 lux. Each panel committed the initial low gain and all four scheduled changes with matching payload signatures. Both temples issued and completed every panel commit on their scheduled crystal tick. The midpoint estimate was zero skew for all four changes. The widest estimated interval for left-minus-right completion was −1.221 to +1.191 ms, rounded outward. The previous trial's 53 ms was a relay-to-confirmation interval, so it did not measure inter-panel skew. This trial measures command timing on the two panels. Visible scan-out and perceived brightness still need optical measurement. Both temples returned to installed firmware, the sensor's writable configuration was restored, and no persistent flash was written. The default pair rebuilt byte for byte against the pre-change build. [Trial 110 receipt](evidence/hardware-linux-docked-timed-brightness-110.json)
+
+## 22.45. Run synchronized auto-brightness on a live Faceclaw frame
+
+Use the regular Q25 Lab Mode build and sequential pairing procedure from [22.39](#2239-repeat-the-system-menu-comparison-on-the-q25-with-integrated-lab-mode). Keep the Band out of the input loop. Back up the installed APK and both profiles. Leave both temples seated in the open case with the right ambient sensor aimed at the secondary monitor. Open the stimulus window at fullscreen black before pairing.
+
+```bash
+bench=firmware/standalone/hardware/stereo
+python3 "$bench/build.py" --output build/regular-lab-worn/trial-111 \
+  --zlib-source build/dock-compare/deps/zlib \
+  --cordio-archive build/dock-compare/deps/cordio.tar.gz \
+  --pair-index 111 --live-log --run-ticks 1200 --panel-crystal-delays \
+  --no-forced-disconnect --ambient-live
+```
+
+Use a fresh trial identity when replaying. The live build uses the UART0 poller, so leave off `--awake-touch` for this check. Wait for both Home presentation acknowledgments before applying the lighting stimulus. Hold black another three seconds, then alternate white for five seconds, black for eight, white for five, and black. Leave the Home frame in place during the four transitions. After three more seconds, hold the Touch mirror as in [22.40](#2240-compare-stereo-staging-using-the-faceclaw-phone-mirror) and verify that both lenses acknowledge the System menu. Close Faceclaw to release both BLE links, let the right temple restore the ALS config, read back both temples, and restore installed firmware, the original APK, and the prior profiles. Close the monitor window.
+
+Brightness changes use the committed front buffer for each eye and preserve the current scene gain as a multiplier. Capture the scheduled commit timestamps as in [22.44](#2244-schedule-simultaneous-brightness-commits-over-uart0). Check four gain changes on both temples, repeatable low and high panel payload signatures within each eye, the normal per-eye Faceclaw Home and menu acknowledgments, and zero transport errors. This comparison uses the monitor thresholds from 22.43.
+
+**Trial 111 passed.** Regular Faceclaw on the Q25 acknowledged Home on both temples before the cycle and the System menu on both afterward. On the live Home frame, both panels completed all four scheduled brightness changes on their scheduled ticks. The widest estimated completion interval was about −1.221 to +1.221 ms, rounded outward. Each temple produced a consistent payload signature per brightness setting and three Faceclaw presentation ACKs with zero transport errors. The right temple recorded 152 fresh samples between 0 and 0.16 lux and restored its sensor configuration. The phone APK and profiles were restored, and both temples returned to installed firmware without flashing. Visible brightness and optical timing were outside this capture. [Trial 111 receipt](evidence/hardware-linux-q25-live-brightness-111.json)

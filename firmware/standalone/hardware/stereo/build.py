@@ -26,6 +26,8 @@ parser.add_argument('--ambient-display', action='store_true',
                     help='Run a docked two-eye auto-brightness probe without BLE')
 parser.add_argument('--ambient-sync', action='store_true',
                     help='Measure scheduled stereo panel commits over the peer UART')
+parser.add_argument('--ambient-live', action='store_true',
+                    help='Apply UART-synchronized auto-brightness to live standalone frames')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
@@ -57,6 +59,10 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.ambient_live:
+    if args.awake_touch:
+        parser.error('--ambient-live uses the UART0 poller and requires a build without --awake-touch')
+    args.ambient_display = args.ambient_sync = True
 if args.ambient_sync and not args.ambient_display:
     parser.error('--ambient-sync requires --ambient-display')
 if args.ambient_display and (not args.panel_crystal_delays or args.awake_touch):
@@ -117,6 +123,8 @@ if args.ambient_display:
     trial['ambient_display'] = True
 if args.ambient_sync:
     trial['ambient_sync'] = True
+if args.ambient_live:
+    trial['ambient_live'] = True
 if args.live_log:
     trial['live_log'] = args.pair_index
 if args.run_ticks != 340:
@@ -239,6 +247,8 @@ for side, role in [('left', 76), ('right', 82)]:
         sources.append(fw / 'input-peer.c')
     if args.ambient_sync:
         flags.append('-DPHYSICAL_AMBIENT_SYNC')
+    if args.ambient_live:
+        flags.append('-DPHYSICAL_AMBIENT_LIVE')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:

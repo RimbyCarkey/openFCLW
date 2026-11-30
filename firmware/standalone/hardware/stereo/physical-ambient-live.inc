@@ -1,0 +1,94 @@
+/* Poll from the transport loop. Only a presented, visible scene is eligible. */
+static uint8_t live_level = AMBIENT_LOW;
+static uint8_t live_sequence;
+static uint32_t live_sampled_at;
+static bool live_peer_ready, live_sensor_saved, live_sensor_active;
+
+static uint16_t physical_ambient_pixel_gain(uint16_t gain)
+{
+    const uint32_t scale = live_level == AMBIENT_HIGH ? 1024u : 272u;
+    return (gain * scale + 512u) / 1024u;
+}
+
+static void live_restore_sensor(void)
+{
+    if (!live_sensor_saved) return;
+    uint16_t restored;
+    const uint16_t original = physical_ambient_display_report.original_config & 0xfe1fu;
+    if (als_write_config(original) && als_read_register(1, &restored)
+        && (restored & 0xfe1fu) == original) {
+        physical_ambient_display_report.restored_config = restored;
+        live_sensor_saved = live_sensor_active = false;
+    } else {
+        physical_ambient_display_report.fault = 5;
+    }
+}
+
+static bool live_start_sensor(void)
+{
+    ambient_bus_start();
+    uint16_t maker, device, original, active_config;
+    if (!panel_wait(8) || !als_read_register(0x7e, &maker) || !als_read_register(0x7f, &device))
+        return false;
+    physical_ambient_display_report.identity = (uint32_t)maker << 16 | device;
+    if (maker != 0x5449u || device != 0x3001u || !als_read_register(1, &original)) return false;
+    physical_ambient_display_report.original_config = original;
+    physical_ambient_display_report.restored_config = 0;
+    live_sensor_saved = true;
+    const uint16_t desired = (original & 0x001fu) | 0xc600u;
+    live_sensor_active = als_write_config(desired) && als_read_register(1, &active_config)
+        && (active_config & 0xfe1fu) == desired;
+    return live_sensor_active;
+}
+
+void physical_ambient_live_poll(bool eligible)
+{
+    const bool right = PHYSICAL_ROLE == 82;
+    if (!(eligible && active && ambient_scene_gain)) {
+        live_restore_sensor();
+        return;
+    }
+    if (physical_ambient_display_report.fault || PANEL_TIMER_CONFIG != PANEL_TIMER_XTAL) return;
+    if (!live_peer_ready) {
+        physical_ambient_display_report.marker = 0x414d0000u | PHYSICAL_AMBIENT_DISPLAY;
+        live_peer_ready = input_peer_start(right);
+        if (!live_peer_ready) {
+            physical_ambient_display_report.fault = 1;
+            return;
+        }
+    }
+
+    uint8_t target = live_level;
+    if (right) {
+        const uint32_t now = panel_clock_now();
+        if (now - live_sampled_at < PANEL_TIMER_HZ / 4u) return;
+        live_sampled_at = now;
+        if (!live_sensor_active && !live_start_sensor()) {
+            physical_ambient_display_report.fault = 2;
+            live_restore_sensor();
+            return;
+        }
+        if (!ambient_sample(&target) || target == live_level) return;
+        if (!schedule_from_right(++live_sequence, target)) {
+            (void)input_peer_send(INPUT_PEER_AMBIENT_CANCEL, &live_sequence);
+            panel_discard_staged();
+            physical_ambient_display_report.fault = 7;
+            return;
+        }
+    } else {
+        struct InputPeerRecord request;
+        if (!input_peer_poll(&request) || request.kind != INPUT_PEER_AMBIENT_PREPARE) return;
+        target = request.data[1];
+        if (target != AMBIENT_LOW && target != AMBIENT_HIGH) return;
+        if (!schedule_from_left(request.data[0], target)) {
+            panel_discard_staged();
+            physical_ambient_display_report.fault = 8;
+            return;
+        }
+    }
+
+    live_level = target;
+    ++physical_ambient_display_report.peer_packets;
+    ++panel_report.frames;
+    physical_visible_checksum = panel_payload_signature;
+}

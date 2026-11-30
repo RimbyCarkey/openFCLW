@@ -56,7 +56,7 @@ with session:
                       'physical_connection_event': 4, 'physical_bonds': 1, 'physical_reencrypted': 1,
                       'present_diagnostics': 8, 'last_present_rows': 1, 'forced_disconnect_attempts': 1, 'physical_acks': 1, 'physical_present_acks': 1, 'physical_visible_checksum': 1, 'physical_acl_event': 3,
                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
-            if 'physical_ambient_display_report' in symbols:
+            if 'physical_ambient_display_report' in symbols and 'physical_links' not in symbols:
                 fields = {name: fields[name] for name in
                           ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
             if 'panel_startup_black_report' in symbols:

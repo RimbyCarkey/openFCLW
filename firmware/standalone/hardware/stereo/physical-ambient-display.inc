@@ -12,7 +12,11 @@ volatile struct {
 
 static uint16_t ambient_gain(uint8_t level)
 {
-    return level == AMBIENT_HIGH ? 1024u : 272u;
+    uint32_t gain = level == AMBIENT_HIGH ? 1024u : 272u;
+#ifdef PHYSICAL_AMBIENT_LIVE
+    gain = (gain * ambient_scene_gain + 512u) / 1024u;
+#endif
+    return gain;
 }
 
 static void ambient_record_commit(uint8_t level, uint32_t tick)
@@ -25,12 +29,14 @@ static void ambient_record_commit(uint8_t level, uint32_t tick)
     }
 }
 
+#ifndef PHYSICAL_AMBIENT_LIVE
 static bool ambient_commit(uint8_t level)
 {
     if (!panel_present_gain(front, ambient_gain(level))) return false;
     ambient_record_commit(level, panel_clock_now());
     return true;
 }
+#endif
 
 static bool ambient_sample(uint8_t *target)
 {
@@ -58,6 +64,9 @@ static bool ambient_sample(uint8_t *target)
 #include "physical-ambient-sync.inc"
 #endif
 
+#ifdef PHYSICAL_AMBIENT_LIVE
+#include "physical-ambient-live.inc"
+#else
 void physical_ambient_display_run(bool right)
 {
     volatile uint32_t *fault = &physical_ambient_display_report.fault;
@@ -163,3 +172,4 @@ cleanup:
         if (!panel_wait(100)) return;
     }
 }
+#endif

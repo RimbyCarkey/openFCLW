@@ -52,7 +52,7 @@ source = replace(source, '    MMIO(0xe000e104) = 1u << (59 - 32);',
 source = replace(source, '    MMIO(0xe000e014) = 999;', '    MMIO(0xe000e014) = 383999;')
 source = source.replace('MMIO(0xe000e014) = 9999;', 'MMIO(0xe000e014) = 2499999;')
 source = replace(source, 'void transport_run(void)', 'void physical_watchdog_poll(void);\nvoid physical_display_stop(void);\n\nvoid transport_run(void)')
-source = replace(source, '    POWER_ENABLE |= IOM6_POWER;', '''#ifdef PHYSICAL_AMBIENT_DISPLAY
+source = replace(source, '    POWER_ENABLE |= IOM6_POWER;', '''#if defined(PHYSICAL_AMBIENT_DISPLAY) && !defined(PHYSICAL_AMBIENT_LIVE)
     extern void physical_ambient_display_run(bool right);
     physical_ambient_display_run(PHYSICAL_ROLE == 82);
     return;
@@ -68,6 +68,11 @@ source = replace(source, '        while (received == transport_report.interrupts
             physical_display_stop();
             return;
         }
+#ifdef PHYSICAL_AMBIENT_LIVE
+        extern void physical_ambient_live_poll(bool eligible);
+        physical_ambient_live_poll(transport_report.handle && control_state.framebuffer_active
+                                   && !app_suspended && transport_report.rendered);
+#endif
         while (!(READY & RADIO_PIN) && !h4_used) {''')
 source = replace(source, '            __asm volatile("wfe" ::: "memory");', '            break;')
 source = replace(source, '        ++received;', '')
@@ -282,6 +287,10 @@ static uint8_t staging[WIDTH * HEIGHT] __attribute__((section(".staging"), align
 static uint8_t *front = frames, *back = staging;
 static bool active;
 static bool pmic_ready;
+#ifdef PHYSICAL_AMBIENT_LIVE
+static uint16_t ambient_scene_gain;
+static uint16_t physical_ambient_pixel_gain(uint16_t gain);
+#endif
 volatile uint32_t physical_visible_checksum;
 
 #ifdef FACECLAW_PHYSICAL_BATTERY
@@ -371,6 +380,10 @@ static bool enable_panel(void)
 
 void physical_display_stop(void)
 {
+#ifdef PHYSICAL_AMBIENT_LIVE
+    ambient_scene_gain = 0;
+    panel_discard_staged();
+#endif
     if (!active) return;
     (void)panel_present_gain(front, 0);
     power_off();
@@ -413,7 +426,13 @@ static bool show(const uint8_t *pixels, uint16_t gain)
 #ifdef PHYSICAL_PANEL_TIMING
     uint32_t frame_started = panel_timing_now();
 #endif
+#ifdef PHYSICAL_AMBIENT_LIVE
+    panel_discard_staged();
+    if (!panel_present_gain(pixels, physical_ambient_pixel_gain(gain))) return false;
+    ambient_scene_gain = gain;
+#else
     if (!panel_present_gain(pixels, (gain * 272u + 512u) / 1024u)) return false;
+#endif
 #ifdef PHYSICAL_PANEL_TIMING
     panel_timing_finish(frame_started);
 #endif

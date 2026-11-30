@@ -1,0 +1,162 @@
+{
+  "trial": 111,
+  "scope": "docked physical G2 pair, standalone RAM, regular Faceclaw Lab Mode on Q25",
+  "phone_source": "ccf49231dedb2461bb2bad8db7839e89fc733916",
+  "base_commit": "55077a1d24e2dae8d43d44393b48aa6d470dcc6f",
+  "image_sha256": {
+    "left": "beca6c1b8592eca6f33003f32f999f3fe5b76614e7d7dbee04401233126f9386",
+    "right": "ea6470d66754274a7f316eb63a75704e1f46a126de4e31441402c1bf85990a4a"
+  },
+  "monitor": "DP-1 secondary",
+  "monitor_phases": [
+    "black",
+    "white",
+    "black",
+    "white",
+    "black"
+  ],
+  "monitor_luminance_calibrated": false,
+  "clock_hz": 32768,
+  "interval_tick_allowance": 2,
+  "optical_brightness_observed": false,
+  "right_sensor_samples": 152,
+  "right_sensor_lux_range": [
+    0.0,
+    0.16
+  ],
+  "phone_home_before_cycle": true,
+  "phone_system_menu_after_cycle": true,
+  "phone_presentation_ack_counts": {
+    "left": 3,
+    "right": 3
+  },
+  "home_payload_fnv1a_at_each_gain": {
+    "left": {
+      "low": "e3c583a3",
+      "high": "cb2b569e"
+    },
+    "right": {
+      "low": "fb75c260",
+      "high": "e595ddd3"
+    }
+  },
+  "changes": [
+    {
+      "sequence": 1,
+      "monitor": "white",
+      "gain_q10": 1024,
+      "left_minus_right_clock_offset_ticks": [
+        -449007,
+        -448970,
+        -448932
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 2,
+      "monitor": "black",
+      "gain_q10": 272,
+      "left_minus_right_clock_offset_ticks": [
+        -449006,
+        -448969,
+        -448931
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 3,
+      "monitor": "white",
+      "gain_q10": 1024,
+      "left_minus_right_clock_offset_ticks": [
+        -449005,
+        -448968,
+        -448930
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 4,
+      "monitor": "black",
+      "gain_q10": 272,
+      "left_minus_right_clock_offset_ticks": [
+        -449004,
+        -448967,
+        -448929
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    }
+  ],
+  "sensor_writable_config_restored": true,
+  "installed_boot_released_both": true,
+  "phone_apk_and_profiles_restored": true,
+  "secondary_window_closed": true,
+  "flash_written": false
+}

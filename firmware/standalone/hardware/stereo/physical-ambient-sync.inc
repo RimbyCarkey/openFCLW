@@ -119,6 +119,7 @@ static bool schedule_from_left(uint8_t sequence, uint8_t level)
     return scheduled_commit(&event, false);
 }
 
+#ifndef PHYSICAL_AMBIENT_LIVE
 static void ambient_sync_loop(bool right, uint32_t started)
 {
     uint32_t sampled_at = started, watchdog_at = started;
@@ -162,3 +163,4 @@ static void ambient_sync_loop(bool right, uint32_t started)
     }
     panel_discard_staged();
 }
+#endif
