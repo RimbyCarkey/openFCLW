@@ -1,0 +1,79 @@
+{
+  "trial": 98,
+  "scope": "physical Neural Band with regular Faceclaw Lab Mode and connected RAM temples",
+  "firmware_commit": "90f67c4e58fbe70e1776365850747b3e10022d9c",
+  "image_sha256": {
+    "left": "a223b435b7a4e67f07a671e9327c89737bb78e0f349b4151e0985144a2edcb1e",
+    "right": "8c6d96e0d9ad9f25d4fb0495bdd6f3c37a940eccdc8d2bb84caeaf058b17e934"
+  },
+  "regular_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "apk_unchanged": true,
+  "wearer_reported_full_band_reset_before_trial": true,
+  "app_authenticated_existing_enrollment": true,
+  "wearer_observation": {
+    "home_visible_on_both": true,
+    "middle_hold_opened_system_menu_on_both": true,
+    "menu_stayed_open_after_release": true,
+    "index_double_tap_restored_home_on_both": true,
+    "index_hold_worked": true,
+    "all_directional_gestures_worked": true
+  },
+  "controller_and_shell": {
+    "hold": {
+      "app_timing_frame": 16,
+      "shell_handled": true
+    },
+    "release": {
+      "app_timing_frame": 18,
+      "target": "shell-overlay"
+    },
+    "dismiss": {
+      "app_timing_frame": 22,
+      "target": "shell-overlay",
+      "source_device_finger": 0
+    },
+    "index_hold": {
+      "app_timing_frame": 32,
+      "input": "short-then-long-press",
+      "standalone_acknowledged": true
+    },
+    "logged_swipe_directions": [
+      "left",
+      "right",
+      "up"
+    ]
+  },
+  "stereo_ack_age_ms": {
+    "1": {
+      "left": 8579,
+      "right": 5969
+    },
+    "2": {
+      "left": 17976,
+      "right": 11628
+    },
+    "3": {
+      "left": 1564,
+      "right": 1034
+    },
+    "4": {
+      "left": 1143,
+      "right": 794
+    }
+  },
+  "temple_readbacks": {
+    "left": {
+      "links": 2,
+      "bonds": 1,
+      "display_acks": 11
+    },
+    "right": {
+      "links": 2,
+      "bonds": 1,
+      "display_acks": 11
+    }
+  },
+  "original_lab_and_daily_profiles_verified": true,
+  "installed_firmware_restored": true,
+  "flash_written": false
+}
