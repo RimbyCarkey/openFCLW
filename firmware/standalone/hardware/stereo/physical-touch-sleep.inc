@@ -179,13 +179,18 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     const uint32_t power = SLEEP_SYSTEM_POWER;
     const uint32_t elapsed = SLEEP_TIMER_COUNTER - start;
     const bool timer = SLEEP_TIMER_STATUS & SLEEP_COMPARE_A;
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+    const bool required_sleep = power & SLEEP_SYS_DEEP;
+#else
+    const bool required_sleep = power & SLEEP_CORE_DEEP;
+#endif
     const uint32_t gpio_status = SLEEP_GPIO_STATUS;
     const bool gpio_pending = SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ;
     const bool gpio = (gpio_status & SLEEP_TOUCH_PIN) && gpio_pending;
 #ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
     const bool peer_gpio = (gpio_status & SLEEP_PEER_PIN) && gpio_pending;
     sleep_peer_disarm(peer_pad);
-    if (peer_gpio && !gpio && !timer && (power & SLEEP_CORE_DEEP) && elapsed >= 32u) {
+    if (peer_gpio && !gpio && !timer && required_sleep && elapsed >= 32u) {
         sleep_peer_note_wake(now, power, elapsed);
     }
 #else
@@ -222,7 +227,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         ++physical_touch_sleep_report.gpio_deep_returns;
         physical_touch_sleep_report.last_gpio_status = power;
         physical_touch_sleep_report.last_gpio_ticks = elapsed;
-        sleep_gpio_recent = true;
+        sleep_gpio_recent = required_sleep;
     }
 #ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
     if ((power & SLEEP_SYS_DEEP) && !timer && elapsed >= 32u) {
