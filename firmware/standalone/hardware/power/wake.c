@@ -27,8 +27,8 @@ enum { COMPARE_A = 1, XTAL_COMPARE_A = 0x103 };
 #define SYSTEM_PLL_CONTROL REG(0x400204d8u)
 enum {
     DELAY_TICKS = 2048,
-    STARTED = 0x53595731,
-    COMPLETE = 0x53595732,
+    STARTED = 0x53595733,
+    COMPLETE = 0x53595734,
     /* Isolated probe owns no peripherals. Gate only the docked loader's
      * observed IOM4–7, UART0–3, MSPI0 and idle OTP clocks/domains. */
     RESIDENT_DEVICES = 0x08005fe0u,

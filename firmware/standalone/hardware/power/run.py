@@ -47,7 +47,7 @@ docked = args.probe == 'docked'
 symbol = 'charging_report' if docked else 'wake_report'
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595732}[args.probe]
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734}[args.probe]
 report_size = {'docked': 64, 'wake': 56, 'system-wake': 128}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
@@ -59,7 +59,9 @@ with boot:
     try:
         if helper.read(recovery.UPDATE_FLAG, 4) != b'\xff' * 4:
             raise RuntimeError('Stock OTA pending')
-        if struct.unpack('<I', helper.read(report_address, 4))[0] == complete:
+        if system_wake:
+            previous_report = helper.read(report_address, report_size)
+        elif struct.unpack('<I', helper.read(report_address, 4))[0] == complete:
             raise RuntimeError('A completed report is already present')
         helper.check_api('ramload')
         helper.load_ram(address, padded)
@@ -95,7 +97,7 @@ with readback:
                       'devices_after_restore', 'original_tcm', 'original_sram', 'original_scr',
                       'original_core_low_power', 'requested_core_low_power', 'core_low_power_before_wfi',
                       'cpu_power_control', 'mcu_performance', 'system_pll_control')
-            record.update(original_timer_config=context, wakes=wakes,
+            record.update(original_timer_config=context, wakes=wakes, fresh=payload != previous_report,
                           power=dict(zip(fields, struct.unpack_from('<14I', payload, 72))))
             readback.report['timer_system_deep_sleep'] = record
         else:
@@ -111,7 +113,7 @@ print(json.dumps(record), flush=True)
 if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
 elif system_wake:
-    passed = (magic, samples, error) == (complete, 2, 0) and all(
+    passed = record['fresh'] and (magic, samples, error) == (complete, 2, 0) and all(
         wake['exception'] == 48 and wake['irq_status'] & 1 and 2044 <= wake['elapsed_ticks'] < 2144
         and wake['system_power'] & 0xc0000000 == 0xc0000000 and wake['retention_mask'] == 31
         for wake in wakes)
