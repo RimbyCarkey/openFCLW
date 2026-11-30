@@ -1,0 +1,122 @@
+{
+  "trial": 91,
+  "scope": "docked offline core deep sleep with matched RAM builds, no gestures",
+  "source_trial": 90,
+  "firmware_commit": "09b0aa7b9b3635e7e6cb028e24bd80406dc5c72f",
+  "image_sha256": {
+    "left": "a031e362a201d066aa15a537a71b665b568ac634e7ab36339ceb39a0e84f21be",
+    "right": "8dc2ab21b975f7ae75f0a7974bc311554800a8d696cb0fdfae587b00ca42236e"
+  },
+  "boot_order": [
+    "right",
+    "left"
+  ],
+  "ble_connections": 0,
+  "installed_firmware_and_q25_bluetooth_restored": true,
+  "flash_written": false,
+  "runs": {
+    "right-first": {
+      "docked_idle_seconds": 65.001,
+      "left_readback_started_seconds_from_idle_start": 76.169,
+      "right_readback_seconds": 11.106,
+      "right_readback_restored_before_left_readback": true,
+      "readbacks": {
+        "left": {
+          "sleep_attempts": 36,
+          "core_deep_returns": 35,
+          "gpio27_core_deep_returns": 0,
+          "timer_returns": 31,
+          "other_returns": 0,
+          "system_deep_returns": 0,
+          "unmatched_gpio2_core_deep_returns": 4,
+          "gpio2_edge_ms_since_first": [
+            0.0,
+            982.5,
+            2936.7,
+            4889.8
+          ],
+          "valid_peer_requests": 0,
+          "uart0": {
+            "rx_byte": 60,
+            "rx_frame": 0,
+            "rx_error": 37,
+            "rx_sync_reject": 23,
+            "rx_crc_reject": 0
+          },
+          "panel_pattern_commits": 0
+        },
+        "right": {
+          "sleep_attempts": 39,
+          "core_deep_returns": 38,
+          "gpio27_core_deep_returns": 0,
+          "timer_returns": 38,
+          "other_returns": 0,
+          "system_deep_returns": 0,
+          "unmatched_gpio2_core_deep_returns": 0,
+          "gpio2_edge_ms_since_first": [],
+          "valid_peer_requests": 0,
+          "uart0": {
+            "rx_byte": 3,
+            "rx_frame": 0,
+            "rx_error": 1,
+            "rx_sync_reject": 2,
+            "rx_crc_reject": 0
+          },
+          "panel_pattern_commits": 0
+        }
+      }
+    },
+    "left-first": {
+      "docked_idle_seconds": 76.001,
+      "left_readback_started_seconds_from_idle_start": 76.064,
+      "right_readback_seconds": 11.412,
+      "right_readback_restored_before_left_readback": false,
+      "readbacks": {
+        "left": {
+          "sleep_attempts": 35,
+          "core_deep_returns": 34,
+          "gpio27_core_deep_returns": 0,
+          "timer_returns": 34,
+          "other_returns": 0,
+          "system_deep_returns": 0,
+          "unmatched_gpio2_core_deep_returns": 0,
+          "gpio2_edge_ms_since_first": [],
+          "valid_peer_requests": 0,
+          "uart0": {
+            "rx_byte": 0,
+            "rx_frame": 0,
+            "rx_error": 0,
+            "rx_sync_reject": 0,
+            "rx_crc_reject": 0
+          },
+          "panel_pattern_commits": 0
+        },
+        "right": {
+          "sleep_attempts": 52,
+          "core_deep_returns": 51,
+          "gpio27_core_deep_returns": 0,
+          "timer_returns": 46,
+          "other_returns": 0,
+          "system_deep_returns": 0,
+          "unmatched_gpio2_core_deep_returns": 5,
+          "gpio2_edge_ms_since_first": [
+            0.0,
+            882.7,
+            1789.8,
+            2836.9,
+            4790.0
+          ],
+          "valid_peer_requests": 0,
+          "uart0": {
+            "rx_byte": 68,
+            "rx_frame": 0,
+            "rx_error": 42,
+            "rx_sync_reject": 26,
+            "rx_crc_reject": 0
+          },
+          "panel_pattern_commits": 0
+        }
+      }
+    }
+  }
+}
