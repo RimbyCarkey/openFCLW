@@ -1,0 +1,275 @@
+{
+  "trial": 102,
+  "baseline_trial": 101,
+  "scope": "physical Q25 Lab Mode with enrolled Neural Band and connected RAM-only temples",
+  "firmware_commit": "5072a2b4591052b1997104f4c13f8eec405d9bf2",
+  "image_sha256": {
+    "left": "b761bd85e852e72174c294eff0ee01d26bf414fbda18d4634860321fb9cb6522",
+    "right": "b6e50e64c44ac36aac57dcc7636eb03cbed16cda9ba9bb98e91cbd99bcb6f89e"
+  },
+  "phone_source_commit": "ccf49231dedb2461bb2bad8db7839e89fc733916",
+  "source_apk_sha256": "6da855b4eda6071ec6a9d0a79b0ae699603a94b57b1e3dad6155098fccecd31b",
+  "signed_q25_apk_sha256": "10fdc81923b0c5529c4730dbb300b7d6d7743c25331eb725201d6b23eabb410e",
+  "restored_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "apk_manifest_and_app_bundle_match_restored_app": true,
+  "mtu_by_eye": {
+    "right": {
+      "negotiated": 64,
+      "writes": 64
+    },
+    "left": {
+      "negotiated": 64,
+      "writes": 64
+    }
+  },
+  "wearer_observation": {
+    "home_visible": true,
+    "first_open_right_then_left": true,
+    "reopen_faster_and_right_then_left": true,
+    "both_dismissals_restored_home": true
+  },
+  "shell_render_to_stereo_ack_ms": {
+    "first_open": 3573,
+    "reopen": 850
+  },
+  "frame_scope": {
+    "1": "startup Home",
+    "2": "first menu open",
+    "3": "menu follow-up",
+    "4": "first dismissal",
+    "5": "second menu open",
+    "6": "menu follow-up",
+    "7": "second dismissal"
+  },
+  "comparison_by_frame": {
+    "1": {
+      "trial_101_stereo_ack_ms": 1849,
+      "trial_102_stereo_ack_ms": 1944,
+      "trial_101_gatt_writes": 76,
+      "trial_102_gatt_writes": 76
+    },
+    "2": {
+      "trial_101_stereo_ack_ms": 3022,
+      "trial_102_stereo_ack_ms": 3031,
+      "trial_101_gatt_writes": 146,
+      "trial_102_gatt_writes": 146
+    },
+    "3": {
+      "trial_101_stereo_ack_ms": 518,
+      "trial_102_stereo_ack_ms": 611,
+      "trial_101_gatt_writes": 22,
+      "trial_102_gatt_writes": 22
+    },
+    "4": {
+      "trial_101_stereo_ack_ms": 540,
+      "trial_102_stereo_ack_ms": 421,
+      "trial_101_gatt_writes": 22,
+      "trial_102_gatt_writes": 22
+    },
+    "5": {
+      "trial_101_stereo_ack_ms": 500,
+      "trial_102_stereo_ack_ms": 504,
+      "trial_101_gatt_writes": 22,
+      "trial_102_gatt_writes": 22
+    },
+    "6": {
+      "trial_101_stereo_ack_ms": 487,
+      "trial_102_stereo_ack_ms": 527,
+      "trial_101_gatt_writes": 22,
+      "trial_102_gatt_writes": 22
+    },
+    "7": {
+      "trial_101_stereo_ack_ms": 421,
+      "trial_102_stereo_ack_ms": 480,
+      "trial_101_gatt_writes": 22,
+      "trial_102_gatt_writes": 21
+    }
+  },
+  "per_eye_pixel_checksums_match_all_baseline_frames": true,
+  "frames": {
+    "1": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 1434,
+        "batches": 11,
+        "ble_packets": 38,
+        "ble_bytes": 2053,
+        "write_call_ms": 206,
+        "schedule_to_first_write_ms": 124,
+        "first_to_last_write_ms": 348,
+        "last_write_to_ack_ms": 962
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 1944,
+        "batches": 11,
+        "ble_packets": 38,
+        "ble_bytes": 2046,
+        "write_call_ms": 216,
+        "schedule_to_first_write_ms": 473,
+        "first_to_last_write_ms": 1156,
+        "last_write_to_ack_ms": 315
+      }
+    },
+    "2": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 2219,
+        "batches": 11,
+        "ble_packets": 73,
+        "ble_bytes": 4184,
+        "write_call_ms": 407,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 1279,
+        "last_write_to_ack_ms": 934
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 3031,
+        "batches": 11,
+        "ble_packets": 73,
+        "ble_bytes": 4178,
+        "write_call_ms": 441,
+        "schedule_to_first_write_ms": 2134,
+        "first_to_last_write_ms": 587,
+        "last_write_to_ack_ms": 310
+      }
+    },
+    "3": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 352,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 70,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 167,
+        "last_write_to_ack_ms": 179
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 611,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 83,
+        "schedule_to_first_write_ms": 265,
+        "first_to_last_write_ms": 265,
+        "last_write_to_ack_ms": 81
+      }
+    },
+    "4": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 270,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 331,
+        "write_call_ms": 63,
+        "schedule_to_first_write_ms": 7,
+        "first_to_last_write_ms": 155,
+        "last_write_to_ack_ms": 108
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 421,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 331,
+        "write_call_ms": 71,
+        "schedule_to_first_write_ms": 164,
+        "first_to_last_write_ms": 165,
+        "last_write_to_ack_ms": 92
+      }
+    },
+    "5": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 298,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 77,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 176,
+        "last_write_to_ack_ms": 115
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 504,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 78,
+        "schedule_to_first_write_ms": 207,
+        "first_to_last_write_ms": 229,
+        "last_write_to_ack_ms": 68
+      }
+    },
+    "6": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 303,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 65,
+        "schedule_to_first_write_ms": 5,
+        "first_to_last_write_ms": 177,
+        "last_write_to_ack_ms": 120
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 527,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 86,
+        "schedule_to_first_write_ms": 212,
+        "first_to_last_write_ms": 231,
+        "last_write_to_ack_ms": 84
+      }
+    },
+    "7": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 332,
+        "batches": 10,
+        "ble_packets": 10,
+        "ble_bytes": 285,
+        "write_call_ms": 57,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 187,
+        "last_write_to_ack_ms": 139
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 480,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 330,
+        "write_call_ms": 72,
+        "schedule_to_first_write_ms": 194,
+        "first_to_last_write_ms": 204,
+        "last_write_to_ack_ms": 81
+      }
+    }
+  },
+  "temple_readbacks": {
+    "left": {
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    },
+    "right": {
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    }
+  },
+  "original_lab_and_daily_profiles_verified": true,
+  "installed_firmware_restored": true,
+  "flash_written": false,
+  "source_apk_previously_verified_on_emulator": true
+}

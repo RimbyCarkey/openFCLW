@@ -1660,3 +1660,18 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
 The check enables regular Lab Mode with the two virtual temple addresses, verifies initial stereo output, forces both links down, and verifies stereo again after reconnect. Verify both advertised MTUs and write limits against the app's logs and the HCI packets in each session. Require pixel checksums from each Renode lens to match the Android app. The runner verifies the previous preference files after restoring them.
 
 The Android API 37 `ranchu` emulator negotiated MTU 64 with both virtual temples in both sessions. The sender used 23 throughout. The HCI capture verified a maximum GATT value of 20 bytes on each link in each session, with no fragmented standalone writes. Both lenses acknowledged each frame, and all four captured lens images matched their expected checksums before and after reconnect. The disposable preferences verified after restore. The integrated APK did not run on the Q25 or physical glasses during this checkpoint. [Emulator receipt](evidence/android-regular-lab-mtu.json)
+
+## 22.39. Repeat the System menu comparison on the Q25 with integrated Lab Mode
+
+Use the regular Faceclaw APK built from `ccf49231dedb2461bb2bad8db7839e89fc733916` and verified on the emulator in 22.38. Sign a local copy with the installed Q25 app's signing identity and verify the package, version code, and certificate before the in-place update. Preserve the enrolled Band and back up the installed APK and both profiles. Build a fresh connected RAM pair with the flags in 22.36. Trial 102 used firmware source `5072a2b4591052b1997104f4c13f8eec405d9bf2` and pair index 102. The connected RAM source is unchanged from trial 101. Restore the installed firmware, APK, and prior profiles after reseat.
+
+Repeat the trial 101 sequence. Verify Home and the 64-byte write setting on both links, then open the System menu twice with a middle-finger pinch hold and dismiss each with an index double-tap. Compare the first open and reopen by each eye's scheduling-to-presentation-ACK time, GATT write count, and frame content checksums.
+
+Trial 102 confirmed that both Q25 links negotiated and used ATT MTU 64. The signed package retained the emulator-tested APK payload, and the Band authenticated with the stored enrollment. The wearer saw the menu on both lenses, right then left on both opens, and confirmed Home after each dismissal. The reopen was visibly faster. All seven frames matched trial 101's per-lens pixel checksums. The two menu opens used the same number of logged GATT writes as trial 101.
+
+| Frame | Trial 101 final ACK | Trial 102 final ACK | Writes in both trials |
+| --- | ---: | ---: | ---: |
+| First System menu | 3.022 s | 3.031 s | 146 |
+| System menu reopen | 0.500 s | 0.504 s | 22 |
+
+The first open reached the right ACK at 2.219 s and the left at 3.031 s, a 0.812 s right-first gap. The reopen reached the right at 0.298 s and the left at 0.504 s. The app's shell-render-to-stereo-ACK times were 3.573 s and 0.850 s. Each temple reported seven presentations and zero transport errors. Both temples returned to installed firmware, and the original Q25 APK and profiles were restored. No flash was written. [Trial 102 receipt](evidence/hardware-linux-regular-lab-band-menu-102.json)
