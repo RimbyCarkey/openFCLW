@@ -18,7 +18,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
-parser.add_argument('--probe', choices=['docked', 'wake'], default='docked')
+parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake'], default='docked')
 args = parser.parse_args()
 out = args.output.resolve()
 audit = out / args.side
@@ -46,7 +46,9 @@ lines = (out / 'symbols.txt').read_text().splitlines()
 docked = args.probe == 'docked'
 symbol = 'charging_report' if docked else 'wake_report'
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
-complete = 0x43484732 if docked else 0x57534c32
+system_wake = args.probe == 'system-wake'
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595732}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 104}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -76,13 +78,24 @@ readback = link.CaseLink(port, audit / 'readback', args.side, stream_transaction
 with readback:
     helper = recovery.Recovery(recovery.Client(readback.exchange), programs)
     try:
-        payload = helper.read(report_address, 64 if docked else 56)
+        payload = helper.read(report_address, report_size)
         magic, context, samples, error = struct.unpack_from('<4I', payload)
         record = dict(marker=f'{magic:08x}', sample_count=samples, error=f'{error:08x}')
         if docked:
             record.update(board=f'{context:08x}',
                           samples=[list(row) for row in struct.iter_unpack('4B', payload[16:])][:samples])
             readback.report['docked_charge'] = record
+        elif system_wake:
+            wakes = [dict(elapsed_ticks=(returned - entered) & 0xffffffff, irq_tick=tick,
+                          irq_status=status, exception=exception, system_power=power,
+                          retention_mask=retention)
+                     for entered, returned, tick, status, exception, power, retention
+                     in struct.iter_unpack('<7I', payload[16:72])]
+            fields = ('device_enable', 'device_status', 'audio_status', 'devices_after_gating',
+                      'devices_after_restore', 'original_tcm', 'original_sram', 'original_scr')
+            record.update(original_timer_config=context, wakes=wakes,
+                          power=dict(zip(fields, struct.unpack_from('<8I', payload, 72))))
+            readback.report['timer_system_deep_sleep'] = record
         else:
             wakes = [dict(entered=entered, returned=returned,
                           elapsed_ticks=(returned - entered) & 0xffffffff,
@@ -95,6 +108,11 @@ with readback:
 print(json.dumps(record), flush=True)
 if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
+elif system_wake:
+    passed = (magic, samples, error) == (complete, 2, 0) and all(
+        wake['exception'] == 48 and wake['irq_status'] & 1 and 2044 <= wake['elapsed_ticks'] < 2144
+        and wake['system_power'] & 0xc0000000 == 0xc0000000 and wake['retention_mask'] == 31
+        for wake in wakes)
 else:
     passed = (magic, samples, error) == (complete, 2, 0) and all(
         wake['exception'] == 48 and wake['irq_status'] & 1 and 508 <= wake['elapsed_ticks'] < 528
