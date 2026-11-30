@@ -1,0 +1,102 @@
+{
+  "trial": 89,
+  "scope": "offline stereo wake with both temple MCUs armed for core deep sleep, RAM only",
+  "firmware_commit": "b4b208d9a94d11c713b8bd3350b33b3a43aa43fb",
+  "image_sha256": {
+    "left": "9d0d7c27fabd966c0aa5c8fc1afca46ae5226905cbc9cefb83a58c7f6971fe85",
+    "right": "91e112fc02968491eadebf5b7f4a478d9772ac32440bfdd5b4ffb42aa9d0f6f3"
+  },
+  "wearer_confirmed_clean_stereo_then_dark": {
+    "right_double_tap": true,
+    "left_double_tap": true
+  },
+  "phone_ble_connections": 0,
+  "installed_firmware_and_q25_bluetooth_restored": true,
+  "flash_written": false,
+  "readbacks": {
+    "left": {
+      "touch_and_core_sleep": {
+        "attempts": 45,
+        "core_deep_returns": 45,
+        "gpio27_deep_returns": 3,
+        "timer_returns": 36,
+        "other_returns": 0,
+        "last_gpio27_power": 1610612739,
+        "last_gpio27_ticks": 6357,
+        "gesture_after_gpio27": 1,
+        "preflight_fault": 0,
+        "system_deep_returns": 0,
+        "device_power_before_sleep": 134242272,
+        "preflight_timer_config": 259,
+        "preflight_timer_enable": 0,
+        "otp_gates": 45,
+        "otp_restores": 45
+      },
+      "peer_wake": {
+        "gpio2_deep_returns": 6,
+        "last_gpio2_power": 1610612739,
+        "last_gpio2_ticks": 38441,
+        "requests_sent": 1,
+        "requests_received": 1,
+        "requests_after_gpio2": 1,
+        "acks_received": 1,
+        "acks_after_gpio2": 1,
+        "timeouts": 0
+      },
+      "uart0": {
+        "tx_byte": 11,
+        "tx_timeout": 0,
+        "rx_byte": 75,
+        "rx_error": 35,
+        "rx_crc_reject": 0,
+        "rx_frame": 2
+      },
+      "rectangle_commits": 2,
+      "rectangle_signature": "0x1daa9d4d",
+      "rail_off_checks": 5,
+      "rail_on_checks": 2
+    },
+    "right": {
+      "touch_and_core_sleep": {
+        "attempts": 47,
+        "core_deep_returns": 46,
+        "gpio27_deep_returns": 3,
+        "timer_returns": 42,
+        "other_returns": 0,
+        "last_gpio27_power": 1610612739,
+        "last_gpio27_ticks": 42135,
+        "gesture_after_gpio27": 1,
+        "preflight_fault": 0,
+        "system_deep_returns": 0,
+        "device_power_before_sleep": 134242272,
+        "preflight_timer_config": 259,
+        "preflight_timer_enable": 0,
+        "otp_gates": 47,
+        "otp_restores": 46
+      },
+      "peer_wake": {
+        "gpio2_deep_returns": 1,
+        "last_gpio2_power": 1610612739,
+        "last_gpio2_ticks": 26899,
+        "requests_sent": 1,
+        "requests_received": 1,
+        "requests_after_gpio2": 1,
+        "acks_received": 1,
+        "acks_after_gpio2": 1,
+        "timeouts": 0
+      },
+      "uart0": {
+        "tx_byte": 11,
+        "tx_timeout": 0,
+        "rx_byte": 14,
+        "rx_error": 1,
+        "rx_crc_reject": 0,
+        "rx_frame": 2
+      },
+      "rectangle_commits": 2,
+      "rectangle_signature": "0x1daa9d4d",
+      "rail_off_checks": 5,
+      "rail_on_checks": 2
+    }
+  }
+}
