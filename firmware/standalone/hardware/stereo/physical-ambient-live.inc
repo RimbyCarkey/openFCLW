@@ -1,12 +1,20 @@
 /* Poll from the transport loop. Only a presented, visible scene is eligible. */
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+static uint8_t live_level = 35;
+#else
 static uint8_t live_level = AMBIENT_LOW;
+#endif
 static uint8_t live_sequence;
 static uint32_t live_sampled_at;
 static bool live_peer_ready, live_sensor_saved, live_sensor_active;
 
 static uint16_t physical_ambient_pixel_gain(uint16_t gain)
 {
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+    const uint32_t scale = ambient_reference_gain(live_level);
+#else
     const uint32_t scale = live_level == AMBIENT_HIGH ? 1024u : 272u;
+#endif
     return (gain * scale + 512u) / 1024u;
 }
 
@@ -79,7 +87,11 @@ void physical_ambient_live_poll(bool eligible)
         struct InputPeerRecord request;
         if (!input_peer_poll(&request) || request.kind != INPUT_PEER_AMBIENT_PREPARE) return;
         target = request.data[1];
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+        if (target != 35 && target != 50 && target != 70 && target != 100) return;
+#else
         if (target != AMBIENT_LOW && target != AMBIENT_HIGH) return;
+#endif
         if (!schedule_from_left(request.data[0], target)) {
             panel_discard_staged();
             physical_ambient_display_report.fault = 8;

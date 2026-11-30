@@ -1,6 +1,9 @@
 /* RAM-only docked comparison. Thresholds fit the uncalibrated monitor stimulus. */
 #include "../power/ambient-bus.h"
 #include "input-peer.h"
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+#include "ambient-reference-curve.h"
+#endif
 
 enum { AMBIENT_LOW = 1, AMBIENT_HIGH, AMBIENT_EVENTS = 12 };
 
@@ -12,7 +15,11 @@ volatile struct {
 
 static uint16_t ambient_gain(uint8_t level)
 {
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+    uint32_t gain = ambient_reference_gain(level);
+#else
     uint32_t gain = level == AMBIENT_HIGH ? 1024u : 272u;
+#endif
 #ifdef PHYSICAL_AMBIENT_LIVE
     gain = (gain * ambient_scene_gain + 512u) / 1024u;
 #endif
@@ -54,8 +61,12 @@ static bool ambient_sample(uint8_t *target)
         if (centilux > physical_ambient_display_report.max_centilux)
             physical_ambient_display_report.max_centilux = centilux;
         ++physical_ambient_display_report.samples;
+#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+        *target = ambient_reference_percent(centilux);
+#else
         if (centilux >= 12u) *target = AMBIENT_HIGH;
         if (centilux <= 4u) *target = AMBIENT_LOW;
+#endif
     }
     return true;
 }
