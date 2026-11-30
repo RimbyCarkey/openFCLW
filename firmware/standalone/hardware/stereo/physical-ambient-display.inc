@@ -10,18 +10,53 @@ volatile struct {
     struct { uint32_t tick, level, signature, relay_ticks; } events[AMBIENT_EVENTS];
 } physical_ambient_display_report;
 
-static bool ambient_commit(uint8_t level)
+static uint16_t ambient_gain(uint8_t level)
 {
-    const uint16_t gain = level == AMBIENT_HIGH ? 1024u : 272u;
-    if (!panel_present_gain(front, gain)) return false;
+    return level == AMBIENT_HIGH ? 1024u : 272u;
+}
+
+static void ambient_record_commit(uint8_t level, uint32_t tick)
+{
     const unsigned index = physical_ambient_display_report.commits++;
     if (index < AMBIENT_EVENTS) {
-        physical_ambient_display_report.events[index].tick = panel_clock_now();
+        physical_ambient_display_report.events[index].tick = tick;
         physical_ambient_display_report.events[index].level = level;
         physical_ambient_display_report.events[index].signature = panel_payload_signature;
     }
+}
+
+static bool ambient_commit(uint8_t level)
+{
+    if (!panel_present_gain(front, ambient_gain(level))) return false;
+    ambient_record_commit(level, panel_clock_now());
     return true;
 }
+
+static bool ambient_sample(uint8_t *target)
+{
+    uint16_t status, value;
+    if (!als_read_register(1, &status) ||
+        ((status & 0x80u) && !als_read_register(0, &value))) {
+        physical_ambient_display_report.fault = 4;
+        return false;
+    }
+    if (status & 0x80u) {
+        const uint32_t centilux = (uint32_t)(value & 0xfffu) << (value >> 12);
+        if (!physical_ambient_display_report.samples ||
+            centilux < physical_ambient_display_report.min_centilux)
+            physical_ambient_display_report.min_centilux = centilux;
+        if (centilux > physical_ambient_display_report.max_centilux)
+            physical_ambient_display_report.max_centilux = centilux;
+        ++physical_ambient_display_report.samples;
+        if (centilux >= 12u) *target = AMBIENT_HIGH;
+        if (centilux <= 4u) *target = AMBIENT_LOW;
+    }
+    return true;
+}
+
+#ifdef PHYSICAL_AMBIENT_SYNC
+#include "physical-ambient-sync.inc"
+#endif
 
 void physical_ambient_display_run(bool right)
 {
@@ -50,12 +85,15 @@ void physical_ambient_display_run(bool right)
         for (unsigned x = 100; x < 300; ++x) front[y * WIDTH + x] = 160;
     *fault = 3;
     if (!enable_panel() || !ambient_commit(AMBIENT_LOW)) goto cleanup;
-    uint8_t current = AMBIENT_LOW;
     const uint32_t started = panel_clock_now();
+    *fault = 0;
+#ifdef PHYSICAL_AMBIENT_SYNC
+    ambient_sync_loop(right, started);
+#else
+    uint8_t current = AMBIENT_LOW;
     uint32_t sampled_at = started, watchdog_at = started;
     uint32_t relay_started = 0;
     bool awaiting_ack = false;
-    *fault = 0;
     while (true) {
         const uint32_t now = panel_clock_now();
         if (now - started >= 60u * PANEL_TIMER_HZ) break;
@@ -81,23 +119,7 @@ void physical_ambient_display_run(bool right)
         uint8_t target = current;
         if (right && now - sampled_at >= PANEL_TIMER_HZ / 4u) {
             sampled_at = now;
-            uint16_t status, value;
-            if (!als_read_register(1, &status) ||
-                ((status & 0x80u) && !als_read_register(0, &value))) {
-                *fault = 4;
-                break;
-            }
-            if (status & 0x80u) {
-                const uint32_t centilux = (uint32_t)(value & 0xfffu) << (value >> 12);
-                if (!physical_ambient_display_report.samples ||
-                    centilux < physical_ambient_display_report.min_centilux)
-                    physical_ambient_display_report.min_centilux = centilux;
-                if (centilux > physical_ambient_display_report.max_centilux)
-                    physical_ambient_display_report.max_centilux = centilux;
-                ++physical_ambient_display_report.samples;
-                if (centilux >= 12u) target = AMBIENT_HIGH;
-                if (centilux <= 4u) target = AMBIENT_LOW;
-            }
+            if (!ambient_sample(&target)) break;
 
             /* Repeat the current decision so a temple that boots later can join. */
             if (target != current) {
@@ -123,6 +145,8 @@ void physical_ambient_display_run(bool right)
             }
         }
     }
+
+#endif
 
 cleanup:
     physical_display_stop();

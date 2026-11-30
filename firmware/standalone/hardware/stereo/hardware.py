@@ -91,6 +91,16 @@ with session:
                 ambient['events'] = [dict(zip(('crystal_tick', 'level', 'signature', 'relay_ticks'), row))
                                      for row in struct.iter_unpack('<4I', helper.read(address + 40, count * 16))]
                 results['ambient_display'] = ambient
+            if 'physical_ambient_sync_report' in symbols:
+                address = symbols['physical_ambient_sync_report']
+                count, = struct.unpack('<I', helper.read(address, 4))
+                names = ('sequence', 'level', 'deadline', 'issued', 'completed',
+                         'offset_low', 'offset_high', 'offset_used')
+                events = []
+                for index in range(min(count, 12)):
+                    row = struct.unpack('<5I3i', helper.read(address + 4 + index * 32, 32))
+                    events.append(dict(zip(names, row)))
+                results['ambient_sync'] = {'count': count, 'events': events}
             if 'physical_peer_sleep_events' in symbols:
                 address = symbols['physical_peer_sleep_events']
                 count, = struct.unpack('<I', helper.read(address, 4))

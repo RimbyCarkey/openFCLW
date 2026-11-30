@@ -99,6 +99,15 @@ static uint8_t length_for(uint8_t kind)
 #ifdef PHYSICAL_AMBIENT_DISPLAY
     case INPUT_PEER_AMBIENT:
     case INPUT_PEER_AMBIENT_ACK: return 1;
+#ifdef PHYSICAL_AMBIENT_SYNC
+    case INPUT_PEER_AMBIENT_PREPARE: return 2;
+    case INPUT_PEER_AMBIENT_READY:
+    case INPUT_PEER_AMBIENT_ARMED:
+    case INPUT_PEER_AMBIENT_CANCEL: return 1;
+    case INPUT_PEER_AMBIENT_ARM: return 5;
+    case INPUT_PEER_AMBIENT_CLOCK:
+    case INPUT_PEER_AMBIENT_CLOCK_REPLY: return 9;
+#endif
 #endif
 #ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
     case INPUT_PEER_SLEEP_WAKE: return 1;

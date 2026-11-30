@@ -1760,3 +1760,21 @@ The right temple samples conversion-ready ALS results every 250 ms. It selects t
 Require five successful commits per panel in the order low, high, low, high, low, with the same payload signature for each level on both temples. Confirm the 480-row startup black, right-only sensor sampling, clean sensor configuration restoration, and no persistent flash. The timing variant records the right crystal ticks from relay start until its own commit is complete and the left's post-commit acknowledgment has arrived. This interval bounds both commits on one clock and includes panel transfer and UART processing.
 
 **Trials 108 and 109 passed the docked panel-commit check.** The right sensor read 0–0.16 lux and supplied 239 fresh samples in each run. Both panels committed the same five gain levels with matching signatures for each level. In trial 109, each of the four changes was confirmed committed on both panels within about 53 ms of the right temple starting the relay (1,714 ticks at 32,768 Hz). The comparison measures panel command completion. The perceived brightness and visible inter-eye timing remain unverified because there was no optical capture aimed through both lenses. Both runs restored the sensor's writable configuration and released both temples to installed firmware. No persistent flash was written. Both default stereo images and the original right-only sensor probe rebuilt byte for byte against the baseline. [Trials 108–109 receipt](evidence/hardware-linux-docked-auto-brightness-108-109.json)
+
+## 22.44. Schedule simultaneous brightness commits over UART0
+
+Repeat the [docked monitor comparison](#2243-drive-both-panels-from-the-right-ambient-light-sensor) with the same geometry, black–white–black–white–black sequence, and timed readback. Use a fresh pair index, and add `--ambient-sync` to the build. For trial 110 the build command was:
+
+```bash
+bench=firmware/standalone/hardware/stereo
+python3 "$bench/build.py" --output build/ambient-display/trial-110 \
+  --zlib-source build/dock-compare/deps/zlib \
+  --cordio-archive build/dock-compare/deps/cordio.tar.gz \
+  --pair-index 110 --panel-crystal-delays --ambient-display --ambient-sync
+```
+
+Both temples write all 480 rows before exchanging clock timestamps. The right temple waits for left readiness, exchanges equal-size timestamp records over UART0, and schedules the panel's `0x97` command about 31 ms ahead. The left acknowledges its deadline in its own clock units. Each temple records when it issues and completes the command. The right uses the midpoint of the clock-offset interval for the schedule. Readback reports the signed left-minus-right issue and completion estimates and the interval allowed by the measured offset. The receipt includes two extra crystal ticks per side of the interval for timing granularity. It uses a fresh offset for each brightness change. It does not exercise UART loss, reset during commit, or panel scan-out timing.
+
+Require both panels to commit five matching gains, including the initial low gain. Require four numbered acknowledgments and scheduled commit records on both temples, with an estimated completion gap within 2 ms over the measured offset intervals. Verify startup black, right-only sensor sampling, successful cleanup and installed boot on both temples, and zero persistent writes.
+
+**Trial 110 passed.** The right sensor returned 240 fresh samples between 0 and 0.16 lux. Each panel committed the initial low gain and all four scheduled changes with matching payload signatures. Both temples issued and completed every panel commit on their scheduled crystal tick. The midpoint estimate was zero skew for all four changes. The widest estimated interval for left-minus-right completion was −1.221 to +1.191 ms, rounded outward. The previous trial's 53 ms was a relay-to-confirmation interval, so it did not measure inter-panel skew. This trial measures command timing on the two panels. Visible scan-out and perceived brightness still need optical measurement. Both temples returned to installed firmware, the sensor's writable configuration was restored, and no persistent flash was written. The default pair rebuilt byte for byte against the pre-change build. [Trial 110 receipt](evidence/hardware-linux-docked-timed-brightness-110.json)

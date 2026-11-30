@@ -1,0 +1,150 @@
+{
+  "trial": 110,
+  "scope": "docked physical G2 pair, standalone RAM, UART0 timed frame commit",
+  "base_commit": "1e4a9626591ed82956bd756cbba9515a53c1929c",
+  "image_sha256": {
+    "left": "af7855fe1e659f936f5eaf44a80584052ed68ad1f71c5018f7997c720a8fdf59",
+    "right": "53304371555aaaa6e2bbe5df769dd907413a473ed3e529e3d90f63fab3c06f00"
+  },
+  "monitor": "DP-1 secondary",
+  "monitor_phases": [
+    "black",
+    "white",
+    "black",
+    "white",
+    "black"
+  ],
+  "monitor_luminance_calibrated": false,
+  "clock_hz": 32768,
+  "interval_tick_allowance": 2,
+  "optical_brightness_observed": false,
+  "right_sensor_samples": 240,
+  "right_sensor_lux_range": [
+    0.0,
+    0.16
+  ],
+  "commits_per_panel": 5,
+  "payload_fnv1a_for_low_high": [
+    "1ea2ed99",
+    "7d25a7c8"
+  ],
+  "changes": [
+    {
+      "sequence": 1,
+      "monitor": "white",
+      "gain_q10": 1024,
+      "left_minus_right_clock_offset_ticks": [
+        -449061,
+        -449024,
+        -448986
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 2,
+      "monitor": "black",
+      "gain_q10": 272,
+      "left_minus_right_clock_offset_ticks": [
+        -449060,
+        -449023,
+        -448985
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 3,
+      "monitor": "white",
+      "gain_q10": 1024,
+      "left_minus_right_clock_offset_ticks": [
+        -449059,
+        -449022,
+        -448984
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.2207,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 4,
+      "monitor": "black",
+      "gain_q10": 272,
+      "left_minus_right_clock_offset_ticks": [
+        -449058,
+        -449021,
+        -448984
+      ],
+      "issue_ticks_after_local_deadline": {
+        "left": 0,
+        "right": 0
+      },
+      "panel_command_duration_ticks": {
+        "left": 0,
+        "right": 0
+      },
+      "left_minus_right_issue_estimate_ms": 0.0,
+      "left_minus_right_issue_interval_ms": [
+        -1.1902,
+        1.1902
+      ],
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    }
+  ],
+  "sensor_writable_config_restored": true,
+  "panel_cleanup_passed_both": true,
+  "installed_boot_released_both": true,
+  "secondary_window_closed": true,
+  "flash_written": false
+}

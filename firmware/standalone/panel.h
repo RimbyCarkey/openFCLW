@@ -9,6 +9,11 @@ void panel_configure(uint32_t board_mode);
 bool panel_start(void);
 bool panel_present(const uint8_t *l8);
 bool panel_present_gain(const uint8_t *l8, uint16_t gain);
+#ifdef PHYSICAL_AMBIENT_SYNC
+bool panel_stage_gain(const uint8_t *l8, uint16_t gain);
+bool panel_commit_staged(void);
+void panel_discard_staged(void);
+#endif
 
 #ifdef PHYSICAL_PANEL_XTAL_DELAYS
 bool panel_crystal_delay(unsigned ms);

@@ -24,6 +24,8 @@ parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only 
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
 parser.add_argument('--ambient-display', action='store_true',
                     help='Run a docked two-eye auto-brightness probe without BLE')
+parser.add_argument('--ambient-sync', action='store_true',
+                    help='Measure scheduled stereo panel commits over the peer UART')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
@@ -55,6 +57,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.ambient_sync and not args.ambient_display:
+    parser.error('--ambient-sync requires --ambient-display')
 if args.ambient_display and (not args.panel_crystal_delays or args.awake_touch):
     parser.error('--ambient-display requires --panel-crystal-delays without --awake-touch')
 if args.awake_swipe_check and not args.awake_touch:
@@ -111,6 +115,8 @@ output.mkdir(parents=True)
 trial['images'] = {}
 if args.ambient_display:
     trial['ambient_display'] = True
+if args.ambient_sync:
+    trial['ambient_sync'] = True
 if args.live_log:
     trial['live_log'] = args.pair_index
 if args.run_ticks != 340:
@@ -201,7 +207,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
-                    'physical_system_sleep_report', 'physical_ambient_display_report'):
+                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -231,6 +237,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         sources.append(fw / 'input-peer.c')
+    if args.ambient_sync:
+        flags.append('-DPHYSICAL_AMBIENT_SYNC')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:

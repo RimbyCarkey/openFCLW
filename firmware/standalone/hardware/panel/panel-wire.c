@@ -28,6 +28,9 @@ volatile struct {
 static uint8_t transfer[PANEL_STRIDE * PANEL_HEIGHT + 2]
     __attribute__((section(".panel"), aligned(4)));
 static bool ready;
+#ifdef PHYSICAL_AMBIENT_SYNC
+static bool staged;
+#endif
 static volatile enum PanelVariant panel_variant;
 static enum PanelVariant configured_variant;
 
@@ -155,6 +158,9 @@ static void serial_mode(void)
 bool panel_start(void)
 {
     ready = false;
+#ifdef PHYSICAL_AMBIENT_SYNC
+    staged = false;
+#endif
     panel_variant = configured_variant;
     if (panel_variant == PANEL_UNKNOWN) return false;
 
@@ -189,7 +195,11 @@ bool panel_present(const uint8_t *l8)
     return panel_present_gain(l8, 1024);
 }
 
+#ifdef PHYSICAL_AMBIENT_SYNC
+bool panel_stage_gain(const uint8_t *l8, uint16_t gain)
+#else
 bool panel_present_gain(const uint8_t *l8, uint16_t gain)
+#endif
 {
     if (!ready) return false;
     /* Keep the buffer unavailable if the controller ever fails to finish. */
@@ -299,7 +309,31 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
         panel_wire_status[3] = row + 1;
     }
     serial_mode();
+#ifdef PHYSICAL_AMBIENT_SYNC
+    staged = true;
+    return true;
+}
+
+void panel_discard_staged(void)
+{
+    if (!staged) return;
+    staged = false;
+    ready = true;
+}
+
+bool panel_commit_staged(void)
+{
+    if (!staged) return false;
+    staged = false;
+#endif
     if (!pio_write(0x97, 0, 0)) return false;
     ready = true;
     return true;
 }
+
+#ifdef PHYSICAL_AMBIENT_SYNC
+bool panel_present_gain(const uint8_t *l8, uint16_t gain)
+{
+    return panel_stage_gain(l8, gain) && panel_commit_staged();
+}
+#endif
