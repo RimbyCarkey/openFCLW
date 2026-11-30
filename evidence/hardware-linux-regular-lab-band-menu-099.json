@@ -1,0 +1,223 @@
+{
+  "trial": 99,
+  "scope": "physical Q25 Lab Mode with an enrolled Neural Band and two RAM-only temples",
+  "firmware_commit": "1e9f8e3bbf8a7cf5a746b979064c6a4a7fbe2fcf",
+  "image_sha256": {
+    "left": "4b3c0110543152ccfccf69ec4fb0d25b2f1c4f5e49fe3c2e011d482de823fd2b",
+    "right": "2b4b0603ff56849ba4aea9e8c155a0a2367059e5e3cfd48aab9c033c898853fd"
+  },
+  "regular_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "wearer_observation": {
+    "initial_home_visible": true,
+    "first_menu_visible_right_then_left": true,
+    "second_menu_appeared_much_sooner": true,
+    "both_dismissals_restored_home": true
+  },
+  "shell_render_ms": {
+    "first_menu_open": {
+      "paint_and_encode": 56,
+      "render_to_stereo_ack": 18289
+    },
+    "second_menu_open": {
+      "paint_and_encode": 31,
+      "render_to_stereo_ack": 2009
+    }
+  },
+  "frame_scope": {
+    "1": "startup Home",
+    "2": "first menu open",
+    "3": "menu follow-up",
+    "4": "first dismissal",
+    "5": "second menu open",
+    "6": "menu follow-up",
+    "7": "second dismissal"
+  },
+  "frames": {
+    "1": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 6042,
+        "batches": 11,
+        "ble_packets": 187,
+        "ble_bytes": 3692,
+        "write_call_ms": 987,
+        "schedule_to_first_write_ms": 122,
+        "first_to_last_write_ms": 1374,
+        "last_write_to_ack_ms": 4546
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 8712,
+        "batches": 11,
+        "ble_packets": 185,
+        "ble_bytes": 3663,
+        "write_call_ms": 980,
+        "schedule_to_first_write_ms": 1497,
+        "first_to_last_write_ms": 5413,
+        "last_write_to_ack_ms": 1801
+      }
+    },
+    "2": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 11678,
+        "batches": 11,
+        "ble_packets": 380,
+        "ble_bytes": 7561,
+        "write_call_ms": 2101,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 6853,
+        "last_write_to_ack_ms": 4819
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 17664,
+        "batches": 11,
+        "ble_packets": 380,
+        "ble_bytes": 7555,
+        "write_call_ms": 2152,
+        "schedule_to_first_write_ms": 11563,
+        "first_to_last_write_ms": 3840,
+        "last_write_to_ack_ms": 2261
+      }
+    },
+    "3": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 1015,
+        "batches": 11,
+        "ble_packets": 34,
+        "ble_bytes": 628,
+        "write_call_ms": 219,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 587,
+        "last_write_to_ack_ms": 422
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 1530,
+        "batches": 11,
+        "ble_packets": 33,
+        "ble_bytes": 614,
+        "write_call_ms": 230,
+        "schedule_to_first_write_ms": 897,
+        "first_to_last_write_ms": 383,
+        "last_write_to_ack_ms": 250
+      }
+    },
+    "4": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 761,
+        "batches": 11,
+        "ble_packets": 27,
+        "ble_bytes": 507,
+        "write_call_ms": 182,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 379,
+        "last_write_to_ack_ms": 376
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 1124,
+        "batches": 11,
+        "ble_packets": 27,
+        "ble_bytes": 507,
+        "write_call_ms": 182,
+        "schedule_to_first_write_ms": 387,
+        "first_to_last_write_ms": 509,
+        "last_write_to_ack_ms": 228
+      }
+    },
+    "5": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 999,
+        "batches": 11,
+        "ble_packets": 34,
+        "ble_bytes": 628,
+        "write_call_ms": 194,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 634,
+        "last_write_to_ack_ms": 359
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 1645,
+        "batches": 11,
+        "ble_packets": 33,
+        "ble_bytes": 614,
+        "write_call_ms": 221,
+        "schedule_to_first_write_ms": 879,
+        "first_to_last_write_ms": 534,
+        "last_write_to_ack_ms": 232
+      }
+    },
+    "6": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 1004,
+        "batches": 11,
+        "ble_packets": 34,
+        "ble_bytes": 628,
+        "write_call_ms": 196,
+        "schedule_to_first_write_ms": 5,
+        "first_to_last_write_ms": 624,
+        "last_write_to_ack_ms": 375
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 1518,
+        "batches": 11,
+        "ble_packets": 33,
+        "ble_bytes": 614,
+        "write_call_ms": 210,
+        "schedule_to_first_write_ms": 873,
+        "first_to_last_write_ms": 413,
+        "last_write_to_ack_ms": 232
+      }
+    },
+    "7": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 752,
+        "batches": 11,
+        "ble_packets": 27,
+        "ble_bytes": 506,
+        "write_call_ms": 174,
+        "schedule_to_first_write_ms": 5,
+        "first_to_last_write_ms": 375,
+        "last_write_to_ack_ms": 372
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 1083,
+        "batches": 11,
+        "ble_packets": 27,
+        "ble_bytes": 506,
+        "write_call_ms": 161,
+        "schedule_to_first_write_ms": 382,
+        "first_to_last_write_ms": 495,
+        "last_write_to_ack_ms": 206
+      }
+    }
+  },
+  "write_measurement": "Android writeFrames values and completion times, excluding HCI observation",
+  "temple_readbacks": {
+    "left": {
+      "links": 2,
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    },
+    "right": {
+      "links": 2,
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    }
+  },
+  "original_lab_and_daily_profiles_verified": true,
+  "installed_firmware_restored": true,
+  "flash_written": false
+}
