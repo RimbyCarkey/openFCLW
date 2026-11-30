@@ -18,6 +18,7 @@
 #define SLEEP_GPIO_LEVEL MMIO(0x40010404u)
 #define SLEEP_GPIO_STATUS MMIO(0x40010534u)
 #define SLEEP_GPIO_ENABLE MMIO(0x40010530u)
+#define SLEEP_OTP_STATUS MMIO(0x40014ac4u)
 
 enum {
     SLEEP_COMPARE_A = 1u,
@@ -25,7 +26,8 @@ enum {
     SLEEP_TOUCH_IRQ = 1u << (56 - 32),
     SLEEP_OTP_POWER = 1u << 27,
     SLEEP_CORE_DEEP = 1u << 30,
-    SLEEP_CORE_NORMAL = 1u << 29,
+    SLEEP_CRYPTO_POWER = 1u << 21,
+    SLEEP_SYS_DEEP = 1u << 31,
     SLEEP_TOUCH_WINDOW_MS = 1200,
 };
 
@@ -34,6 +36,7 @@ volatile struct {
     uint32_t other_returns, last_gpio_status, last_gpio_ticks, gesture_after_gpio;
     uint32_t preflight_fault, system_deep_returns;
     uint32_t device_power, timer_config, timer_irq_enable;
+    uint32_t otp_gates, otp_restores;
 } physical_touch_sleep_report;
 
 static uint32_t sleep_next_ms;
@@ -47,6 +50,23 @@ static void note_sleep_double_tap(void)
         ++physical_touch_sleep_report.gesture_after_gpio;
     }
     sleep_gpio_recent = false;
+}
+
+static bool sleep_wait_ticks(uint32_t ticks)
+{
+    const uint32_t start = SLEEP_TIMER_COUNTER;
+    for (unsigned i = 0; i < 1000000; ++i) {
+        if (SLEEP_TIMER_COUNTER - start >= ticks) return true;
+    }
+    return false;
+}
+
+static bool sleep_wait_otp(bool enabled)
+{
+    for (unsigned i = 0; i < 1000000; ++i) {
+        if (((POWER_STATUS & SLEEP_OTP_POWER) != 0) == enabled) return true;
+    }
+    return false;
 }
 
 static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
@@ -65,11 +85,19 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     physical_touch_sleep_report.device_power = device_power;
     physical_touch_sleep_report.timer_config = timer_config;
     physical_touch_sleep_report.timer_irq_enable = timer_irq_enable;
-    physical_touch_sleep_report.preflight_fault =
-        ((device_power & SLEEP_OTP_POWER) ? 1u : 0u) |
-        ((timer_config != 0x103u) ? 2u : 0u) |
-        ((timer_irq_enable & SLEEP_COMPARE_A) ? 4u : 0u);
-    if (physical_touch_sleep_report.preflight_fault) return;
+    if (timer_config != 0x103u) {
+        physical_touch_sleep_report.preflight_fault = 2;
+        return;
+    }
+
+    /* The resident loader leaves OTP powered. Gate only a powered, enabled,
+     * idle OTP controller while crypto is off. No OTP contents are accessed. */
+    const bool gate_otp = (device_power & SLEEP_OTP_POWER) != 0;
+    if (gate_otp && (!(POWER_ENABLE & SLEEP_OTP_POWER) ||
+                     (device_power & SLEEP_CRYPTO_POWER) || (SLEEP_OTP_STATUS & 1u))) {
+        physical_touch_sleep_report.preflight_fault = 1;
+        return;
+    }
 
     physical_watchdog_poll();
     __asm volatile("cpsid i" ::: "memory");
@@ -77,6 +105,16 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         (SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ)) {
         __asm volatile("cpsie i" ::: "memory");
         return;
+    }
+    if (gate_otp) {
+        POWER_ENABLE &= ~SLEEP_OTP_POWER;
+        if (!sleep_wait_otp(false)) {
+            POWER_ENABLE |= SLEEP_OTP_POWER;
+            physical_touch_sleep_report.preflight_fault = 8;
+            __asm volatile("cpsie i" ::: "memory");
+            return;
+        }
+        ++physical_touch_sleep_report.otp_gates;
     }
     const uint32_t systick = SLEEP_SYSTICK & 7u, scr = SLEEP_SCR;
     const uint32_t tcm = SLEEP_TCM_CONFIG, sram = SLEEP_SRAM_CONFIG;
@@ -87,15 +125,23 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     SLEEP_TCM_CONFIG = tcm & ~1u;
     SLEEP_SRAM_CONFIG = sram & ~7u;
     SLEEP_SYSTEM_POWER = 0xe0000000u; /* Clear the sticky sleep indications. */
-    SLEEP_TIMER_COMPARE = 65536u; /* Two seconds on the resident crystal. */
+    /* This RAM image owns compare A. Keep the resident crystal and let the
+     * new two-second target traverse the timer clock domain before arming. */
+    SLEEP_TIMER_ENABLE &= ~SLEEP_COMPARE_A;
+    SLEEP_TIMER_COMPARE = 65536u;
+    const bool timer_ready = sleep_wait_ticks(12u);
     SLEEP_TIMER_CLEAR = SLEEP_COMPARE_A;
     SLEEP_NVIC_CLEAR = SLEEP_COMPARE_A;
     SLEEP_NVIC_ENABLE = SLEEP_COMPARE_A;
     SLEEP_TIMER_ENABLE |= SLEEP_COMPARE_A;
     SLEEP_SCR = scr | 4u;
     const uint32_t start = SLEEP_TIMER_COUNTER;
-    ++physical_touch_sleep_report.attempts;
-    __asm volatile("dsb\n wfi\n isb" ::: "memory");
+    if (timer_ready) {
+        ++physical_touch_sleep_report.attempts;
+        __asm volatile("dsb\n wfi\n isb" ::: "memory");
+    } else {
+        physical_touch_sleep_report.preflight_fault = 16;
+    }
 
     const uint32_t power = SLEEP_SYSTEM_POWER;
     const uint32_t elapsed = SLEEP_TIMER_COUNTER - start;
@@ -112,10 +158,19 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     SLEEP_SRAM_CONFIG = sram;
     SLEEP_SYSTICK_CURRENT = 0;
     SLEEP_SYSTICK = systick;
+    if (gate_otp) {
+        POWER_ENABLE |= SLEEP_OTP_POWER;
+        if (sleep_wait_otp(true) && sleep_wait_ticks(4u)) {
+            ++physical_touch_sleep_report.otp_restores;
+        } else {
+            physical_touch_sleep_report.preflight_fault = 32;
+        }
+    }
     __asm volatile("dsb\n cpsie i\n isb" ::: "memory");
 
+    if (!timer_ready) return;
     if (power & SLEEP_CORE_DEEP) ++physical_touch_sleep_report.deep_returns;
-    if (power & (1u << 31)) ++physical_touch_sleep_report.system_deep_returns;
+    if (power & SLEEP_SYS_DEEP) ++physical_touch_sleep_report.system_deep_returns;
     if (gpio && !timer && (power & SLEEP_CORE_DEEP) && elapsed >= 32u) {
         ++physical_touch_sleep_report.gpio_deep_returns;
         physical_touch_sleep_report.last_gpio_status = power;
