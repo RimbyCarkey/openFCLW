@@ -13,6 +13,12 @@
 #define SENSOR_RAIL (1u << 6)
 #define ADDRESS 0x45u
 
+#ifndef FACECLAW_AMBIENT_TAG
+#define FACECLAW_AMBIENT_TAG 0x5333u
+#endif
+_Static_assert(FACECLAW_AMBIENT_TAG > 0 && FACECLAW_AMBIENT_TAG <= 0xffffu,
+               "Ambient probe tag must fit in 16 bits");
+
 enum { SAMPLE_COUNT = 8, MAX_WAIT = 400000 };
 
 volatile struct {
@@ -187,5 +193,5 @@ void rev45_ram_test(void)
     if (ambient_report.samples != SAMPLE_COUNT) return;
     ambient_report.failed_stage = 0;
     __asm volatile("dsb" ::: "memory");
-    ambient_report.marker = 0x414c5333u;
+    ambient_report.marker = 0x414c0000u | FACECLAW_AMBIENT_TAG;
 }

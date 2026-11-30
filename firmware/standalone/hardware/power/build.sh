@@ -6,7 +6,15 @@ out=$(cd -- "$1" && pwd)
 kind=${2:-docked}
 source="$kind.c"
 case "$kind" in
-    docked|ambient) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
+    docked) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
+    ambient)
+        tag=${3:-21299}
+        [[ $tag =~ ^[1-9][0-9]{0,4}$ ]] && ((tag <= 65535)) || {
+            echo 'Ambient probe tag must be an integer from 1 to 65535.' >&2
+            exit 2
+        }
+        defines=(-DFACECLAW_REV45_RAM_TEST "-DFACECLAW_AMBIENT_TAG=$tag")
+        ;;
     wake) defines=(-DFACECLAW_STIMER_WAKE_TEST) ;;
     system-wake)
         source=wake.c

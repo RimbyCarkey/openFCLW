@@ -1,0 +1,116 @@
+{
+  "scope": "physical right temple seated in open USB case, RAM only",
+  "monitor": "DP-1 secondary",
+  "monitor_luminance_calibrated": false,
+  "secondary_stimulus_window_closed": true,
+  "plateaus": [
+    {
+      "stimulus": "black",
+      "image_sha256": "f6ce3ca06b3ac91fb4f85decd1cea16043844024b4a2adab50243a1a14134855",
+      "ambient_light": {
+        "marker": "414c5333",
+        "sample_count": 8,
+        "error": "00000000",
+        "identity": "54493001",
+        "original_config": "c810",
+        "active_config": "c610",
+        "restored_config": "c810",
+        "raw": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "centilux": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "original_sensor_config_restored": true,
+      "installed_firmware_released": true,
+      "flash_written": false
+    },
+    {
+      "stimulus": "white",
+      "image_sha256": "fc14d684d2de9a0b582663ebf63b7f15c48aee186eae9a3d636c395ad75caa3e",
+      "ambient_light": {
+        "marker": "414c5335",
+        "sample_count": 8,
+        "error": "00000000",
+        "identity": "54493001",
+        "original_config": "c810",
+        "active_config": "c610",
+        "restored_config": "c810",
+        "raw": [
+          16,
+          16,
+          24,
+          16,
+          24,
+          16,
+          16,
+          16
+        ],
+        "centilux": [
+          16,
+          16,
+          24,
+          16,
+          24,
+          16,
+          16,
+          16
+        ]
+      },
+      "original_sensor_config_restored": true,
+      "installed_firmware_released": true,
+      "flash_written": false
+    },
+    {
+      "stimulus": "black",
+      "image_sha256": "dced841cc27c40da1624f6432ca9b3d61990ccab054ca8b1a88f75db3bebcec9",
+      "ambient_light": {
+        "marker": "414c5336",
+        "sample_count": 8,
+        "error": "00000000",
+        "identity": "54493001",
+        "original_config": "c810",
+        "active_config": "c610",
+        "restored_config": "c810",
+        "raw": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "centilux": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "original_sensor_config_restored": true,
+      "installed_firmware_released": true,
+      "flash_written": false
+    }
+  ]
+}

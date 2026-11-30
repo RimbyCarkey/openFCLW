@@ -19,7 +19,10 @@ parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
 parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient'], default='docked')
+parser.add_argument('--ambient-tag', type=int, default=0x5333, help='tag compiled into the ambient image')
 args = parser.parse_args()
+if not 1 <= args.ambient_tag <= 0xffff:
+    parser.error('--ambient-tag must be an integer from 1 to 65535')
 out = args.output.resolve()
 audit = out / args.side
 audit.mkdir()
@@ -48,7 +51,7 @@ ambient = args.probe == 'ambient'
 symbol = {'docked': 'charging_report', 'ambient': 'ambient_report'}.get(args.probe, 'wake_report')
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c5333}[args.probe]
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag}[args.probe]
 report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):

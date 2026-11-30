@@ -1718,3 +1718,25 @@ The RAM diagnostic uses the [OpenCFW ALS bus mapping](https://github.com/kalanih
 Build with `bash firmware/standalone/hardware/power/build.sh "$probe" ambient`. Use the pinned recovery checkout and environment from [the physical guide](firmware/standalone/hardware/README.md#run-on-the-qualified-development-pair). Run `python3 "$firmware/standalone/hardware/power/run.py" "$probe" right --probe ambient --image-sha256 "$image_sha256"` through the pinned loader with both temples seated.
 
 The right temple reported identity `0x54493001`. The probe confirmed continuous 100 ms mode as `0xc610`, captured eight conversion-ready samples of 0 to 0.08 lux in the open case, and restored `0xc810`. The case route returned to normal boot without a flash write. The light level was not varied under bench control, so the run establishes register and conversion access only. The standalone JBD startup sends drive-current field `0x46 = 0`. [The OpenCFW JBD driver](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/src/apollo-main/drivers/display/uled-panels/jbd4010/jbd4010_panel.c) identifies that field as six-bit drive current. Faceclaw's existing [passive ALS contract](https://github.com/jimrandomh/g2flash/blob/main/patches/als_sensor.c) is a reference for reporting measured light to the phone and applying a common brightness policy to both eyes. In-use brightness and the perceptual change from the panel register remain unverified. [Ambient-light receipt](evidence/hardware-linux-docked-ambient-light.json)
+
+## 22.42. Replay clipped menu commands and measure a monitor light stimulus
+
+### Menu commands
+
+Run `python3 firmware/standalone/menu-draw-replay.py "$band_press_run"` on the same capture as 22.41. The host replay compiles the actual standalone C scene renderer. It starts from the captured Home pixels, joins same-color changed spans into clipped fills, then replays open, dismiss, and reopen for each lens. It checks every output pixel after each transition. The replay estimates writes using persistent zlib, the five-byte record header, and the ATT-64 fragment capacity. It exercises the C DRAW parser and framebuffer writes on the host. It does not run the phone UI or the hardware transport.
+
+| Captured menu action | Full bands | Clipped fills |
+| --- | ---: | ---: |
+| First open | 129 writes | 388 writes |
+| Dismiss | 20 writes | 186 writes |
+| Reopen | 20 writes | 380 writes |
+
+The clipped fills reproduced both eye frames exactly. They are an expensive encoding of the flattened menu, which includes the dimmed Home backdrop and the text. A separate first-open model applied the menu's quarter-brightness factor to the existing Home frame, then encoded the remaining pixels as partial RLE bands. It reconstructed the captured menu in an estimated 113 writes, down from 129. The dimming operation and partial-band support still need firmware work. This model does not claim a new protocol or hardware performance. [Menu replay receipt](evidence/menu-draw-replay-system-menu.json)
+
+### Monitor stimulus
+
+Hold a fullscreen black or white window on the secondary monitor and leave the glasses fixed with the right pogo contacts seated. Wait for each plateau to settle before starting the short right-temple probe from 22.41. For each additional boot, give the image a fresh tag with `build.sh "$probe" ambient "$tag"` and pass the same decimal tag to `run.py --probe ambient --ambient-tag "$tag"`. The tag identifies the fresh RAM report and preserves the existing guard against stale results.
+
+The first long sweep returned an invalid report after the RAM boot and was excluded. The short comparison used the verified eight-sample diagnostic with a different completion tag for each plateau. The monitor colors were stimuli at the display's existing settings. They do not specify a calibrated ambient light level.
+
+The successful black–white–black run collected eight conversion-ready samples per plateau. Both black plateaus read 0 lux throughout. The white plateau read 0.16–0.24 lux. The probe restored the sensor config after every plateau and released installed firmware. The secondary stimulus window closed and no firmware was flashed. This verifies response to changing light at the seated sensor. It leaves the two-lens brightness output and behavior in brighter environments unverified. [Monitor response receipt](evidence/hardware-linux-monitor-ambient-response.json)

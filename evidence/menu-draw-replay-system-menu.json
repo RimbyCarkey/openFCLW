@@ -1,0 +1,111 @@
+{
+  "scope": "host replay through the standalone C scene renderer",
+  "renderer_matches_captures_pixel_for_pixel": true,
+  "wire_cost_is_modeled": true,
+  "capture_sha256": {
+    "left": {
+      "wake": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93",
+      "menu": "76199665a748e8f613a36cad10e6ce260464f9acc0f07e32dd5796a8efb653e5",
+      "dismissed": "15405cc6e58d63fe0ca2264c1445ec58b5a8fa51b749edd2ea1e84a11e213b93"
+    },
+    "right": {
+      "wake": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73",
+      "menu": "9f189aaf7e384e728cb578c0240984ab1e62bb28f984712bf755ace2592851dc",
+      "dismissed": "936d0ead3f624250a1d822618b880ce1ac6fed372526dc2158972b51f5f9ff73"
+    }
+  },
+  "eyes": {
+    "left": {
+      "first_open": {
+        "fill_calls": 2302,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 2862,
+          "writes_att_64": 65
+        },
+        "commands": {
+          "records": 17,
+          "compressed_bytes": 9228,
+          "writes_att_64": 195
+        }
+      },
+      "dismiss": {
+        "fill_calls": 1142,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 151,
+          "writes_att_64": 10
+        },
+        "commands": {
+          "records": 9,
+          "compressed_bytes": 4309,
+          "writes_att_64": 92
+        }
+      },
+      "reopen": {
+        "fill_calls": 2302,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 186,
+          "writes_att_64": 10
+        },
+        "commands": {
+          "records": 17,
+          "compressed_bytes": 9053,
+          "writes_att_64": 191
+        }
+      },
+      "modeled_dim_then_partial_bbox": {
+        "records": 9,
+        "compressed_bytes": 2556,
+        "writes_att_64": 57
+      }
+    },
+    "right": {
+      "first_open": {
+        "fill_calls": 2297,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 2866,
+          "writes_att_64": 64
+        },
+        "commands": {
+          "records": 17,
+          "compressed_bytes": 9093,
+          "writes_att_64": 193
+        }
+      },
+      "dismiss": {
+        "fill_calls": 1144,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 151,
+          "writes_att_64": 10
+        },
+        "commands": {
+          "records": 9,
+          "compressed_bytes": 4332,
+          "writes_att_64": 94
+        }
+      },
+      "reopen": {
+        "fill_calls": 2297,
+        "flat": {
+          "records": 10,
+          "compressed_bytes": 186,
+          "writes_att_64": 10
+        },
+        "commands": {
+          "records": 17,
+          "compressed_bytes": 8908,
+          "writes_att_64": 189
+        }
+      },
+      "modeled_dim_then_partial_bbox": {
+        "records": 9,
+        "compressed_bytes": 2556,
+        "writes_att_64": 56
+      }
+    }
+  }
+}
