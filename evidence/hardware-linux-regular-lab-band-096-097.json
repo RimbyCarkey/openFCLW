@@ -1,0 +1,71 @@
+{
+  "scope": "regular Faceclaw Lab Mode and fresh stereo RAM identities, physical Neural Band",
+  "android_stack_rejected_resolvable_private_address_for_background_connect": true,
+  "trials": {
+    "96": {
+      "firmware_commit": "ea233c303492dc96bddb2287c697af77a5af63e4",
+      "image_sha256": {
+        "left": "48eac1e72f0bacad562b11c1ba316efd9dba8988c2a36c2c0656ebe7ea24ba32",
+        "right": "66c1731434efa0cdf455c3de3350db7c099701a8228ef28021b6f51a3e532575"
+      },
+      "stereo_frames_acknowledged": [
+        1,
+        2
+      ],
+      "temple_readbacks": {
+        "left": {
+          "links": 2,
+          "bonds": 1,
+          "display_acks": 2
+        },
+        "right": {
+          "links": 3,
+          "bonds": 1,
+          "display_acks": 2
+        }
+      },
+      "android_status_135_count": 46,
+      "band_session_authenticated": false,
+      "middle_hold_and_dismissal_cued": false,
+      "original_profiles_and_apk_restored": true,
+      "wearer_observation": "Faceclaw Home visible, Band stuck connecting",
+      "bluetooth_restart_reproduced_band_rejection": true
+    },
+    "97": {
+      "firmware_commit": "ea233c303492dc96bddb2287c697af77a5af63e4",
+      "image_sha256": {
+        "left": "1b802baaec2c997eb9f12b1e96c7caca8039ed067e43a4cdf9fcd72b4cee7ce4",
+        "right": "cdcb7a362d7d074e7e1c6c8c38a358c7de1c1b51fcdede181b090d345ad00e8f"
+      },
+      "stereo_frames_acknowledged": [
+        1
+      ],
+      "temple_readbacks": {
+        "left": {
+          "links": 2,
+          "bonds": 1,
+          "display_acks": 1
+        },
+        "right": {
+          "links": 2,
+          "bonds": 1,
+          "display_acks": 1
+        }
+      },
+      "android_status_135_count": 1,
+      "band_session_authenticated": false,
+      "middle_hold_and_dismissal_cued": false,
+      "original_profiles_and_apk_restored": true,
+      "wearer_observation": "Neural Band page stuck on setup",
+      "scan_first_reached_candidate_direct_connect": true,
+      "temporary_apk_sha256": "2343113cabfe3afcc5aa849f4558e3257490e8afe249394da4e968e329f08cc9",
+      "sealed_enrollment_entries": {
+        "regular_faceclaw": 0,
+        "side_by_side_lab": 1
+      }
+    }
+  },
+  "system_menu_and_dismissal": "blocked before gesture by unauthenticated Band connection",
+  "installed_temple_firmware_restored": true,
+  "flash_written": false
+}
