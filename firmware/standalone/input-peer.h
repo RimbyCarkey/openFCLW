@@ -8,6 +8,10 @@ enum InputPeerKind {
     INPUT_PEER_RING = 3,
     INPUT_PEER_TOUCH = 4,
     INPUT_PEER_WAKE = 5,
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    INPUT_PEER_SLEEP_WAKE = 6,
+    INPUT_PEER_SLEEP_ACK = 7,
+#endif
 };
 
 struct InputPeerRecord {

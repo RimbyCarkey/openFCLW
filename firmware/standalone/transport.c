@@ -521,13 +521,17 @@ static void awake_touch_poll(uint16_t connection)
             const uint8_t subtype = touch.subtype[index];
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
             if (!connection && subtype == TOUCH_DOUBLE_TAP) {
-                static const uint8_t request = 1;
 #ifdef PHYSICAL_TOUCH_LOCAL_DEEP_SLEEP
                 note_sleep_double_tap();
 #endif
                 ++physical_local_wake_report[0];
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+                sleep_peer_begin(wake_now_ms());
+#else
+                static const uint8_t request = 1;
                 (void)offer_wake(0, true);
                 if (!input_peer_send(INPUT_PEER_WAKE, &request)) ++physical_touch_report[1];
+#endif
                 continue;
             }
 #endif
@@ -551,6 +555,9 @@ static void awake_touch_poll(uint16_t connection)
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+        if (!connection && sleep_peer_receive(&record, wake_now_ms())) continue;
+#endif
         if (!connection && record.kind == INPUT_PEER_WAKE && record.data[0] == 1) {
             ++physical_local_wake_report[1];
             (void)offer_wake(0, true);
@@ -619,6 +626,9 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
     static bool visible;
     static uint32_t shown_ms;
     const uint32_t now = wake_now_ms();
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    if (!connected) sleep_peer_send(now);
+#endif
     const bool fallback = session_take_fallback(&control_state, now);
     if (!connected && fallback) {
 #ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF

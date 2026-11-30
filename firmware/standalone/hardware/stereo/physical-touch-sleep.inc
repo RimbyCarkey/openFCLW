@@ -20,6 +20,10 @@
 #define SLEEP_GPIO_ENABLE MMIO(0x40010530u)
 #define SLEEP_OTP_STATUS MMIO(0x40014ac4u)
 
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+#include "physical-peer-sleep.inc"
+#endif
+
 enum {
     SLEEP_COMPARE_A = 1u,
     SLEEP_TOUCH_PIN = 1u << 27,
@@ -71,13 +75,20 @@ static bool sleep_wait_otp(bool enabled)
 
 static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
 {
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    if (peer_pending || control_state.wake_nonce ||
+        (int32_t)(sleep_peer_awake_until - now) > 0) return;
+#else
     /* Right sleeps first. Left takes over after it presents and blanks
      * the frame requested by the right's local gesture. */
     const bool right = ble_touch_source() == 1u;
+    if (physical_local_wake_report[0] || (!right && !physical_local_wake_report[2])) return;
+#endif
     if (connected || visible || !transport_report.ready || now < 4000 ||
-        physical_local_wake_report[0] ||
-        (!right && !physical_local_wake_report[2]) ||
         (int32_t)(now - sleep_next_ms) < 0 || physical_touch_sleep_report.preflight_fault) return;
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    if (!(SLEEP_GPIO_LEVEL & SLEEP_PEER_PIN)) return;
+#endif
 
     const uint32_t device_power = POWER_STATUS;
     const uint32_t timer_config = SLEEP_TIMER_CONFIG;
@@ -134,6 +145,9 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     SLEEP_NVIC_CLEAR = SLEEP_COMPARE_A;
     SLEEP_NVIC_ENABLE = SLEEP_COMPARE_A;
     SLEEP_TIMER_ENABLE |= SLEEP_COMPARE_A;
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    const uint32_t peer_pad = sleep_peer_arm();
+#endif
     SLEEP_SCR = scr | 4u;
     const uint32_t start = SLEEP_TIMER_COUNTER;
     if (timer_ready) {
@@ -146,8 +160,18 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     const uint32_t power = SLEEP_SYSTEM_POWER;
     const uint32_t elapsed = SLEEP_TIMER_COUNTER - start;
     const bool timer = SLEEP_TIMER_STATUS & SLEEP_COMPARE_A;
-    const bool gpio = (SLEEP_GPIO_STATUS & SLEEP_TOUCH_PIN) &&
-                      (SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ);
+    const uint32_t gpio_status = SLEEP_GPIO_STATUS;
+    const bool gpio_pending = SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ;
+    const bool gpio = (gpio_status & SLEEP_TOUCH_PIN) && gpio_pending;
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    const bool peer_gpio = (gpio_status & SLEEP_PEER_PIN) && gpio_pending;
+    sleep_peer_disarm(peer_pad);
+    if (peer_gpio && !gpio && !timer && (power & SLEEP_CORE_DEEP) && elapsed >= 32u) {
+        sleep_peer_note_wake(now, power, elapsed);
+    }
+#else
+    const bool peer_gpio = false;
+#endif
     SLEEP_SCR = scr;
     SLEEP_TIMER_ENABLE &= ~SLEEP_COMPARE_A;
     SLEEP_TIMER_CLEAR = SLEEP_COMPARE_A;
@@ -178,7 +202,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         sleep_gpio_recent = true;
     }
     if (timer) ++physical_touch_sleep_report.timer_returns;
-    if (!timer && !gpio) ++physical_touch_sleep_report.other_returns;
+    if (!timer && !gpio && !peer_gpio) ++physical_touch_sleep_report.other_returns;
     /* Let the complete double-tap decode while awake. Timer returns only
      * service the watchdog and normal transport housekeeping. */
     sleep_next_ms = now + (gpio ? SLEEP_TOUCH_WINDOW_MS : 40u);

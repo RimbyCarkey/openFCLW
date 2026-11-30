@@ -96,6 +96,10 @@ static uint8_t length_for(uint8_t kind)
     case INPUT_PEER_RING: return 11;
     case INPUT_PEER_TOUCH: return 9;
     case INPUT_PEER_WAKE: return 1;
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+    case INPUT_PEER_SLEEP_WAKE: return 1;
+    case INPUT_PEER_SLEEP_ACK: return 2;
+#endif
     default: return 0;
     }
 }
