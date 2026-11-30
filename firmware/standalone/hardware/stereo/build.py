@@ -45,6 +45,8 @@ parser.add_argument('--touch-local-deep-sleep', action='store_true',
                     help='Probe one temple at a time for offline GPIO wake from MCU deep sleep')
 parser.add_argument('--touch-local-peer-sleep', action='store_true',
                     help='Arm both temples for local touch and GPIO2 peer wake')
+parser.add_argument('--touch-local-system-sleep', action='store_true',
+                    help='Gate device domains and reinitialize peripherals around local peer sleep')
 parser.add_argument('--touch-wait-cmdact', action='store_true', help='Wait for IOM5 STATUS.CMDACT to clear')
 parser.add_argument('--touch-iom-trace', action='store_true', help='Record IOM5 status and FIFO snapshots during touch reads')
 parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each touch RX word before draining it')
@@ -73,6 +75,8 @@ if args.touch_local_deep_sleep and not args.touch_local_panel_off:
     parser.error('--touch-local-deep-sleep requires --touch-local-panel-off')
 if args.touch_local_peer_sleep and not args.touch_local_deep_sleep:
     parser.error('--touch-local-peer-sleep requires --touch-local-deep-sleep')
+if args.touch_local_system_sleep and not args.touch_local_peer_sleep:
+    parser.error('--touch-local-system-sleep requires --touch-local-peer-sleep')
 if args.touch_wait_cmdact and not args.awake_touch:
     parser.error('--touch-wait-cmdact requires --awake-touch')
 if args.touch_iom_trace and not args.awake_touch:
@@ -130,6 +134,8 @@ if args.touch_local_deep_sleep:
     trial['touch_local_deep_sleep'] = True
 if args.touch_local_peer_sleep:
     trial['touch_local_peer_sleep'] = True
+if args.touch_local_system_sleep:
+    trial['touch_local_system_sleep'] = True
 if args.peer_uart_trace:
     trial['peer_uart_trace'] = True
 if args.peer_uart_probe:
@@ -188,7 +194,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_touch_bus_trace', 'physical_touch_bus_bits', 'physical_peer_uart_trace',
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
-                    'physical_peer_sleep_report', 'physical_peer_sleep_events'):
+                    'physical_peer_sleep_report', 'physical_peer_sleep_events',
+                    'physical_system_sleep_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -254,6 +261,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_TOUCH_LOCAL_DEEP_SLEEP')
     if args.touch_local_peer_sleep:
         flags.append('-DPHYSICAL_TOUCH_LOCAL_PEER_SLEEP')
+    if args.touch_local_system_sleep:
+        flags.append('-DPHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP')
     if args.touch_wait_cmdact:
         flags.append('-DPHYSICAL_TOUCH_WAIT_CMDACT')
     if args.touch_iom_trace:

@@ -43,6 +43,10 @@ volatile struct {
     uint32_t otp_gates, otp_restores;
 } physical_touch_sleep_report;
 
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+#include "physical-system-sleep.inc"
+#endif
+
 static uint32_t sleep_next_ms;
 static bool sleep_gpio_recent;
 
@@ -65,6 +69,7 @@ static bool sleep_wait_ticks(uint32_t ticks)
     return false;
 }
 
+#ifndef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
 static bool sleep_wait_otp(bool enabled)
 {
     for (unsigned i = 0; i < 1000000; ++i) {
@@ -72,6 +77,8 @@ static bool sleep_wait_otp(bool enabled)
     }
     return false;
 }
+
+#endif
 
 static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
 {
@@ -101,6 +108,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         return;
     }
 
+#ifndef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
     /* The resident loader leaves OTP powered. Gate only a powered, enabled,
      * idle OTP controller while crypto is off. No OTP contents are accessed. */
     const bool gate_otp = (device_power & SLEEP_OTP_POWER) != 0;
@@ -110,6 +118,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         return;
     }
 
+#endif
     physical_watchdog_poll();
     __asm volatile("cpsid i" ::: "memory");
     if (!(SLEEP_GPIO_LEVEL & SLEEP_TOUCH_PIN) || !(SLEEP_GPIO_ENABLE & SLEEP_TOUCH_PIN) ||
@@ -117,6 +126,15 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         __asm volatile("cpsie i" ::: "memory");
         return;
     }
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+    struct SystemSleepContext system;
+    if (!system_sleep_gate(&system)) {
+        physical_touch_sleep_report.preflight_fault = 64;
+        if (physical_system_sleep_report.error == 2) (void)system_sleep_restore(&system);
+        __asm volatile("cpsie i" ::: "memory");
+        return;
+    }
+#else
     if (gate_otp) {
         POWER_ENABLE &= ~SLEEP_OTP_POWER;
         if (!sleep_wait_otp(false)) {
@@ -127,6 +145,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         }
         ++physical_touch_sleep_report.otp_gates;
     }
+#endif
     const uint32_t systick = SLEEP_SYSTICK & 7u, scr = SLEEP_SCR;
     const uint32_t tcm = SLEEP_TCM_CONFIG, sram = SLEEP_SRAM_CONFIG;
     const uint32_t other_irq = SLEEP_NVIC_ENABLE & ~(SLEEP_TOUCH_IRQ | SLEEP_COMPARE_A);
@@ -182,6 +201,9 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
     SLEEP_SRAM_CONFIG = sram;
     SLEEP_SYSTICK_CURRENT = 0;
     SLEEP_SYSTICK = systick;
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+    if (!system_sleep_restore(&system)) physical_touch_sleep_report.preflight_fault = 128;
+#else
     if (gate_otp) {
         POWER_ENABLE |= SLEEP_OTP_POWER;
         if (sleep_wait_otp(true) && sleep_wait_ticks(4u)) {
@@ -190,6 +212,7 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
             physical_touch_sleep_report.preflight_fault = 32;
         }
     }
+#endif
     __asm volatile("dsb\n cpsie i\n isb" ::: "memory");
 
     if (!timer_ready) return;
@@ -201,6 +224,12 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         physical_touch_sleep_report.last_gpio_ticks = elapsed;
         sleep_gpio_recent = true;
     }
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+    if ((power & SLEEP_SYS_DEEP) && !timer && elapsed >= 32u) {
+        if (gpio && !peer_gpio) ++physical_system_sleep_report.gpio27_system_returns;
+        if (peer_gpio && !gpio) ++physical_system_sleep_report.gpio2_system_returns;
+    }
+#endif
     if (timer) ++physical_touch_sleep_report.timer_returns;
     if (!timer && !gpio && !peer_gpio) ++physical_touch_sleep_report.other_returns;
     /* Let the complete double-tap decode while awake. Timer returns only

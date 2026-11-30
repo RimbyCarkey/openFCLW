@@ -30,6 +30,9 @@ void touch_trace_poll_gpio(void);
 #endif
 
 bool touch_start(void);
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+bool touch_resume_bus(void);
+#endif
 void touch_irq(void);
 bool touch_read_pending(struct TouchInput *input);
 bool touch_decode(const uint8_t frame[16], struct TouchInput *input);

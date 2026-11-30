@@ -104,16 +104,25 @@ static uint8_t length_for(uint8_t kind)
     }
 }
 
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+void input_peer_resume(void)
+#else
+static inline void input_peer_resume(void)
+#endif
+{
+    UART0(0x24) = 13;
+    UART0(0x28) = 1;
+    UART0(0x2c) = 0x70;
+    UART0(0x38) = 0;
+    UART0(0x30) = 0x319;
+}
+
 bool input_peer_start(bool right)
 {
     MMIO(0x40021004) |= UART0_POWER;
     for (unsigned tries = 0; tries < 1000; ++tries) {
         if (!(MMIO(0x40021008) & UART0_POWER)) continue;
-        UART0(0x24) = 13;
-        UART0(0x28) = 1;
-        UART0(0x2c) = 0x70;
-        UART0(0x38) = 0;
-        UART0(0x30) = 0x319;
+        input_peer_resume();
         input_peer_mux_forward(right);
 #ifdef PHYSICAL_PEER_UART_TRACE
         input_peer_read_pads();

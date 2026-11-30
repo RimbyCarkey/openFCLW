@@ -20,6 +20,9 @@ struct InputPeerRecord {
 };
 
 bool input_peer_start(bool right);
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+void input_peer_resume(void);
+#endif
 bool input_peer_send(uint8_t kind, const uint8_t *data);
 bool input_peer_poll(struct InputPeerRecord *record);
 void input_peer_clear(void);

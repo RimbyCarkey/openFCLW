@@ -73,7 +73,11 @@ void touch_trace_poll_gpio(void)
 
 #endif
 
-bool touch_start(void)
+#ifdef PHYSICAL_TOUCH_LOCAL_SYSTEM_SLEEP
+bool touch_resume_bus(void)
+#else
+static inline bool touch_resume_bus(void)
+#endif
 {
     MMIO(0x40021004) |= TOUCH_POWER;
     if (!(MMIO(0x40021008) & TOUCH_POWER)) return false;
@@ -83,7 +87,12 @@ bool touch_start(void)
     IOM5(0x110) = 2;
     IOM5(0x2c0) = 0x3f270;
     IOM5(0x2c4) = 0x0c;
+    return true;
+}
 
+bool touch_start(void)
+{
+    if (!touch_resume_bus()) return false;
     MMIO(0x40010400) = 0x73;
     MMIO(0x4001006c) = 0x53;
 #ifdef PHYSICAL_TOUCH_BUS_INPUT
