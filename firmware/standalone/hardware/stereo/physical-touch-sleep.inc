@@ -33,6 +33,7 @@ volatile struct {
     uint32_t attempts, deep_returns, gpio_deep_returns, timer_returns;
     uint32_t other_returns, last_gpio_status, last_gpio_ticks, gesture_after_gpio;
     uint32_t preflight_fault, system_deep_returns;
+    uint32_t device_power, timer_config, timer_irq_enable;
 } physical_touch_sleep_report;
 
 static uint32_t sleep_next_ms;
@@ -58,11 +59,17 @@ static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
         (!right && !physical_local_wake_report[2]) ||
         (int32_t)(now - sleep_next_ms) < 0 || physical_touch_sleep_report.preflight_fault) return;
 
-    if ((POWER_STATUS & SLEEP_OTP_POWER) || SLEEP_TIMER_CONFIG != 0x103u ||
-        (SLEEP_TIMER_ENABLE & SLEEP_COMPARE_A)) {
-        physical_touch_sleep_report.preflight_fault = 1;
-        return;
-    }
+    const uint32_t device_power = POWER_STATUS;
+    const uint32_t timer_config = SLEEP_TIMER_CONFIG;
+    const uint32_t timer_irq_enable = SLEEP_TIMER_ENABLE;
+    physical_touch_sleep_report.device_power = device_power;
+    physical_touch_sleep_report.timer_config = timer_config;
+    physical_touch_sleep_report.timer_irq_enable = timer_irq_enable;
+    physical_touch_sleep_report.preflight_fault =
+        ((device_power & SLEEP_OTP_POWER) ? 1u : 0u) |
+        ((timer_config != 0x103u) ? 2u : 0u) |
+        ((timer_irq_enable & SLEEP_COMPARE_A) ? 4u : 0u);
+    if (physical_touch_sleep_report.preflight_fault) return;
 
     physical_watchdog_poll();
     __asm volatile("cpsid i" ::: "memory");

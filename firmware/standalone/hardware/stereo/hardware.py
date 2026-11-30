@@ -72,7 +72,7 @@ with session:
             if 'physical_local_panel_power_report' in symbols:
                 fields['physical_local_panel_power_report'] = 4
             if 'physical_touch_sleep_report' in symbols:
-                fields['physical_touch_sleep_report'] = 10
+                fields['physical_touch_sleep_report'] = 13
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_peer_uart_trace' in symbols:
