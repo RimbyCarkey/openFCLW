@@ -48,7 +48,7 @@ symbol = 'charging_report' if docked else 'wake_report'
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
 complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595732}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 104}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -92,9 +92,11 @@ with readback:
                      for entered, returned, tick, status, exception, power, retention
                      in struct.iter_unpack('<7I', payload[16:72])]
             fields = ('device_enable', 'device_status', 'audio_status', 'devices_after_gating',
-                      'devices_after_restore', 'original_tcm', 'original_sram', 'original_scr')
+                      'devices_after_restore', 'original_tcm', 'original_sram', 'original_scr',
+                      'original_core_low_power', 'requested_core_low_power', 'core_low_power_before_wfi',
+                      'cpu_power_control', 'mcu_performance', 'system_pll_control')
             record.update(original_timer_config=context, wakes=wakes,
-                          power=dict(zip(fields, struct.unpack_from('<8I', payload, 72))))
+                          power=dict(zip(fields, struct.unpack_from('<14I', payload, 72))))
             readback.report['timer_system_deep_sleep'] = record
         else:
             wakes = [dict(entered=entered, returned=returned,

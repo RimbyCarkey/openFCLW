@@ -21,6 +21,10 @@ enum { COMPARE_A = 1, XTAL_COMPARE_A = 0x103 };
 #define SRAM_RETENTION REG(0x4002102cu)
 #define OTP_STATUS REG(0x40014ac4u)
 #define SLEEP_CONTROL REG(0xe000ed10u)
+#define CORE_LOW_POWER REG(0xe001e300u)
+#define CPU_POWER_CONTROL REG(0x40021050u)
+#define MCU_PERFORMANCE REG(0x40021000u)
+#define SYSTEM_PLL_CONTROL REG(0x400204d8u)
 enum {
     DELAY_TICKS = 2048,
     STARTED = 0x53595731,
@@ -51,6 +55,8 @@ volatile struct {
 #ifdef FACECLAW_SYSTEM_DEEP_SLEEP_TEST
     uint32_t device_enable, device_status, audio_status, devices_after_gating;
     uint32_t devices_after_restore, original_tcm, original_sram, original_scr;
+    uint32_t original_core_low_power, requested_core_low_power, core_low_power_before_wfi;
+    uint32_t cpu_power_control, mcu_performance, system_pll_control;
 #endif
 } wake_report;
 
@@ -147,6 +153,9 @@ void stimer_wake_test(void)
     __asm volatile("cpsid i" ::: "memory");
     REG(0xe000e010) = 0; /* Stop SysTick and clear pending SysTick/PendSV. */
     REG(0xe000ed04) = (1u << 25) | (1u << 27);
+#ifndef FACECLAW_SYSTEM_DEEP_SLEEP_TEST
+    REG(0xe000ed10) &= ~4u; /* Cortex-M normal sleep, full existing memory retention. */
+#endif
     wake_report.magic = STARTED;
     wake_report.original_timer_config = TIMER_CONFIG;
 #ifdef FACECLAW_SYSTEM_DEEP_SLEEP_TEST
@@ -156,6 +165,10 @@ void stimer_wake_test(void)
     wake_report.original_tcm = TCM_RETENTION;
     wake_report.original_sram = SRAM_RETENTION;
     wake_report.original_scr = SLEEP_CONTROL;
+    wake_report.original_core_low_power = CORE_LOW_POWER;
+    wake_report.cpu_power_control = CPU_POWER_CONTROL;
+    wake_report.mcu_performance = MCU_PERFORMANCE;
+    wake_report.system_pll_control = SYSTEM_PLL_CONTROL;
     const uint32_t original_devices = wake_report.device_enable;
     if (TIMER_CONFIG != XTAL_COMPARE_A || ((original_devices | DEVICE_STATUS) & ~RESIDENT_DEVICES) ||
         AUDIO_STATUS || ((DEVICE_STATUS & OTP_POWER) && (OTP_STATUS & 1u))) {
@@ -172,9 +185,15 @@ void stimer_wake_test(void)
     }
     TCM_RETENTION &= ~1u;
     SRAM_RETENTION &= ~7u;
+    /* Keep the PDRAMS policy and leave an already-off PDEPU off. The
+     * Apollo510 HAL requests retention for PDCORE and an active PDEPU. */
+    uint32_t original = wake_report.original_core_low_power;
+    uint32_t low_power = (original & ~3u) | 2u;
+    if ((original & 0x30u) != 0x30u) low_power = (low_power & ~0x30u) | 0x20u;
+    wake_report.requested_core_low_power = low_power;
+    CORE_LOW_POWER = low_power;
+    wake_report.core_low_power_before_wfi = CORE_LOW_POWER;
     SLEEP_CONTROL |= 4u;
-#else
-    REG(0xe000ed10) &= ~4u; /* Cortex-M normal sleep, full existing memory retention. */
 #endif
     uint32_t original_irq_enable = TIMER_IRQ_ENABLE;
     TIMER_IRQ_ENABLE = 0;
@@ -200,6 +219,7 @@ void stimer_wake_test(void)
     __asm volatile("dsb" ::: "memory");
 #ifdef FACECLAW_SYSTEM_DEEP_SLEEP_TEST
     SLEEP_CONTROL = wake_report.original_scr;
+    CORE_LOW_POWER = wake_report.original_core_low_power;
     TCM_RETENTION = wake_report.original_tcm;
     SRAM_RETENTION = wake_report.original_sram;
     DEVICE_ENABLE = original_devices;
