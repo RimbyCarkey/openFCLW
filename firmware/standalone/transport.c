@@ -603,6 +603,10 @@ static bool show_touch_local_pattern(void)
 
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
 extern volatile uint32_t physical_visible_checksum;
+#ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
+extern bool physical_display_confirm_power(bool enabled);
+extern bool physical_display_cycle_off(void);
+#endif
 
 static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
 {
@@ -611,7 +615,14 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
     const uint32_t now = wake_now_ms();
     const bool fallback = session_take_fallback(&control_state, now);
     if (!connected && fallback) {
+#ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
+        if (visible) return true;
+        if (!physical_display_confirm_power(false)) return false;
+#endif
         if (!present_touch_pattern(true, ++*frame_id)) return false;
+#ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
+        if (!physical_display_confirm_power(true)) return false;
+#endif
         ++physical_local_wake_report[2];
         physical_local_wake_report[4] = physical_visible_checksum;
         visible = true;
@@ -619,8 +630,12 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
     } else if (visible && (connected || now - shown_ms >= 3000u)) {
         visible = false;
         if (control_state.framebuffer_active) return true;
+#ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
+        if (!physical_display_cycle_off()) return false;
+#else
         if (!present_touch_pattern(false, ++*frame_id)) return false;
         ++physical_local_wake_report[3];
+#endif
     }
     return true;
 }
@@ -700,7 +715,12 @@ void transport_run(void)
     }
 #endif
     uint32_t frame_id = 0;
-#ifdef PHYSICAL_TOUCH_LOCAL_WAKE
+#if defined(PHYSICAL_TOUCH_LOCAL_PANEL_OFF)
+    if (!physical_display_confirm_power(false)) {
+        transport_report.error = 9;
+        return;
+    }
+#elif defined(PHYSICAL_TOUCH_LOCAL_WAKE)
     if (!present_touch_pattern(false, ++frame_id)) {
         transport_report.error = 9;
         return;

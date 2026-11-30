@@ -371,6 +371,35 @@ void physical_display_stop(void)
     active = false;
 }
 
+#ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
+volatile struct {
+    uint32_t off_checks, on_checks, off_status, on_status;
+} physical_local_panel_power_report;
+
+bool physical_display_confirm_power(bool enabled)
+{
+    uint8_t buck, load_switch;
+    if (!pmic_read(0x0434, &buck) || !pmic_read(0x0804, &load_switch)) return false;
+    uint32_t status = (uint32_t)buck << 8 | load_switch;
+    if (enabled) {
+        physical_local_panel_power_report.on_status = status;
+        if (!active || (status & 0x040cu) != 0x0404u) return false;
+        ++physical_local_panel_power_report.on_checks;
+    } else {
+        physical_local_panel_power_report.off_status = status;
+        if (active || (status & 0x040cu) != 0) return false;
+        ++physical_local_panel_power_report.off_checks;
+    }
+    return true;
+}
+
+bool physical_display_cycle_off(void)
+{
+    physical_display_stop();
+    return panel_report.cleanup == 1 && panel_wait(30) && physical_display_confirm_power(false);
+}
+#endif
+
 static bool show(const uint8_t *pixels, uint16_t gain)
 {
     if (!gain && !active) return true;
