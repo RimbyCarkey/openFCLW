@@ -16,6 +16,25 @@ static uint32_t peer_request_started, peer_request_next;
 static uint8_t peer_sequence, peer_pending, peer_received;
 static bool peer_received_after_gpio;
 
+enum PeerSleepEvent {
+    PEER_SLEEP_RX_EDGE, PEER_SLEEP_GESTURE, PEER_SLEEP_REQUEST,
+    PEER_SLEEP_ACK, PEER_SLEEP_DARK,
+};
+#define PEER_SLEEP_TRACE_CAPACITY 48u
+volatile struct {
+    uint32_t count;
+    struct {
+        uint32_t crystal_ticks, detail;
+    } events[PEER_SLEEP_TRACE_CAPACITY];
+} physical_peer_sleep_events;
+
+static void sleep_peer_trace(enum PeerSleepEvent event, uint32_t detail)
+{
+    uint32_t index = physical_peer_sleep_events.count++ % PEER_SLEEP_TRACE_CAPACITY;
+    physical_peer_sleep_events.events[index].crystal_ticks = SLEEP_TIMER_COUNTER;
+    physical_peer_sleep_events.events[index].detail = (uint32_t)event << 16 | detail;
+}
+
 static void sleep_peer_mux(uint32_t config)
 {
     SLEEP_PAD_KEY = 0x73;
@@ -45,6 +64,7 @@ static void sleep_peer_note_wake(uint32_t now, uint32_t power, uint32_t elapsed)
     physical_peer_sleep_report.last_peer_gpio_status = power;
     physical_peer_sleep_report.last_peer_gpio_ticks = elapsed;
     sleep_peer_awake_until = now + 300u;
+    sleep_peer_trace(PEER_SLEEP_RX_EDGE, 0);
 }
 
 static void sleep_peer_begin(uint32_t now)
@@ -53,6 +73,7 @@ static void sleep_peer_begin(uint32_t now)
     if (++peer_sequence == 0) ++peer_sequence;
     peer_pending = peer_sequence;
     peer_request_started = peer_request_next = now;
+    sleep_peer_trace(PEER_SLEEP_GESTURE, peer_pending);
 }
 
 static void sleep_peer_send(uint32_t now)
@@ -79,6 +100,7 @@ static bool sleep_peer_receive(const struct InputPeerRecord *record, uint32_t no
             peer_received_after_gpio = (int32_t)(sleep_peer_awake_until - now) > 0;
             sleep_peer_awake_until = 0;
             ++physical_peer_sleep_report.requests_received;
+            sleep_peer_trace(PEER_SLEEP_REQUEST, id | (uint32_t)peer_received_after_gpio << 8);
             if (peer_received_after_gpio) ++physical_peer_sleep_report.requests_after_peer_gpio;
         }
         const uint8_t reply[] = {(uint8_t)id, peer_received_after_gpio};
@@ -92,6 +114,7 @@ static bool sleep_peer_receive(const struct InputPeerRecord *record, uint32_t no
     if (record->kind == INPUT_PEER_SLEEP_ACK) {
         if (peer_pending && peer_pending == id) {
             ++physical_peer_sleep_report.acks_received;
+            sleep_peer_trace(PEER_SLEEP_ACK, id | (uint32_t)(record->data[1] == 1) << 8);
             if (record->data[1] == 1) ++physical_peer_sleep_report.acks_after_peer_gpio;
             peer_pending = 0;
             (void)offer_wake(0, true);

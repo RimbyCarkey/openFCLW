@@ -648,6 +648,9 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
         if (control_state.framebuffer_active) return true;
 #ifdef PHYSICAL_TOUCH_LOCAL_PANEL_OFF
         if (!physical_display_cycle_off()) return false;
+#ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
+        sleep_peer_trace(PEER_SLEEP_DARK, 0);
+#endif
 #else
         if (!present_touch_pattern(false, ++*frame_id)) return false;
         ++physical_local_wake_report[3];

@@ -188,7 +188,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_touch_bus_trace', 'physical_touch_bus_bits', 'physical_peer_uart_trace',
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
-                    'physical_peer_sleep_report'):
+                    'physical_peer_sleep_report', 'physical_peer_sleep_events'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})

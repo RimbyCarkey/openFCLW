@@ -77,6 +77,21 @@ with session:
                 fields['physical_peer_sleep_report'] = 9
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_peer_sleep_events' in symbols:
+                address = symbols['physical_peer_sleep_events']
+                count, = struct.unpack('<I', helper.read(address, 4))
+                capacity = 48
+                retained = min(count, capacity)
+                data = b''.join(helper.read(address + 4 + start * 8, min(24, retained - start) * 8)
+                                for start in range(0, retained, 24))
+                slots = list(struct.iter_unpack('<II', data))
+                stages = ('rx_edge', 'gesture', 'request', 'ack', 'dark')
+                events = [{'crystal_ticks': slots[index % capacity][0],
+                           'stage': stages[slots[index % capacity][1] >> 16],
+                           'request_id': slots[index % capacity][1] & 255,
+                           'after_gpio2': bool(slots[index % capacity][1] & 256)}
+                          for index in range(count - retained, count)]
+                results['peer_sleep_events'] = {'count': count, 'events': events}
             if 'physical_peer_uart_trace' in symbols:
                 address = symbols['physical_peer_uart_trace']
                 stages = ('tx_byte', 'tx_timeout', 'rx_byte', 'rx_error', 'rx_sync_reject', 'rx_kind_reject',
