@@ -1,0 +1,68 @@
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/AndroidSessionLink.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/AndroidSessionLink.kt
+index f5ffece3..64c84860 100644
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/AndroidSessionLink.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/AndroidSessionLink.kt
+@@ -1,6 +1,7 @@
+ package com.faceclaw.app
+
+ import android.bluetooth.BluetoothGatt
++import android.os.Build
+
+ /** [SessionLink] over the Android GATT boundary ([FaceclawBleManager]). */
+ class AndroidSessionLink(private val bleManager: FaceclawBleManager) : SessionLink {
+@@ -26,6 +27,11 @@ class AndroidSessionLink(private val bleManager: FaceclawBleManager) : SessionLi
+
+     override fun negotiatedMtu(address: String): Int = bleManager.getNegotiatedMtu(address)
+
++    override fun standaloneDisplayMtu(address: String): Int {
++        // Limit this hardware comparison to the Q25 bench phone.
++        return if (Build.MODEL == "Zinwa Q25") negotiatedMtu(address) else super.standaloneDisplayMtu(address)
++    }
++
+     override fun discoverServices(address: String, timeoutMs: Int): Boolean =
+         bleManager.discoverServices(address, timeoutMs)
+
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+index 726412a7..bf0de784 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -479,9 +479,7 @@ internal fun GlassesSessionCore.writeMessage(message: OutboundMessage): Boolean
+         if (message.cfwRetries > 0) cfwTransports[if (message.isLeftArmMessage) 0 else 1].reset()
+         frames = cfwTransports[if (message.isLeftArmMessage) 0 else 1].encode(
+                 message.message, message.magic, if (standaloneDisplayLab) message.cfwRequiredLenses else CfwTransport.BOTH,
+-                // Netsim's default HCI ACL payload is 27 bytes. Keep lab
+-                // writes within one L2CAP PDU per HCI packet.
+-                if (standaloneDisplayLab) 23 else link.negotiatedMtu(writeAddress))
++                if (standaloneDisplayLab) link.standaloneDisplayMtu(writeAddress) else link.negotiatedMtu(writeAddress))
+     } else {
+         frames = BleProtocol.framePb(
+             message.message,
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/SessionPorts.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/SessionPorts.kt
+index 57413c14..b9e87104 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/SessionPorts.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/SessionPorts.kt
+@@ -49,6 +49,9 @@ interface SessionLink {
+
+     fun negotiatedMtu(address: String): Int
+
++    /** Netsim needs each write to fit in one HCI ACL packet. */
++    fun standaloneDisplayMtu(address: String): Int = 23
++
+     fun discoverServices(address: String, timeoutMs: Int): Boolean
+
+     fun enableNotifications(address: String, characteristicUuid: String, enable: Boolean, timeoutMs: Int): Boolean
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+index d9e58c2c..36a39c63 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -53,6 +53,10 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+     for ((index, pixels) in eyes.withIndex()) {
+         val left = index == 1
+         val name = if (left) "left" else "right"
++        if (serial == 1) {
++            val address = if (left) leftAddress else rightAddress
++            logLine("standalone display MTU side=$name negotiated=${link.negotiatedMtu(address)} writes=${link.standaloneDisplayMtu(address)}")
++        }
+         var hash = 0x811c9dc5u
+         for (pixel in pixels) {
+             hash = (hash xor (((pixel.toInt() ushr 4) and 15) * 17).toUInt()) * 0x01000193u

@@ -1,0 +1,275 @@
+{
+  "trial": 101,
+  "baseline_trial": 99,
+  "scope": "physical Q25 Lab Mode with enrolled Neural Band and connected RAM-only temples",
+  "firmware_commit": "4a57ddd3e6d9dfcef34d70a3ec79bf8e385aa82b",
+  "image_sha256": {
+    "left": "0fe7da338b6558f5df6ea16b7c7e1261b7255d52076d061bcc1852dd2226ad2b",
+    "right": "b5a4bc6553ae585dcefd6b90bc54388f8da4ffae41e38fa1737dc7ca7f02f51b"
+  },
+  "phone_source_commit": "52e77e21c0ea7ba15100af6c79bcef182924aaea",
+  "candidate_patch_sha256": "ce45bc8a9603d901eb0d99ad38d31bdf66688de38908e49c4abbe292960ce025",
+  "candidate_apk_sha256": "3f956b636beeececf08b59728d5d03c2b4ffc0a665cd66be7a0cd43d706d579e",
+  "restored_apk_sha256": "9a86eb319d9d323a92f048ebcd70fb9d0682cd950d611e369a21207b0566041a",
+  "apk_manifest_and_app_bundle_match_baseline": true,
+  "mtu_by_eye": {
+    "right": {
+      "negotiated": 64,
+      "writes": 64
+    },
+    "left": {
+      "negotiated": 64,
+      "writes": 64
+    }
+  },
+  "wearer_observation": {
+    "home_visible": true,
+    "first_open_right_then_left_and_much_faster": true,
+    "reopen_even_quicker": true,
+    "both_dismissals_restored_home": true
+  },
+  "shell_render_to_stereo_ack_ms": {
+    "first_open": 3588,
+    "reopen": 858
+  },
+  "frame_scope": {
+    "1": "startup Home",
+    "2": "first menu open",
+    "3": "menu follow-up",
+    "4": "first dismissal",
+    "5": "second menu open",
+    "6": "menu follow-up",
+    "7": "second dismissal"
+  },
+  "comparison_by_frame": {
+    "1": {
+      "fixed_cap_stereo_ack_ms": 8712,
+      "negotiated_mtu_stereo_ack_ms": 1849,
+      "fixed_cap_gatt_writes": 372,
+      "negotiated_mtu_gatt_writes": 76
+    },
+    "2": {
+      "fixed_cap_stereo_ack_ms": 17664,
+      "negotiated_mtu_stereo_ack_ms": 3022,
+      "fixed_cap_gatt_writes": 760,
+      "negotiated_mtu_gatt_writes": 146
+    },
+    "3": {
+      "fixed_cap_stereo_ack_ms": 1530,
+      "negotiated_mtu_stereo_ack_ms": 518,
+      "fixed_cap_gatt_writes": 67,
+      "negotiated_mtu_gatt_writes": 22
+    },
+    "4": {
+      "fixed_cap_stereo_ack_ms": 1124,
+      "negotiated_mtu_stereo_ack_ms": 540,
+      "fixed_cap_gatt_writes": 54,
+      "negotiated_mtu_gatt_writes": 22
+    },
+    "5": {
+      "fixed_cap_stereo_ack_ms": 1645,
+      "negotiated_mtu_stereo_ack_ms": 500,
+      "fixed_cap_gatt_writes": 67,
+      "negotiated_mtu_gatt_writes": 22
+    },
+    "6": {
+      "fixed_cap_stereo_ack_ms": 1518,
+      "negotiated_mtu_stereo_ack_ms": 487,
+      "fixed_cap_gatt_writes": 67,
+      "negotiated_mtu_gatt_writes": 22
+    },
+    "7": {
+      "fixed_cap_stereo_ack_ms": 1083,
+      "negotiated_mtu_stereo_ack_ms": 421,
+      "fixed_cap_gatt_writes": 54,
+      "negotiated_mtu_gatt_writes": 22
+    }
+  },
+  "per_eye_pixel_checksums_match_all_baseline_frames": true,
+  "frames": {
+    "1": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 1320,
+        "batches": 11,
+        "ble_packets": 38,
+        "ble_bytes": 2053,
+        "write_call_ms": 100,
+        "schedule_to_first_write_ms": 121,
+        "first_to_last_write_ms": 224,
+        "last_write_to_ack_ms": 976
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 1849,
+        "batches": 11,
+        "ble_packets": 38,
+        "ble_bytes": 2046,
+        "write_call_ms": 95,
+        "schedule_to_first_write_ms": 346,
+        "first_to_last_write_ms": 1052,
+        "last_write_to_ack_ms": 450
+      }
+    },
+    "2": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 2220,
+        "batches": 11,
+        "ble_packets": 73,
+        "ble_bytes": 4184,
+        "write_call_ms": 425,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 1350,
+        "last_write_to_ack_ms": 864
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 3022,
+        "batches": 11,
+        "ble_packets": 73,
+        "ble_bytes": 4178,
+        "write_call_ms": 471,
+        "schedule_to_first_write_ms": 2136,
+        "first_to_last_write_ms": 594,
+        "last_write_to_ack_ms": 292
+      }
+    },
+    "3": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 291,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 67,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 150,
+        "last_write_to_ack_ms": 136
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 518,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 73,
+        "schedule_to_first_write_ms": 205,
+        "first_to_last_write_ms": 214,
+        "last_write_to_ack_ms": 100
+      }
+    },
+    "4": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 359,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 331,
+        "write_call_ms": 71,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 176,
+        "last_write_to_ack_ms": 177
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 540,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 331,
+        "write_call_ms": 68,
+        "schedule_to_first_write_ms": 183,
+        "first_to_last_write_ms": 234,
+        "last_write_to_ack_ms": 123
+      }
+    },
+    "5": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 304,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 70,
+        "schedule_to_first_write_ms": 6,
+        "first_to_last_write_ms": 178,
+        "last_write_to_ack_ms": 120
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 500,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 66,
+        "schedule_to_first_write_ms": 214,
+        "first_to_last_write_ms": 200,
+        "last_write_to_ack_ms": 85
+      }
+    },
+    "6": {
+      "right": {
+        "pixel_hash": "5fd74c5a",
+        "scheduled_to_ack_ms": 276,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 375,
+        "write_call_ms": 73,
+        "schedule_to_first_write_ms": 5,
+        "first_to_last_write_ms": 170,
+        "last_write_to_ack_ms": 101
+      },
+      "left": {
+        "pixel_hash": "b3151e48",
+        "scheduled_to_ack_ms": 487,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 372,
+        "write_call_ms": 75,
+        "schedule_to_first_write_ms": 203,
+        "first_to_last_write_ms": 212,
+        "last_write_to_ack_ms": 72
+      }
+    },
+    "7": {
+      "right": {
+        "pixel_hash": "7eaa3046",
+        "scheduled_to_ack_ms": 285,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 330,
+        "write_call_ms": 68,
+        "schedule_to_first_write_ms": 5,
+        "first_to_last_write_ms": 164,
+        "last_write_to_ack_ms": 116
+      },
+      "left": {
+        "pixel_hash": "3aa72c68",
+        "scheduled_to_ack_ms": 421,
+        "batches": 11,
+        "ble_packets": 11,
+        "ble_bytes": 330,
+        "write_call_ms": 77,
+        "schedule_to_first_write_ms": 170,
+        "first_to_last_write_ms": 181,
+        "last_write_to_ack_ms": 70
+      }
+    }
+  },
+  "temple_readbacks": {
+    "left": {
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    },
+    "right": {
+      "bonds": 1,
+      "display_acks": 7,
+      "transport_errors": 0
+    }
+  },
+  "original_lab_and_daily_profiles_verified": true,
+  "installed_firmware_restored": true,
+  "flash_written": false,
+  "emulator_runtime_retested": false
+}
