@@ -4,6 +4,7 @@ import argparse
 from contextlib import nullcontext
 import fcntl
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from xml.etree import ElementTree as xml
@@ -41,6 +43,34 @@ def wait_for(description, check, seconds=50):
     raise SystemExit(f"Timed out waiting for {description}")
 
 
+
+def read_preferences(archive):
+    with tarfile.open(fileobj=BytesIO(archive)) as prefs:
+        return {member.name: prefs.extractfile(member).read() for member in prefs if member.isfile()}
+
+
+def check_regular_lab_mtu(app_log, wire):
+    sizes = {}
+    for side in ("right", "left"):
+        matches = re.findall(rf"standalone display MTU side={side} negotiated=(\d+) writes=(\d+)", app_log)
+        if not matches or any(writes != "23" for _, writes in matches):
+            raise SystemExit(f"Regular Lab Mode did not report the 23-byte cap for {side}")
+        payload_lengths = []
+        for value in re.findall(rf"FACECLAW_HCI_RX {side} (02[0-9a-f]+)", wire):
+            packet = bytes.fromhex(value)
+            if (len(packet) > 18 and packet[7:9] == b"\x04\x00"
+                    and packet[9] in (0x12, 0x52) and packet[10:12] == b"\x42\x00"
+                    and packet[12:14] == b"\xaa\x21" and packet[18] == 0xf0):
+                if int.from_bytes(packet[5:7], "little") != len(packet) - 9:
+                    raise SystemExit(f"{side} standalone GATT write spans multiple ACL packets")
+                payload_lengths.append(len(packet) - 12)
+        if not payload_lengths or max(payload_lengths) != 20:
+            raise SystemExit(f"Expected {side} standalone GATT write values capped at 20 bytes")
+        sizes[side] = dict(negotiated_mtu=int(matches[-1][0]), write_mtu=23,
+                           max_gatt_value_bytes=max(payload_lengths), gatt_writes=len(payload_lengths))
+    return sizes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="emulator-5580")
@@ -50,6 +80,8 @@ def main():
     parser.add_argument("--right-present-ack-delay-ms", type=int, default=0,
                         help="delay the first right PRESENT ACK and save the phone session log")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--regular-lab-mtu-check", action="store_true",
+                      help="check the write cap and stereo reconnect in regular Faceclaw Lab Mode")
     mode.add_argument("--long-run", type=int, help="drive a controlled burst of 1–998 Android stereo frames")
     mode.add_argument("--sustained", action="store_true", help="verify changed frames and a mid-frame disconnect")
     mode.add_argument("--reboot-check", action="store_true", help="verify recovery after independent virtual temple resets")
@@ -82,6 +114,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.regular_lab_mtu_check and not args.zlib_source:
+        parser.error("--regular-lab-mtu-check requires --zlib-source")
     if args.first_frame_recovery_check and not args.right_present_ack_delay_ms:
         parser.error("--first-frame-recovery-check requires --right-present-ack-delay-ms")
     if args.band_menu_route_check and not args.band_press_before_hold:
@@ -242,8 +276,23 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
             for perm in ("BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS"):
                 adb("shell", "pm", "grant", APP, "android.permission." + perm)
             adb("shell", "svc", "bluetooth", "enable")
-            adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/prefs.db.xml'",
-                data=xml.tostring(prefs, encoding="utf-8", xml_declaration=True))
+            def save_preferences(name, values):
+                adb("shell", "-T", "run-as", APP, "sh", "-c", f"'cat > shared_prefs/{name}.xml'",
+                    data=xml.tostring(values, encoding="utf-8", xml_declaration=True))
+
+            if args.regular_lab_mtu_check:
+                profile = xml.Element("map")
+                xml.SubElement(profile, "boolean", name="active", value="true")
+                save_preferences("faceclaw_lab_profile", profile)
+                save_preferences("prefs.db.lab", prefs)
+                settings = xml.Element("map")
+                xml.SubElement(settings, "string", name="deviceType").text = "g2"
+                xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
+                xml.SubElement(settings, "boolean", name="developer.suspendEvenHubWhenScreenOff", value="false")
+                xml.SubElement(settings, "string", name="notifications.newNotificationDisplay").text = "off"
+                save_preferences("faceclaw_settings.lab", settings)
+            else:
+                save_preferences("prefs.db", prefs)
             if controlled_session:
                 settings = xml.Element("map")
                 xml.SubElement(settings, "string", name="display.screenTimeout").text = "never"
@@ -377,6 +426,11 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 )
             else:
                 first_frames = wait_for("first app-generated frame on both temples", lambda: frames_seen(0)) if args.zlib_source else None
+                if args.regular_lab_mtu_check:
+                    first_app_log = current_app_log()
+                    (root / "first-phone-session.log").write_text(first_app_log)
+                    first_wire = get_log()
+                    first_mtu = check_regular_lab_mtu(first_app_log, first_wire)
                 (root / "first.png").write_bytes(adb("exec-out", "screencap", "-p"))
                 (radio / "disconnect").touch()
 
@@ -416,6 +470,11 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 )
                 if first_frames and second_frames:
                     receipt["frames"] = {"first": first_frames, "second": second_frames}
+            if args.regular_lab_mtu_check:
+                receipt["regular_lab_mtu"] = {
+                    "first": first_mtu,
+                    "second": check_regular_lab_mtu(current_app_log(), get_log()[len(first_wire):]),
+                }
             if args.right_present_ack_delay_ms:
                 wire = get_log()
                 delayed = re.search(r"FACECLAW_HCI_PRESENT_ACK_DELAYED right (\d+) (\d+) (\d+)", wire)
@@ -434,7 +493,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                 (radio / "runner.pid").write_text(str(process.pid) + "\n")
                 (radio / "proof-complete").touch()
         finally:
-            if args.right_present_ack_delay_ms or args.band_menu_route_check:
+            if args.right_present_ack_delay_ms or args.band_menu_route_check or args.regular_lab_mtu_check:
                 try:
                     (root / "phone-session.log").write_text(current_app_log())
                 except (subprocess.SubprocessError, OSError) as error:
@@ -453,7 +512,18 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     if hid:
                         adb("shell", "run-as", APP, "rm", "-f", "files/standalone-hid-lab")
                     adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
-                    if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
+                    restored = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
+                    if args.regular_lab_mtu_check:
+                        before = read_preferences(backup)
+                        for path in read_preferences(restored).keys() - before.keys():
+                            if not re.fullmatch(r"shared_prefs/[A-Za-z0-9._-]+\.xml", path):
+                                raise SystemExit("Unexpected file in disposable emulator preferences")
+                            adb("shell", "run-as", APP, "rm", "-f", path)
+                        restored = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
+                        same_preferences = read_preferences(restored) == before
+                    else:
+                        same_preferences = restored == backup
+                    if not same_preferences:
                         raise SystemExit("The emulator preferences could not be verified after restore")
         if not keep_live and process.returncode:
             raise SystemExit(f"Renode exited with status {process.returncode}. See {trace}")

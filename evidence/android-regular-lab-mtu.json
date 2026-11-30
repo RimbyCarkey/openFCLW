@@ -1,0 +1,100 @@
+{
+  "android_api": 37,
+  "apk_sha256": "6da855b4eda6071ec6a9d0a79b0ae699603a94b57b1e3dad6155098fccecd31b",
+  "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+  "first_session_ready": true,
+  "frames": {
+    "first": {
+      "left": {
+        "checksum": "d8a3c7a7",
+        "nonzero_pixels": 17988,
+        "sha256": "43915a5270d6f9f28d74e9107ff10ef9c3cc7c05cbd3f37194cd84eefa0e1353"
+      },
+      "right": {
+        "checksum": "443ccdea",
+        "nonzero_pixels": 17615,
+        "sha256": "5c6fa3212a22763c5dc1c48b40c2085ba0b05a7ff7d1b3be6ed508259c9837b3"
+      }
+    },
+    "second": {
+      "left": {
+        "checksum": "d8b65672",
+        "nonzero_pixels": 16335,
+        "sha256": "54c28d8e5a6358beedd45faf108d06c9d5d27c767f8a26fd4175c6d979da90af"
+      },
+      "right": {
+        "checksum": "b4d84903",
+        "nonzero_pixels": 15962,
+        "sha256": "3fe7d1e5d2cf6366bb6e2635f2ebd2de33c2c4c2f8b65f46d6c3edcd86d36d84"
+      }
+    }
+  },
+  "leases_cleared_on_disconnect": true,
+  "prelude_acks_accepted": 2,
+  "regular_lab_mtu": {
+    "first": {
+      "left": {
+        "gatt_writes": 789,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      },
+      "right": {
+        "gatt_writes": 773,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      }
+    },
+    "second": {
+      "left": {
+        "gatt_writes": 694,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      },
+      "right": {
+        "gatt_writes": 679,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      }
+    }
+  },
+  "second_session_ready": true,
+  "settings_acks_accepted": 2,
+  "sides": {
+    "left": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 0,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    },
+    "right": {
+      "connections": 2,
+      "controls": {
+        "framebuffer_acquires": 2,
+        "framebuffer_active": 1,
+        "framebuffer_releases": 0,
+        "settings_reads": 2,
+        "wake_acquires": 0,
+        "wake_active": 0,
+        "wake_releases": 2
+      },
+      "protocol_cccd_enables": 2
+    }
+  },
+  "phone_commit": "ccf49231dedb2461bb2bad8db7839e89fc733916",
+  "android_hardware": "ranchu",
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "renode_version": "1.17.0",
+  "emulator_preferences_verified_after_restore": true,
+  "physical_glasses_used": false
+}

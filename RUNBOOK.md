@@ -1646,3 +1646,17 @@ Trial 101 reproduced both visible menu opens and dismissals. The wearer saw the 
 | Second dismissal | 1.083 s | 0.421 s | 54 to 22 |
 
 The first menu took 2.220 s on the right and 3.022 s on the left with 64-byte ATT. The gap between the lens ACKs fell from 5.986 s to 0.802 s. The shell's render-to-stereo-ACK time fell from 18.289 s to 3.588 s. The standalone send queue still begins with the right eye. An emulator rerun and validation on other phones remain open. The readbacks showed seven presentations and zero transport errors on each temple. The prior Q25 APK and profiles and the installed temple firmware were restored without flashing. [Trial 101 receipt](evidence/hardware-linux-regular-lab-band-menu-101.json)
+
+## 22.38. Verify the regular Lab Mode MTU policy on Android Emulator
+
+Regular Faceclaw commit `ccf49231dedb2461bb2bad8db7839e89fc733916` uses the negotiated ATT MTU per physical Android link. The Android Emulator's `ranchu` and `goldfish` hardware types still use the 23-byte standalone write cap. This policy is specific to the standalone Lab Mode display sender. Build the shared Kotlin Android AAR and regular Faceclaw debug APK using the [Android lab setup](TOOLCHAIN.md#android-input-lab). Start the read-only Android API 37 emulator with the Netsim port from [section 7](#7-real-android-app-prelude-and-reconnect-against-both-virtual-temples), then run:
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --regular-lab-mtu-check \
+  --output "$(mktemp -d)/regular-lab-mtu"
+```
+
+The check enables regular Lab Mode with the two virtual temple addresses, verifies initial stereo output, forces both links down, and verifies stereo again after reconnect. Verify both advertised MTUs and write limits against the app's logs and the HCI packets in each session. Require pixel checksums from each Renode lens to match the Android app. The runner verifies the previous preference files after restoring them.
+
+The Android API 37 `ranchu` emulator negotiated MTU 64 with both virtual temples in both sessions. The sender used 23 throughout. The HCI capture verified a maximum GATT value of 20 bytes on each link in each session, with no fragmented standalone writes. Both lenses acknowledged each frame, and all four captured lens images matched their expected checksums before and after reconnect. The disposable preferences verified after restore. The integrated APK did not run on the Q25 or physical glasses during this checkpoint. [Emulator receipt](evidence/android-regular-lab-mtu.json)
