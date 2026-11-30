@@ -448,6 +448,9 @@ volatile uint32_t physical_touch_report[3];
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
 // Local taps, peer requests, visible commits, black commits, and the last visible signature.
 volatile uint32_t physical_local_wake_report[5];
+#ifdef PHYSICAL_TOUCH_LOCAL_DEEP_SLEEP
+#include "physical-touch-sleep.inc"
+#endif
 #endif
 
 uint32_t touch_trace_clock_ms(void)
@@ -519,6 +522,9 @@ static void awake_touch_poll(uint16_t connection)
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
             if (!connection && subtype == TOUCH_DOUBLE_TAP) {
                 static const uint8_t request = 1;
+#ifdef PHYSICAL_TOUCH_LOCAL_DEEP_SLEEP
+                note_sleep_double_tap();
+#endif
                 ++physical_local_wake_report[0];
                 (void)offer_wake(0, true);
                 if (!input_peer_send(INPUT_PEER_WAKE, &request)) ++physical_touch_report[1];
@@ -637,6 +643,9 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
         ++physical_local_wake_report[3];
 #endif
     }
+#ifdef PHYSICAL_TOUCH_LOCAL_DEEP_SLEEP
+    poll_touch_deep_sleep(visible, connected, now);
+#endif
     return true;
 }
 #endif

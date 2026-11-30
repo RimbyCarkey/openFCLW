@@ -1,0 +1,123 @@
+/* Apollo510 RAM probe. See Ambiq HAL b0a4d121, PWRCTRL and STIMER registers. */
+#define SLEEP_SCR MMIO(0xe000ed10u)
+#define SLEEP_SYSTICK MMIO(0xe000e010u)
+#define SLEEP_SYSTICK_CURRENT MMIO(0xe000e018u)
+#define SLEEP_NVIC_ENABLE MMIO(0xe000e104u)
+#define SLEEP_NVIC_DISABLE MMIO(0xe000e184u)
+#define SLEEP_NVIC_PENDING MMIO(0xe000e204u)
+#define SLEEP_NVIC_CLEAR MMIO(0xe000e284u)
+#define SLEEP_SYSTEM_POWER MMIO(0x40021020u)
+#define SLEEP_TCM_CONFIG MMIO(0x4002101cu)
+#define SLEEP_SRAM_CONFIG MMIO(0x4002102cu)
+#define SLEEP_TIMER_CONFIG MMIO(0x40008800u)
+#define SLEEP_TIMER_COUNTER MMIO(0x40008804u)
+#define SLEEP_TIMER_COMPARE MMIO(0x40008820u)
+#define SLEEP_TIMER_ENABLE MMIO(0x40008900u)
+#define SLEEP_TIMER_STATUS MMIO(0x40008904u)
+#define SLEEP_TIMER_CLEAR MMIO(0x40008908u)
+#define SLEEP_GPIO_LEVEL MMIO(0x40010404u)
+#define SLEEP_GPIO_STATUS MMIO(0x40010534u)
+#define SLEEP_GPIO_ENABLE MMIO(0x40010530u)
+
+enum {
+    SLEEP_COMPARE_A = 1u,
+    SLEEP_TOUCH_PIN = 1u << 27,
+    SLEEP_TOUCH_IRQ = 1u << (56 - 32),
+    SLEEP_OTP_POWER = 1u << 27,
+    SLEEP_CORE_DEEP = 1u << 30,
+    SLEEP_CORE_NORMAL = 1u << 29,
+    SLEEP_TOUCH_WINDOW_MS = 1200,
+};
+
+volatile struct {
+    uint32_t attempts, deep_returns, gpio_deep_returns, timer_returns;
+    uint32_t other_returns, last_gpio_status, last_gpio_ticks, gesture_after_gpio;
+    uint32_t preflight_fault, system_deep_returns;
+} physical_touch_sleep_report;
+
+static uint32_t sleep_next_ms;
+static bool sleep_gpio_recent;
+
+void physical_watchdog_poll(void);
+
+static void note_sleep_double_tap(void)
+{
+    if (sleep_gpio_recent && (int32_t)(sleep_next_ms - wake_now_ms()) > 0) {
+        ++physical_touch_sleep_report.gesture_after_gpio;
+    }
+    sleep_gpio_recent = false;
+}
+
+static void poll_touch_deep_sleep(bool visible, bool connected, uint32_t now)
+{
+    /* Right sleeps first. Left takes over after it presents and blanks
+     * the frame requested by the right's local gesture. */
+    const bool right = ble_touch_source() == 1u;
+    if (connected || visible || !transport_report.ready || now < 4000 ||
+        physical_local_wake_report[0] ||
+        (!right && !physical_local_wake_report[2]) ||
+        (int32_t)(now - sleep_next_ms) < 0 || physical_touch_sleep_report.preflight_fault) return;
+
+    if ((POWER_STATUS & SLEEP_OTP_POWER) || SLEEP_TIMER_CONFIG != 0x103u ||
+        (SLEEP_TIMER_ENABLE & SLEEP_COMPARE_A)) {
+        physical_touch_sleep_report.preflight_fault = 1;
+        return;
+    }
+
+    physical_watchdog_poll();
+    __asm volatile("cpsid i" ::: "memory");
+    if (!(SLEEP_GPIO_LEVEL & SLEEP_TOUCH_PIN) || !(SLEEP_GPIO_ENABLE & SLEEP_TOUCH_PIN) ||
+        (SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ)) {
+        __asm volatile("cpsie i" ::: "memory");
+        return;
+    }
+    const uint32_t systick = SLEEP_SYSTICK & 7u, scr = SLEEP_SCR;
+    const uint32_t tcm = SLEEP_TCM_CONFIG, sram = SLEEP_SRAM_CONFIG;
+    const uint32_t other_irq = SLEEP_NVIC_ENABLE & ~(SLEEP_TOUCH_IRQ | SLEEP_COMPARE_A);
+    SLEEP_NVIC_DISABLE = other_irq;
+    SLEEP_SYSTICK = 0;
+    MMIO(0xe000ed04u) = 1u << 25; /* Clear pending SysTick. */
+    SLEEP_TCM_CONFIG = tcm & ~1u;
+    SLEEP_SRAM_CONFIG = sram & ~7u;
+    SLEEP_SYSTEM_POWER = 0xe0000000u; /* Clear the sticky sleep indications. */
+    SLEEP_TIMER_COMPARE = 65536u; /* Two seconds on the resident crystal. */
+    SLEEP_TIMER_CLEAR = SLEEP_COMPARE_A;
+    SLEEP_NVIC_CLEAR = SLEEP_COMPARE_A;
+    SLEEP_NVIC_ENABLE = SLEEP_COMPARE_A;
+    SLEEP_TIMER_ENABLE |= SLEEP_COMPARE_A;
+    SLEEP_SCR = scr | 4u;
+    const uint32_t start = SLEEP_TIMER_COUNTER;
+    ++physical_touch_sleep_report.attempts;
+    __asm volatile("dsb\n wfi\n isb" ::: "memory");
+
+    const uint32_t power = SLEEP_SYSTEM_POWER;
+    const uint32_t elapsed = SLEEP_TIMER_COUNTER - start;
+    const bool timer = SLEEP_TIMER_STATUS & SLEEP_COMPARE_A;
+    const bool gpio = (SLEEP_GPIO_STATUS & SLEEP_TOUCH_PIN) &&
+                      (SLEEP_NVIC_PENDING & SLEEP_TOUCH_IRQ);
+    SLEEP_SCR = scr;
+    SLEEP_TIMER_ENABLE &= ~SLEEP_COMPARE_A;
+    SLEEP_TIMER_CLEAR = SLEEP_COMPARE_A;
+    SLEEP_NVIC_DISABLE = SLEEP_COMPARE_A;
+    SLEEP_NVIC_CLEAR = SLEEP_COMPARE_A;
+    SLEEP_NVIC_ENABLE = other_irq;
+    SLEEP_TCM_CONFIG = tcm;
+    SLEEP_SRAM_CONFIG = sram;
+    SLEEP_SYSTICK_CURRENT = 0;
+    SLEEP_SYSTICK = systick;
+    __asm volatile("dsb\n cpsie i\n isb" ::: "memory");
+
+    if (power & SLEEP_CORE_DEEP) ++physical_touch_sleep_report.deep_returns;
+    if (power & (1u << 31)) ++physical_touch_sleep_report.system_deep_returns;
+    if (gpio && !timer && (power & SLEEP_CORE_DEEP) && elapsed >= 32u) {
+        ++physical_touch_sleep_report.gpio_deep_returns;
+        physical_touch_sleep_report.last_gpio_status = power;
+        physical_touch_sleep_report.last_gpio_ticks = elapsed;
+        sleep_gpio_recent = true;
+    }
+    if (timer) ++physical_touch_sleep_report.timer_returns;
+    if (!timer && !gpio) ++physical_touch_sleep_report.other_returns;
+    /* Let the complete double-tap decode while awake. Timer returns only
+     * service the watchdog and normal transport housekeeping. */
+    sleep_next_ms = now + (gpio ? SLEEP_TOUCH_WINDOW_MS : 40u);
+}
