@@ -1,0 +1,93 @@
+{
+  "trial": 113,
+  "scope": "physical G2 pair, tuned indoor curve and wearer light stimulus in Q25 Faceclaw Lab Mode, RAM only",
+  "source_commit": "b739466",
+  "image_sha256": {
+    "left": "7232e9d4c0b0ca10dee320de0d0123ef58836469a19964080f4aac2c17327dd9",
+    "right": "1a28787c0c8b72785cc209e39e58eab0c98ebc377a105539e72a7108055267e6"
+  },
+  "sensor_samples": 628,
+  "raw_sensor_lux_range": [
+    0.0,
+    53.68
+  ],
+  "sensor_writable_config_restored": true,
+  "right_probe_fault": 0,
+  "left_probe_fault": 0,
+  "total_commits_per_temple": 7,
+  "retained_commit_pairs": 7,
+  "commits": [
+    {
+      "sequence": 1,
+      "percent": 58,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 2,
+      "percent": 53,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 3,
+      "percent": 62,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 4,
+      "percent": 70,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 5,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1597
+      ]
+    },
+    {
+      "sequence": 6,
+      "percent": 70,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.2207,
+        1.1902
+      ]
+    },
+    {
+      "sequence": 7,
+      "percent": 35,
+      "left_minus_right_completion_estimate_ms": 0.0,
+      "left_minus_right_completion_interval_ms": [
+        -1.1902,
+        1.1902
+      ]
+    }
+  ],
+  "wearer_observations": {
+    "light_on": "Both lenses brightened with no perceivable delay between them.",
+    "light_off_sensor_shaded": "Both lenses dimmed together."
+  },
+  "flashlight_luminance_calibrated": false,
+  "installed_boot_released_both": true,
+  "installed_phone_apk_used": true,
+  "phone_profiles_restored": true,
+  "flash_written": false
+}
