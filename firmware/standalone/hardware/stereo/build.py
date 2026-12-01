@@ -1,4 +1,4 @@
-"""Build both physical trial images against the pinned Cordio and zlib sources."""
+"""Build physical standalone RAM trials or development application images."""
 import argparse
 import hashlib
 import importlib.util
@@ -19,6 +19,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, required=True, help='New build directory')
 parser.add_argument('--zlib-source', type=Path, required=True)
 parser.add_argument('--cordio-archive', type=Path, required=True)
+parser.add_argument('--application-image', action='store_true',
+                    help='Link the connected development pair for the MRAM main application slot')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -75,6 +77,12 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.application_image:
+    if (args.live_log or args.touch_local_display or args.touch_local_wake
+            or (args.ambient_display and not args.ambient_live) or args.connected_sleep):
+        parser.error('--application-image requires the connected driver without RAM-only experiments')
+    args.no_forced_disconnect = args.awake_touch = args.panel_crystal_delays = True
+    args.touch_wait_rx = args.touch_wait_cmdact = True
 if (not args.head_up_axis and not args.no_head_up and args.awake_touch
         and args.panel_crystal_delays and not (args.touch_local_display or args.touch_local_wake)):
     args.head_up_axis = 'x-'
@@ -157,6 +165,9 @@ subprocess.run(['git', '-C', zlib, 'diff', '--quiet', 'HEAD'], check=True)
 output = args.output.resolve()
 output.mkdir(parents=True)
 trial['images'] = {}
+if args.application_image:
+    trial['application_base'] = 0x438000
+    trial['power_cycle_bonds_persist'] = False
 if args.ambient_display:
     trial['ambient_display'] = True
 if args.ambient_sync:
@@ -247,7 +258,15 @@ def build(out, sources, flags, link_flags, source_flags):
                         *flags, f'-ffile-prefix-map={cordio_root}={prefix}', *source_flags.get(src, ()), '-c', build_src, '-o', obj], check=True)
         objects.append(obj)
     elf = out / 'faceclaw.elf'
-    subprocess.run(['ld.lld', '-T', generated / 'itcm.ld', '-Map', out / 'faceclaw.map',
+    layout = generated / 'itcm.ld'
+    if args.application_image:
+        ram_layout = layout.read_text()
+        layout = generated / 'application.ld'
+        start = 'ORIGIN = 0x1000, LENGTH = 0x3f000'
+        if ram_layout.count(start) != 1:
+            raise RuntimeError('Unexpected physical image layout')
+        layout.write_text(ram_layout.replace(start, 'ORIGIN = 0x438000, LENGTH = 0x3c6000'))
+    subprocess.run(['ld.lld', '-T', layout, '-Map', out / 'faceclaw.map',
                     *link_flags, '-o', elf, *objects], check=True)
     flat = out / 'faceclaw.bin'
     subprocess.run(['llvm-objcopy', '-O', 'binary', elf, flat], check=True)
@@ -305,6 +324,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
     if args.ambient_indoor_curve:
         flags.append('-DPHYSICAL_AMBIENT_INDOOR_CURVE')
+    if args.application_image:
+        flags.append('-DPHYSICAL_APPLICATION_IMAGE')
     if args.connected_sleep:
         flags.append('-DPHYSICAL_CONNECTED_SLEEP')
     if args.imu_probe:

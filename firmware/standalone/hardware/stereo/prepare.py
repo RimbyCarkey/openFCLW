@@ -129,7 +129,16 @@ source = replace(source, '        if (lease_tick >= 340u) {', '''#ifdef PHYSICAL
                           transport_report.error, physical_links, physical_disconnects,
                           physical_present_acks);
 #endif
-        if (lease_tick >= PHYSICAL_RUN_TICKS) {''')
+#ifndef PHYSICAL_APPLICATION_IMAGE
+        if (lease_tick >= PHYSICAL_RUN_TICKS) {
+            physical_display_stop();
+            return;
+        }
+#endif''')
+source = replace(source, '''            physical_display_stop();
+            return;
+        }
+#ifdef PHYSICAL_AMBIENT_LIVE''', '''#ifdef PHYSICAL_AMBIENT_LIVE''')
 source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_watchdog_poll(void);
 #ifdef PHYSICAL_UNDOCK_TRACE
 #include "physical-undock.inc"

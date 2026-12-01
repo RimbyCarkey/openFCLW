@@ -1,0 +1,120 @@
+"""Install or restore a development main application through the pinned case bridge."""
+import argparse
+import json
+import os
+from pathlib import Path
+import struct
+import zlib
+
+from g2_case_pogo_flasher import read_post_reset_case_telemetry
+from g2patch import link, recovery
+
+from fixture import manifest
+from observed_case import prepare, sha
+
+
+BOOT_SHA = '7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e'
+REV45_SHA = 'a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c'
+PROGRAMS = {
+    'dump': '7577fe8aba5540204ec59b237d2b1a297f23e3613038be36c26d6eac18b68e61',
+    'checksum': '4bbd4bfbd4f403b9da4967da4a88b23d61f99f00e523cd527262ce10347fc4ac',
+    'recover': 'f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732',
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=('install', 'verify-boot', 'rollback'))
+    parser.add_argument('side', choices=('right', 'left'))
+    parser.add_argument('--pair', type=Path, required=True)
+    parser.add_argument('--rollback', type=Path, required=True, help='Pinned full Rev 45 application')
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+
+    pair = manifest(args.pair)
+    side_dir = args.pair / args.side
+    candidate = recovery.application((side_dir / 'faceclaw.bin').read_bytes())
+    rollback = recovery.application(args.rollback.read_bytes())
+    boot = Path('build/bootloader.bin').read_bytes()
+    base = recovery.APP_BASE
+    _, size = recovery.memory_range(base, len(candidate))
+    if (pair.get('application_base') != base or sha(candidate) != pair['images'][args.side]
+            or sha(rollback) != REV45_SHA or sha(boot) != BOOT_SHA
+            or 0x410000 + len(boot) > base or size > len(rollback)
+            or base + size > recovery.UPDATE_FLAG):
+        raise RuntimeError('Application, rollback, bootloader or write-range validation failed')
+    programs = {name: recovery.load_program(name) for name in PROGRAMS}
+    if any(sha(programs[name]) != digest for name, digest in PROGRAMS.items()):
+        raise RuntimeError('Recovery helper hash mismatch')
+
+    port = os.environ['FACECLAW_CASE_PORT']
+    case = read_post_reset_case_telemetry(port, attempts=2)
+    if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
+        raise RuntimeError('Case firmware or seating check failed')
+    args.out.mkdir()
+    bridge = prepare(Path(os.environ['FACECLAW_WEBFLASHER']), args.out)
+    link.load_case_image = lambda: bridge
+    session = link.CaseLink(port, args.out / 'session', args.side, stream_transactions=True)
+    expected_candidate = candidate + rollback[len(candidate):size]
+
+    class ScopedRecovery(recovery.Recovery):
+        def preflight(self):
+            actual = self.read(0x410000, len(boot))
+            flag = self.read(recovery.UPDATE_FLAG, 4)
+            if actual != boot or flag != b'\xff' * 4:
+                raise RuntimeError('Recovery bootloader mismatch or OTA flag set')
+            if args.mode == 'install' and self.checksum(base, len(rollback)) != zlib.crc32(rollback):
+                raise RuntimeError('The installed application does not match Rev 45')
+            session.report.update(bootloader_sha256=sha(actual), ota_flag=flag.hex())
+            session.save()
+            return flag
+
+        def write(self, address, data, progress=None):
+            if not base <= address < address + len(data) <= base + size:
+                raise RuntimeError('Write was outside the standalone application prefix')
+            return super().write(address, data, progress)
+
+        def install(self, image, before, progress, address=base, vectors_last=True):
+            if args.mode == 'install' and before != rollback[:size]:
+                raise RuntimeError('Application backup differs from the pinned Rev 45 prefix')
+            super().install(image, before, progress, address, vectors_last)
+            expected = rollback[:size] if args.mode == 'rollback' else expected_candidate
+            if self.read(base, size) != expected:
+                raise RuntimeError('Exact application readback failed')
+            if self.read(0x410000, len(boot)) != boot or self.read(recovery.UPDATE_FLAG, 4) != b'\xff' * 4:
+                raise RuntimeError('Bootloader or OTA flag changed')
+            if args.mode == 'rollback' and self.checksum(base, len(rollback)) != zlib.crc32(rollback):
+                raise RuntimeError('Full Rev 45 image CRC differs after rollback')
+            session.report.update(exact_application_readback=True, bootloader_preserved=True, ota_flag_clear=True)
+            session.save()
+
+    if args.mode == 'verify-boot':
+        symbols = json.loads((side_dir / 'symbols.json').read_text())
+        with session:
+            helper = ScopedRecovery(recovery.Client(session.exchange), programs)
+            try:
+                helper.preflight()
+                if helper.read(base, size) != expected_candidate:
+                    raise RuntimeError('Cold-boot readback differs from the installed candidate')
+                boot_report = struct.unpack('<4I', helper.read(symbols['report'], 16))
+                transport = struct.unpack('<7I', helper.read(symbols['transport_report'], 28))
+                session.report.update(boot_report=boot_report, transport_report=transport)
+                session.save()
+                if boot_report[0] != 0x46434c57 or boot_report[3] or transport[6] or not transport[0]:
+                    raise RuntimeError('Installed transport did not start cleanly')
+            finally:
+                session.continue_boot()
+        session.report['success'] = True
+        session.save()
+    else:
+        data = candidate if args.mode == 'install' else rollback[:size]
+        recovery.Recovery = ScopedRecovery
+        recovery.recover(session, data, programs, address=base, vectors_last=True)
+
+    if not session.report.get('route_restored') or not session.report.get('continued'):
+        raise RuntimeError('Normal boot release or case route was not confirmed')
+    print(f'{args.side}: {args.mode} verified, boot released, and case restored.', flush=True)
+
+
+if __name__ == '__main__':
+    main()

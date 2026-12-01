@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--application", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--physical-elf", type=Path,
+                      help="check a physical MRAM build through transport entry")
     for revision in FACECLAW_APPLICATION_SHA:
         mode.add_argument(f"--faceclaw-rev{revision}", dest="faceclaw_revision",
                           action="store_const", const=revision,
@@ -60,10 +62,23 @@ def main():
         raise SystemExit("Application does not fit the modeled main slot")
     stack, reset = struct.unpack_from("<II", app)
     early_init = 0x43a18a if args.faceclaw_revision else None
+    report_address = 0x20080000
+    expected_stack = 0x20082000
+    if args.physical_elf:
+        with tempfile.TemporaryDirectory(prefix="faceclaw-elf-check-") as temp:
+            flat = Path(temp) / "faceclaw.bin"
+            subprocess.run(["llvm-objcopy", "-O", "binary", args.physical_elf, flat], check=True)
+            if flat.read_bytes() != app:
+                raise SystemExit("Physical ELF does not match the application image")
+        symbols = {name: int(address, 16) for address, _, name in
+                   (line.split() for line in output("llvm-nm", str(args.physical_elf)).splitlines())}
+        expected_stack = symbols["stack_top"]
+        report_address = symbols["report"]
+        early_init = symbols["transport_run"] & ~1
     if args.faceclaw_revision:
         if hashlib.sha256(app).hexdigest() != FACECLAW_APPLICATION_SHA[args.faceclaw_revision] or (stack, reset) != (0x2007fb00, 0x601a3f):
             raise SystemExit(f"Expected the pinned Faceclaw/{args.faceclaw_revision} application and reset vector")
-    elif stack != 0x20082000 or not (reset & 1) or not 0x438400 <= reset < 0x438000 + len(app):
+    elif stack != expected_stack or not (reset & 1) or not 0x438400 <= reset < 0x438000 + len(app):
         raise SystemExit("Invalid standalone application startup vectors")
 
     blackwall = args.blackwall.resolve()
@@ -82,7 +97,7 @@ def main():
                    ("main-reset", reset & ~1)]
     stop = ""
     if early_init is not None:
-        boot_points.append(("faceclaw-early-init", early_init))
+        boot_points.append(("transport-entry" if args.physical_elf else "faceclaw-early-init", early_init))
         stop = f"def stop_at_early_init(cpu, addr): cpu.IsHalted = True\ncpu.AddHook({early_init}, stop_at_early_init)"
     destination = args.output.resolve()
     destination.mkdir(parents=True)
@@ -124,7 +139,7 @@ for label, address in {boot_points!r}:
     observer.AddPoint(label, address)
 {stop}
 EmulationManager.Instance.CurrentEmulation.RunFor(TimeInterval.FromMicroseconds(4000000))
-report = [int(bus.ReadDoubleWord(0x20080000 + offset)) for offset in (0, 4, 8, 12)]
+report = [int(bus.ReadDoubleWord({report_address} + offset)) for offset in (0, 4, 8, 12)]
 faults = [int(bus.ReadDoubleWord(address)) for address in (0xe000ed28, 0xe000ed2c)]
 print('RECOVERY_HANDOFF ' + json.dumps(dict(report=report, faults=faults,
     violations=int(policy.Violations), points=[(str(p.Label), int(p.Hits)) for p in observer.Points])))
@@ -148,6 +163,8 @@ quit
     observations = [json.loads(line[len(prefix):]) for line in log.read_text().splitlines() if line.startswith(prefix)]
     expected = dict(report=[0x46434c57, 1, 15, 0], faults=[0, 0], violations=0,
                     points=[[label, 1] for label, _ in boot_points])
+    if args.physical_elf:
+        expected["report"] = [0x46434c57, 0, 0, 0]
     if args.faceclaw_revision and len(observations) == 1:
         expected["report"] = observations[0]["report"]  # This application has no standalone boot report.
     if observations != [expected]:
