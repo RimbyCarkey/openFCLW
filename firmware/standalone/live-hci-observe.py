@@ -63,6 +63,19 @@ class HciLink(object):
         if self.recording:
             print("FACECLAW_HCI_%s %s %s" % (tag, self.name, value))
 
+    def report_stack(self, phase):
+        if not STACK_BOUNDS:
+            return
+        lower, upper = STACK_BOUNDS
+        memory = self.observer.bus.ReadBytes(lower, upper - lower, True)
+        untouched = 0
+        while untouched < len(memory):
+            if tuple(int(memory[untouched + i]) for i in range(4)) != (0x5a, 0xa5, 0x5a, 0xa5):
+                break
+            untouched += 4
+        self.trace("STACK", json.dumps({"phase": phase, "available_bytes": upper - lower,
+                                         "used_bytes": upper - lower - untouched}, sort_keys=True))
+
     def receive(self):
         while self.controller.Available > 0 and len(self.inbox) < 65536:
             count = self.stream.Read(self.buffer, 0, min(self.buffer.Length, self.controller.Available))
@@ -90,6 +103,7 @@ class HciLink(object):
                         {"rows": self.scene_rows, "captures": self.capture_id}, sort_keys=True))
                 if self.reboot_pending and phone_disconnected:
                     self.reboot_pending = False
+                    self.report_stack("before_reset")
                     self.machine.Reset()
                     self.observer.cpu.VectorTableOffset = 0x438000
                     self.capture_offset = self.capture_id
@@ -352,6 +366,7 @@ def run_live():
                     File.WriteAllText(reboot_marker, "")
                 if BOND_FIXTURE and not link.handle and File.Exists(reboot_marker):
                     File.Delete(reboot_marker)
+                    link.report_stack("before_reset")
                     link.machine.Reset()
                     link.observer.cpu.VectorTableOffset = 0x438000
                     link.last_state = None
@@ -370,7 +385,10 @@ def run_live():
             Thread.Sleep(1)
     finally:
         for link in links:
-            link.controller.Close()
+            try:
+                link.report_stack("end_of_run")
+            finally:
+                link.controller.Close()
 
 
 run_live()

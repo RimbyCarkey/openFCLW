@@ -307,7 +307,7 @@ for side, role in [('left', 76), ('right', 82)]:
         *(fw / (name + '.c') for name in (
             'transport', 'ble-session', 'ble-pairing-probe', 'session-controls',
             'cfw-record', 'flat-scene', 'rev45-scene', 'scene-session')),
-        out / 'src' / 'display-physical.c',
+        root / 'display-physical.c',
         root.parent / 'panel' / 'panel-wire.c',
         *(zlib / name for name in transport.compressed.SOURCES),
     ]

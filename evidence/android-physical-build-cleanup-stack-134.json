@@ -1,0 +1,58 @@
+{
+  "scope": "host binary comparison and Android API 37 with two Blackwall guests",
+  "comparison_commit": "ca1872b",
+  "byte_identical_physical_images_sha256": {
+    "final": {
+      "left": "ce078c405fa56c9719224989768034f65537d9e8ac260d77ea0c4569518e28a9",
+      "right": "16b8414e42c098900705e5585b58fb44b24cbde3354508001e2c64470db7fb11"
+    },
+    "ram": {
+      "left": "f01fec1f7301a49408d6c1a4c69b755f9180c4b4df095f9890baddebd4dc32f9",
+      "right": "4d8f601e414943a15565ca57e6568b0dd46094399ac2d64760352c482d6658c1"
+    },
+    "live": {
+      "left": "8136129050188ecf2c3653ecf97f181a6f11b219897450f7e24006dad602ac39",
+      "right": "9190c7b58b903ea783158e4a81e7f6b404c1c1d69f46a9309b3ad40192d7d558"
+    }
+  },
+  "byte_identical_panel_probes_sha256": {
+    "control": "e4ea1def85851acc8b035af3cdca0c9332ab1fcebef944555e01da69be15ce74",
+    "offset-sweep": "88f5afde0d537484a1109e43f5cb37fbdb11822a244f48034f6feaa04cb7f760",
+    "black-vs-off": "41586676c4c6e11ee4adc4586aa432b670be4bdb1e3b1de00f81d376a80cce6d",
+    "black-vs-emission-off": "0de084cdf0e9fd5e154d80d1ab75cc82dd6bde55105ebdc4d7fc078efec589cb",
+    "startup-black-canvas": "eac6c39993f8ba25599082341d15bfb43906813c12f0d2606bfc2f01193e3e27"
+  },
+  "byte_identical_non_live_transport_sha256": "72028c3aca74063e2ec009ccd2d22cb3c069cbcd9046b4656dbe5b3033604cae",
+  "instrumented_emulator_firmware_sha256": "37d115db9f0dc771c16ae59267c1e6f9d5e81b7358bd14d0b4a25dda9b7aed94",
+  "android_apk_sha256": "4613af5c3da15b36e5ae8d5a709f72e834794f943974fd52cebd37b539ab7b38",
+  "post_reset_encrypted_reconnect": {
+    "right": true,
+    "left": true,
+    "without_new_pairing": true
+  },
+  "guest_stack_watermark_bytes": {
+    "right": {
+      "before_reset": {
+        "used_bytes": 1520,
+        "available_bytes": 4140
+      },
+      "end_of_run": {
+        "used_bytes": 1448,
+        "available_bytes": 4140
+      }
+    },
+    "left": {
+      "before_reset": {
+        "used_bytes": 1520,
+        "available_bytes": 4140
+      },
+      "end_of_run": {
+        "used_bytes": 1448,
+        "available_bytes": 4140
+      }
+    }
+  },
+  "physical_stack_measured": false,
+  "physical_flash_written": false,
+  "rev45_remains_installed": true
+}

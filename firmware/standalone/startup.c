@@ -115,6 +115,17 @@ void reset_handler(void)
         "ldr r0, =bss_end\n"
         "msr msplim, r0\n"
 #endif
+#ifdef FACECLAW_STACK_WATERMARK
+        /* Paint only unused stack, before the first C frame. */
+        "ldr r0, =stack_top\n"
+        "ldr r1, =bss_end\n"
+        "ldr r2, =0xa55aa55a\n"
+        "1: cmp r1, r0\n"
+        "bhs 2f\n"
+        "str r2, [r1], #4\n"
+        "b 1b\n"
+        "2:\n"
+#endif
         "movs r0, #0\n"
         "msr control, r0\n"
         "msr basepri, r0\n"

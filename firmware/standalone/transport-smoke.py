@@ -171,6 +171,7 @@ def main():
     parser.add_argument("--right-present-ack-delay-ms", type=int, default=0,
                         help="delay the first right PRESENT ACK in the live emulator bridge")
     parser.add_argument("--live-seconds", type=int, default=120)
+    parser.add_argument("--measure-stack", action="store_true", help="report a guest stack watermark during live HCI")
     parser.add_argument("--pair-serials", nargs=2, metavar=("RIGHT", "LEFT"),
                         help="provision the two virtual temples for Android discovery")
     parser.add_argument("--pairing-probe", action="store_true", help="trace real Android SMP initiation without bonding")
@@ -219,6 +220,8 @@ def main():
             args.cold_start and not args.fail_advertising and 1 <= args.live_hci_port <= 65535
             and 0 <= args.live_seconds <= 600):
         parser.error("live HCI requires --cold-start, a valid port, and 0–600 seconds (zero runs until stopped)")
+    if args.measure_stack and not args.live_hci_port:
+        parser.error("--measure-stack requires live HCI")
     if args.fail_advertising and not args.cold_start:
         parser.error("--fail-advertising requires --cold-start")
     blackwall = (args.blackwall or HERE.parents[2] / "blackwall").resolve()
@@ -237,6 +240,8 @@ def main():
     (destination / "nema-prologue.h").write_text(display.model_prologue(strict_source))
     sources = [HERE / "display.c", HERE / "transport.c"]
     flags = ["-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)]
+    if args.measure_stack:
+        flags.append("-DFACECLAW_STACK_WATERMARK")
     if args.touch_gpio:
         sources.append(HERE / "touch-input.c")
         flags.append("-DFACECLAW_TOUCH_GPIO")
@@ -366,6 +371,7 @@ def main():
         accessory_target = display.symbol(elf, "accessory_target") if args.accessory_link_fixture else 0
         accessory_handle = display.symbol(elf, "accessory_handle") if args.accessory_link_fixture else 0
         cordio_symbol = display.symbol(elf, "cordio_observation") if args.cordio_archive else 0
+        stack_bounds = tuple(display.symbol(elf, name) for name in ("bss_end", "stack_top")) if args.measure_stack else None
         crypto_symbol = display.symbol(elf, "cordio_crypto_observation") if args.cordio_crypto_probe else 0
         (scratch / "observe.py").write_text(
             f"TOUCH_SYMBOLS = {touch_symbols!r}\n"
@@ -376,6 +382,7 @@ def main():
             f"INPUTS = {wire_inputs!r}\n"
             f"SCENE_ROWS = {scene_symbol}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
+            f"STACK_BOUNDS = {stack_bounds!r}\n"
             f"PAIR_DISCOVERY = {bool(args.pair_serials)}\n"
             f"BATTERY_SAMPLE = {battery_symbol}\n"
             f"INPUT_SAMPLE = {input_sample_symbol}\n"

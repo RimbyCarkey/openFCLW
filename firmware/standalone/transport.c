@@ -50,7 +50,9 @@
 #define IRQ_STATUS MMIO(0x40010564)
 #define IRQ_CLEAR MMIO(0x40010568)
 #define TX_CHUNK 32u
-#ifdef FACECLAW_LIVE_HCI
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+#define MAX_PACKET 260u
+#elif defined(FACECLAW_LIVE_HCI)
 #define MAX_PACKET 255u
 #else
 #define MAX_PACKET TX_CHUNK
@@ -106,6 +108,9 @@ static uint16_t faceclaw_crc(const uint8_t *bytes, size_t length)
 
 #endif
 
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+#include "physical-hci.inc"
+#else
 static uint32_t exchange_header(uint8_t opcode)
 {
     IOM(0x280) = 4; /* Full duplex. */
@@ -170,6 +175,8 @@ bool transport_send(const uint8_t *packet, size_t length)
 }
 #endif
 
+#endif
+
 static bool accept_connection(const uint8_t *packet, size_t length)
 {
     bool connection = length == 22 && packet[2] == 19 && packet[3] == 1;
@@ -213,6 +220,12 @@ struct SessionControls control_state;
 static volatile uint32_t lease_tick;
 #ifdef FACECLAW_CORDIO_PAIRING
 static volatile uint32_t cordio_tick;
+#ifdef PHYSICAL_HCI_READ_TRACE
+static uint32_t hci_read_tick(void)
+{
+    return cordio_tick;
+}
+#endif
 #endif
 #if defined(FACECLAW_CORDIO_PAIRING) || defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
 static uint8_t lease_subticks;
@@ -481,7 +494,11 @@ static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_
     set_u16(packet + 25, size);
     set_u16(packet + 27, checksum);
     set_u16(packet + 29, faceclaw_crc(packet + 20, 9));
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    return transport_send(packet, sizeof(packet));
+#else
     return write_packet(packet, sizeof(packet));
+#endif
 }
 
 void transport_ready_irq(void)
@@ -765,6 +782,9 @@ void transport_run(void)
     }
 #endif
     POWER_ENABLE |= IOM6_POWER;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    for (unsigned wait = 0; wait < 1800000 && !(POWER_STATUS & IOM6_POWER); ++wait) {}
+#endif
     if (!(POWER_STATUS & IOM6_POWER)) {
         transport_report.error = 2;
         return;
@@ -775,16 +795,35 @@ void transport_run(void)
     MMIO(0x400101d4) = 0x93; /* Pin117 input, rising IRQ. */
     MMIO(0x40010254) = 0x103; /* Pin149 output, logical CS. */
 #ifdef FACECLAW_COLD_START
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    MMIO(0x40010174) = 0x183;
+    MMIO(0x40010254) = 0x183;
+    MMIO(0x4001003c) = 0x93;
+    MMIO(0x400100f4) = 1;
+    MMIO(0x400100f8) = 1;
+    MMIO(0x400100fc) = 0x10;
+    MMIO(0x40010220) = 0x183;
+    MMIO(0x40010228) = 1;
+#else
     MMIO(0x40010174) = 0x103; /* Pin93 output, controller reset. */
+#endif
 #endif
     MMIO(0x40010400) = 0;
     MMIO(0x4001044c) = RADIO_PIN;
     MMIO(0x40010560) = RADIO_PIN;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    MMIO(0x40010468) = 1u << 8;
+#else
     MMIO(0xe000e104) = 1u << (59 - 32);
+#endif
 #ifdef FACECLAW_COLD_START
     MMIO(0x40010460) = 1u << 29;
     /* Give reset its own one-shot interval. The SysTick ISR stops the timer. */
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    MMIO(0xe000e014) = 383999;
+#else
     MMIO(0xe000e014) = 999;
+#endif
     MMIO(0xe000e018) = 0;
     MMIO(0xe000e010) = 7;
     while (MMIO(0xe000e010) & 1) {
@@ -799,9 +838,17 @@ void transport_run(void)
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
     cordio_crypto_init();
 #endif
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    MMIO(0xe000e014) = 2499999;
+#else
     MMIO(0xe000e014) = 9999;
+#endif
 #elif defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    MMIO(0xe000e014) = 2499999;
+#else
     MMIO(0xe000e014) = 9999;
+#endif
 #else
     MMIO(0xe000e014) = 999999;
 #endif

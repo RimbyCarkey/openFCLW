@@ -2040,3 +2040,17 @@ The physical build now selects Cordio address type, pairing counters and bond st
 - Group the development and bench build options into named profiles and measure real stack high-water usage before tightening resource limits. The MRAM build has 4,812 bytes between BSS and stack top on the left and 3,948 on the right, with 3,072 bytes reserved by the linker on each. These are layout measurements. The right side has 876 bytes of layout headroom above that reserve.
 
 **The counters and teardown refactor passed host builds and Android against Blackwall.** Both virtual temples reported one save and zero failures at pairing, then reconnected with encryption after guest reset without another pairing or ROM write. The MRAM, volatile RAM, live-log RAM and non-live transport variants built. The Android fixture retried a transient UI snapshot failure during pairing. [Trial 133 receipt](evidence/android-bond-store-diagnostics-133.json)
+
+## 21.76. Replace the HCI and panel source rewrites
+
+The transport selects its existing physical HCI backend during compilation and keeps the board-specific controller wake, GPIO and timing choices in the C source. The physical display is now a checked-in compilation unit. It shares the PMIC and pin sequence with the board probe and shares the band decoder with the virtual display. This replaces the preparation script's copies of the board probe and display source with normal includes. The hardware and virtual backends are selected when building.
+
+Build the MRAM, volatile RAM and live-log RAM image pairs from 21.74 and 21.75 and compare each flat binary with its pre-refactor counterpart. For the live-log build use `--pair-index 130 --live-log --no-forced-disconnect`. Build the board probes using `hardware/panel/build-edge-probe.sh` with `offset`, `power`, `emission` and `prime-canvas`. Compare the control and offset sweep, powered-black/off, emission toggle and startup-black canvas output byte for byte. The non-live transport baseline can be checked with `transport-smoke.py --build-only`.
+
+**The application and probe binaries matched.** Both roles matched for the MRAM, volatile RAM and live-log RAM builds. All five board probe binaries and the non-live transport matched the pre-refactor images.
+
+### Guest stack watermark
+
+Repeat the live Android and Blackwall check from 21.74 with `--measure-stack` on `transport-smoke.py`. This opt-in guest paints the space between BSS and stack top before the first C frame. The observer reports the deepest overwritten word before reset and at the end, using `STACK` events that contain counts only. A watermark estimates stack touched by the exercised path. It cannot account for untouched space reserved by a frame. These measurements apply to the virtual pairing and reconnect path. Physical peak usage during combined display, radio, touch and sleep activity remains open.
+
+**Both virtual temples passed the reconnect check.** Each touched 1,520 of 4,140 stack bytes in the first pairing boot and 1,448 in the post-reset reconnect boot. Android restored encryption without fresh pairing on either side. The instrumented image was used only in the emulator. Rev 45 remains installed. [Trial 134 receipt](evidence/android-physical-build-cleanup-stack-134.json)
