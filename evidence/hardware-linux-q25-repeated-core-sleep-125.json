@@ -1,0 +1,92 @@
+{
+  "trial": 125,
+  "scope": "worn Q25 Lab Mode, both temples in RAM, connected MCU core deep sleep with default live auto-brightness",
+  "firmware_commit": "efae3949a180ba78f83899452abb5026fe8f3e9c",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "image_sha256": {
+    "left": "f4179c4496079a46a89a97277650ffe774e4b176e51036a2e58174c3450f6067",
+    "right": "01fd66b8cefa108248cbf881f3153084e9b9e36bcd0359524d8f6d9ad4b86dfc"
+  },
+  "image_hashes_matched_commit_rebuild": true,
+  "otp_guard": "PTMSTAT.BUSY set, OTP enabled and powered, no crypto power bit",
+  "temples": {
+    "left": {
+      "sleep": {
+        "attempts": 3148,
+        "core_returns": 3101,
+        "system_returns": 0,
+        "timer_returns": 3101,
+        "radio_ready_returns": 35,
+        "elapsed_ticks": 989297,
+        "longest_ticks": 330,
+        "last_power": 1610612739,
+        "fault": 0,
+        "at_head_up": 0,
+        "at_present": 3101,
+        "otp_guard_hits": 1542,
+        "first_guard_attempt": 1,
+        "first_guard_flags": 4,
+        "first_guard_enable": 134235072,
+        "first_guard_power": 134242272,
+        "first_guard_otp_status": 1,
+        "otp_gated_core_returns": 1592,
+        "otp_retained_core_returns": 1509
+      },
+      "brightness_commits": 1,
+      "brightness_commit_pct": 35,
+      "presentations": 7
+    },
+    "right": {
+      "sleep": {
+        "attempts": 1998,
+        "core_returns": 1972,
+        "system_returns": 0,
+        "timer_returns": 1972,
+        "radio_ready_returns": 7,
+        "elapsed_ticks": 629111,
+        "longest_ticks": 330,
+        "last_power": 1610612739,
+        "fault": 0,
+        "at_head_up": 1959,
+        "at_present": 1972,
+        "otp_guard_hits": 827,
+        "first_guard_attempt": 2,
+        "first_guard_flags": 4,
+        "first_guard_enable": 134235104,
+        "first_guard_power": 134242272,
+        "first_guard_otp_status": 1,
+        "otp_gated_core_returns": 1153,
+        "otp_retained_core_returns": 819
+      },
+      "brightness_commits": 1,
+      "brightness_commit_pct": 35,
+      "presentations": 7,
+      "imu_reads": 1178,
+      "imu_errors": 0
+    }
+  },
+  "wearer_reported_home_returned_twice": true,
+  "stereo_recovery": [
+    {
+      "frame": 4,
+      "home_ack_ms_from_phone_head_up_event": {
+        "left": 1393,
+        "right": 1198
+      }
+    },
+    {
+      "frame": 7,
+      "home_ack_ms_from_phone_head_up_event": {
+        "left": 1425,
+        "right": 1261
+      }
+    }
+  ],
+  "home_crc32": {
+    "left": "3aa72c68",
+    "right": "7eaa3046"
+  },
+  "disconnect_before_final_home": false,
+  "installed_firmware_and_q25_settings_restored": true,
+  "flash_written": false
+}
