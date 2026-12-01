@@ -1,0 +1,37 @@
+{
+  "trial": 131,
+  "scope": "physical application-only Rev 45 rollback through USB case",
+  "restored_image_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "full_rev45_application_crc_verified": true,
+  "order": [
+    "right",
+    "left"
+  ],
+  "left_initial_attempt": "case bridge timed out before the first temple transaction or write",
+  "temples": {
+    "right": {
+      "case_version": "1.2.57",
+      "image_bytes": 51552,
+      "verified_bytes": 51552,
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "route_restored": true,
+      "continued": true,
+      "case_flash_writes": false
+    },
+    "left": {
+      "case_version": "1.2.57",
+      "image_bytes": 48528,
+      "verified_bytes": 48528,
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "route_restored": true,
+      "continued": true,
+      "case_flash_writes": false
+    }
+  },
+  "wearer_visual_check": false,
+  "development_firmware_written": false
+}
