@@ -1,0 +1,55 @@
+{
+  "trial": 121,
+  "scope": "worn Q25 Lab Mode with both temples RAM-loaded and both BLE links connected",
+  "firmware_commit": "9aea35e33b16ad078888dcacbfe1b13cdd987023",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "image_sha256": {
+    "left": "50157fe034bbf5a52b8b2123e2eb91097875f17c654f9618e9f8dc579d2ccfdc",
+    "right": "61691ba807bc6e0324efd633401acf9b46eec8208800eb2197a547201f3957a0"
+  },
+  "image_hashes_matched_commit_rebuild": true,
+  "temple_counters": {
+    "left": {
+      "attempts": 1,
+      "core_returns": 1,
+      "system_returns": 0,
+      "timer_returns": 1,
+      "radio_ready_returns": 1,
+      "elapsed_ticks": 319,
+      "longest_ticks": 319,
+      "last_power": 1610612739,
+      "fault": 2,
+      "at_head_up": 0,
+      "at_present": 1
+    },
+    "right": {
+      "attempts": 1,
+      "core_returns": 1,
+      "system_returns": 0,
+      "timer_returns": 1,
+      "radio_ready_returns": 0,
+      "elapsed_ticks": 319,
+      "longest_ticks": 319,
+      "last_power": 1610612739,
+      "fault": 2,
+      "at_head_up": 1,
+      "at_present": 1
+    }
+  },
+  "sleep_acknowledged": true,
+  "system_exit_observed": true,
+  "wearer_reported_home_returned": true,
+  "home_frame": 4,
+  "home_crc32": {
+    "right": "7eaa3046",
+    "left": "3aa72c68"
+  },
+  "home_ack_ms_from_phone_head_up_event": {
+    "right": 1218,
+    "left": 1365
+  },
+  "ble_reconnected_before_home": false,
+  "guard_stop": "OTP preflight rejected further sleep attempts after each first return. The failing subcondition was not recorded.",
+  "installed_firmware_and_q25_settings_restored": true,
+  "flash_written": false
+}
