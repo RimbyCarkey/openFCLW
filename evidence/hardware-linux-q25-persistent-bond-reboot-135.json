@@ -1,0 +1,103 @@
+{
+  "scope": "persistent hardware on two G2 temples with Q25 regular Faceclaw Lab Mode",
+  "firmware_source": "7bd4659",
+  "development_images_sha256": {
+    "left": "ce078c405fa56c9719224989768034f65537d9e8ac260d77ea0c4569518e28a9",
+    "right": "16b8414e42c098900705e5585b58fb44b24cbde3354508001e2c64470db7fb11"
+  },
+  "rollback_image_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "verified_application_bytes_per_side": 65536,
+  "bond_journal_bytes_per_side": 128,
+  "application_install": {
+    "left": {
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "continued": true,
+      "route_restored": true
+    },
+    "right": {
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "continued": true,
+      "route_restored": true
+    }
+  },
+  "first_pairing": {
+    "left": {
+      "completed_pairings": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "right": {
+      "completed_pairings": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "reconnect": {
+    "right": {
+      "encrypted_sides": [
+        "left",
+        "right"
+      ],
+      "new_smp_pairing_packets": 0,
+      "fresh_stereo_acknowledged": true,
+      "start_to_stereo_seconds": 43.937,
+      "faceclaw_reopened_after_timeout": false
+    },
+    "left": {
+      "encrypted_sides": [
+        "left",
+        "right"
+      ],
+      "new_smp_pairing_packets": 0,
+      "fresh_stereo_acknowledged": true,
+      "start_to_stereo_seconds": 81.967,
+      "faceclaw_reopened_after_timeout": true,
+      "reopen_to_stereo_seconds": 6.861
+    },
+    "routed-both": {
+      "encrypted_sides": [
+        "left",
+        "right"
+      ],
+      "new_smp_pairing_packets": 0,
+      "fresh_stereo_acknowledged": true,
+      "start_to_stereo_seconds": 76.077,
+      "faceclaw_reopened_after_timeout": false,
+      "app_launch_to_stereo_seconds": 5.911,
+      "pre_reset_counters": {
+        "left": {
+          "bond_store": {
+            "committed": 0,
+            "failed": 0,
+            "unchanged": 0
+          },
+          "completed_pairings": 0
+        },
+        "right": {
+          "bond_store": {
+            "committed": 0,
+            "failed": 0,
+            "unchanged": 0
+          },
+          "completed_pairings": 0
+        }
+      }
+    }
+  },
+  "case_bilateral_command_verified_as_temple_reboot": false,
+  "adapter_restart_only_reconnect_observed": false,
+  "simultaneous_reset_or_measured_power_removal_tested": false,
+  "physical_lenses_observed": true,
+  "original_q25_profiles_and_trace_setting_restored": true,
+  "development_firmware_left_installed": true
+}

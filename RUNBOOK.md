@@ -2056,6 +2056,18 @@ Repeat the live Android and Blackwall check from 21.74 with `--measure-stack` on
 **Both virtual temples passed the reconnect check.** Each touched 1,520 of 4,140 stack bytes in the first pairing boot and 1,448 in the post-reset reconnect boot. Android restored encryption without fresh pairing on either side. The instrumented image was used only in the emulator. Rev 45 remains installed. [Trial 134 receipt](evidence/android-physical-build-cleanup-stack-134.json)
 
 
+## 21.77. Verify saved bonds on the installed G2 pair
+
+Build the two 64 KiB images from `7bd4659` with the [MRAM command in 21.74](#2174-exercise-the-apollo510-mram-bond-backend-through-reset). With both temples seated, follow [21.68](#2168-install-the-standalone-development-application-through-the-case) for `install right`, `verify-boot right`, `install left` and `verify-boot left`. Use the pinned full Rev 45 image and new audit directories. Confirm the case routes restore normal boot and the Q25 has no existing bond for either development identity.
+
+Pair the two test identities once in regular Faceclaw Lab Mode with the [sequential Q25 runner in 21.69](#2169-re-pair-and-exercise-the-installed-standalone-pair-after-reset). Enable the Q25 HCI trace before pairing. Using the same pair and rollback image, repeat `install.py verify-boot SIDE --pair PAIR --rollback REV45 --out AUDIT` on one side at a time with Faceclaw running. The bridge enters the selected recovery boot, reads the preceding boot's bond counters from retained RAM, verifies the immutable application prefix, then releases the flashed application. Require a successful HCI Encryption Change for each rebooted side, no new SMP Pairing Request or Response, fresh Faceclaw authentication, and acknowledgments from both lenses for the same fresh frame. If the app stops retrying, reopen it without clearing the bonds and record the retry. Obtain the raw binary trace through the non-PTY `adb shell -T` capture and keep it local.
+
+For the combined check, stop Faceclaw and use the same verified recovery route for both sides, right then left. Start Faceclaw after both have booted. Keep the Bluetooth adapter on and leave the saved Lab Mode identities intact across the two boots. Restore the previous phone profile and HCI logging setting at teardown.
+
+**Trial 135 passed saved-bond reconnect on the physical pair on December 1, 2026.** Both scoped application writes matched all 65,536 bytes, preserved the bootloaders and left the OTA flags clear. Each temple recorded one completed pairing and one MRAM commit with zero write failures. The right-side reboot recovered without reopening Faceclaw. The left-side reboot required reopening Faceclaw after its retry stalled. Both stages re-encrypted both links without new SMP pairing and acknowledged a fresh stereo frame. After back-to-back recovery boots with Faceclaw stopped, both links encrypted and acknowledged Home 5.911 seconds after app launch. The wearer saw Home on both lenses. The two boot-local reports sampled before the combined run showed zero new pairings and zero bond commits since their individual reboots.
+
+Between stages, a Q25 adapter restart stalled before GATT connection. The case's bilateral reset command returned its expected banner and Faceclaw recovered after reopening, but the left readback still contained its first-boot bond commit. Use the verified per-temple route for the combined check. Simultaneous reset, measured power removal and hardware forget/re-pair remain open. The development pair remains installed. [Trial 135 receipt](evidence/hardware-linux-q25-persistent-bond-reboot-135.json)
+
 ### Follow-up after parity
 
 #### Direct Neural Band connection
