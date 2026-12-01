@@ -88,6 +88,10 @@ with session:
                 keys = ('attempts', 'core_returns', 'system_returns', 'timer_returns',
                         'radio_ready_returns', 'elapsed_ticks', 'longest_ticks', 'last_power',
                         'fault', 'at_head_up', 'at_present')
+                if manifest(out.parent).get('connected_sleep_report_version') == 2:
+                    keys += ('otp_guard_hits', 'first_guard_attempt', 'first_guard_flags',
+                             'first_guard_enable', 'first_guard_power', 'first_guard_otp_status',
+                             'otp_gated_core_returns', 'otp_retained_core_returns')
                 raw = helper.read(symbols['physical_connected_sleep_report'], len(keys) * 4)
                 results['connected_sleep'] = dict(zip(keys, struct.unpack(f'<{len(keys)}I', raw)))
             if 'physical_imu_report' in symbols:

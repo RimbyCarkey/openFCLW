@@ -22,12 +22,18 @@ enum {
     SLEEP_CORE_DEEP = 1u << 30,
     SLEEP_SYSTEM_DEEP = 1u << 31,
     SLEEP_INTERVAL_TICKS = 328u,
+    OTP_ENABLE_MISSING = 1u,
+    OTP_CRYPTO_POWERED = 2u,
+    OTP_STATUS_BUSY = 4u,
 };
 
 volatile struct {
     uint32_t attempts, core_returns, system_returns, timer_returns;
     uint32_t radio_ready_returns, elapsed_ticks, longest_ticks, last_power;
     uint32_t fault, at_head_up, at_present;
+    uint32_t otp_guard_hits, first_guard_attempt, first_guard_flags;
+    uint32_t first_guard_enable, first_guard_power, first_guard_otp_status;
+    uint32_t otp_gated_core_returns, otp_retained_core_returns;
 } physical_connected_sleep_report;
 
 bool physical_panel_black_committed(void);
@@ -54,13 +60,27 @@ static void poll_connected_sleep(void)
 
     __asm volatile("cpsid i" ::: "memory");
     const uint32_t device_power = POWER_STATUS;
-    const bool gate_otp = (device_power & SLEEP_OTP_POWER) != 0;
-    if (gate_otp) {
-        if (!(POWER_ENABLE & SLEEP_OTP_POWER) || (device_power & SLEEP_CRYPTO_POWER)
-            || (SLEEP_OTP_STATUS & 1u)) {
-            physical_connected_sleep_report.fault = 2;
-            goto enable_interrupts;
+    const bool otp_powered = (device_power & SLEEP_OTP_POWER) != 0;
+    bool gate_otp = otp_powered;
+    if (otp_powered) {
+        const uint32_t enables = POWER_ENABLE;
+        const uint32_t otp_status = enables & SLEEP_OTP_POWER ? SLEEP_OTP_STATUS : 0;
+        const uint32_t guard = ((enables & SLEEP_OTP_POWER) ? 0 : OTP_ENABLE_MISSING)
+            | ((device_power & SLEEP_CRYPTO_POWER) ? OTP_CRYPTO_POWERED : 0)
+            | ((otp_status & 1u) ? OTP_STATUS_BUSY : 0);
+        if (guard) {
+            if (!physical_connected_sleep_report.otp_guard_hits++) {
+                physical_connected_sleep_report.first_guard_attempt = physical_connected_sleep_report.attempts + 1;
+                physical_connected_sleep_report.first_guard_flags = guard;
+                physical_connected_sleep_report.first_guard_enable = enables;
+                physical_connected_sleep_report.first_guard_power = device_power;
+                physical_connected_sleep_report.first_guard_otp_status = otp_status;
+            }
+            // Leave the guarded domain alone. Core sleep may retain it.
+            gate_otp = false;
         }
+    }
+    if (gate_otp) {
         POWER_ENABLE &= ~SLEEP_OTP_POWER;
         if (!sleep_wait_otp(false)) {
             physical_connected_sleep_report.fault = 3;
@@ -97,7 +117,11 @@ static void poll_connected_sleep(void)
         const uint32_t power = SLEEP_SYSTEM_POWER;
         const uint32_t elapsed = SLEEP_TIMER_COUNTER - start;
         physical_connected_sleep_report.last_power = power;
-        physical_connected_sleep_report.core_returns += (power & SLEEP_CORE_DEEP) != 0;
+        if (power & SLEEP_CORE_DEEP) {
+            ++physical_connected_sleep_report.core_returns;
+            if (gate_otp) ++physical_connected_sleep_report.otp_gated_core_returns;
+            else if (otp_powered) ++physical_connected_sleep_report.otp_retained_core_returns;
+        }
         physical_connected_sleep_report.system_returns += (power & SLEEP_SYSTEM_DEEP) != 0;
         physical_connected_sleep_report.timer_returns += (SLEEP_TIMER_STATUS & SLEEP_COMPARE_A) != 0;
         physical_connected_sleep_report.radio_ready_returns += (READY & RADIO_PIN) != 0;
@@ -126,6 +150,5 @@ restore_otp:
         POWER_ENABLE |= SLEEP_OTP_POWER;
         if (!sleep_wait_otp(true)) physical_connected_sleep_report.fault = 5;
     }
-enable_interrupts:
     __asm volatile("dsb\n cpsie i\n isb" ::: "memory");
 }

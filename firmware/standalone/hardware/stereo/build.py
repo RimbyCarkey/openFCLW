@@ -169,6 +169,7 @@ if args.ambient_indoor_curve:
     trial['ambient_indoor_curve'] = True
 if args.connected_sleep:
     trial['connected_sleep'] = True
+    trial['connected_sleep_report_version'] = 2
 if args.imu_probe:
     trial['imu_probe'] = True
 if args.head_up_axis:
