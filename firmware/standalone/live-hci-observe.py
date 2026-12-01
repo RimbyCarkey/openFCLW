@@ -335,6 +335,7 @@ def run_live():
                 if BOND_FIXTURE and File.Exists(forget_marker):
                     File.Delete(forget_marker)
                     link.observer.bus.WriteDoubleWord(0x27000000, 0)
+                    link.observer.bus.WriteDoubleWord(0x27000040, 0)
                     File.WriteAllText(reboot_marker, "")
                 if BOND_FIXTURE and not link.handle and File.Exists(reboot_marker):
                     File.Delete(reboot_marker)

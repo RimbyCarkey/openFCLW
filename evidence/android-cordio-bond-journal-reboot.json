@@ -1,0 +1,38 @@
+{
+  "scope": "Android API 37 and two Blackwall temples with modeled retained storage",
+  "firmware_sha256": "3475d7cd87ad2876259792a7d2ec94811d1bd4734fb96619724c51e2c6e29be3",
+  "android_apk_sha256": "4613af5c3da15b36e5ae8d5a709f72e834794f943974fd52cebd37b539ab7b38",
+  "host_bond_store_checks": [
+    "blank",
+    "duplicate",
+    "replacement",
+    "interrupted_commit_marker",
+    "corrupt_payload",
+    "corrupt_generation",
+    "bad_version",
+    "both_slots_invalid"
+  ],
+  "temples_after_reset": {
+    "left": {
+      "resolving_list_restored": true,
+      "advertised": true,
+      "saved_ltk_reply": true,
+      "encrypted": true,
+      "faceclaw_auth": true,
+      "new_pairing": false
+    },
+    "right": {
+      "resolving_list_restored": true,
+      "advertised": true,
+      "saved_ltk_reply": true,
+      "encrypted": true,
+      "faceclaw_auth": true,
+      "new_pairing": false
+    }
+  },
+  "post_reboot_stereo_verified": false,
+  "physical_application_builds_passed": true,
+  "physical_mram_backend_implemented": false,
+  "development_firmware_written": false,
+  "stale_bond_repair": "rediscovery timed out in the follow-on phase after both reset reconnects passed"
+}

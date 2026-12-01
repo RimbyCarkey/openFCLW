@@ -1991,3 +1991,22 @@ The [Milestone 17 emulator check](#1710-standalone-session-and-device-lifecycle-
 With owner authorization, use the Trial 126 candidate pair and the pinned full Rev 45 application with `install.py rollback`. Verify the right temple before proceeding to the left. Require exact readback of the restored application prefix, a matching CRC across the complete Rev 45 application, and the pinned bootloader and clear OTA flag. Confirm that the case bridge releases normal boot and restores each route.
 
 **Trial 131 restored Rev 45 on both temples.** The right restored 51,552 bytes. The left recovered after a case UART timeout before the first temple transaction, then restored all 48,528 aligned bytes. Both complete Rev 45 application checksums passed. Both bootloaders and OTA flags passed readback, both case routes returned to 1.2.57, and the bridge confirmed normal boot release. This check did not exercise the stock UI or change Q25 pairings. [Rollback receipt](evidence/hardware-linux-rev45-rollback-131.json)
+
+## 21.73. Restore journaled bonds after emulated temple reset
+
+Use the pinned Android onboarding APK and Blackwall transport from [17.9](#179-encrypted-reconnect-after-virtual-temple-resets), with this journal build. Boot a fresh read-only API 37 AVD. Run the transport with `--cordio-bond-fixture` and the Android checker with `--expect-encrypted --expect-retained-bond --expect-standalone-ready`. Wait for Android and the lab APK to be ready before starting the bounded transport session. Verify the controller resolving list is restored before advertising, then require an LTK reply, controller encryption, and Faceclaw authentication for each rebooted temple. Fail the reconnect check on a new SMP Pairing Request.
+
+The store has two versioned, CRC-checked slots per temple. It writes an updated bond to the other slot and publishes the valid tag last. The loader selects the newest valid generation. A torn or corrupted replacement falls back to the prior valid slot. The firmware skips duplicate writes. The physical build uses the same record handling with a boot-local backing buffer. Blackwall supplies the emulated retained storage. Neither firmware nor traces print key bytes for this check.
+
+**Both virtual temples reconnected using their saved bonds.** The reset trace showed resolving-list restoration, advertising, LTK replies, and encryption on each temple. The app authenticated both again without a new Pairing Request. The optional stale-bond recovery phase later timed out at rediscovery after the bounded transport session ended. This run did not verify a post-reboot stereo frame. Both physical application builds compiled and kept the volatile backend. No development image was flashed. [Emulator receipt](evidence/android-cordio-bond-journal-reboot.json)
+
+The host check exercises duplicate suppression, generation selection, incomplete and corrupted slots, and a missing bond. Build it with:
+
+```bash
+cc -std=c11 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -Wl,--gc-sections \
+  firmware/standalone/cordio-bond-store-test.c firmware/standalone/session-controls.c \
+  -o /tmp/faceclaw-bond-store-test
+/tmp/faceclaw-bond-store-test
+```
+
+The [physical bond persistence plan](#physical-bond-persistence-for-the-next-development-image) remains open at the MRAM programming and rollback boundary. Prefer a linker-reserved region inside the development install span so it can be backed up and restored with the pinned Rev 45 bytes. Qualify the exact application-mode programming routine, alignment, commit granularity, and safe readback on the Apollo510 before enabling it. Keep both peer records and the trial identity isolated from daily pairings.

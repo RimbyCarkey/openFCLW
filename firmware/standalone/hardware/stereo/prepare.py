@@ -237,24 +237,9 @@ source = replace(source, '            cordio_bond_write(candidate_ltk, candidate
                  '            ++physical_bonds;\n            cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,')
 save('cordio-session.c', source)
 
+# The physical store stays boot-local until the MRAM backend is qualified.
 source = (fw / 'cordio-bond-fixture.c').read_text()
-start = source.index('/* This address')
-stop = source.index('bool cordio_bond_load')
-source = source[:start] + """/* The physical trial preserves the bond only while the RAM image runs. */
-#define VALID_TAG UINT32_C(0x31444e42)
-enum { LTK = 0, IRK = 16, PEER_TYPE = 32, PEER = 33, RECORD_SIZE = 39 };
-static uint8_t bond[RECORD_SIZE];
-static bool valid;
-static volatile struct {
-    uint32_t tag, crc;
-    uint8_t record[RECORD_SIZE];
-} retained;
-static volatile uint32_t *const tag = &retained.tag;
-static volatile uint32_t *const crc = &retained.crc;
-static volatile uint8_t *const record = retained.record;
-
-""" + source[stop:]
-save('cordio-bond-fixture.c', source)
+save('cordio-bond-fixture.c', '#define FACECLAW_VOLATILE_BOND_STORE\n' + source)
 
 source = (fw / 'startup.c').read_text()
 stack_limit_guard = '#if defined(FACECLAW_REV45_RAM_TEST) || defined(FACECLAW_STIMER_WAKE_TEST)'

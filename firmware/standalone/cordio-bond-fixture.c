@@ -2,36 +2,89 @@
 #include "session-controls.h"
 #include <string.h>
 
-/* This address is supplied by the Renode profile. It is not a G2 storage address. */
-#define FIXTURE_ADDRESS UINT32_C(0x27000000)
-#define VALID_TAG UINT32_C(0x31444e42)
+#define VALID_TAG UINT32_C(0x32444e42)
+#define FORMAT_VERSION UINT32_C(1)
 
 enum { LTK = 0, IRK = 16, PEER_TYPE = 32, PEER = 33, RECORD_SIZE = 39 };
+
+struct bond_slot {
+    uint32_t tag, version, generation, crc;
+    uint8_t record[RECORD_SIZE];
+    uint8_t reserved[9];
+};
+
+_Static_assert(sizeof(struct bond_slot) == 64, "Bond slot layout changed");
+
+#ifdef FACECLAW_VOLATILE_BOND_STORE
+static volatile struct bond_slot retained[2];
+static volatile struct bond_slot *const slots = retained;
+#else
+/* Provided by Blackwall. This is not a G2 storage address. */
+static volatile struct bond_slot *const slots = (volatile struct bond_slot *)UINT32_C(0x27000000);
+#endif
+
 static uint8_t bond[RECORD_SIZE];
 static bool valid;
-static volatile uint32_t *const tag = (volatile uint32_t *)FIXTURE_ADDRESS;
-static volatile uint32_t *const crc = (volatile uint32_t *)(FIXTURE_ADDRESS + 4);
-static volatile uint8_t *const record = (volatile uint8_t *)(FIXTURE_ADDRESS + 8);
+static int active_slot = -1;
+static uint32_t generation;
+
+static uint16_t slot_crc(const struct bond_slot *slot)
+{
+    uint8_t checked[4 + RECORD_SIZE];
+    memcpy(checked, &slot->generation, 4);
+    memcpy(checked + 4, slot->record, RECORD_SIZE);
+    return faceclaw_crc(checked, sizeof(checked));
+}
+
+static bool read_slot(unsigned index, struct bond_slot *slot)
+{
+    const volatile uint8_t *from = (const volatile uint8_t *)&slots[index];
+    uint8_t *to = (uint8_t *)slot;
+    for (size_t i = 0; i < sizeof(*slot); ++i) to[i] = from[i];
+    return slot->tag == VALID_TAG && slot->version == FORMAT_VERSION &&
+           slot->record[PEER_TYPE] <= 1 && slot->crc == slot_crc(slot);
+}
 
 bool cordio_bond_load(void)
 {
-    if (*tag != VALID_TAG) return false;
-    for (size_t i = 0; i < sizeof(bond); ++i) bond[i] = record[i];
-    valid = bond[PEER_TYPE] <= 1 && *crc == faceclaw_crc(bond, sizeof(bond));
+    active_slot = -1;
+    for (unsigned i = 0; i < 2; ++i) {
+        struct bond_slot slot;
+        if (!read_slot(i, &slot)) continue;
+        uint32_t distance = slot.generation - generation;
+        if (active_slot >= 0 && (distance == 0 || distance >= UINT32_C(0x80000000))) continue;
+        active_slot = (int)i;
+        generation = slot.generation;
+        memcpy(bond, slot.record, sizeof(bond));
+    }
+    valid = active_slot >= 0;
     return valid;
 }
 
 void cordio_bond_write(const uint8_t *ltk, const uint8_t *irk, uint8_t type, const uint8_t *address)
 {
     if (type > 1) return;
-    memcpy(bond + LTK, ltk, 16);
-    memcpy(bond + IRK, irk, 16);
-    bond[PEER_TYPE] = type;
-    memcpy(bond + PEER, address, 6);
-    *tag = 0;
-    for (size_t i = 0; i < sizeof(bond); ++i) record[i] = bond[i];
-    *crc = faceclaw_crc(bond, sizeof(bond));
-    *tag = VALID_TAG;
+    struct bond_slot slot = { .version = FORMAT_VERSION, .generation = generation + 1 };
+    memcpy(slot.record + LTK, ltk, 16);
+    memcpy(slot.record + IRK, irk, 16);
+    slot.record[PEER_TYPE] = type;
+    memcpy(slot.record + PEER, address, 6);
+    if (valid && !memcmp(bond, slot.record, sizeof(bond))) return;
+    slot.crc = slot_crc(&slot);
+
+    unsigned next = active_slot == 0 ? 1 : 0;
+    volatile struct bond_slot *target = &slots[next];
+    target->tag = 0;
+    target->version = slot.version;
+    target->generation = slot.generation;
+    target->crc = slot.crc;
+    for (size_t i = 0; i < sizeof(slot.record); ++i) target->record[i] = slot.record[i];
+    /* Publish the new slot only after its full record has been written. */
+    target->tag = VALID_TAG;
+
+    active_slot = (int)next;
+    generation = slot.generation;
+    memcpy(bond, slot.record, sizeof(bond));
     valid = true;
 }
 
