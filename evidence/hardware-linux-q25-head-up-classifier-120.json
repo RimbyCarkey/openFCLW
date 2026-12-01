@@ -1,0 +1,108 @@
+{
+  "trial": 120,
+  "scope": "worn Q25 Lab Mode, both standalone temples in RAM, connected logical display suspension",
+  "firmware_commit": "489c2363a0c253c5337271446ec78ff51a85613a",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "image_sha256": {
+    "left": "468f12ce6a20b5b276ac0ff5ca37d4e8b443f7a0c75f27ac12b824037dcf2ab9",
+    "right": "a51cfe947378b8ec3d601a231ab2e7be62d1e8daed995bcbaa2ce9b45af6d870"
+  },
+  "image_hashes_matched_commit_rebuild": true,
+  "negative_checks_kept_both_lenses_dark": [
+    "glance left and return",
+    "gentle nod and return to level",
+    "slight right shoulder tilt and return",
+    "raise from reading pose only to level"
+  ],
+  "acknowledged_suspensions": 8,
+  "matching_session_exit_events": 8,
+  "home_frame_crc32": {
+    "right": "7eaa3046",
+    "left": "3aa72c68"
+  },
+  "stereo_recoveries": [
+    {
+      "movement": "straight ahead",
+      "home_frame": 4,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1199,
+        "left": 1334
+      }
+    },
+    {
+      "movement": "after reading to level",
+      "home_frame": 7,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1259,
+        "left": 1411
+      }
+    },
+    {
+      "movement": "facing slightly left",
+      "home_frame": 10,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1231,
+        "left": 1365
+      }
+    },
+    {
+      "movement": "facing slightly right",
+      "home_frame": 13,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1276,
+        "left": 1412
+      }
+    },
+    {
+      "movement": "gradual look-up",
+      "home_frame": 16,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1272,
+        "left": 1472
+      }
+    },
+    {
+      "movement": "farther up after another sleep",
+      "home_frame": 19,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1169,
+        "left": 1307
+      }
+    },
+    {
+      "movement": "gradual look-up on repeat",
+      "home_frame": 22,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1140,
+        "left": 1279
+      }
+    },
+    {
+      "movement": "farther up with no intervening head-down",
+      "home_frame": 25,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1130,
+        "left": 1264
+      }
+    }
+  ],
+  "rearmed_without_intervening_head_down": true,
+  "final_two_head_up_events_ms_apart": 13530,
+  "final_head_up_ms_after_shutdown_ack": 840,
+  "right_imu": {
+    "identity": 129,
+    "reads": 3124,
+    "errors": 0,
+    "head_up": 8,
+    "head_down": 7,
+    "restored": 1
+  },
+  "presentation_acks": {
+    "right": 25,
+    "left": 25
+  },
+  "disconnect_during_movement_checks": false,
+  "installed_firmware_restored": true,
+  "original_q25_profiles_and_capture_setting_restored": true,
+  "flash_written": false
+}
