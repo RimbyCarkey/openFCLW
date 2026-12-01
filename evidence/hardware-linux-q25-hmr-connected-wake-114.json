@@ -1,0 +1,36 @@
+{
+  "trial": 114,
+  "scope": "worn standalone RAM pair and refreshed Q25 built-in Lab Mode, connected logical sleep",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "firmware_source": "087e56f2a9a9b51735b38c9151eb7e832e3fd479",
+  "image_sha256": {
+    "left": "196779f150b2f4105a0df3785e9ddb348d69489d5b016e09b781300e9b77d28f",
+    "right": "2b99f31a6069dee2444c7431f626ce101ccae3a84d289255deb4ee2809cfc12f"
+  },
+  "cycles": [
+    {
+      "wake_temple": "left",
+      "shutdown_ack_ms": 72,
+      "session_exit_seen": true,
+      "wake_notification_to_stereo_ack_ms": 1355,
+      "restored_home_frame": 4,
+      "wearer_confirmed_both_dark_then_clean_home": true
+    },
+    {
+      "wake_temple": "right",
+      "shutdown_ack_ms": 73,
+      "session_exit_seen": true,
+      "wake_notification_to_stereo_ack_ms": 1315,
+      "restored_home_frame": 7,
+      "wearer_confirmed_both_dark_then_clean_home": true
+    }
+  ],
+  "disconnects_during_connected_check": 0,
+  "ram_presentation_ack_counts": {
+    "left": 7,
+    "right": 7
+  },
+  "installed_boot_released_both": true,
+  "phone_profiles_restored": true,
+  "flash_written": false
+}

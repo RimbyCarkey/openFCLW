@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated November 30, 2026 after the worn two-lens indoor brightness test.
+Snapshot updated November 30, 2026 after rechecking connected sleep and stereo wake on the refreshed Q25 app.
 
 ## Start here
 
@@ -11,6 +11,7 @@ Snapshot updated November 30, 2026 after the worn two-lens indoor brightness tes
 
 ## Next checkpoint
 
+- **Connected sleep and stereo recovery.** [Trial 114](RUNBOOK.md#2160-recheck-connected-sleep-and-stereo-recovery-with-the-refreshed-q25-app) passed acknowledged sleep and clean stereo recovery after a double-tap on either temple in one RAM build with both BLE links held.
 - **Next physical parity check.** Use the built-in Faceclaw Lab profile and the RAM pair to verify worn detection and head-up wake after connected display sleep. Capture the physical event and require the wearer to confirm a clean frame on both lenses. Check the two BLE links and restore installed firmware and the daily phone profile after readback.
 - **First parity target.** Match the user-visible behavior of Faceclaw on its patched stock G2 firmware with the standalone OpenCFW build. Use the patched stock behavior to prioritize and define the remaining checks. Defer the trial 047 charging retest, including the transient empty-case reply after reseat and ordinary polling latency.
 - **Awake swipes are enabled by default in the physical touch driver.** Trial 076 verified Scroll Up toward the lens and Scroll Down toward the ear on both temples. The wearer confirmed all four directions. The trial 077 rebuild reproduced both tested firmware image hashes without the swipe flag. [Trial 076](RUNBOOK.md#trial-076-verify-patched-stock-swipe-direction-in-lab-mode) · [Trial 077](RUNBOOK.md#2221-verify-touchpad-display-wake-on-both-temples)
