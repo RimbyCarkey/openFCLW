@@ -1,0 +1,33 @@
+{
+  "trial": 130,
+  "scope": "installed OpenCFW on physical temples and Q25 Faceclaw Lab Mode",
+  "firmware_commit": "2a6d6b0",
+  "image_sha256": {
+    "left": "6c2044e6ec8339d9275860ea63a8c33dc19f837fc6fc0fda5edd787325999e69",
+    "right": "8e747d9cce4b9bd3b96e6edf617d668345f0037fc59e031eecf5560d1e739f2b"
+  },
+  "both_temples_seated_and_powered_through_adapter_toggle": true,
+  "initial_stereo_frame": 1,
+  "automatic_reconnect_wait_seconds": 28,
+  "automatic_reconnect": false,
+  "reconnected_after_faceclaw_restart": true,
+  "encryption_ms_from_adapter_on": {
+    "left": 31878,
+    "right": 32000
+  },
+  "new_smp_packets_after_adapter_on_on_trial_links": 0,
+  "new_android_bond_attempts_after_toggle": 0,
+  "bilateral_faceclaw_auth_ms_from_adapter_on": 33461,
+  "first_stereo_frame_after_reconnect_ms_from_adapter_on": 39204,
+  "fresh_menu_frame": 2,
+  "fresh_menu_checksums": {
+    "right": "a763e480",
+    "left": "4a591221"
+  },
+  "fresh_menu_stereo_ms_from_adapter_on": 47713,
+  "wearer_visual_check": false,
+  "q25_profiles_and_logging_restored": true,
+  "temple_reboot_reconnect_retested": false,
+  "temple_flash_written": false,
+  "open_cfw_remains_installed": true
+}
