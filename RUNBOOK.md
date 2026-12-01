@@ -2054,3 +2054,12 @@ Build the MRAM, volatile RAM and live-log RAM image pairs from 21.74 and 21.75 a
 Repeat the live Android and Blackwall check from 21.74 with `--measure-stack` on `transport-smoke.py`. This opt-in guest paints the space between BSS and stack top before the first C frame. The observer reports the deepest overwritten word before reset and at the end, using `STACK` events that contain counts only. A watermark estimates stack touched by the exercised path. It cannot account for untouched space reserved by a frame. These measurements apply to the virtual pairing and reconnect path. Physical peak usage during combined display, radio, touch and sleep activity remains open.
 
 **Both virtual temples passed the reconnect check.** Each touched 1,520 of 4,140 stack bytes in the first pairing boot and 1,448 in the post-reset reconnect boot. Android restored encryption without fresh pairing on either side. The instrumented image was used only in the emulator. Rev 45 remains installed. [Trial 134 receipt](evidence/android-physical-build-cleanup-stack-134.json)
+
+
+### Follow-up after parity
+
+#### Direct Neural Band connection
+
+The physical baseline is Neural Band to Android to the two G2 temples. Android handles gesture classification and app actions. [Trial 098](#2235-check-the-real-neural-band-system-menu-in-regular-lab-mode) verified the wearer-visible menu path. The [R1 fixture](#1814-encrypted-accessory-reconnect-and-android-fixture-acceptance) verified that the virtual right temple can maintain an encrypted accessory link alongside both phone links and forward ring events to Android. Direct Neural Band enrollment, protocol support and physical link coexistence on G2 remain unverified.
+
+Start with a gesture-only workload and local wake or a local menu action. Compare the current phone relay with a direct connection to the right temple using the same gestures, display timing and brightness. Capture battery draw separately on the phone, right temple and Band where measurable. Compare idle and active use, gesture-to-display latency, missed gestures, and stereo link stability. For phone-owned actions, also test straight-through forwarding to the existing Faceclaw route. Treat a phone power saving, a total energy saving, and phone-independent wake as separate hypotheses. Defer continuous motion, pointing and handwriting to their own workloads.
