@@ -40,8 +40,11 @@ parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
 parser.add_argument('--imu-probe', action='store_true', help='Read physical right-temple IMU samples over IOM4')
-parser.add_argument('--head-up-axis', choices=('x-',),
-                    help='Enable head-up wake with the calibrated right-temple orientation')
+head_up = parser.add_mutually_exclusive_group()
+head_up.add_argument('--head-up-axis', choices=('x-',),
+                     help='Compatibility flag for explicitly enabling calibrated head-up wake')
+head_up.add_argument('--no-head-up', action='store_true',
+                     help='Disable default head-up wake for isolated diagnostics')
 parser.add_argument('--wear-report', action='store_true', help='Send physical right-temple proximity reports')
 parser.add_argument('--awake-swipe-check', action='store_true',
                     help='Compatibility flag for older commands. Awake touch always forwards swipes.')
@@ -67,8 +70,11 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
-if args.head_up_axis and not (args.imu_probe and args.wear_report):
-    parser.error('--head-up-axis requires --imu-probe and --wear-report')
+if (not args.head_up_axis and not args.no_head_up and args.awake_touch
+        and args.panel_crystal_delays and not (args.touch_local_display or args.touch_local_wake)):
+    args.head_up_axis = 'x-'
+if args.head_up_axis:
+    args.imu_probe = args.wear_report = True
 if args.imu_probe and not (args.awake_touch and args.panel_crystal_delays):
     parser.error('--imu-probe requires --awake-touch and --panel-crystal-delays')
 if args.wear_report and not args.awake_touch:
