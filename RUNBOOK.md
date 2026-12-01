@@ -1837,6 +1837,22 @@ The daily journal does not identify where a reading was taken. It recorded two v
 
 **Trial 113 passed the worn synchronization check.** Both RAM images reproduced byte for byte from `b739466`. The installed Q25 app acknowledged Lab Mode Home on both eyes. With the right sensor shaded, then exposed to reflected flashlight light and shaded again, the wearer reported both lenses brightening and dimming together with no perceptible delay. The trace recorded the same seven commits on both panels, including the tuned 62% level and the 70% cap. Every measured panel-command completion gap was within about 1.3 ms after accounting for timer offset uncertainty. The right temple made 628 fresh readings and reached 53.68 lux at the raw sensor, which is distinct from the converted curve input. Both temples reported zero transport errors and returned to installed firmware. The right sensor configuration and both Q25 profiles verified after restoration. No flash was written. The trial verifies synchronized transitions and wearer-visible changes. Matching Daily's perceived brightness and validating the 100% band remain open. [Trial 113 receipt](evidence/hardware-linux-q25-indoor-curve-113.json)
 
+
+### December 1 daily journal bright-range comparison
+
+The Q25 export contained 5,277 rows, including an exact copy of the 1,515 rows from the November 30 export. Analyze the 3,762 appended rows and retain the 1,661 where both `display_requested_visible` and `faceclaw_auto` are true. The new rows have a median spacing of 2.442 seconds. The CSV SHA-256 is `e68409acc1bd3e6a2114a8692af6dfe26730d7365e7926d36a341a08fb51e1eb`. The raw export stays local.
+
+| Approximate lux in the journal | New visible auto rows | Current standalone gain | Median Daily target |
+| --- | ---: | ---: | ---: |
+| 5.0–9.9 | 33 | 70% | 99% |
+| 10.0–20.0 | 1 | 70% | 100% |
+| 20.1–49.2 | 12 | 70% | 100% |
+| 100.1 and up | 0 | 100% | — |
+
+For replay, feed the already-converted `als_raw` into the curve thresholds. To verify the same result with `ambient_indoor_percent()`, pass the least integer sensor centilux with `floor(centilux * 78953 / 1000000) == als_raw`. The current curve reaches 70% at 2.5 approximate journal lux and first selects 100% at 100.1. The logger displays `als_raw / 10` as approximate lux.
+
+All 12 new visible rows above 20.0 approximate lux came from one consecutive 26.87-second stretch. Daily's target was 100% on all 12, its logged request was 100% on 11, and the reported temple setting was 35% throughout. The maximum observed value was 49.2 approximate lux. A brighter ramp is ready for a controlled Lab Mode comparison starting in the 5–10 range. Compare the same visible frame at 70% and a higher gain at repeatable light levels, and check readability through both lenses above the current 100% threshold before adopting a new default. The journal measures app behavior and reported settings. Lens luminance and a suitable upper transition remain unverified.
+
 ## 21.60. Recheck connected sleep and stereo recovery with the refreshed Q25 app
 
 Repeat [22.26](#2226-acknowledge-mode-0-shutdown-and-resume-on-the-same-links) with the regular Q25 app from private Faceclaw commit `f8346a63`. Trial 114 used firmware `087e56f` and pair index 114. Build with `--live-log --run-ticks 1200 --panel-crystal-delays --no-forced-disconnect --awake-touch --touch-wait-rx --touch-iom-trace --touch-wait-cmdact --peer-uart-trace`. Back up both phone profiles, enable `developer.suspendEvenHubWhenScreenOff` only in Lab Mode, and leave the Band disabled in that profile. Pair sequentially and require both Home acknowledgments before the wearer starts. Use a right double-tap for each sleep. Require the matching mode-0 shutdown acknowledgment and SYSTEM_EXIT before testing a left double-tap wake, then repeat with a right double-tap wake.
