@@ -1,0 +1,119 @@
+{
+  "trial": 119,
+  "scope": "worn Q25 Lab Mode, both temples in RAM, connected logical display suspension",
+  "firmware_checkout": "589eccc9b562fb2d8ca3d353e776d8b20ed8bc04",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "image_sha256": {
+    "left": "7a6cae4501966473dbb3ce7d9cdca2f42db7de2b32400aa002d90007ec7fc00c",
+    "right": "e5769510da465572ffdd8bae5c9a445258ea4d0a1f26975f2d30e06f24f5bddc"
+  },
+  "right_imu": {
+    "identity": 129,
+    "reads": 3087,
+    "errors": 0,
+    "head_up": 5,
+    "head_down": 5,
+    "restored": 1
+  },
+  "shutdown_ack_count": 6,
+  "matching_session_exit_count": 6,
+  "movement_results_in_order": [
+    {
+      "movement": "level left glance and return",
+      "wake": false
+    },
+    {
+      "movement": "gentle nod down and back to level",
+      "wake": false
+    },
+    {
+      "movement": "slight right shoulder tilt and return",
+      "wake": true,
+      "expected": false
+    },
+    {
+      "movement": "look up from straight ahead",
+      "wake": true,
+      "expected": true
+    },
+    {
+      "movement": "lift from reading pose only to level",
+      "wake": true,
+      "expected": false
+    },
+    {
+      "movement": "look up while facing slightly left before head-down",
+      "wake": false,
+      "expected": true
+    },
+    {
+      "movement": "left double-tap wake control",
+      "wake": true,
+      "expected": true,
+      "home_frame": 13
+    },
+    {
+      "movement": "brief chin dip after touch wake",
+      "head_down": true
+    },
+    {
+      "movement": "look up while facing slightly left after head-down",
+      "wake": true,
+      "expected": true
+    },
+    {
+      "movement": "look up while facing slightly right",
+      "wake": true,
+      "expected": true
+    }
+  ],
+  "home_frame_crc32": {
+    "right": "7eaa3046",
+    "left": "3aa72c68"
+  },
+  "head_motion_stereo_recoveries": {
+    "right_shoulder_tilt": {
+      "home_frame": 4,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1271,
+        "left": 1437
+      }
+    },
+    "straight_ahead_look_up": {
+      "home_frame": 7,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1160,
+        "left": 1313
+      }
+    },
+    "reading_pose_to_level": {
+      "home_frame": 10,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1062,
+        "left": 1203
+      }
+    },
+    "left_facing_retry": {
+      "home_frame": 16,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1200,
+        "left": 1353
+      }
+    },
+    "right_facing_look_up": {
+      "home_frame": 19,
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1199,
+        "left": 1365
+      }
+    }
+  },
+  "presentation_acks": {
+    "left": 19,
+    "right": 19
+  },
+  "disconnect_during_movement_checks": false,
+  "installed_firmware_restored": true,
+  "original_q25_profiles_and_capture_setting_restored": true,
+  "flash_written": false
+}
