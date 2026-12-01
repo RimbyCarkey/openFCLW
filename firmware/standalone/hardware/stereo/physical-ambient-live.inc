@@ -60,7 +60,7 @@ static bool live_receive_prepare(const struct InputPeerRecord *request)
 {
     const uint8_t target = request->data[1];
 #if defined(PHYSICAL_AMBIENT_INDOOR_CURVE)
-    if (target != 35 && (target < 50 || target > 70) && target != 100) return false;
+    if (target != 35 && (target < 50 || target > 100)) return false;
 #elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
     if (target != 35 && target != 50 && target != 70 && target != 100) return false;
 #else
@@ -138,7 +138,8 @@ void physical_ambient_live_poll(bool eligible)
         if (!ambient_sample(&target) || target == live_level) return;
 #ifdef PHYSICAL_AMBIENT_INDOOR_CURVE
         const int delta = (int)target - (int)live_level;
-        if (target > 50 && target < 70 && delta > -5 && delta < 5) return;
+        const bool intermediate = (target > 50 && target < 70) || (target > 70 && target < 100);
+        if (intermediate && delta > -5 && delta < 5) return;
 #endif
 #ifdef PHYSICAL_AWAKE_TOUCH
         bool missing_peer = false;

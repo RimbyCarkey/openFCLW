@@ -39,7 +39,7 @@ ambient.add_argument('--no-ambient-live', action='store_true',
 parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
 parser.add_argument('--ambient-indoor-curve', action='store_true',
-                    help='Raise the reference curve toward Daily targets while preserving the bright bands')
+                    help='Use the tuned standalone brightness curve with a 35%% minimum')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
