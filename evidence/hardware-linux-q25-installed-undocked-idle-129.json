@@ -1,0 +1,30 @@
+{
+  "trial": 129,
+  "scope": "installed standalone pair, both temples undocked and worn, Q25 Lab Mode seated-control replay",
+  "firmware_commit": "2a6d6b0eed6380194750fffdc600ef57fff22c07",
+  "image_sha256": {
+    "left": "6c2044e6ec8339d9275860ea63a8c33dc19f837fc6fc0fda5edd787325999e69",
+    "right": "8e747d9cce4b9bd3b96e6edf617d668345f0037fc59e031eecf5560d1e739f2b"
+  },
+  "seated_control_trial": 128,
+  "seated_control_first_drop_ms_from_auth": 160914,
+  "both_out_ms_from_auth": 33380,
+  "verified_idle_hold_ms": 186167,
+  "case_contacts_samples_both_out": 14,
+  "wear_transition_present": true,
+  "last_stereo_before_hold_frame": 6,
+  "post_hold_stereo_menu_frame": 8,
+  "post_hold_menu_checksums": {
+    "right": "a763e480",
+    "left": "4a591221"
+  },
+  "post_hold_menu_ms_from_out": 201969,
+  "post_hold_menu_ms_from_auth": 235349,
+  "wearer_confirmed_menu_both_lenses": true,
+  "disconnect_from_auth_through_post_hold_menu": false,
+  "same_links_confirmed": true,
+  "reseated_and_verified": true,
+  "q25_profiles_and_logging_restored": true,
+  "temple_flash_written": false,
+  "open_cfw_remains_installed": true
+}
