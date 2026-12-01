@@ -39,6 +39,7 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--wear-report', action='store_true', help='Send physical right-temple proximity reports')
 parser.add_argument('--awake-swipe-check', action='store_true',
                     help='Compatibility flag for older commands. Awake touch always forwards swipes.')
 parser.add_argument('--peer-uart-trace', action='store_true', help='Retain UART0 relay bytes and parser decisions in RAM')
@@ -63,6 +64,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.wear_report and not args.awake_touch:
+    parser.error('--wear-report requires --awake-touch')
 if args.ambient_indoor_curve:
     if not args.ambient_live:
         parser.error('--ambient-indoor-curve requires --ambient-live')
@@ -139,6 +142,8 @@ if args.ambient_reference_curve:
     trial['ambient_reference_curve'] = True
 if args.ambient_indoor_curve:
     trial['ambient_indoor_curve'] = True
+if args.wear_report:
+    trial['wear_report'] = True
 if args.live_log:
     trial['live_log'] = args.pair_index
 if args.run_ticks != 340:
@@ -267,6 +272,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
     if args.ambient_indoor_curve:
         flags.append('-DPHYSICAL_AMBIENT_INDOOR_CURVE')
+    if args.wear_report:
+        flags.append('-DPHYSICAL_WEAR_REPORT')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
     if args.power_status:

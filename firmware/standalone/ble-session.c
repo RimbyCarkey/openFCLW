@@ -513,6 +513,17 @@ bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce)
 }
 #endif
 
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_WEAR_REPORT)
+bool ble_notify_wear(uint16_t connection, uint8_t wearing)
+{
+    /* The reference emits an Onboarding GLS_WEAR_STATUS event on SID 0x10. */
+    const uint8_t body[] = {8, 3, 16, 0, 0x2a, 4, 8, 1, 16, wearing};
+    return wearing > 1 || !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 0x10, 1, body, sizeof(body));
+}
+
+#endif
+
 #ifdef FACECLAW_INPUT_FIXTURE
 bool ble_notify_wake_word(uint16_t connection)
 {
@@ -520,14 +531,6 @@ bool ble_notify_wake_word(uint16_t connection)
     const uint8_t body[] = {8, 1, 0x1a, 2, 8, 1};
     return !input_link_ready(connection, sizeof(body))
         || send_tpl(connection, 0, 7, 1, body, sizeof(body));
-}
-
-bool ble_notify_wear(uint16_t connection, uint8_t wearing)
-{
-    /* The reference emits an Onboarding GLS_WEAR_STATUS event on SID 0x10. */
-    const uint8_t body[] = {8, 3, 16, 0, 0x2a, 4, 8, 1, 16, wearing};
-    return wearing > 1 || !input_link_ready(connection, sizeof(body))
-        || send_tpl(connection, 0, 0x10, 1, body, sizeof(body));
 }
 
 bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)

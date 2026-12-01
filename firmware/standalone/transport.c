@@ -517,6 +517,11 @@ static void awake_touch_poll(uint16_t connection)
     struct TouchInput touch;
     const uint8_t source = ble_touch_source();
     if (touch_read_pending(&touch)) {
+#ifdef PHYSICAL_WEAR_REPORT
+        if (source == 1 && touch.proximity) {
+            (void)ble_notify_wear(connection, touch.proximity == 2);
+        }
+#endif
         for (unsigned index = 0; index < touch.count; ++index) {
             const uint8_t subtype = touch.subtype[index];
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
