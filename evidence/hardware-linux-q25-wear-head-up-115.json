@@ -1,0 +1,49 @@
+{
+  "trial": 115,
+  "scope": "worn Q25 Lab Mode, standalone RAM on both temples",
+  "firmware_commit": "da76b2219b6ced0bbf461b892bbe207bf4c2e86b",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "image_sha256": {
+    "left": "ab65cb79a3c62629d1f3063fe97d1fdd2c5d7fd91279be74f9e30a1834c8fef7",
+    "right": "1424b2e36efafe080ccf7ae5239ea7e17e66eba959a11aeb0b8aeb4c0d825459"
+  },
+  "temples": {
+    "left": {
+      "initial_proximity_codes": [
+        2,
+        1,
+        2
+      ],
+      "presentation_acks": 4
+    },
+    "right": {
+      "initial_proximity_codes": [
+        2,
+        1,
+        2
+      ],
+      "presentation_acks": 4
+    }
+  },
+  "right_wear_notification_sequence": [
+    "on-head",
+    "off-head",
+    "on-head"
+  ],
+  "wearer_saw_home_before_and_after_removal": true,
+  "wearer_reported_displays_stayed_on_while_off_head": true,
+  "acknowledged_connected_sleep": true,
+  "shutdown_ack_ms": 67,
+  "head_up_wake_visible": false,
+  "head_up_event_observed": false,
+  "hci_disconnect_before_touch_control": false,
+  "left_temple_control_delivered": true,
+  "touch_control_resume": {
+    "right_ack": true,
+    "left_ack": false,
+    "app_reconnected_and_acknowledged_stereo": true
+  },
+  "installed_firmware_restored": true,
+  "original_q25_profiles_restored": true,
+  "flash_written": false
+}
