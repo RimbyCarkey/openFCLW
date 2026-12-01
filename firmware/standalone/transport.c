@@ -505,11 +505,19 @@ static void awake_peer_probe(void)
 }
 #endif
 
+#if defined(PHYSICAL_IMU_PROBE) && PHYSICAL_ROLE == 82
+#include "panel.h"
+#include "physical-imu.inc"
+#endif
+
 static void awake_touch_poll(uint16_t connection)
 {
     static bool hold_active;
     if (!control_state.framebuffer_active) hold_active = false;
     touch_trace_poll_gpio();
+#if defined(PHYSICAL_IMU_PROBE) && PHYSICAL_ROLE == 82
+    imu_poll(connection);
+#endif
 #ifndef PHYSICAL_TOUCH_LOCAL_WAKE
     // Clear expired offers so the next connected double-tap can start a new one.
     (void)session_take_fallback(&control_state, wake_now_ms());
@@ -519,6 +527,9 @@ static void awake_touch_poll(uint16_t connection)
     if (touch_read_pending(&touch)) {
 #ifdef PHYSICAL_WEAR_REPORT
         if (source == 1 && touch.proximity) {
+#if defined(PHYSICAL_IMU_HEAD_UP) && PHYSICAL_ROLE == 82
+            imu_worn = touch.proximity == 2;
+#endif
             (void)ble_notify_wear(connection, touch.proximity == 2);
         }
 #endif

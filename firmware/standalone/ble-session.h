@@ -41,6 +41,8 @@ bool ble_notify_wake_word(uint16_t connection);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
 bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size);
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11]);
+#endif
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_IMU_HEAD_UP)
 bool ble_notify_head_motion(uint16_t connection, uint8_t subtype);
 #endif
 #ifdef FACECLAW_CORDIO_SESSION

@@ -39,6 +39,9 @@ parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC eve
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
+parser.add_argument('--imu-probe', action='store_true', help='Read physical right-temple IMU samples over IOM4')
+parser.add_argument('--head-up-axis', choices=('x+', 'x-', 'y+', 'y-', 'z+', 'z-'),
+                    help='Enable connected head-up wake on the measured IMU pitch axis')
 parser.add_argument('--wear-report', action='store_true', help='Send physical right-temple proximity reports')
 parser.add_argument('--awake-swipe-check', action='store_true',
                     help='Compatibility flag for older commands. Awake touch always forwards swipes.')
@@ -64,6 +67,10 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.head_up_axis and not (args.imu_probe and args.wear_report):
+    parser.error('--head-up-axis requires --imu-probe and --wear-report')
+if args.imu_probe and not (args.awake_touch and args.panel_crystal_delays):
+    parser.error('--imu-probe requires --awake-touch and --panel-crystal-delays')
 if args.wear_report and not args.awake_touch:
     parser.error('--wear-report requires --awake-touch')
 if args.ambient_indoor_curve:
@@ -142,6 +149,10 @@ if args.ambient_reference_curve:
     trial['ambient_reference_curve'] = True
 if args.ambient_indoor_curve:
     trial['ambient_indoor_curve'] = True
+if args.imu_probe:
+    trial['imu_probe'] = True
+if args.head_up_axis:
+    trial['head_up_axis'] = args.head_up_axis
 if args.wear_report:
     trial['wear_report'] = True
 if args.live_log:
@@ -234,7 +245,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
-                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report'):
+                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -272,6 +283,12 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
     if args.ambient_indoor_curve:
         flags.append('-DPHYSICAL_AMBIENT_INDOOR_CURVE')
+    if args.imu_probe:
+        flags.append('-DPHYSICAL_IMU_PROBE')
+    if args.head_up_axis:
+        axis = 'xyz'.index(args.head_up_axis[0])
+        sign = 1 if args.head_up_axis[1] == '+' else -1
+        flags.extend(['-DPHYSICAL_IMU_HEAD_UP', f'-DPHYSICAL_IMU_AXIS={axis}', f'-DPHYSICAL_IMU_SIGN={sign}'])
     if args.wear_report:
         flags.append('-DPHYSICAL_WEAR_REPORT')
     if args.live_log:

@@ -524,6 +524,16 @@ bool ble_notify_wear(uint16_t connection, uint8_t wearing)
 
 #endif
 
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_IMU_HEAD_UP)
+bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)
+{
+    /* Lift (6) and return (7) from the pinned input dispatcher. */
+    if (subtype != 6 && subtype != 7) return true;
+    return notify_system_event(connection, subtype == 6 ? 12 : 15, 0);
+}
+
+#endif
+
 #ifdef FACECLAW_INPUT_FIXTURE
 bool ble_notify_wake_word(uint16_t connection)
 {
@@ -531,13 +541,6 @@ bool ble_notify_wake_word(uint16_t connection)
     const uint8_t body[] = {8, 1, 0x1a, 2, 8, 1};
     return !input_link_ready(connection, sizeof(body))
         || send_tpl(connection, 0, 7, 1, body, sizeof(body));
-}
-
-bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)
-{
-    /* Lift (6) and return (7) from the pinned input dispatcher. */
-    if (subtype != 6 && subtype != 7) return true;
-    return notify_system_event(connection, subtype == 6 ? 12 : 15, 0);
 }
 
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11])

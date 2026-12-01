@@ -82,6 +82,20 @@ with session:
                 fields['physical_system_sleep_report'] = 7
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_imu_report' in symbols:
+                address = symbols['physical_imu_report']
+                keys = ('marker','stage','identity','iom_status','reads','errors','count',
+                        'original_power','original_config','restored')
+                if manifest(out.parent).get('head_up_axis'):
+                    keys += ('head_up', 'head_down')
+                header_bytes = len(keys) * 4
+                imu = dict(zip(keys, struct.unpack(f'<{len(keys)}I', helper.read(address, header_bytes))))
+                count = min(imu['count'], 96)
+                raw = b''.join(helper.read(address + header_bytes + start * 8, min(24, count - start) * 8)
+                               for start in range(0, count, 24))
+                slots = list(struct.iter_unpack('<Hhhh', raw))
+                imu['samples'] = [list(slots[i % 96]) for i in range(imu['count'] - count, imu['count'])]
+                results['imu'] = imu
             if 'physical_ambient_display_report' in symbols:
                 address = symbols['physical_ambient_display_report']
                 names = ('marker', 'fault', 'identity', 'samples', 'min_centilux', 'max_centilux',
