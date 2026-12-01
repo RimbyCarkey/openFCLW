@@ -1,0 +1,73 @@
+{
+  "trials": [
+    127,
+    128
+  ],
+  "firmware_commit": "2a6d6b0eed6380194750fffdc600ef57fff22c07",
+  "scope": "seated Q25 Lab Mode with standalone already installed in both main partitions",
+  "image_sha256": {
+    "left": "6c2044e6ec8339d9275860ea63a8c33dc19f837fc6fc0fda5edd787325999e69",
+    "right": "8e747d9cce4b9bd3b96e6edf617d668345f0037fc59e031eecf5560d1e739f2b"
+  },
+  "normal_boots": {
+    "left": {
+      "boot_report": [
+        1178815575,
+        2,
+        15,
+        0
+      ],
+      "transport_report": [
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "boot_report": [
+        1178815575,
+        2,
+        15,
+        0
+      ],
+      "transport_report": [
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "stale_q25_trial_keys_retained_after_temple_reset": true,
+  "trial_127_pairing_blocker": "right GATT discovered services but Q25 reported missing key",
+  "cleared_only_two_temporary_trial_bonds": true,
+  "trial_128_sequential_pairing": "passed",
+  "initial_home_menu_home_frame_ids": [
+    1,
+    3,
+    4
+  ],
+  "docked_timeout": {
+    "reason_hex": "0x08",
+    "side_order": [
+      "left",
+      "right"
+    ],
+    "inter_link_gap_ms": 102,
+    "first_drop_ms_from_bilateral_auth": 160914,
+    "first_drop_ms_from_first_bilateral_home_ack": 158138,
+    "first_drop_ms_from_last_bilateral_home_ack": 143827,
+    "post_hold_menu_acknowledged": false
+  },
+  "q25_profiles_and_logging_restored": true,
+  "standalone_remains_installed": true,
+  "temple_flash_written": false,
+  "rev45_restore_waits_for_owner_confirmation": true
+}
