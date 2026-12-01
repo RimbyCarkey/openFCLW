@@ -1,0 +1,77 @@
+{
+  "scope": "worn Q25 Lab Mode, standalone RAM on both temples, Neural Band disabled in Lab Mode",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "trials": [
+    {
+      "trial": 116,
+      "image_sha256": {
+        "left": "cb203b225550514dd1ab9a324a1fde0cced3e65b7a0597ae63d4037a0c5b6426",
+        "right": "7d9aa305344631aa66f61b646af0513f37c09230a07d91553e18e66ec03d24df"
+      },
+      "result": "first IOM4 command timed out",
+      "iom_errors": 1
+    },
+    {
+      "trial": 117,
+      "image_sha256": {
+        "left": "6d7ba9e360e259d0111a3cf773e97da447c14daa49bf6d04deb61eabd1fb0f70",
+        "right": "07c7f8aec98eb03a8ff59291ff27c3d4302b4a6d1ec3633d253405273c72a7e2"
+      },
+      "imu_identity": "0x81",
+      "imu_reads": 31,
+      "iom_errors": 0,
+      "pose_median_xyz_counts_decoded_little_endian": {
+        "level_before": [
+          -871,
+          1860,
+          85.5
+        ],
+        "look_up": [
+          -1618,
+          1215.5,
+          324
+        ],
+        "level_after": [
+          -794.5,
+          1886.5,
+          79.5
+        ]
+      }
+    },
+    {
+      "trial": 118,
+      "firmware_commit": "1ffebd9ddd4c16baabe94cafafc241a1b7181922",
+      "image_sha256": {
+        "left": "5c9876f982304c90980fb39ba13cf0ef5fe0089cbf2e8bcba67653f67de482a1",
+        "right": "2fedd78aba5c9918ad2c5b341905a542c61171d5a05ca22047cbcd4aa4b95f88"
+      },
+      "image_hashes_matched_commit_rebuild": true,
+      "imu_identity": "0x81",
+      "imu_reads": 1179,
+      "iom_errors": 0,
+      "imu_config_restored": true,
+      "right_temple_head_up_events": 1,
+      "right_temple_head_down_events": 1,
+      "mode_0_shutdown_acknowledged": true,
+      "session_exit_observed": true,
+      "wearer_reported_home_returned": true,
+      "resume_frame_number": 4,
+      "home_frame_crc32": {
+        "right": "7eaa3046",
+        "left": "3aa72c68"
+      },
+      "home_ack_ms_from_phone_head_up_event": {
+        "right": 1267,
+        "left": 1435
+      },
+      "presentation_acks": {
+        "right": 4,
+        "left": 4
+      },
+      "hci_disconnect_before_home_recovery": false,
+      "installed_firmware_restored": true,
+      "original_q25_profiles_and_capture_setting_restored": true,
+      "flash_written": false
+    }
+  ]
+}

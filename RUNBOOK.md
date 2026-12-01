@@ -1850,3 +1850,23 @@ Repeat the connected build recipe in 21.60 with `--wear-report` and fresh pair i
 **Trial 115 passed physical wear detection.** Both touch controllers decoded on/off/on, and the right temple delivered that sequence to the Q25. The wearer saw the displays stay on when taking the glasses off. After acknowledged sleep, looking up left both lenses dark. There was no head-motion notification or wake offer. Both BLE links stayed up through the look-up check. The physical IMU is still missing from the standalone wake path. The existing emulator head-up fixture injects its event. [OpenCFW IMU hardware reference](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/docs/reference/findings-hardware-drivers.md)
 
 The left double-tap control reached the phone and drew a right resume frame. The left presentation acknowledgment timed out, so Faceclaw reconnected and acknowledged stereo on the next frame. The trace saw no controller disconnect before the control event. This capture does not establish a recurrence of the older supervision timeout. Installed firmware and the previous Q25 profile were restored without flashing. [Trial 115 receipt](evidence/hardware-linux-q25-wear-head-up-115.json)
+
+## 21.62. Verify IOM4 acceleration and physical head-up wake
+
+Use the regular Q25 Lab Mode app from trial 114 with connected display suspension enabled and the Band disabled in the lab profile. Build the trial 118 RAM pair from `1ffebd9`:
+
+```sh
+python3 firmware/standalone/hardware/stereo/build.py \
+  --output build/regular-lab-worn/replay-118 \
+  --zlib-source build/dock-compare/deps/zlib \
+  --cordio-archive build/dock-compare/deps/cordio.tar.gz \
+  --pair-index 118 --live-log --run-ticks 1200 --panel-crystal-delays \
+  --no-forced-disconnect --awake-touch --touch-wait-rx --touch-wait-cmdact \
+  --wear-report --imu-probe --head-up-axis x-
+```
+
+Follow the [physical bench guide](firmware/standalone/hardware/README.md) for RAM loading, sequential pairing, and readback. For the sensor-only benchmark, omit `--head-up-axis x-` and use a fresh pair index. Hold level, look up, and return to level, five seconds per pose. For the wake test, confirm Home on both lenses and hold level for five seconds to establish the baseline. Double-tap the right temple, verify both displays are dark and confirm the mode-0 shutdown acknowledgment and session exit. Look up without touching either pad and hold for five seconds. Confirm Home on both lenses, return to level, reseat both temples, read back the counters, and restore normal boot and both Q25 profiles.
+
+**Trial 116 stopped on the first IOM4 transaction.** Trial 117 explicitly enabled the I²C submodule and reset its FIFO, read identity `0x81`, and captured 31 accelerometer samples with zero IOM errors. Decoding the pose samples as signed little-endian values gave a repeatable negative X change when the wearer looked up. The trial 118 classifier uses that direction with a wear gate, a level baseline, and four consecutive samples above threshold.
+
+**Trial 118 passed connected physical head-up wake.** The wearer reported that the screen turned on and displayed Home. Both lenses acknowledged the original Home checksums on the same two BLE links. The right and left acknowledgments arrived 1,267 and 1,435 ms after the head-up notification, including one intervening black frame. The Q25 received one head-up event and one return-to-level event. The right temple logged 1,179 reads and zero IOM errors, and verified restoration of its original IMU settings. The tested images matched a rebuild from `1ffebd9`. Both normal boots, the Q25 profiles, and Bluetooth capture settings were restored without flash writes. The classifier is opt-in and was tested with one wearer and a connected, logically suspended display session. Repeated head-up wake across varied poses, connected MCU deep sleep, and false-wake behavior remain open. [Trials 116–118 receipt](evidence/hardware-linux-q25-iom4-head-up-116-118.json)
