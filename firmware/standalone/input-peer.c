@@ -179,7 +179,11 @@ bool input_peer_send(uint8_t kind, const uint8_t *data)
     return true;
 }
 
+#if defined(PHYSICAL_AMBIENT_LIVE) && defined(PHYSICAL_AWAKE_TOUCH)
+static bool input_peer_poll_wire(struct InputPeerRecord *record)
+#else
 bool input_peer_poll(struct InputPeerRecord *record)
+#endif
 {
     for (unsigned budget = 0; budget < 32 && !(UART0(0x18) & (1u << 4)); ++budget) {
         uint32_t value = UART0(0);
@@ -219,8 +223,40 @@ bool input_peer_poll(struct InputPeerRecord *record)
     return false;
 }
 
+#if defined(PHYSICAL_AMBIENT_LIVE) && defined(PHYSICAL_AWAKE_TOUCH)
+/* Preserve touch events that arrive during the brightness handshake. */
+enum { DEFERRED_TOUCH_CAPACITY = 8 };
+static struct InputPeerRecord deferred_touch[DEFERRED_TOUCH_CAPACITY];
+static unsigned touch_read, touch_write;
+volatile uint32_t physical_peer_touch_overflows;
+
+bool input_peer_poll_ambient(struct InputPeerRecord *record)
+{
+    if (!input_peer_poll_wire(record)) return false;
+    if (record->kind != INPUT_PEER_TOUCH) return true;
+    if (touch_write - touch_read < DEFERRED_TOUCH_CAPACITY) {
+        deferred_touch[touch_write++ % DEFERRED_TOUCH_CAPACITY] = *record;
+    } else {
+        ++physical_peer_touch_overflows;
+    }
+    return false;
+}
+
+bool input_peer_poll(struct InputPeerRecord *record)
+{
+    if (touch_read != touch_write) {
+        *record = deferred_touch[touch_read++ % DEFERRED_TOUCH_CAPACITY];
+        return true;
+    }
+    return input_peer_poll_wire(record);
+}
+#endif
+
 void input_peer_clear(void)
 {
+#if defined(PHYSICAL_AMBIENT_LIVE) && defined(PHYSICAL_AWAKE_TOUCH)
+    touch_read = touch_write = 0;
+#endif
     used = 0;
     for (unsigned budget = 0; budget < 32 && !(UART0(0x18) & (1u << 4)); ++budget) {
         const uint32_t value = UART0(0);

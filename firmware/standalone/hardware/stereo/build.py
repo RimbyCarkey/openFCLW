@@ -26,8 +26,11 @@ parser.add_argument('--ambient-display', action='store_true',
                     help='Run a docked two-eye auto-brightness probe without BLE')
 parser.add_argument('--ambient-sync', action='store_true',
                     help='Measure scheduled stereo panel commits over the peer UART')
-parser.add_argument('--ambient-live', action='store_true',
-                    help='Apply UART-synchronized auto-brightness to live standalone frames')
+ambient = parser.add_mutually_exclusive_group()
+ambient.add_argument('--ambient-live', action='store_true',
+                     help='Apply UART-synchronized auto-brightness to live standalone frames')
+ambient.add_argument('--no-ambient-live', action='store_true',
+                     help='Disable default live auto-brightness for isolated diagnostics')
 parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
 parser.add_argument('--ambient-indoor-curve', action='store_true',
@@ -77,6 +80,10 @@ if (not args.head_up_axis and not args.no_head_up and args.awake_touch
     args.head_up_axis = 'x-'
 if args.head_up_axis:
     args.imu_probe = args.wear_report = True
+if (args.awake_touch and args.panel_crystal_delays and not args.ambient_display
+        and not (args.touch_local_display or args.touch_local_wake or args.no_ambient_live)
+        and not args.ambient_live):
+    args.ambient_live = args.ambient_indoor_curve = True
 if args.connected_sleep and (not args.head_up_axis or not args.no_forced_disconnect
                              or args.touch_local_display or args.touch_local_wake):
     parser.error('--connected-sleep requires connected head-up wake and --no-forced-disconnect')
@@ -91,13 +98,13 @@ if args.ambient_indoor_curve:
 if args.ambient_reference_curve and not args.ambient_live:
     parser.error('--ambient-reference-curve requires --ambient-live')
 if args.ambient_live:
-    if args.awake_touch:
-        parser.error('--ambient-live uses the UART0 poller and requires a build without --awake-touch')
+    if args.touch_local_display or args.touch_local_wake:
+        parser.error('--ambient-live requires a connected display build')
     args.ambient_display = args.ambient_sync = True
 if args.ambient_sync and not args.ambient_display:
     parser.error('--ambient-sync requires --ambient-display')
-if args.ambient_display and (not args.panel_crystal_delays or args.awake_touch):
-    parser.error('--ambient-display requires --panel-crystal-delays without --awake-touch')
+if args.ambient_display and (not args.panel_crystal_delays or (args.awake_touch and not args.ambient_live)):
+    parser.error('--ambient-display requires crystal panel delays and supports awake touch only in live mode')
 if args.awake_swipe_check and not args.awake_touch:
     parser.error('--awake-swipe-check requires --awake-touch')
 if args.peer_uart_probe and not (args.peer_uart_trace and args.touch_local_display):
@@ -258,7 +265,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
-                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report'):
+                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -287,7 +294,8 @@ for side, role in [('left', 76), ('right', 82)]:
     ]
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
-        sources.append(fw / 'input-peer.c')
+        if not args.awake_touch:
+            sources.append(fw / 'input-peer.c')
     if args.ambient_sync:
         flags.append('-DPHYSICAL_AMBIENT_SYNC')
     if args.ambient_live:

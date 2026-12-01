@@ -38,6 +38,9 @@ void input_peer_resume(void);
 #endif
 bool input_peer_send(uint8_t kind, const uint8_t *data);
 bool input_peer_poll(struct InputPeerRecord *record);
+#if defined(PHYSICAL_AMBIENT_LIVE) && defined(PHYSICAL_AWAKE_TOUCH)
+bool input_peer_poll_ambient(struct InputPeerRecord *record);
+#endif
 void input_peer_clear(void);
 #ifdef PHYSICAL_PEER_UART_TRACE
 void input_peer_trace_route(const struct InputPeerRecord *record, bool right, bool awake, bool accepted);

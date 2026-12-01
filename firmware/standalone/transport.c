@@ -514,6 +514,10 @@ static void awake_peer_probe(void)
 #include "physical-imu.inc"
 #endif
 
+#ifdef PHYSICAL_AMBIENT_LIVE
+void physical_ambient_live_receive(const struct InputPeerRecord *request);
+#endif
+
 static void awake_touch_poll(uint16_t connection)
 {
     static bool hold_active;
@@ -574,6 +578,13 @@ static void awake_touch_poll(uint16_t connection)
     }
     struct InputPeerRecord record;
     for (unsigned index = 0; index < 4 && input_peer_poll(&record); ++index) {
+#ifdef PHYSICAL_AMBIENT_LIVE
+        if (source == 0 && record.kind == INPUT_PEER_AMBIENT_PREPARE) {
+            if (connection && control_state.framebuffer_active && transport_report.rendered)
+                physical_ambient_live_receive(&record);
+            continue;
+        }
+#endif
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
 #ifdef PHYSICAL_TOUCH_LOCAL_PEER_SLEEP
         if (!connection && sleep_peer_receive(&record, wake_now_ms())) continue;

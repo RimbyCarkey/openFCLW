@@ -1,5 +1,7 @@
 /* Poll from the transport loop. Only a presented, visible scene is eligible. */
-#ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
+#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE) && defined(PHYSICAL_AWAKE_TOUCH)
+static uint8_t live_level = 62; // Indoor gain while waiting for the first valid sample.
+#elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
 static uint8_t live_level = 35;
 #else
 static uint8_t live_level = AMBIENT_LOW;
@@ -7,6 +9,11 @@ static uint8_t live_level = AMBIENT_LOW;
 static uint8_t live_sequence;
 static uint32_t live_sampled_at;
 static bool live_peer_ready, live_sensor_saved, live_sensor_active;
+#ifdef PHYSICAL_AWAKE_TOUCH
+static bool live_frame_active;
+static uint32_t live_first_frame_at, live_retry_at;
+static unsigned live_prepare_misses;
+#endif
 
 static uint16_t physical_ambient_pixel_gain(uint16_t gain)
 {
@@ -49,17 +56,59 @@ static bool live_start_sensor(void)
     return live_sensor_active;
 }
 
+static bool live_receive_prepare(const struct InputPeerRecord *request)
+{
+    const uint8_t target = request->data[1];
+#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE)
+    if (target != 35 && (target < 50 || target > 70) && target != 100) return false;
+#elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
+    if (target != 35 && target != 50 && target != 70 && target != 100) return false;
+#else
+    if (target != AMBIENT_LOW && target != AMBIENT_HIGH) return false;
+#endif
+    if (!schedule_from_left(request->data[0], target)) {
+        panel_discard_staged();
+        physical_ambient_display_report.fault = 8;
+        return false;
+    }
+    live_level = target;
+    return true;
+}
+
+static void live_note_commit(void)
+{
+    ++physical_ambient_display_report.peer_packets;
+    ++panel_report.frames;
+    physical_visible_checksum = panel_payload_signature;
+}
+
+#ifdef PHYSICAL_AWAKE_TOUCH
+void physical_ambient_live_receive(const struct InputPeerRecord *request)
+{
+    if (live_peer_ready && active && ambient_scene_gain && !physical_ambient_display_report.fault
+        && PANEL_TIMER_CONFIG == PANEL_TIMER_XTAL && live_receive_prepare(request)) live_note_commit();
+}
+#endif
+
 void physical_ambient_live_poll(bool eligible)
 {
     const bool right = PHYSICAL_ROLE == 82;
     if (!(eligible && active && ambient_scene_gain)) {
+#ifdef PHYSICAL_AWAKE_TOUCH
+        live_frame_active = false;
+        live_prepare_misses = 0;
+#endif
         live_restore_sensor();
         return;
     }
     if (physical_ambient_display_report.fault || PANEL_TIMER_CONFIG != PANEL_TIMER_XTAL) return;
     if (!live_peer_ready) {
         physical_ambient_display_report.marker = 0x414d0000u | PHYSICAL_AMBIENT_DISPLAY;
+#ifdef PHYSICAL_AWAKE_TOUCH
+        live_peer_ready = true; // The transport already initialized the shared UART.
+#else
         live_peer_ready = input_peer_start(right);
+#endif
         if (!live_peer_ready) {
             physical_ambient_display_report.fault = 1;
             return;
@@ -69,6 +118,16 @@ void physical_ambient_live_poll(bool eligible)
     uint8_t target = live_level;
     if (right) {
         const uint32_t now = panel_clock_now();
+#ifdef PHYSICAL_AWAKE_TOUCH
+        if (!live_frame_active) {
+            live_frame_active = true;
+            live_first_frame_at = now;
+            live_retry_at = now;
+        }
+        // The phone can present right before left. Wait for the initial
+        // stereo transfer before asking the left temple to stage a frame.
+        if (now - live_first_frame_at < PANEL_TIMER_HZ || before_tick(live_retry_at)) return;
+#endif
         if (now - live_sampled_at < PANEL_TIMER_HZ / 4u) return;
         live_sampled_at = now;
         if (!live_sensor_active && !live_start_sensor()) {
@@ -81,32 +140,40 @@ void physical_ambient_live_poll(bool eligible)
         const int delta = (int)target - (int)live_level;
         if (target > 50 && target < 70 && delta > -5 && delta < 5) return;
 #endif
-        if (!schedule_from_right(++live_sequence, target)) {
+#ifdef PHYSICAL_AWAKE_TOUCH
+        bool missing_peer = false;
+        bool *prepare_timeout = &missing_peer;
+#else
+        bool *prepare_timeout = 0;
+#endif
+        if (!schedule_from_right(++live_sequence, target, prepare_timeout)) {
             (void)input_peer_send(INPUT_PEER_AMBIENT_CANCEL, &live_sequence);
             panel_discard_staged();
+#ifdef PHYSICAL_AWAKE_TOUCH
+            // No commit was armed. Retry after the left can service UART.
+            if (missing_peer && ++live_prepare_misses < 3) {
+                live_retry_at = panel_clock_now() + PANEL_TIMER_HZ;
+                return;
+            }
+#endif
             physical_ambient_display_report.fault = 7;
             return;
         }
-    } else {
-        struct InputPeerRecord request;
-        if (!input_peer_poll(&request) || request.kind != INPUT_PEER_AMBIENT_PREPARE) return;
-        target = request.data[1];
-#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE)
-        if (target != 35 && (target < 50 || target > 70) && target != 100) return;
-#elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
-        if (target != 35 && target != 50 && target != 70 && target != 100) return;
-#else
-        if (target != AMBIENT_LOW && target != AMBIENT_HIGH) return;
+#ifdef PHYSICAL_AWAKE_TOUCH
+        live_prepare_misses = 0;
 #endif
-        if (!schedule_from_left(request.data[0], target)) {
-            panel_discard_staged();
-            physical_ambient_display_report.fault = 8;
-            return;
-        }
+    } else {
+#ifdef PHYSICAL_AWAKE_TOUCH
+        return; // Transport dispatches PREPARE without consuming touch records.
+#else
+        struct InputPeerRecord request;
+        if (!input_peer_poll(&request) || request.kind != INPUT_PEER_AMBIENT_PREPARE
+            || !live_receive_prepare(&request)) return;
+        live_note_commit();
+        return;
+#endif
     }
 
     live_level = target;
-    ++physical_ambient_display_report.peer_packets;
-    ++panel_report.frames;
-    physical_visible_checksum = panel_payload_signature;
+    live_note_commit();
 }

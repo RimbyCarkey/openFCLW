@@ -80,6 +80,8 @@ with session:
                 fields['physical_peer_sleep_report'] = 9
             if 'physical_system_sleep_report' in symbols:
                 fields['physical_system_sleep_report'] = 7
+            if 'physical_peer_touch_overflows' in symbols:
+                fields['physical_peer_touch_overflows'] = 1
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
             if 'physical_connected_sleep_report' in symbols:

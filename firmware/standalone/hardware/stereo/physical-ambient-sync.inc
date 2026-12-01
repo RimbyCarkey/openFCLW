@@ -32,11 +32,17 @@ static void put_clock_word(uint8_t *data, uint32_t tick)
     for (unsigned i = 0; i < 4; ++i) data[i] = tick >> (8u * i);
 }
 
+#if defined(PHYSICAL_AMBIENT_LIVE) && defined(PHYSICAL_AWAKE_TOUCH)
+#define AMBIENT_POLL_PEER input_peer_poll_ambient
+#else
+#define AMBIENT_POLL_PEER input_peer_poll
+#endif
+
 static bool wait_peer(uint8_t kind, uint8_t sequence, uint32_t deadline,
                       struct InputPeerRecord *record)
 {
     while (before_tick(deadline)) {
-        if (!input_peer_poll(record) || record->data[0] != sequence) continue;
+        if (!AMBIENT_POLL_PEER(record) || record->data[0] != sequence) continue;
         if (record->kind == INPUT_PEER_AMBIENT_CANCEL) return false;
         if (record->kind == kind) return true;
     }
@@ -47,7 +53,7 @@ static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
 {
     struct InputPeerRecord record;
     while (before_tick(event->deadline)) {
-        if (!right && input_peer_poll(&record) &&
+        if (!right && AMBIENT_POLL_PEER(&record) &&
             record.kind == INPUT_PEER_AMBIENT_CANCEL && record.data[0] == event->sequence)
             return false;
     }
@@ -61,14 +67,17 @@ static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
     return true;
 }
 
-static bool schedule_from_right(uint8_t sequence, uint8_t level)
+static bool schedule_from_right(uint8_t sequence, uint8_t level, bool *missing_peer)
 {
     const uint8_t prepare[] = {sequence, level};
     struct InputPeerRecord reply;
     const uint32_t ready_by = panel_clock_now() + AMBIENT_PREPARE_WINDOW;
     if (!input_peer_send(INPUT_PEER_AMBIENT_PREPARE, prepare) ||
-        !panel_stage_gain(front, ambient_gain(level)) ||
-        !wait_peer(INPUT_PEER_AMBIENT_READY, sequence, ready_by, &reply)) return false;
+        !panel_stage_gain(front, ambient_gain(level))) return false;
+    if (!wait_peer(INPUT_PEER_AMBIENT_READY, sequence, ready_by, &reply)) {
+        if (missing_peer) *missing_peer = true;
+        return false;
+    }
 
     // Use equal UART record lengths and measure each update on fresh clocks.
     const uint8_t request[9] = {sequence};
@@ -141,7 +150,7 @@ static void ambient_sync_loop(bool right, uint32_t started)
             sampled_at = now;
             if (!ambient_sample(&target)) break;
             if (target == current) continue;
-            if (!schedule_from_right(++sequence, target)) {
+            if (!schedule_from_right(++sequence, target, 0)) {
                 (void)input_peer_send(INPUT_PEER_AMBIENT_CANCEL, &sequence);
                 physical_ambient_display_report.fault = 7;
                 break;
