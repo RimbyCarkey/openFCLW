@@ -33,7 +33,7 @@ python3 "$bench/build.py" --output build/stereo-reference \
 python3 "$bench/verify_pattern.py" 2
 ```
 
-The connected build with `--awake-touch --panel-crystal-delays` enables calibrated head-up wake and physical wear reports by default. Use `--no-head-up --imu-probe` to capture accelerometer samples for diagnostics. Local touch display and local wake probes keep their existing defaults. See [21.65](../../../RUNBOOK.md#2165-enable-head-up-wake-in-the-connected-standalone-build).
+The connected build with `--awake-touch --panel-crystal-delays` enables calibrated head-up wake and physical wear reports by default. Use `--no-head-up --no-ambient-live --imu-probe` to isolate accelerometer sampling. Local touch display and local wake probes keep their existing defaults. See [21.65](../../../RUNBOOK.md#2165-enable-head-up-wake-in-the-connected-standalone-build). The connected build also uses the tuned indoor brightness curve by default. Use `--no-ambient-live` for fixed-gain comparisons. [Brightness calibration](../../../RUNBOOK.md#2248-use-the-tuned-brightness-curve-in-connected-testing) remains open.
 
 Use a new output directory and an unused `--pair-index` for each physical pairing round. Android retains its bonds and an ITCM reboot discards the trial's bond. The build manifest records the selected identities, firmware commit, and freshly built image hashes.
 

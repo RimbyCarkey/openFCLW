@@ -1,0 +1,103 @@
+{
+  "trials": [
+    122,
+    123,
+    124
+  ],
+  "scope": "seated Q25 Lab Mode with both temples RAM-loaded and the app touch mirror",
+  "firmware_commit": "53bd1a66f8adf684839c33904dbddf92fc32df38",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "trial_124_image_sha256": {
+    "left": "9a920b79869e0a11e446a50e4c4cef643f02745e073e7c77dab6ba4692143b48",
+    "right": "74eb152f13ab6ae534e1c63e62e7d5e34197a02154430511eab602bd8549ceab"
+  },
+  "image_hashes_matched_commit_rebuild": true,
+  "startup_pixel_gain_pct": 62,
+  "initial_indoor_adjustment_passed": true,
+  "earlier_trials_scheduled_commits": {
+    "122": 0,
+    "123": 0
+  },
+  "side_results": {
+    "left": {
+      "ambient": {
+        "marker": 1095565436,
+        "fault": 0,
+        "identity": 0,
+        "samples": 0,
+        "min_centilux": 0,
+        "max_centilux": 0,
+        "peer_packets": 1,
+        "commits": 1,
+        "original_config": 0,
+        "restored_config": 0,
+        "events": [
+          {
+            "crystal_tick": 941302063,
+            "level": 35,
+            "signature": 583003063,
+            "relay_ticks": 0
+          }
+        ]
+      },
+      "commit": {
+        "sequence": 1,
+        "level": 35,
+        "deadline": 941302063,
+        "issued": 941302063,
+        "completed": 941302063,
+        "offset_low": 0,
+        "offset_high": 0,
+        "offset_used": 0
+      },
+      "faceclaw_present_acks": 4,
+      "touch_queue_overflows": 0
+    },
+    "right": {
+      "ambient": {
+        "marker": 1095565436,
+        "fault": 0,
+        "identity": 1414082561,
+        "samples": 132,
+        "min_centilux": 0,
+        "max_centilux": 8,
+        "peer_packets": 1,
+        "commits": 1,
+        "original_config": 51216,
+        "restored_config": 51344,
+        "events": [
+          {
+            "crystal_tick": 941738041,
+            "level": 35,
+            "signature": 843940146,
+            "relay_ticks": 0
+          }
+        ]
+      },
+      "commit": {
+        "sequence": 1,
+        "level": 35,
+        "deadline": 941738041,
+        "issued": 941738041,
+        "completed": 941738041,
+        "offset_low": -436015,
+        "offset_high": -435940,
+        "offset_used": -435978
+      },
+      "faceclaw_present_acks": 4,
+      "touch_queue_overflows": 0
+    }
+  },
+  "home_frame_crc32": {
+    "right": "7eaa3046",
+    "left": "3aa72c68"
+  },
+  "system_menu_frame_crc32": {
+    "right": "dd836cca",
+    "left": "58df7da4"
+  },
+  "home_menu_home_acknowledged_on_both": true,
+  "brightness_calibration_finished": false,
+  "installed_firmware_and_q25_settings_restored": true,
+  "flash_written": false
+}
