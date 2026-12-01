@@ -4,13 +4,13 @@ We’re building a standalone Faceclaw application for both sides of the Even Re
 
 This repo is organized around documented progress and llm control/co-work. Ideally anyone should be able to point their LLM here and it will be able to continue right where I left off while also already being able to follow the developmental structure and documentation that this project requires to stay organized.
 
-## [20/24 milestones](HANDOFF.md#forward-roadmap) passed · 2 in progress
+## [21/24 milestones](HANDOFF.md#forward-roadmap) passed · 1 in progress
 
-Milestone 18 passed at emulator scope. The two active milestones are **21 · Physical standalone bring-up** and **22 · Physical input qualification**. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
+Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** passed on the development pair. **22 · Physical input qualification** is in progress. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
 
 ## What works today
 
-- On a real development pair, the standalone firmware has booted from RAM on both temples. The Q25 paired with both sides, sent frames to both lenses, and restored stereo output after one side disconnected and rejoined. [Hardware display results](RUNBOOK.md#2113-restore-stereo-display-after-the-right-reconnects)
+- On a real development pair, the standalone application booted from flash on both temples. The Q25 paired in Lab Mode, drew stereo Home and restored it after a physical look-up. [Application-only install and resource limits](RUNBOOK.md#2168-install-the-standalone-development-application-through-the-case)
 - Both temples reported charger state through a dock cycle and woke from normal CPU sleep on a timer. The wearer confirmed stereo display wake from a Neural Band double-tap. Integrated charging, deeper sleep, and proximity-triggered wake remain open. [Hardware power results](RUNBOOK.md#2121-auto-pair-on-the-q25-and-repeat-worn-display-wake)
 - Simulated Neural Band gestures woke the virtual displays, opened the system menu, and restored the previous image. On the physical Q25, a Neural Band index double-tap restored both displays before and after Band reconnect. The middle-finger hold reached the app, but the system menu did not appear. [Input coverage](firmware/standalone/README.md#input-parity-baseline) · [Physical Band results](RUNBOOK.md#221-test-live-neural-band-input-before-and-after-reconnect)
 

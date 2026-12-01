@@ -1,0 +1,93 @@
+{
+  "trial": 126,
+  "scope": "persistent application-only install via USB case on a development pair",
+  "firmware_commit": "2a6d6b0eed6380194750fffdc600ef57fff22c07",
+  "phone_source": "f8346a63981c0941d78a2554c6e67b9ced9e03dc",
+  "rollback_rev45_application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "rollback_rev45_application_bytes": 3829648,
+  "rollback_used": false,
+  "image_sha256": {
+    "left": "6c2044e6ec8339d9275860ea63a8c33dc19f837fc6fc0fda5edd787325999e69",
+    "right": "8e747d9cce4b9bd3b96e6edf617d668345f0037fc59e031eecf5560d1e739f2b"
+  },
+  "max_application_slot_bytes": 3956736,
+  "max_by_linked_ram_region_bytes": {
+    "working_ram_including_stack": 11264,
+    "front_display": 196608,
+    "inflate": 65536,
+    "staging_and_scene": 196608,
+    "panel_transfer": 163840
+  },
+  "minimum_reserved_stack_bytes": 3072,
+  "soc_published_maxima": {
+    "cpu_mhz": 250,
+    "nonvolatile_mb": 4,
+    "tcm_and_system_ram_mb": 3.75
+  },
+  "temples": {
+    "left": {
+      "image_bytes": 48516,
+      "written_aligned_bytes": 48528,
+      "flash_address": 4423680,
+      "boot_report": [
+        1178815575,
+        2,
+        15,
+        0
+      ],
+      "transport_report": [
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "static_ram_bytes": 557450,
+      "bss_to_stack_top_bytes": 4788,
+      "normal_flash_boot_verified": true,
+      "exact_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true
+    },
+    "right": {
+      "image_bytes": 51552,
+      "written_aligned_bytes": 51552,
+      "flash_address": 4423680,
+      "boot_report": [
+        1178815575,
+        2,
+        15,
+        0
+      ],
+      "transport_report": [
+        1,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "static_ram_bytes": 558314,
+      "bss_to_stack_top_bytes": 3924,
+      "normal_flash_boot_verified": true,
+      "exact_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true
+    }
+  },
+  "wake": {
+    "home_restored_confirmed_by_wearer": true,
+    "home_frame_number": 4,
+    "home_ack_ms_from_phone_head_up_event": {
+      "left": 1350,
+      "right": 1151
+    },
+    "disconnect_before_home": false
+  },
+  "q25_profiles_and_capture_restored": true,
+  "standalone_application_left_installed": true,
+  "peak_stack_cpu_load_and_current_draw_measured": false
+}
