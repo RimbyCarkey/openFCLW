@@ -40,8 +40,8 @@ parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
 parser.add_argument('--imu-probe', action='store_true', help='Read physical right-temple IMU samples over IOM4')
-parser.add_argument('--head-up-axis', choices=('x+', 'x-', 'y+', 'y-', 'z+', 'z-'),
-                    help='Enable connected head-up wake on the measured IMU pitch axis')
+parser.add_argument('--head-up-axis', choices=('x-',),
+                    help='Enable head-up wake with the calibrated right-temple orientation')
 parser.add_argument('--wear-report', action='store_true', help='Send physical right-temple proximity reports')
 parser.add_argument('--awake-swipe-check', action='store_true',
                     help='Compatibility flag for older commands. Awake touch always forwards swipes.')
@@ -286,9 +286,7 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.imu_probe:
         flags.append('-DPHYSICAL_IMU_PROBE')
     if args.head_up_axis:
-        axis = 'xyz'.index(args.head_up_axis[0])
-        sign = 1 if args.head_up_axis[1] == '+' else -1
-        flags.extend(['-DPHYSICAL_IMU_HEAD_UP', f'-DPHYSICAL_IMU_AXIS={axis}', f'-DPHYSICAL_IMU_SIGN={sign}'])
+        flags.append('-DPHYSICAL_IMU_HEAD_UP')
     if args.wear_report:
         flags.append('-DPHYSICAL_WEAR_REPORT')
     if args.live_log:

@@ -109,8 +109,8 @@ static void imu_poll(uint16_t connection)
         }
         started = false;
 #ifdef PHYSICAL_IMU_HEAD_UP
-        imu_worn = imu_head_raised = false;
-        imu_baseline_count = imu_pitch_votes = 0;
+        imu_worn = false;
+        imu_reset_pitch();
 #endif
         return;
     }
