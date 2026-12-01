@@ -65,6 +65,9 @@ static void imu_track_pitch(uint16_t connection, const int16_t vector[3])
     imu_woke_this_sleep = imu_head_raised = true;
     imu_pitch_votes = 0;
     ++physical_imu_report.head_up;
+#ifdef PHYSICAL_CONNECTED_SLEEP
+    physical_connected_sleep_report.at_head_up = physical_connected_sleep_report.core_returns;
+#endif
     if (control_state.wake_active) (void)offer_wake(connection, false);
     else (void)ble_notify_head_motion(connection, 6);
 }

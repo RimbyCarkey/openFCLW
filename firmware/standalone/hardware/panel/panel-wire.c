@@ -337,3 +337,11 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
     return panel_stage_gain(l8, gain) && panel_commit_staged();
 }
 #endif
+
+#ifdef PHYSICAL_CONNECTED_SLEEP
+bool physical_panel_black_committed(void)
+{
+    return panel_startup_black_report.rows == PANEL_HEIGHT
+        && panel_payload_signature == panel_startup_black_report.signature;
+}
+#endif

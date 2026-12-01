@@ -74,7 +74,10 @@ source = replace(source, '        while (received == transport_report.interrupts
                                    && !app_suspended && transport_report.rendered);
 #endif
         while (!(READY & RADIO_PIN) && !h4_used) {''')
-source = replace(source, '            __asm volatile("wfe" ::: "memory");', '            break;')
+source = replace(source, '            __asm volatile("wfe" ::: "memory");', '''#ifdef PHYSICAL_CONNECTED_SLEEP
+            if (!h4_used) poll_connected_sleep();
+#endif
+            break;''')
 source = replace(source, '        ++received;', '')
 source = replace(source, '''        if (!length) {
             transport_report.error = 3;

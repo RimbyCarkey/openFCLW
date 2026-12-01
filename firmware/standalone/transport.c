@@ -505,6 +505,10 @@ static void awake_peer_probe(void)
 }
 #endif
 
+#ifdef PHYSICAL_CONNECTED_SLEEP
+#include "physical-connected-sleep.inc"
+#endif
+
 #if defined(PHYSICAL_IMU_PROBE) && PHYSICAL_ROLE == 82
 #include "panel.h"
 #include "physical-imu.inc"
@@ -1163,6 +1167,9 @@ void transport_run(void)
                 transport_report.rendered = 1;
 #ifdef PHYSICAL_AWAKE_TOUCH
                 touch_trace_mark_present();
+#endif
+#ifdef PHYSICAL_CONNECTED_SLEEP
+                physical_connected_sleep_report.at_present = physical_connected_sleep_report.core_returns;
 #endif
             }
 #else

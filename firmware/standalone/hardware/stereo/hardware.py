@@ -82,6 +82,12 @@ with session:
                 fields['physical_system_sleep_report'] = 7
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_connected_sleep_report' in symbols:
+                keys = ('attempts', 'core_returns', 'system_returns', 'timer_returns',
+                        'radio_ready_returns', 'elapsed_ticks', 'longest_ticks', 'last_power',
+                        'fault', 'at_head_up', 'at_present')
+                raw = helper.read(symbols['physical_connected_sleep_report'], len(keys) * 4)
+                results['connected_sleep'] = dict(zip(keys, struct.unpack(f'<{len(keys)}I', raw)))
             if 'physical_imu_report' in symbols:
                 address = symbols['physical_imu_report']
                 keys = ('marker','stage','identity','iom_status','reads','errors','count',

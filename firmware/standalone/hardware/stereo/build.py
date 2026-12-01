@@ -45,6 +45,8 @@ head_up.add_argument('--head-up-axis', choices=('x-',),
                      help='Compatibility flag for explicitly enabling calibrated head-up wake')
 head_up.add_argument('--no-head-up', action='store_true',
                      help='Disable default head-up wake for isolated diagnostics')
+parser.add_argument('--connected-sleep', action='store_true',
+                    help='Measure bounded MCU core deep sleep during a connected dark display')
 parser.add_argument('--wear-report', action='store_true', help='Send physical right-temple proximity reports')
 parser.add_argument('--awake-swipe-check', action='store_true',
                     help='Compatibility flag for older commands. Awake touch always forwards swipes.')
@@ -75,6 +77,9 @@ if (not args.head_up_axis and not args.no_head_up and args.awake_touch
     args.head_up_axis = 'x-'
 if args.head_up_axis:
     args.imu_probe = args.wear_report = True
+if args.connected_sleep and (not args.head_up_axis or not args.no_forced_disconnect
+                             or args.touch_local_display or args.touch_local_wake):
+    parser.error('--connected-sleep requires connected head-up wake and --no-forced-disconnect')
 if args.imu_probe and not (args.awake_touch and args.panel_crystal_delays):
     parser.error('--imu-probe requires --awake-touch and --panel-crystal-delays')
 if args.wear_report and not args.awake_touch:
@@ -155,6 +160,8 @@ if args.ambient_reference_curve:
     trial['ambient_reference_curve'] = True
 if args.ambient_indoor_curve:
     trial['ambient_indoor_curve'] = True
+if args.connected_sleep:
+    trial['connected_sleep'] = True
 if args.imu_probe:
     trial['imu_probe'] = True
 if args.head_up_axis:
@@ -251,7 +258,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
-                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report'):
+                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -289,6 +296,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
     if args.ambient_indoor_curve:
         flags.append('-DPHYSICAL_AMBIENT_INDOOR_CURVE')
+    if args.connected_sleep:
+        flags.append('-DPHYSICAL_CONNECTED_SLEEP')
     if args.imu_probe:
         flags.append('-DPHYSICAL_IMU_PROBE')
     if args.head_up_axis:
