@@ -15,6 +15,7 @@ import tempfile
 
 import ble_session_fixture as cold
 import compressed_fixture as compressed
+from bond_mram_layout import BOND_START, initialize_bond_region
 from smoke import BLACKWALL_COMMIT, RENODE_VERSION, build, output, output_env_version
 
 HERE = Path(__file__).resolve().parent
@@ -28,7 +29,7 @@ CONNECTION = bytes.fromhex("043e1301004000010011223344556618000000c80000")
 CORDIO_SHA256 = "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13"
 
 
-def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture, accessory_pairing):
+def build_transport(destination, sources, flags, archive, crypto_probe, pairing_session, bond_fixture, accessory_pairing, bond_mram=False):
     scene_flags = {HERE / "rev45-scene.c": ("-mfloat-abi=softfp", "-ffp-contract=off")}
     if archive is None:
         return build(destination, sources, flags, source_flags=scene_flags)
@@ -74,9 +75,17 @@ def build_transport(destination, sources, flags, archive, crypto_probe, pairing_
         if bond_fixture:
             sources = [*sources, HERE / "cordio-bond-fixture.c"]
             options.append("-DFACECLAW_CORDIO_BOND_FIXTURE")
-        return build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
-                                  host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
-                     [*flags, *options, *("-I" + str(path) for path in headers)], ("--gc-sections",), source_flags)
+        link_flags = ("--gc-sections",)
+        if bond_mram:
+            sources = [*sources, HERE / "bond-mram.c"]
+            options.append("-DFACECLAW_BOND_MRAM")
+            link_flags += ("-T", str(HERE / "bond-mram.ld"))
+        result = build(destination, [*sources, HERE / "cordio-pairing.c", *runtime,
+                                     host / "dm/dm_sec_slave.c", host / "smp/smpr_act.c"],
+                       [*flags, *options, *("-I" + str(path) for path in headers)], link_flags, source_flags)
+        if bond_mram:
+            initialize_bond_region(destination / "faceclaw.bin")
+        return result
 
 
 def checked(data):
@@ -169,6 +178,7 @@ def main():
     parser.add_argument("--cordio-crypto-probe", action="store_true", help="verify controller random and AES via Cordio")
     parser.add_argument("--cordio-session", action="store_true", help="exercise a volatile Cordio Secure Connections session")
     parser.add_argument("--cordio-bond-fixture", action="store_true", help="retain a Cordio bond in emulated storage")
+    parser.add_argument("--cordio-bond-mram", action="store_true", help="run the Apollo510 MRAM backend under Blackwall")
     parser.add_argument("--battery-fixture", action="store_true", help="accept modeled battery samples in live HCI")
     parser.add_argument("--touch-gpio", action="store_true", help="exercise GPIO27 and IOM5 touch ingress")
     parser.add_argument("--input-fixture", action="store_true", help="inject modeled idle gestures")
@@ -182,6 +192,8 @@ def main():
         parser.error("--cordio-crypto-probe requires --cordio-archive")
     if args.cordio_session and not args.cordio_crypto_probe:
         parser.error("--cordio-session requires --cordio-crypto-probe")
+    if args.cordio_bond_mram and not (args.cordio_bond_fixture and args.live_hci_port):
+        parser.error("--cordio-bond-mram requires --cordio-bond-fixture and live HCI")
     if args.cordio_bond_fixture and not args.cordio_session:
         parser.error("--cordio-bond-fixture requires --cordio-session")
     if args.pairing_probe and (not args.pair_serials or args.pair_serials[0] != args.pair_serials[1]):
@@ -262,7 +274,8 @@ def main():
         sources.extend(zlib / name for name in compressed.SOURCES)
         flags.extend(("-DFACECLAW_COMPRESSED", "-DZ_SOLO", "-DNO_GZIP", "-I", str(zlib)))
     flat, ram = build_transport(destination, sources, flags, args.cordio_archive, args.cordio_crypto_probe,
-                                args.cordio_session, args.cordio_bond_fixture, args.accessory_pairing_fixture)
+                                args.cordio_session, args.cordio_bond_fixture, args.accessory_pairing_fixture,
+                                args.cordio_bond_mram)
     if args.build_only:
         print(flat)
         return
@@ -301,7 +314,17 @@ def main():
                 board += "    externalController: true\n"
             if args.fail_advertising:
                 board += "    failedOpcode: 0x200a\n"
-        if args.cordio_bond_fixture:
+        if args.cordio_bond_mram:
+            board += ("\nbond_rom_code: Memory.MappedMemory @ sysbus 0x0200f000\n    size: 0x1000\n"
+                      "\nbond_rom: Miscellaneous.FaceclawBondMramModel @ sysbus 0x27000000\n"
+                      f"    cpu: cpu\n    journalStart: {BOND_START:#x}\n")
+            anchor = "Add(0x4002036c,0x0);"
+            if strict_source.count(anchor) != 1:
+                raise ValueError("Expected the pinned Blackwall HAL storage model")
+            strict_source = strict_source.replace(anchor, anchor +
+                "\n            Add(0x40014008,0,0,0xc3);\n            Add(0x40014024,0,0);")
+            strict_source += "\n" + (HERE / "bond-mram-model.cs").read_text()
+        elif args.cordio_bond_fixture:
             board += "\nbondstore: Memory.MappedMemory @ sysbus 0x27000000\n    size: 0x1000\n"
         if args.touch_gpio:
             anchor = "    eventPointerProbe: true\n"
@@ -364,6 +387,8 @@ def main():
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"
             f"BOND_FIXTURE = {args.cordio_bond_fixture}\n"
+            f"BOND_MRAM = {args.cordio_bond_mram}\n"
+            f"BOND_ADDRESS = {BOND_START if args.cordio_bond_mram else 0x27000000}\n"
             f"RIGHT_PRESENT_ACK_DELAY_MS = {args.right_present_ack_delay_ms}\n"
             f"LIVE_SECONDS = {args.live_seconds}\n" + (HERE / "transport-observe.py").read_text()
             + ((HERE / "live-hci-observe.py").read_text() if args.live_hci_port else "")

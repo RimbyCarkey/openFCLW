@@ -237,7 +237,7 @@ source = replace(source, '            cordio_bond_write(candidate_ltk, candidate
                  '            ++physical_bonds;\n            cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,')
 save('cordio-session.c', source)
 
-# The physical store stays boot-local until the MRAM backend is qualified.
+# Physical builds use the boot-local fallback unless MRAM is selected.
 source = (fw / 'cordio-bond-fixture.c').read_text()
 save('cordio-bond-fixture.c', '#define FACECLAW_VOLATILE_BOND_STORE\n' + source)
 

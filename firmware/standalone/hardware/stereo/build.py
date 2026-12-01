@@ -12,6 +12,7 @@ from fixture import identity
 root = Path(__file__).resolve().parent
 fw = root.parents[1]
 sys.path.insert(0, str(fw))
+from bond_mram_layout import APPLICATION_BASE, BOND_SIZE, BOND_START
 spec = importlib.util.spec_from_file_location('transport_smoke', fw / 'transport-smoke.py')
 transport = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(transport)
@@ -21,6 +22,8 @@ parser.add_argument('--zlib-source', type=Path, required=True)
 parser.add_argument('--cordio-archive', type=Path, required=True)
 parser.add_argument('--application-image', action='store_true',
                     help='Link the connected development pair for the MRAM main application slot')
+parser.add_argument('--persistent-bonds', action='store_true',
+                    help='Enable the Apollo510 MRAM journal in a development application image')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -77,6 +80,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.persistent_bonds and not args.application_image:
+    parser.error('--persistent-bonds requires --application-image')
 if args.application_image:
     if (args.live_log or args.touch_local_display or args.touch_local_wake
             or (args.ambient_display and not args.ambient_live) or args.connected_sleep):
@@ -166,8 +171,10 @@ output = args.output.resolve()
 output.mkdir(parents=True)
 trial['images'] = {}
 if args.application_image:
-    trial['application_base'] = 0x438000
-    trial['power_cycle_bonds_persist'] = False
+    trial['application_base'] = APPLICATION_BASE
+    trial['power_cycle_bonds_persist'] = args.persistent_bonds
+    if args.persistent_bonds:
+        trial['bond_mram'] = {'start': BOND_START, 'length': BOND_SIZE}
 if args.ambient_display:
     trial['ambient_display'] = True
 if args.ambient_sync:
@@ -384,6 +391,7 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.touch_low_reread:
         flags.append('-DPHYSICAL_TOUCH_LOW_REREAD')
     flags += ['-DFACECLAW_PANEL_STARTUP_BLACK', '-DFACECLAW_PANEL_OFFSET_SWEEP']
-    image = transport.build_transport(out, sources, flags, cordio, True, True, True, False)
+    image = transport.build_transport(out, sources, flags, cordio, True, True, True, False,
+                                      args.persistent_bonds)
     trial['images'][side] = hashlib.sha256(image.read_bytes()).hexdigest()
 (output / 'manifest.json').write_text(json.dumps(trial, indent=2) + '\n')

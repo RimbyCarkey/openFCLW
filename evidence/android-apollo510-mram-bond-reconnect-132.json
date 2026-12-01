@@ -1,0 +1,33 @@
+{
+  "scope": "Apollo510 MRAM backend on Android API 37 and two Blackwall guests",
+  "ambiq_hal_commit": "9fa0890b7020a52fa5840d4afc561fbf8091420f",
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "firmware_sha256": "ac6a6b65cc078bf2d83c183bb92b3df19f48fd44cf3e3da971af6efd44ae4412",
+  "android_apk_sha256": "4613af5c3da15b36e5ae8d5a709f72e834794f943974fd52cebd37b539ab7b38",
+  "application_prefix_bytes": 65536,
+  "journal": {
+    "start": 4489088,
+    "length": 128
+  },
+  "initial_successful_rom_writes_per_temple": {
+    "right": 3,
+    "left": 3
+  },
+  "independent_temple_resets": 2,
+  "post_reset_encrypted_reconnect": {
+    "right": true,
+    "left": true,
+    "without_new_pairing": true
+  },
+  "additional_rom_writes_during_reconnect": 0,
+  "physical_candidate_images_sha256": {
+    "left": "d3b4cfadc88e87b88d417360aaa312119950e8723b9df1dab673beb63ba13d13",
+    "right": "bacf141526e4d62c22eab29bf506f5b7630fe2663d94ac9e4ae394063431055a"
+  },
+  "host_journal_regression_passed": true,
+  "simulated_vector_last_rollback_restored_full_rev45": true,
+  "physical_silicon_programming_verified": false,
+  "post_reboot_stereo_verified": false,
+  "physical_flash_written": false,
+  "rev45_remains_installed": true
+}

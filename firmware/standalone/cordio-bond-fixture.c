@@ -1,4 +1,7 @@
 #include "cordio-bond-fixture.h"
+#ifdef FACECLAW_BOND_MRAM
+#include "bond-mram.h"
+#endif
 #include "session-controls.h"
 #include <string.h>
 
@@ -15,7 +18,9 @@ struct bond_slot {
 
 _Static_assert(sizeof(struct bond_slot) == 64, "Bond slot layout changed");
 
-#ifdef FACECLAW_VOLATILE_BOND_STORE
+#if defined(FACECLAW_BOND_MRAM)
+static volatile struct bond_slot *const slots = (volatile void *)bond_mram_start;
+#elif defined(FACECLAW_VOLATILE_BOND_STORE)
 static volatile struct bond_slot retained[2];
 static volatile struct bond_slot *const slots = retained;
 #else
@@ -61,6 +66,18 @@ bool cordio_bond_load(void)
     return valid;
 }
 
+static bool program_slot_bytes(volatile void *destination, const void *source, unsigned length)
+{
+#ifdef FACECLAW_BOND_MRAM
+    return bond_mram_program(destination, source, length);
+#else
+    const uint8_t *from = source;
+    volatile uint8_t *to = destination;
+    for (unsigned i = 0; i < length; ++i) to[i] = from[i];
+    return true;
+#endif
+}
+
 void cordio_bond_write(const uint8_t *ltk, const uint8_t *irk, uint8_t type, const uint8_t *address)
 {
     if (type > 1) return;
@@ -74,13 +91,12 @@ void cordio_bond_write(const uint8_t *ltk, const uint8_t *irk, uint8_t type, con
 
     unsigned next = active_slot == 0 ? 1 : 0;
     volatile struct bond_slot *target = &slots[next];
-    target->tag = 0;
-    target->version = slot.version;
-    target->generation = slot.generation;
-    target->crc = slot.crc;
-    for (size_t i = 0; i < sizeof(slot.record); ++i) target->record[i] = slot.record[i];
-    /* Publish the new slot only after its full record has been written. */
-    target->tag = VALID_TAG;
+    /* A header is one MRAM programming granule. Never publish it before the body. */
+    const unsigned header_bytes = offsetof(struct bond_slot, record);
+    if (!program_slot_bytes(target, &slot, header_bytes) ||
+        !program_slot_bytes(target->record, (const uint8_t *)&slot + header_bytes, sizeof(slot) - header_bytes)) return;
+    slot.tag = VALID_TAG;
+    if (!program_slot_bytes(target, &slot, header_bytes)) return;
 
     active_slot = (int)next;
     generation = slot.generation;

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 import zlib
 
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
@@ -11,6 +12,9 @@ from g2patch import link, recovery
 
 from fixture import manifest
 from observed_case import prepare, sha
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from bond_mram_layout import APPLICATION_PREFIX_SIZE, BOND_SIZE, BOND_START
 
 
 BOOT_SHA = '7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e'
@@ -30,6 +34,7 @@ def main():
     parser.add_argument('--rollback', type=Path, required=True, help='Pinned full Rev 45 application')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    os.umask(0o077)
 
     pair = manifest(args.pair)
     side_dir = args.pair / args.side
@@ -43,6 +48,15 @@ def main():
             or 0x410000 + len(boot) > base or size > len(rollback)
             or base + size > recovery.UPDATE_FLAG):
         raise RuntimeError('Application, rollback, bootloader or write-range validation failed')
+    journal = pair.get('bond_mram')
+    immutable_size = size
+    if journal is not None or pair.get('power_cycle_bonds_persist'):
+        if (not pair.get('power_cycle_bonds_persist') or
+                journal != {'start': BOND_START, 'length': BOND_SIZE} or
+                len(candidate) != APPLICATION_PREFIX_SIZE or
+                candidate[-BOND_SIZE:] != bytes(BOND_SIZE)):
+            raise RuntimeError('Unexpected MRAM bond region in the development image')
+        immutable_size = BOND_START - base
     programs = {name: recovery.load_program(name) for name in PROGRAMS}
     if any(sha(programs[name]) != digest for name, digest in PROGRAMS.items()):
         raise RuntimeError('Recovery helper hash mismatch')
@@ -94,11 +108,12 @@ def main():
             helper = ScopedRecovery(recovery.Client(session.exchange), programs)
             try:
                 helper.preflight()
-                if helper.read(base, size) != expected_candidate:
+                if helper.read(base, immutable_size) != expected_candidate[:immutable_size]:
                     raise RuntimeError('Cold-boot readback differs from the installed candidate')
                 boot_report = struct.unpack('<4I', helper.read(symbols['report'], 16))
                 transport = struct.unpack('<7I', helper.read(symbols['transport_report'], 28))
-                session.report.update(boot_report=boot_report, transport_report=transport)
+                session.report.update(boot_report=boot_report, transport_report=transport,
+                                      mutable_bond_region=journal)
                 session.save()
                 if boot_report[0] != 0x46434c57 or boot_report[3] or transport[6] or not transport[0]:
                     raise RuntimeError('Installed transport did not start cleanly')

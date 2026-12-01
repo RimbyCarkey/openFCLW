@@ -35,6 +35,8 @@ class HciLink(object):
         self.machine = machine
         self.observer = Observation(machine)
         self.name = name
+        self.bond_rom = machine["sysbus.bond_rom"] if BOND_MRAM else None
+        self.bond_writes = 0
         self.controller = TcpClient("127.0.0.1", LIVE_HCI_PORT)
         self.controller.NoDelay = True
         self.stream = self.controller.GetStream()
@@ -321,6 +323,9 @@ def run_live():
             emulation.RunFor(TimeInterval.FromMilliseconds(2))
             for link in links:
                 link.transmit(clock.ElapsedMilliseconds)
+                if link.bond_rom is not None and link.bond_rom.Writes != link.bond_writes:
+                    link.bond_writes = link.bond_rom.Writes
+                    link.trace("BOND_MRAM_WRITES", str(link.bond_writes))
             if not addresses_written and all(link.address for link in links):
                 File.WriteAllText(OUTPUT + "/addresses.json",
                                   json.dumps({link.name: link.address for link in links}, sort_keys=True))
@@ -334,8 +339,8 @@ def run_live():
                 forget_marker = OUTPUT + "/forget-bond-" + link.name
                 if BOND_FIXTURE and File.Exists(forget_marker):
                     File.Delete(forget_marker)
-                    link.observer.bus.WriteDoubleWord(0x27000000, 0)
-                    link.observer.bus.WriteDoubleWord(0x27000040, 0)
+                    link.observer.bus.WriteDoubleWord(BOND_ADDRESS, 0)
+                    link.observer.bus.WriteDoubleWord(BOND_ADDRESS + 64, 0)
                     File.WriteAllText(reboot_marker, "")
                 if BOND_FIXTURE and not link.handle and File.Exists(reboot_marker):
                     File.Delete(reboot_marker)
