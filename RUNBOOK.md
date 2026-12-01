@@ -2022,3 +2022,21 @@ For the emulator, repeat 21.73 with both `--cordio-bond-fixture` and `--cordio-b
 The physical acceptance check remains a new authorized development install, one Lab Mode pairing, an independent reboot of each temple and then a bilateral power cycle. Require encrypted reconnect without pairing again and a fresh stereo frame. Silicon ROM timing, actual power-loss behavior and the post-reboot stereo check are still open. Rev 45 remains installed.
 
 **Both virtual temples passed.** Each completed three bounded ROM programming calls at first pairing. After the two guest resets, Android restored encryption and Faceclaw authenticated both links without a new SMP Pairing Request or an additional MRAM write. Both physical development images built with the same backend. [Trial 132 emulator and host receipt](evidence/android-apollo510-mram-bond-reconnect-132.json)
+
+## 21.75. Distinguish a BLE pairing from a saved bond
+
+The bond store reports three boot-local counters. `committed` counts fully written and verified records. `failed` counts a rejected save or programming failure. `unchanged` counts a request whose record already matches the active bond. The hardware readback records these separately from `physical_bonds`, which counts completed encrypted pairings with captured keys. Only collect the write counters from the pairing boot. A fresh boot starts them at zero. The report contains no key bytes.
+
+Run the host check from 21.73. Its simulated programmer fails the invalidation, body, and commit calls in separate runs. Each failure must increment the failure counter and leave the prior record usable. A successful retry must increment the commit counter. The test also covers duplicate writes and corrupt records.
+
+Rebuild both temple images using the application build in 21.74. For the volatile control, omit `--application-image --persistent-bonds` and add `--awake-touch --no-forced-disconnect --panel-crystal-delays`. Repeat the emulator check in 21.74 and inspect `BOND_STORE` in the bridge log. The expected first-pair snapshot per temple is one commit and zero failures. A saved-key reconnect after reset must complete with no additional ROM writes. The hardware candidate still requires an authorized flash. Rev 45 remains installed.
+
+The physical build now selects Cordio address type, pairing counters and bond storage through C build flags. The preparation script no longer rewrites the Cordio sources or injects connection counters and restart policy into the transport source. The transport loop calls one phone-link teardown helper that preserves the existing order of Cordio notification, ACL and session reset, display blanking and advertising restart.
+
+### Application cleanup priorities
+
+- Move hardware-specific HCI, identity provisioning, startup and panel behavior out of Python source rewrites and into explicit firmware modules. Apply one subsystem at a time so the physical and emulator builds can be checked after each move.
+- Split the transport loop by responsibility. Isolate controller ingress and ATT dispatch from display presentation, wake and input handling while preserving their current service order.
+- Group the development and bench build options into named profiles and measure real stack high-water usage before tightening resource limits. The MRAM build has 4,812 bytes between BSS and stack top on the left and 3,948 on the right, with 3,072 bytes reserved by the linker on each. These are layout measurements. The right side has 876 bytes of layout headroom above that reserve.
+
+**The counters and teardown refactor passed host builds and Android against Blackwall.** Both virtual temples reported one save and zero failures at pairing, then reconnected with encryption after guest reset without another pairing or ROM write. The MRAM, volatile RAM, live-log RAM and non-live transport variants built. The Android fixture retried a transient UI snapshot failure during pairing. [Trial 133 receipt](evidence/android-bond-store-diagnostics-133.json)

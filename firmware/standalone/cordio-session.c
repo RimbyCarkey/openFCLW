@@ -47,6 +47,9 @@ static struct {
 #endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
 static bool restoring, captured_ltk, captured_irk;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+volatile uint32_t physical_reencrypted, physical_bonds;
+#endif
 static uint8_t candidate_ltk[16];
 static dmSecIrk_t candidate_identity;
 #endif
@@ -71,7 +74,11 @@ void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t 
     connection_handle = link.handle = handle;
     memcpy(link.localAddr, address, sizeof(address));
     memcpy(link.peerAddr, peer, sizeof(address));
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    link.localAddrType = DM_ADDR_RANDOM;
+#else
     link.localAddrType = DM_ADDR_PUBLIC;
+#endif
     link.peerAddrType = peer_type;
     dmEvt_t event;
     event.hdr.event = DM_CONN_OPEN_IND;
@@ -256,6 +263,9 @@ bool cordio_session_event(const uint8_t *packet, size_t length)
         encrypted = !packet[3] && packet[6] != 0 && secure_connections;
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
         if (restoring) {
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+            if (encrypted) ++physical_reencrypted;
+#endif
             if (encrypted && magic && !ble_reply_authentication(connection_handle, sequence, magic)) failed = true;
             magic = 0;
             if (!encrypted) level = 0;
@@ -338,6 +348,9 @@ void DmSmpCbackExec(dmEvt_t *event)
 #endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
         if (encrypted && captured_ltk && captured_irk) {
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+            ++physical_bonds;
+#endif
             cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,
                               candidate_identity.bdAddr);
         }

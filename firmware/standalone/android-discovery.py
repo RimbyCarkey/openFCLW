@@ -62,8 +62,8 @@ def main():
         nonlocal minimum_memory
         minimum_memory = min(minimum_memory, available_memory_kib())
         adb("shell", "rm", "-f", dump)
-        adb("shell", "uiautomator", "dump", dump)
         try:
+            adb("shell", "uiautomator", "dump", dump)
             raw = adb("shell", "cat", dump)
         except subprocess.CalledProcessError:
             return {}

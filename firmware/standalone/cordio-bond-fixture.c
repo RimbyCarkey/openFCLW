@@ -28,6 +28,10 @@ static volatile struct bond_slot *const slots = retained;
 static volatile struct bond_slot *const slots = (volatile struct bond_slot *)UINT32_C(0x27000000);
 #endif
 
+volatile struct {
+    uint32_t committed, failed, unchanged;
+} bond_store_report;
+
 static uint8_t bond[RECORD_SIZE];
 static bool valid;
 static int active_slot = -1;
@@ -80,13 +84,19 @@ static bool program_slot_bytes(volatile void *destination, const void *source, u
 
 void cordio_bond_write(const uint8_t *ltk, const uint8_t *irk, uint8_t type, const uint8_t *address)
 {
-    if (type > 1) return;
+    if (type > 1) {
+        ++bond_store_report.failed;
+        return;
+    }
     struct bond_slot slot = { .version = FORMAT_VERSION, .generation = generation + 1 };
     memcpy(slot.record + LTK, ltk, 16);
     memcpy(slot.record + IRK, irk, 16);
     slot.record[PEER_TYPE] = type;
     memcpy(slot.record + PEER, address, 6);
-    if (valid && !memcmp(bond, slot.record, sizeof(bond))) return;
+    if (valid && !memcmp(bond, slot.record, sizeof(bond))) {
+        ++bond_store_report.unchanged;
+        return;
+    }
     slot.crc = slot_crc(&slot);
 
     unsigned next = active_slot == 0 ? 1 : 0;
@@ -94,9 +104,17 @@ void cordio_bond_write(const uint8_t *ltk, const uint8_t *irk, uint8_t type, con
     /* A header is one MRAM programming granule. Never publish it before the body. */
     const unsigned header_bytes = offsetof(struct bond_slot, record);
     if (!program_slot_bytes(target, &slot, header_bytes) ||
-        !program_slot_bytes(target->record, (const uint8_t *)&slot + header_bytes, sizeof(slot) - header_bytes)) return;
+        !program_slot_bytes(target->record, (const uint8_t *)&slot + header_bytes,
+                            sizeof(slot) - header_bytes)) {
+        ++bond_store_report.failed;
+        return;
+    }
     slot.tag = VALID_TAG;
-    if (!program_slot_bytes(target, &slot, header_bytes)) return;
+    if (!program_slot_bytes(target, &slot, header_bytes)) {
+        ++bond_store_report.failed;
+        return;
+    }
+    ++bond_store_report.committed;
 
     active_slot = (int)next;
     generation = slot.generation;

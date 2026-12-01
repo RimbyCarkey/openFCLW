@@ -387,6 +387,7 @@ def main():
             f"CRYPTO_REPORT = {crypto_symbol}\n"
             f"CORDIO_SESSION = {args.cordio_session}\n"
             f"BOND_FIXTURE = {args.cordio_bond_fixture}\n"
+            f"BOND_REPORT = {display.symbol(elf, 'bond_store_report') if args.cordio_bond_fixture else 0}\n"
             f"BOND_MRAM = {args.cordio_bond_mram}\n"
             f"BOND_ADDRESS = {BOND_START if args.cordio_bond_mram else 0x27000000}\n"
             f"RIGHT_PRESENT_ACK_DELAY_MS = {args.right_present_ack_delay_ms}\n"

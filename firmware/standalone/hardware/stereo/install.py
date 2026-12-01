@@ -10,7 +10,7 @@ import zlib
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
-from fixture import manifest
+from fixture import manifest, read_bond_store_report
 from observed_case import prepare, sha
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -114,6 +114,10 @@ def main():
                 transport = struct.unpack('<7I', helper.read(symbols['transport_report'], 28))
                 session.report.update(boot_report=boot_report, transport_report=transport,
                                       mutable_bond_region=journal)
+                if 'bond_store_report' in symbols:
+                    session.report['bond_store'] = read_bond_store_report(helper, symbols['bond_store_report'])
+                    paired, = struct.unpack('<I', helper.read(symbols['physical_bonds'], 4))
+                    session.report['physical_bonds'] = paired
                 session.save()
                 if boot_report[0] != 0x46434c57 or boot_report[3] or transport[6] or not transport[0]:
                     raise RuntimeError('Installed transport did not start cleanly')

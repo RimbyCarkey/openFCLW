@@ -1,0 +1,45 @@
+{
+  "scope": "host build and Android API 37 against two Blackwall temples",
+  "firmware_emulator_sha256": "e7c376e8eeb93200c472da5cf010a7ec7163df2ecdc2291180ec61d371c3589c",
+  "android_apk_sha256": "4613af5c3da15b36e5ae8d5a709f72e834794f943974fd52cebd37b539ab7b38",
+  "physical_candidates_sha256": {
+    "left": "ce078c405fa56c9719224989768034f65537d9e8ac260d77ea0c4569518e28a9",
+    "right": "16b8414e42c098900705e5585b58fb44b24cbde3354508001e2c64470db7fb11"
+  },
+  "volatile_candidates_sha256": {
+    "left": "f01fec1f7301a49408d6c1a4c69b755f9180c4b4df095f9890baddebd4dc32f9",
+    "right": "4d8f601e414943a15565ca57e6568b0dd46094399ac2d64760352c482d6658c1"
+  },
+  "physical_ram_live_log_built": true,
+  "standalone_transport_baseline_built": true,
+  "host_injected_failure_phases": [
+    "invalidate",
+    "body",
+    "commit"
+  ],
+  "host_prior_record_recovered_in_each_failure_phase": true,
+  "first_pair_bond_store": {
+    "left": {
+      "committed": 1,
+      "failed": 0,
+      "unchanged": 0
+    },
+    "right": {
+      "committed": 1,
+      "failed": 0,
+      "unchanged": 0
+    }
+  },
+  "post_reset_encrypted_reconnect": {
+    "right": true,
+    "left": true,
+    "without_new_pairing": true
+  },
+  "post_reset_additional_rom_writes": 0,
+  "physical_stack_top_minus_bss_bytes": {
+    "left": 4812,
+    "right": 3948
+  },
+  "physical_flash_written": false,
+  "rev45_remains_installed": true
+}

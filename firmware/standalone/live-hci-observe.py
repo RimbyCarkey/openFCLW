@@ -37,6 +37,7 @@ class HciLink(object):
         self.name = name
         self.bond_rom = machine["sysbus.bond_rom"] if BOND_MRAM else None
         self.bond_writes = 0
+        self.bond_store = (0, 0, 0)
         self.controller = TcpClient("127.0.0.1", LIVE_HCI_PORT)
         self.controller.NoDelay = True
         self.stream = self.controller.GetStream()
@@ -326,6 +327,13 @@ def run_live():
                 if link.bond_rom is not None and link.bond_rom.Writes != link.bond_writes:
                     link.bond_writes = link.bond_rom.Writes
                     link.trace("BOND_MRAM_WRITES", str(link.bond_writes))
+                if BOND_REPORT:
+                    fields = ("committed", "failed", "unchanged")
+                    store = tuple(int(link.observer.bus.ReadDoubleWord(BOND_REPORT + 4 * i))
+                                  for i in range(len(fields)))
+                    if store != link.bond_store:
+                        link.bond_store = store
+                        link.trace("BOND_STORE", json.dumps(dict(zip(fields, store)), sort_keys=True))
             if not addresses_written and all(link.address for link in links):
                 File.WriteAllText(OUTPUT + "/addresses.json",
                                   json.dumps({link.name: link.address for link in links}, sort_keys=True))

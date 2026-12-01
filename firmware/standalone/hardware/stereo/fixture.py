@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import struct
 
 LAB_APP = 'com.faceclaw.app.cfwlab'
 REGULAR_APP = 'com.faceclaw.app'
@@ -31,3 +32,8 @@ def adb():
 def workload_command():
     return [*adb(), 'shell', '-T',
             f"run-as {LAB_APP} sh -c 'cat > files/standalone-display-lab'"]
+
+
+def read_bond_store_report(recovery, address):
+    committed, failed, unchanged = struct.unpack('<3I', recovery.read(address, 12))
+    return dict(committed=committed, failed=failed, unchanged=unchanged)

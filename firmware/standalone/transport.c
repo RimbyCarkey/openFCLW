@@ -73,6 +73,12 @@ struct TransportReport {
     uint32_t error;
 };
 volatile struct TransportReport transport_report;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+volatile uint32_t physical_links, physical_disconnects, physical_acks, physical_present_acks;
+#endif
+#ifdef PHYSICAL_LOG_TRIAL
+bool physical_log_restart(void);
+#endif
 
 static uint16_t u16(const uint8_t *bytes)
 {
@@ -179,6 +185,9 @@ static bool accept_connection(const uint8_t *packet, size_t length)
         return false;
     }
     transport_report.handle = handle;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    ++physical_links;
+#endif
 #if defined(FACECLAW_CORDIO_SESSION) && !defined(FACECLAW_ACCESSORY_PAIRING_FIXTURE)
     cordio_session_connected(handle, packet[8], packet + 9);
 #endif
@@ -260,6 +269,49 @@ static bool blank_released_frame(uint32_t *frame_id)
         }
         transport_report.rendered = 0;
         transport_report.acknowledged = 0;
+    }
+    return true;
+}
+
+static bool close_phone_link(uint8_t reason, uint32_t *frame_id)
+{
+#if !defined(FACECLAW_CORDIO_SESSION)
+    (void)reason;
+#endif
+#ifdef FACECLAW_CORDIO_SESSION
+    cordio_session_disconnected((uint16_t)transport_report.handle, reason);
+#elif defined(FACECLAW_CORDIO_PAIRING)
+    cordio_pairing_finish((uint16_t)transport_report.handle);
+#endif
+#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
+    keyboard_phone_disconnected();
+#endif
+    transport_report.handle = 0;
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    ++physical_disconnects;
+#endif
+    phone_acl.size = phone_acl.target = 0;
+    session_disconnect(&control_state);
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
+    app_suspended = false;
+#endif
+#ifdef FACECLAW_INPUT_FIXTURE
+    input_peer_clear();
+#endif
+#ifdef FACECLAW_APP_DISPLAY
+    scene_session_reset();
+    cfw_record_reset();
+#endif
+    if (!blank_released_frame(frame_id)) return false;
+    transport_report.ready = 0;
+#ifdef PHYSICAL_LOG_TRIAL
+    const bool advertising = physical_log_restart();
+#else
+    const bool advertising = ble_restart_advertising();
+#endif
+    if (!advertising) {
+        transport_report.error = 7;
+        return false;
     }
     return true;
 }
@@ -1004,33 +1056,7 @@ void transport_run(void)
 #endif
         if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4
             && packet[3] == 0 && transport_report.handle && u16(packet + 4) == transport_report.handle) {
-#ifdef FACECLAW_CORDIO_SESSION
-            cordio_session_disconnected((uint16_t)transport_report.handle, packet[6]);
-#elif defined(FACECLAW_CORDIO_PAIRING)
-            cordio_pairing_finish((uint16_t)transport_report.handle);
-#endif
-#ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
-            keyboard_phone_disconnected();
-#endif
-            transport_report.handle = 0;
-            phone_acl.size = phone_acl.target = 0;
-            session_disconnect(&control_state);
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
-            app_suspended = false;
-#endif
-#ifdef FACECLAW_INPUT_FIXTURE
-            input_peer_clear();
-#endif
-#ifdef FACECLAW_APP_DISPLAY
-            scene_session_reset();
-            cfw_record_reset();
-#endif
-            if (!blank_released_frame(&frame_id)) return;
-            transport_report.ready = 0;
-            if (!ble_restart_advertising()) {
-                transport_report.error = 7;
-                return;
-            }
+            if (!close_phone_link(packet[6], &frame_id)) return;
             continue;
         }
         if (packet[0] == 2) {

@@ -282,7 +282,7 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'bond_store_report', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
@@ -315,10 +315,13 @@ for side, role in [('left', 76), ('right', 82)]:
         '-I' + str(fw), '-I' + str(root), '-I' + str(zlib),
         '-DNO_GZIP', '-DZ_SOLO', '-DFACECLAW_TRANSPORT_SMOKE', '-DFACECLAW_COLD_START',
         '-DFACECLAW_LIVE_HCI', '-DFACECLAW_PAIR_DISCOVERY', '-DFACECLAW_PAIRING_PROBE',
+        '-DFACECLAW_PHYSICAL_TRANSPORT',
         '-DFACECLAW_COMPRESSED', '-DFACECLAW_APP_DISPLAY', f'-DPHYSICAL_ROLE={role}',
         f'-DPHYSICAL_ADDRESS_LOW={address}',
         f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
     ]
+    if not args.persistent_bonds:
+        flags.append('-DFACECLAW_VOLATILE_BOND_STORE')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

@@ -84,12 +84,6 @@ source = replace(source, '''        if (!length) {
             return;
         }''', '''        if (!length) continue;
         ++transport_report.interrupts;''')
-source = replace(source, '    transport_report.handle = handle;', '    transport_report.handle = handle;\n    ++physical_links;')
-source = replace(source, 'volatile struct TransportReport transport_report;',
-                 'volatile struct TransportReport transport_report;\nvolatile uint32_t physical_links, physical_disconnects;')
-source = replace(source, '            transport_report.handle = 0;', '            transport_report.handle = 0;\n            ++physical_disconnects;')
-source = replace(source, 'volatile uint32_t physical_links, physical_disconnects;',
-                 'volatile uint32_t physical_links, physical_disconnects, physical_acks, physical_present_acks;')
 source = replace(source, '            ++transport_report.acknowledged;',
                  '            ++transport_report.acknowledged;\n'
                  '            ++physical_acks;\n'
@@ -147,7 +141,6 @@ source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_
 void physical_log_poll(uint32_t tick, bool connected, uint32_t error,
                        uint32_t links, uint32_t disconnects, uint32_t presents);
 bool physical_log_receive(const uint8_t *packet, size_t length);
-bool physical_log_restart(void);
 #endif''')
 source = replace(source, '        ++transport_report.interrupts;\n#ifdef FACECLAW_COLD_START',
                  '''        ++transport_report.interrupts;
@@ -162,11 +155,6 @@ source = replace(source, '            watchdog_at = cordio_tick;\n        }', ''
         }
 #ifdef PHYSICAL_UNDOCK_TRACE
         undock_poll();
-#endif''')
-source = replace(source, '            if (!ble_restart_advertising()) {', '''#ifdef PHYSICAL_LOG_TRIAL
-            if (!physical_log_restart()) {
-#else
-            if (!ble_restart_advertising()) {
 #endif''')
 source = replace(source, 'volatile uint32_t forced_disconnect_attempts;',
                  '''volatile uint32_t forced_disconnect_attempts;
@@ -225,21 +213,6 @@ source = replace(source, 'bool ble_is_prelude(', '''#ifdef PHYSICAL_LOG_TRIAL
 
 bool ble_is_prelude(''')
 save('ble-session.c', source)
-
-source = (fw / 'cordio-session.c').read_text()
-source = replace(source, 'link.localAddrType = DM_ADDR_PUBLIC;', 'link.localAddrType = DM_ADDR_RANDOM;')
-source = replace(source, 'static bool restoring, captured_ltk, captured_irk;',
-                 'static bool restoring, captured_ltk, captured_irk;\n'
-                 'volatile uint32_t physical_reencrypted, physical_bonds;')
-source = replace(source, '        if (restoring) {\n            if (encrypted',
-                 '        if (restoring) {\n            if (encrypted) ++physical_reencrypted;\n            if (encrypted')
-source = replace(source, '            cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,',
-                 '            ++physical_bonds;\n            cordio_bond_write(candidate_ltk, candidate_identity.key, candidate_identity.addrType,')
-save('cordio-session.c', source)
-
-# Physical builds use the boot-local fallback unless MRAM is selected.
-source = (fw / 'cordio-bond-fixture.c').read_text()
-save('cordio-bond-fixture.c', '#define FACECLAW_VOLATILE_BOND_STORE\n' + source)
 
 source = (fw / 'startup.c').read_text()
 stack_limit_guard = '#if defined(FACECLAW_REV45_RAM_TEST) || defined(FACECLAW_STIMER_WAKE_TEST)'

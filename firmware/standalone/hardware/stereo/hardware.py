@@ -9,7 +9,7 @@ import zlib
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
-from fixture import manifest
+from fixture import manifest, read_bond_store_report
 from observed_case import prepare, sha
 
 out = Path(sys.argv[1]).resolve()
@@ -257,6 +257,8 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if 'bond_store_report' in symbols:
+                results['bond_store'] = read_bond_store_report(helper, symbols['bond_store_report'])
             session.report.update(physical_session=results)
             session.save()
             print(f'{side} diagnostics: {json.dumps(results)}', flush=True)
