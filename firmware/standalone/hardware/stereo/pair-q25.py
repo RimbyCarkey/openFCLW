@@ -22,11 +22,15 @@ def build(output):
     return jar
 
 
-def run(root, prepare_only=False, side=None):
+def run(root, prepare_only=False, side=None, audio_mtu=False):
     trial = manifest(root)
     expected = identity(int(trial['serial'].removeprefix('FCG2RAMLINK')))
     if trial['serial'] != expected['serial'] or trial['addresses'] != expected['addresses']:
         raise SystemExit('Unexpected RAM trial identity')
+
+    if audio_mtu and (not trial.get('audio_mtu_verified_boot')
+                      or (root / 'phase').read_text().strip() != 'boot'):
+        raise SystemExit('Audio MTU requires the verified RAM boot trial')
 
     if prepare_only:
         with tempfile.TemporaryDirectory() as directory:
@@ -43,6 +47,18 @@ def run(root, prepare_only=False, side=None):
         subprocess.run([*bridge, 'push', root / 'pair-trial.jar', remote], check=True, timeout=10)
         command = [*bridge, 'shell', '-T', f'CLASSPATH={remote}', 'app_process', '/system/bin', 'PairTrial',
                    trial['addresses']['left'], trial['addresses']['right']]
+        if audio_mtu:
+            subprocess.run([*bridge, 'shell', 'chmod', '0444', remote], check=True, timeout=8)
+            with subprocess.Popen([*command, 'audio-mtu'], stdin=subprocess.PIPE) as proc:
+                try:
+                    status = proc.wait(timeout=28)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise SystemExit('Q25 audio MTU helper timed out') from None
+            if status != 0:
+                raise SystemExit('Q25 audio MTU or bond-state check failed')
+            return
         if side:
             command.append(side)
         verified = False
@@ -80,6 +96,7 @@ if __name__ == '__main__':
     parser.add_argument('trial', type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--prepare', action='store_true')
+    mode.add_argument('--audio-mtu', action='store_true')
     mode.add_argument('--side', choices=('left', 'right'))
     args = parser.parse_args()
-    run(args.trial, prepare_only=args.prepare, side=args.side)
+    run(args.trial, prepare_only=args.prepare, side=args.side, audio_mtu=args.audio_mtu)

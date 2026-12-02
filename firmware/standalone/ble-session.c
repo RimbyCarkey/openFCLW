@@ -31,7 +31,7 @@ static bool render_subscribed;
 #define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
 #endif
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
 #ifdef FACECLAW_PHYSICAL_AUDIO_MTU
@@ -228,7 +228,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
     case 0x02: /* Exchange MTU */
         if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
 #ifdef FACECLAW_PHYSICAL_AUDIO_MTU
             physical_audio_mtu_report[0] = first;
@@ -322,7 +322,7 @@ uint8_t ble_touch_source(void)
 
 bool ble_restart_advertising(void)
 {
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
     peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;

@@ -1,0 +1,48 @@
+{
+  "trial": 152,
+  "scope": "physical Q25 and OpenCFW RAM MTU",
+  "required_att_mtu": 208,
+  "direct_gatt": {
+    "image_sha256": "9b00851c273808e8c89b6b6b3e11ed1f8920f0209c6e76eccfce4cbf95caddf5",
+    "installed_identity_verified": true,
+    "ble_startup_step": 11,
+    "connections": 1,
+    "transport_error": 0,
+    "att_request_and_effective": [
+      517,
+      220
+    ],
+    "normal_boot_restored": true,
+    "q25_effective_mtu": 220,
+    "q25_gatt_status": 0,
+    "android_bond_state_unchanged": true
+  },
+  "regular_app": {
+    "left": {
+      "image_sha256": "f5caeadafa4225152ce4b3856cdf0486eece8d087ebf5c1d01efb224cc0d5efa",
+      "installed_identity_verified": true,
+      "ble_startup_step": 11,
+      "connections": 0,
+      "transport_error": 0,
+      "att_request_and_effective": null,
+      "normal_boot_restored": true
+    },
+    "right": {
+      "image_sha256": "9b00851c273808e8c89b6b6b3e11ed1f8920f0209c6e76eccfce4cbf95caddf5",
+      "installed_identity_verified": true,
+      "ble_startup_step": 11,
+      "connections": 0,
+      "transport_error": 0,
+      "att_request_and_effective": [
+        0,
+        0
+      ],
+      "normal_boot_restored": true
+    },
+    "lab_link_attempts": 0,
+    "daily_link_attempts": 4,
+    "stereo_acknowledged": false,
+    "profiles_restored": true
+  },
+  "persistent_writes": false
+}

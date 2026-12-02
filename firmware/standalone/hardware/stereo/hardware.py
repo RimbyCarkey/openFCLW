@@ -1,18 +1,23 @@
+import argparse
 from itertools import groupby
 import json
 import os
 from pathlib import Path
 import struct
-import sys
 import zlib
 
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
 from fixture import manifest, read_bond_store_report
+from install import trial_140_identity, verify_trial_140
 from observed_case import prepare, sha
 
-out = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description='Run a selected stereo RAM boot or readback')
+parser.add_argument('output', type=Path)
+parser.add_argument('--installed-image', type=Path, help='Pinned Trial 140 image for the selected temple')
+args = parser.parse_args()
+out = args.output.resolve()
 port = os.environ['FACECLAW_CASE_PORT']
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
@@ -24,7 +29,13 @@ for name, expected in {'ramload': 'a32357edeb5cd94de21bc8f7755655feeb8e779426af2
     if sha(programs[name]) != expected:
         raise RuntimeError(f'Unexpected {name} RAM program')
 side = out.name
-digest = manifest(out.parent)['images'][side]
+trial = manifest(out.parent)
+validate_installed = trial.get('audio_mtu_verified_boot', False)
+if validate_installed != bool(args.installed_image):
+    parser.error('--installed-image is required for the verified audio RAM trial only')
+if validate_installed:
+    installed_identity = trial_140_identity(side, args.installed_image)
+digest = trial['images'][side]
 symbols = json.loads((out / 'symbols.json').read_text())
 image = (out / 'faceclaw.bin').read_bytes()
 if sha(image) != digest:
@@ -42,6 +53,9 @@ with session:
         if helper.read(recovery.UPDATE_FLAG, 4) != b"\xff" * 4:
             raise RuntimeError('A stock OTA is pending')
         if phase == 'boot':
+            if validate_installed:
+                verify_trial_140(helper, *installed_identity)
+                session.report['installed_identity_verified'] = True
             session.report["before_startup"] = helper.read(report_address, 16).hex()
             helper.check_api('ramload')
             helper.load_ram(address, padded)

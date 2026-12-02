@@ -21,7 +21,9 @@ volatile uint32_t physical_visible_checksum;
 bool display_start(void)
 {
     panel_report.board = REG(0x2007763c);
+#ifndef FACECLAW_VERIFIED_RAM_BOARD
     if ((panel_report.board & 0xffffu) != 0x0501u) return false;
+#endif
     PADKEY = 0x73;
     GPIO_PIN(22) = GPIO_PIN(23) = 0x4200;
     PADKEY = 0;

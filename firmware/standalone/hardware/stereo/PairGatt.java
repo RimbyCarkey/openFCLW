@@ -6,8 +6,13 @@ import android.bluetooth.BluetoothGattDescriptor;
 import android.bluetooth.BluetoothGattService;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
+import android.os.Handler;
+import android.os.HandlerThread;
 
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Start the normal Faceclaw authentication exchange on only the selected temple. */
 final class PairGatt extends BluetoothGattCallback {
@@ -20,6 +25,39 @@ final class PairGatt extends BluetoothGattCallback {
 
     static BluetoothGatt connect(Context context, BluetoothDevice target) {
         return target.connectGatt(context, false, new PairGatt(), BluetoothDevice.TRANSPORT_LE);
+    }
+
+    static int checkAudioMtu(Context context, BluetoothDevice target) throws InterruptedException {
+        CountDownLatch report = new CountDownLatch(1);
+        AtomicInteger mtu = new AtomicInteger();
+        BluetoothGattCallback callback = new BluetoothGattCallback() {
+            @Override public void onConnectionStateChange(BluetoothGatt link, int status, int state) {
+                if (status != BluetoothGatt.GATT_SUCCESS || state == BluetoothProfile.STATE_DISCONNECTED
+                        || (state == BluetoothProfile.STATE_CONNECTED && !link.requestMtu(220))) {
+                    report.countDown();
+                }
+            }
+
+            @Override public void onMtuChanged(BluetoothGatt link, int size, int status) {
+                if (status == BluetoothGatt.GATT_SUCCESS) mtu.set(size);
+                report.countDown();
+            }
+        };
+        HandlerThread callbacks = new HandlerThread("audio-mtu-gatt");
+        callbacks.start();
+        BluetoothGatt link = null;
+        try {
+            link = target.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE,
+                                      BluetoothDevice.PHY_LE_1M_MASK, new Handler(callbacks.getLooper()));
+            if (link == null || !report.await(20, TimeUnit.SECONDS)) return 0;
+            return mtu.get();
+        } finally {
+            if (link != null) {
+                link.disconnect();
+                link.close();
+            }
+            callbacks.quitSafely();
+        }
     }
 
     @Override public void onConnectionStateChange(BluetoothGatt link, int status, int state) {

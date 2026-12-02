@@ -16,8 +16,8 @@ from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'stereo'))
-from install import BOOT_SHA
-from observed_case import REPO, prepare, sha
+from install import trial_140_identity, verify_trial_140
+from observed_case import prepare, sha
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
@@ -44,14 +44,7 @@ audio_probe = args.probe in ('pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'code
 if bool(args.installed_image) != audio_probe:
     parser.error('--installed-image is required for microphone and LC3 probes only')
 if args.installed_image:
-    receipt = json.loads((REPO / 'evidence/hardware-linux-q25-installed-bond-replacement-140.json').read_text())
-    installed = args.installed_image.read_bytes()
-    installed_prefix = installed[:receipt['immutable_bytes_written_per_side']]
-    if sha(installed) != receipt['candidate_images_sha256'][args.side]:
-        raise SystemExit('Installed image file does not match the selected Trial 140 temple')
-    bootloader = Path('build/bootloader.bin').read_bytes()
-    if sha(bootloader) != BOOT_SHA:
-        raise SystemExit('Recovery bootloader image SHA-256 mismatch')
+    installed_identity = trial_140_identity(args.side, args.installed_image)
 out = args.output.resolve()
 audit = out / args.side
 audit.mkdir()
@@ -93,10 +86,7 @@ with boot:
         if helper.read(recovery.UPDATE_FLAG, 4) != b'\xff' * 4:
             raise RuntimeError('Stock OTA pending')
         if args.installed_image:
-            if helper.checksum(0x410000, len(bootloader)) != zlib.crc32(bootloader):
-                raise RuntimeError('Temple recovery bootloader checksum mismatch')
-            if helper.checksum(recovery.APP_BASE, len(installed_prefix)) != zlib.crc32(installed_prefix):
-                raise RuntimeError('Temple application checksum does not match the selected Trial 140 image')
+            verify_trial_140(helper, *installed_identity)
             boot.report[f'{args.probe}_installed_application_verified'] = True
         if system_wake or audio_probe:
             previous_report = helper.read(report_address, report_size)

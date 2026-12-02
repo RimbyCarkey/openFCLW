@@ -182,6 +182,7 @@ if args.seed_ram_bonds:
     trial['seed_ram_bonds'] = True
 if args.audio_mtu_check:
     trial['audio_mtu_check'] = True
+    trial['audio_mtu_verified_boot'] = True
 if args.application_image:
     trial['application_base'] = APPLICATION_BASE
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
@@ -336,8 +337,10 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_VOLATILE_BOND_STORE')
     if args.seed_ram_bonds:
         flags.append(f'-DFACECLAW_RAM_BOND_SEED={BOND_START}')
-    if args.audio_mtu_check and side == 'right':
-        flags.append('-DFACECLAW_PHYSICAL_AUDIO_MTU')
+    if args.audio_mtu_check:
+        flags.append('-DFACECLAW_VERIFIED_RAM_BOARD')
+        if side == 'right':
+            flags.append('-DFACECLAW_PHYSICAL_AUDIO_MTU')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

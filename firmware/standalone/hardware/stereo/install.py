@@ -11,7 +11,7 @@ from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
 from fixture import manifest, read_bond_store_report
-from observed_case import prepare, sha
+from observed_case import REPO, prepare, sha
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from bond_mram_layout import APPLICATION_PREFIX_SIZE, BOND_SIZE, BOND_START
@@ -24,6 +24,24 @@ PROGRAMS = {
     'checksum': '4bbd4bfbd4f403b9da4967da4a88b23d61f99f00e523cd527262ce10347fc4ac',
     'recover': 'f046754b6ecba4dd4e3c8e7aa568a713e0961e7f286e98a6f96f955882408732',
 }
+
+
+def trial_140_identity(side, path):
+    receipt = json.loads((REPO / 'evidence/hardware-linux-q25-installed-bond-replacement-140.json').read_text())
+    installed = path.read_bytes()
+    if sha(installed) != receipt['candidate_images_sha256'][side]:
+        raise RuntimeError('Installed image file does not match the selected Trial 140 temple')
+    bootloader = Path('build/bootloader.bin').read_bytes()
+    if sha(bootloader) != BOOT_SHA:
+        raise RuntimeError('Recovery bootloader image SHA-256 mismatch')
+    return bootloader, installed[:receipt['immutable_bytes_written_per_side']]
+
+
+def verify_trial_140(helper, bootloader, installed_prefix):
+    if helper.checksum(0x410000, len(bootloader)) != zlib.crc32(bootloader):
+        raise RuntimeError('Temple recovery bootloader checksum mismatch')
+    if helper.checksum(recovery.APP_BASE, len(installed_prefix)) != zlib.crc32(installed_prefix):
+        raise RuntimeError('Temple application checksum does not match the selected Trial 140 image')
 
 
 def main():

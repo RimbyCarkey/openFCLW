@@ -95,10 +95,11 @@ public final class PairTrial {
 
     @SuppressWarnings("deprecation")
     public static void main(String[] args) throws Exception {
+        boolean audioMtu = args.length == 3 && args[2].equals("audio-mtu");
         if (!"Q25".equals(Build.DEVICE) || Process.myUid() != 2000 || (args.length != 2 && args.length != 3)
                 || !args[0].matches("C2:46:43:33:4B:[0-9A-F]{2}")
                 || !args[1].matches("C2:46:43:33:4B:[0-9A-F]{2}") || args[0].equals(args[1])
-                || (args.length == 3 && !args[2].equals("left") && !args[2].equals("right"))) {
+                || (args.length == 3 && !args[2].equals("left") && !args[2].equals("right") && !audioMtu)) {
             throw new IllegalArgumentException("Expected two distinct trial addresses on the Q25 ADB shell");
         }
         // app_process has no application bootstrap. Initialize the Bluetooth
@@ -118,6 +119,17 @@ public final class PairTrial {
         if (shell.checkSelfPermission(PRIVILEGED) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 || adapter == null || !adapter.isEnabled()) {
             throw new IllegalStateException("Q25 shell Bluetooth privilege or adapter unavailable");
+        }
+
+        if (audioMtu) {
+            // MTU exchange needs no pairing request or app authentication.
+            BluetoothDevice right = adapter.getRemoteLeDevice(args[1], BluetoothDevice.ADDRESS_TYPE_RANDOM);
+            int bondBefore = right.getBondState();
+            int mtu = PairGatt.checkAudioMtu(shell, right);
+            boolean bondUnchanged = bondBefore == right.getBondState();
+            System.out.println("right_audio_mtu=" + mtu + " bond_unchanged=" + bondUnchanged);
+            System.exit(mtu >= 208 && bondUnchanged ? 0 : 1);
+            return;
         }
 
         int single = args.length < 3 ? -1 : (args[2].equals("left") ? 0 : 1);
