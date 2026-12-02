@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25, direct GATT bench client, Faceclaw closed, RAM only, no display writes",
+  "firmware_source": "054ca4f955dca2bf6a9d258f050277c8efa6db29",
+  "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "ram_build": {
+    "pair_index": 129,
+    "sha256": {
+      "left": "7e1a67537c5d0b3bb67701bf20d179f2c1379f860f5503430259d1180f634542",
+      "right": "e50c3eed3612b0b9f9d686bea986bbd9c01a6f96bdbcaad1386c2efecac94c99"
+    }
+  },
+  "comparison_reference": "hardware-q25-right-mic-latency-zero-dec02.json",
+  "tone": {
+    "duration_s": 3,
+    "frequency_hz": 1000,
+    "sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98",
+    "pc_speaker_level_percent": 60
+  },
+  "scored_window_after_tone_start_ms": [
+    400,
+    2700
+  ],
+  "continuous_capture": {
+    "both_temples_seated": true,
+    "right_link_same_generation": true,
+    "right_encrypted_throughout_both_windows": true,
+    "left_disconnect_before_second_tone_ms": 3354,
+    "left_dual_link_interval_ms": 40,
+    "left_dual_link_peripheral_latency": 0,
+    "left_dual_link_encrypted": true,
+    "dual": {
+      "active_temple_links": [
+        "left",
+        "right"
+      ],
+      "right_link_parameters": {
+        "interval_units": 12,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      },
+      "right_att_mtu": 220,
+      "right_phy": {
+        "tx_phy": 2,
+        "rx_phy": 2
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 46,
+      "first_counter": 6,
+      "last_counter": 51,
+      "missing_counters": 0,
+      "median_gap_ms": 46,
+      "maximum_gap_ms": 75,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0
+    },
+    "right_only": {
+      "active_temple_links": [
+        "right"
+      ],
+      "right_link_parameters": {
+        "interval_units": 12,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      },
+      "right_att_mtu": 220,
+      "right_phy": {
+        "tx_phy": 2,
+        "rx_phy": 2
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 46,
+      "first_counter": 240,
+      "last_counter": 29,
+      "missing_counters": 0,
+      "median_gap_ms": 45,
+      "maximum_gap_ms": 63,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0
+    },
+    "right_capture_starts": 1,
+    "right_successful_output_starts": 1,
+    "right_successful_output_stops": 1,
+    "right_dma_groups": 319,
+    "dual_right_submissions": 46,
+    "dual_right_median_submission_ms": 50.354,
+    "dual_right_credits": 45,
+    "dual_right_median_credit_ms": 45.013,
+    "controller_trace_omissions": 465,
+    "right_only_credit_correlation": "Not retained in the bounded temple trace"
+  },
+  "initial_stop_restart_attempt": {
+    "dual": {
+      "active_temple_links": [
+        "left",
+        "right"
+      ],
+      "right_link_parameters": {
+        "interval_units": 12,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      },
+      "right_att_mtu": 220,
+      "right_phy": {
+        "tx_phy": 2,
+        "rx_phy": 2
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 45,
+      "first_counter": 8,
+      "last_counter": 52,
+      "missing_counters": 0,
+      "median_gap_ms": 45.5,
+      "maximum_gap_ms": 76,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0
+    },
+    "right_capture_starts": 2,
+    "right_successful_output_starts": 1,
+    "right_successful_output_stops": 1,
+    "right_second_start_failure_stage": "DMIC_OPEN (3)",
+    "right_only_window_valid": false
+  },
+  "cleanup": {
+    "flash_written": false,
+    "both_case_routes_released": true,
+    "phone_trace_settings_restored": true
+  },
+  "fast_left_with_mtu": {
+    "bench_configuration": "Request high left connection priority, left ATT 64 and LE 2M. Keep the microphone active through left disconnect.",
+    "ram_build": {
+      "pair_index": 112,
+      "sha256": {
+        "left": "ed5c833ad8761653e82390ca82fc77906c66318e5debb6eeb137c6ff296a1901",
+        "right": "7d5bea56a3067b9b2640f216f145a6f9d563a6c9c2dcf671149a37b50e965fd2"
+      }
+    },
+    "right_link_same_generation": true,
+    "right_encrypted_throughout_both_windows": true,
+    "left_disconnect_before_second_tone_ms": 3395,
+    "dual": {
+      "active_temple_links": [
+        "left",
+        "right"
+      ],
+      "negotiated_att_mtu": {
+        "right": 220,
+        "left": 64
+      },
+      "link_parameters": {
+        "left": {
+          "interval_units": 12,
+          "peripheral_latency": 1,
+          "supervision_units": 500
+        },
+        "right": {
+          "interval_units": 12,
+          "peripheral_latency": 0,
+          "supervision_units": 500
+        }
+      },
+      "link_phy": {
+        "left": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        },
+        "right": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        }
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 19,
+      "first_counter": 1,
+      "last_counter": 39,
+      "missing_counters": 20,
+      "median_gap_ms": 120.0,
+      "maximum_gap_ms": 122,
+      "gaps_over_90_ms": 18,
+      "decode_errors": 0
+    },
+    "right_only": {
+      "active_temple_links": [
+        "right"
+      ],
+      "negotiated_att_mtu": {
+        "right": 220
+      },
+      "link_parameters": {
+        "right": {
+          "interval_units": 12,
+          "peripheral_latency": 0,
+          "supervision_units": 500
+        }
+      },
+      "link_phy": {
+        "right": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        }
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 47,
+      "first_counter": 236,
+      "last_counter": 26,
+      "missing_counters": 0,
+      "median_gap_ms": 47.0,
+      "maximum_gap_ms": 72,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0
+    },
+    "dual_right_submissions": 39,
+    "dual_right_median_submission_ms": 50.385,
+    "dual_right_credits": 16,
+    "dual_right_median_credit_ms": 119.995,
+    "dual_max_pending_in_submission_span": 24,
+    "right_capture_starts": 1,
+    "right_dma_groups": 317,
+    "right_only_credit_correlation": "Not retained in the bounded temple trace"
+  },
+  "fast_left_without_mtu": {
+    "bench_configuration": "Request high left connection priority and LE 2M, without invoking left ATT MTU exchange. Keep the microphone active through left disconnect.",
+    "ram_build": {
+      "pair_index": 111,
+      "sha256": {
+        "left": "5591f3828d22b73a86900e0cf68e123c100d3202fc713314d515f9396dabfb06",
+        "right": "30bbe944dc954570f8acfea6d3c6d12c680d0dd2e62ca0bcd97f8e93346fc712"
+      }
+    },
+    "right_link_same_generation": true,
+    "right_encrypted_throughout_both_windows": true,
+    "left_disconnect_before_second_tone_ms": 3348,
+    "dual": {
+      "active_temple_links": [
+        "left",
+        "right"
+      ],
+      "negotiated_att_mtu": {
+        "right": 220
+      },
+      "link_parameters": {
+        "left": {
+          "interval_units": 12,
+          "peripheral_latency": 1,
+          "supervision_units": 500
+        },
+        "right": {
+          "interval_units": 12,
+          "peripheral_latency": 0,
+          "supervision_units": 500
+        }
+      },
+      "link_phy": {
+        "left": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        },
+        "right": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        }
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 19,
+      "first_counter": 2,
+      "last_counter": 42,
+      "missing_counters": 22,
+      "median_gap_ms": 120.0,
+      "maximum_gap_ms": 136,
+      "gaps_over_90_ms": 18,
+      "decode_errors": 0
+    },
+    "right_only": {
+      "active_temple_links": [
+        "right"
+      ],
+      "negotiated_att_mtu": {
+        "right": 220
+      },
+      "link_parameters": {
+        "right": {
+          "interval_units": 12,
+          "peripheral_latency": 0,
+          "supervision_units": 500
+        }
+      },
+      "link_phy": {
+        "right": {
+          "tx_phy": 2,
+          "rx_phy": 2
+        }
+      },
+      "hci_link_events_and_display_writes_in_window": {},
+      "packets_received": 45,
+      "first_counter": 239,
+      "last_counter": 27,
+      "missing_counters": 0,
+      "median_gap_ms": 45.0,
+      "maximum_gap_ms": 62,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0
+    },
+    "dual_right_submissions": 41,
+    "dual_right_median_submission_ms": 50.354,
+    "dual_right_credits": 17,
+    "dual_right_median_credit_ms": 120.026,
+    "dual_max_pending_in_submission_span": 26,
+    "right_capture_starts": 1,
+    "right_dma_groups": 318,
+    "right_only_credit_correlation": "Not retained in the bounded temple trace"
+  }
+}
