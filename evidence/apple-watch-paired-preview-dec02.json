@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-02",
+  "xcode": "27.2 (27B52)",
+  "ios": "27.2",
+  "watchos": "27.2",
+  "watch_source": "4b8d0a1c75f260138e08290966057dd93cb227df",
+  "watch_native_logic": "passed",
+  "phone_build": "Existing Faceclaw 0.9.1 iPhone Preview simulator installation",
+  "phone_executable_sha256": "4e8be41fa341a429d34fc72a591a797a2a451757cd220e837c43d109e9f605a1",
+  "paired_tests": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "calculator_title_returned_to_watch": true,
+  "phone_received": [
+    "click",
+    "double-click",
+    "long-press-start",
+    "long-press-release",
+    "short-then-long-press",
+    "swipe-up",
+    "swipe-down",
+    "swipe-left",
+    "swipe-right",
+    "scroll-up"
+  ],
+  "typing_input": "12 + 34",
+  "watch_typing_test_passed": true,
+  "phone_expression_or_result_visually_verified": false,
+  "preview_blocker": "The simulator displayed a speech-recognition permission prompt. The simctl grant was denied.",
+  "physical_ble_or_native_phone_rebuild_tested": false
+}
