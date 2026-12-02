@@ -60,6 +60,42 @@ def decode_tone(packet):
     return max(map(abs, samples)), len(samples), fraction
 
 
+def run_renode(renode, folder, script):
+    (folder / "audio.resc").write_text(script)
+    log = subprocess.run(
+        [renode, "--disable-gui", "--console", "-p", "-e", f"include @{folder}/audio.resc"],
+        env={**os.environ, "XDG_CONFIG_HOME": str(folder.parent / "config")},
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=15,
+    )
+    if log.returncode or "\n0x7ff000" not in log.stdout or "non existing peripheral" in log.stdout:
+        raise ValueError(f"Renode did not complete the audio routine\n{log.stdout}")
+    return log.stdout
+
+
+def check_peer_record(renode, folder, payload):
+    (folder / "peer.bin").write_bytes(payload)
+    script = f'''mach create
+machine LoadPlatformDescription @{folder.parent}/cpu.repl
+sysbus LoadBinary @{folder.parent}/rev45.bin 0x438000
+sysbus LoadBinary @{folder}/peer.bin 0x20010000
+sysbus WriteDoubleWord 0x7ff000 0xe7fee7fe
+cpu AddHook 0x55959c "from Antmicro.Renode.Peripherals.CPU import RegisterValue; a=cpu.GetRegisterUlong(0); b=cpu.Bus; print 'QUEUE %d %d %d' % (b.ReadDoubleWord(a),b.ReadDoubleWord(a+4),b.ReadDoubleWord(a+8)); cpu.PC=RegisterValue.Create(0x7ff000,32)"
+cpu SetRegisterUlong 0 0x10c
+cpu SetRegisterUlong 1 0x20010000
+cpu SetRegisterUlong 2 {len(payload)}
+cpu SetRegisterUlong 13 0x2001f000
+cpu SetRegisterUlong 14 0x7ff001
+cpu PC 0x56e6ea
+emulation RunFor "0.005"
+cpu PC
+quit
+'''
+    log = run_renode(renode, folder, script)
+    if f"QUEUE 8 1 {payload[0]}" not in log:
+        raise ValueError("Peer record did not queue the single control byte")
+    return {"input_bytes": len(payload), "queued_type": 8, "queued_bytes": 1, "queued_value": payload[0]}
+
+
 def run_case(renode, folder, pcm, raw=False):
     (folder / "input.bin").write_bytes(pcm)
     # Return from IAR data initialization to a monitor hook. The subsequent call
@@ -103,21 +139,14 @@ emulation RunFor "0.300"
 cpu PC
 quit
 '''
-    (folder / "audio.resc").write_text(script)
-    log = subprocess.run(
-        [renode, "--disable-gui", "--console", "-p", "-e", f"include @{folder}/audio.resc"],
-        env={**os.environ, "XDG_CONFIG_HOME": str(folder.parent / "config")},
-        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=15,
-    )
-    if log.returncode or "\n0x7ff000" not in log.stdout or "non existing peripheral" in log.stdout:
-        raise ValueError(f"Renode did not complete the audio routine\n{log.stdout}")
+    log = run_renode(renode, folder, script)
     if raw:
-        if ("REGISTER 0" not in log.stdout or "RAW 0 3200" not in log.stdout
+        if ("REGISTER 0" not in log or "RAW 0 3200" not in log
                 or (folder / "raw.bin").read_bytes() != pcm or (folder / "mix.bin").exists()):
             raise ValueError("Registered PCM callback did not preserve the codec stereo buffer")
         return {"codec_slot": 0, "interleaved_s16_frames": FRAMES, "byte_exact": True, "encoder_called": False}
-    if not all(marker in log.stdout for marker in ("CONFIG 10000 16000 1 32000", "ENCODER_INPUT 1600", "NOTIFY 205")):
-        raise ValueError(f"Rev 45 did not produce the expected mono LC3 packet\n{log.stdout}")
+    if not all(marker in log for marker in ("CONFIG 10000 16000 1 32000", "ENCODER_INPUT 1600", "NOTIFY 205")):
+        raise ValueError(f"Rev 45 did not produce the expected mono LC3 packet\n{log}")
     mono = (folder / "mix.bin").read_bytes()
     expected = b"".join(struct.pack("<h", int(a / 2) + int(b / 2)) for a, b in struct.iter_unpack("<hh", pcm))
     if mono != expected:
@@ -142,6 +171,9 @@ def main():
     data = args.rev45.read_bytes()
     if hashlib.sha256(data).hexdigest() != REV45_SHA256:
         raise SystemExit("Expected the pinned application-only Rev 45 image from Trial 160")
+    # Check the image really dispatches peer record 0x010c to this entry.
+    if struct.unpack_from("<II", data, 0x6c6268 - 0x438000) != (0x010c, 0x56e6eb):
+        raise SystemExit("Rev 45 audio peer dispatch table differs")
     wave = [round(12000 * math.sin(2 * math.pi * i * TONE_HZ / SAMPLE_RATE)) for i in range(-2, FRAMES)]
     leading, lagging = wave[2:], wave[:-2]
     quiet = [0] * FRAMES
@@ -162,6 +194,12 @@ def main():
         folder = root / "raw_callback"
         folder.mkdir()
         raw = run_case(args.renode.resolve(), folder, dual, raw=True)
+        peer = []
+        tail = bytes(range(256)) * 6
+        for index, payload in enumerate((b"\x01", b"\x01" + tail, b"\x02" + tail)):
+            folder = root / f"peer-{index}"
+            folder.mkdir()
+            peer.append(check_peer_record(args.renode.resolve(), folder, payload))
     first, second = (results[name]["angle_degrees"] for name in ("channel_0_leads", "channel_1_leads"))
     if first * second >= 0:
         raise SystemExit("Swapping the leading channel did not reverse direction")
@@ -173,7 +211,8 @@ def main():
                        rev45_sha256=REV45_SHA256, sample_rate_hz=SAMPLE_RATE,
                        codec_frame_us=10000, codec_target_bitrate_bps=32000,
                        channels_in=2, channels_out=1, tone_hz=TONE_HZ, injected_delay_samples=2,
-                       stock_codec_dispatch=results, registered_raw_callback=raw), out, indent=2)
+                       stock_codec_dispatch=results, registered_raw_callback=raw,
+                       stock_peer_record_010c=peer), out, indent=2)
         out.write("\n")
 
 
