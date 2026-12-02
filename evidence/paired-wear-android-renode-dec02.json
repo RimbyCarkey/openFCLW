@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-02",
+  "scope": "Paired Wear OS and Android emulators against two Renode standalone temples",
+  "firmware_source": "430874d0cc88db514d86967e488e55ed446b3f71",
+  "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+  "application_id": "com.faceclaw.app",
+  "matching_signing_certificate": true,
+  "phone": {
+    "api": 37,
+    "apk_sha256": "6da855b4eda6071ec6a9d0a79b0ae699603a94b57b1e3dad6155098fccecd31b",
+    "lab_mode": true
+  },
+  "watch": {
+    "api": 35,
+    "image": "system-images;android-35-ext15;android-wear;x86_64",
+    "image_revision": 1,
+    "source": "4b8d0a1c75f260138e08290966057dd93cb227df",
+    "apk_sha256": "2ae006aa702222aa101a923f0f6ab3d42d2a0a7fcaaa331acfe663c19102d0eb"
+  },
+  "pairing": {
+    "reciprocal_connected_peers": true,
+    "real_watch_app_data_layer": true
+  },
+  "calculator": {
+    "launch_acknowledged": true,
+    "native_watch_keyboard": true,
+    "text_acknowledged": true,
+    "input": "12 + 34",
+    "result_on_both_lenses": "46",
+    "virtual_frame_sha256": {
+      "left": "f99d614efb3f2eca5183dabd60d4a28f54c27d7207d19e08916a5bc762564c9b",
+      "right": "222dd677e72ca18fdda6a18687a9b769e4313e591c0b13bb71807f856fa3ac9a"
+    }
+  },
+  "phone_app_restart": {
+    "android_stereo_recovered": true,
+    "actions_during_reconnect": "Watch received glasses-disconnected NACKs",
+    "fresh_watch_state_request_acknowledged_after_watch_relaunch": true,
+    "acknowledged_actions_after_bilateral_render": [
+      "scroll-up",
+      "scroll-down",
+      "stem-1 click"
+    ],
+    "subsequent_bilateral_frame_ids": [
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "display_transport": {
+    "first": {
+      "left": {
+        "gatt_writes": 185,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      },
+      "right": {
+        "gatt_writes": 186,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      }
+    },
+    "second": {
+      "left": {
+        "gatt_writes": 185,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      },
+      "right": {
+        "gatt_writes": 186,
+        "max_gatt_value_bytes": 20,
+        "negotiated_mtu": 64,
+        "write_mtu": 23
+      }
+    }
+  },
+  "unverified": [
+    "Wear native speech-to-text on the paired path",
+    "physical Wear watch and glasses"
+  ]
+}
