@@ -9,7 +9,8 @@ static bool alias_active;
 
 #ifdef PHYSICAL_AUDIO_TX_TRACE
 enum { AUDIO_TX_TRACE_CAPACITY = 176 };
-enum { AUDIO_TX_SENT = 1, AUDIO_TX_FAILED, ACL_TX_SENT, ACL_COMPLETED, ACL_DISCONNECTED };
+enum { AUDIO_TX_SENT = 1, AUDIO_TX_FAILED, ACL_TX_SENT, ACL_COMPLETED, ACL_DISCONNECTED,
+       AUDIO_CREDIT_SKIP };
 volatile struct {
     uint32_t count, omitted, outstanding, max_outstanding, unmatched_credits;
     uint32_t submitted, completed;
@@ -39,6 +40,19 @@ static void audio_tx_event(uint8_t kind, uint16_t value, unsigned zero_writes, u
     physical_audio_tx_entries[index].kind_and_retries = (kind << 5) | (zero_writes > 31 ? 31 : zero_writes);
     physical_audio_tx_trace.count = index + 1;
 }
+
+#ifdef PHYSICAL_AUDIO_CREDIT_LIMIT
+volatile uint32_t physical_audio_credit_skips;
+
+bool physical_audio_credit_available(uint8_t counter)
+{
+    if (physical_audio_tx_trace.outstanding < PHYSICAL_AUDIO_CREDIT_LIMIT) return true;
+    audio_tx_recording = true;
+    ++physical_audio_credit_skips;
+    audio_tx_event(AUDIO_CREDIT_SKIP, counter, 0, 0);
+    return false;
+}
+#endif
 
 static void audio_tx_ingress(const uint8_t *packet, size_t length)
 {

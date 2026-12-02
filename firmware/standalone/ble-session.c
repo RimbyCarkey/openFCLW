@@ -530,6 +530,13 @@ bool ble_audio_live_poll(uint16_t connection)
     uint8_t frames[MIC_LC3_BYTES];
     bool enabled = connection && render_subscribed && mixed_mic_active && peer_mtu >= 3 + MIC_LC3_PACKET_BYTES;
     if (!gx8002_poll(enabled, frames)) return true;
+#ifdef PHYSICAL_AUDIO_CREDIT_LIMIT
+    if (!physical_audio_credit_available(mixed_mic_counter)) {
+        /* Preserve the capture sequence when a live group misses its send slot. */
+        ++mixed_mic_counter;
+        return true;
+    }
+#endif
     if (!ble_mixed_mic_sample(connection, frames)) return false;
     ++physical_live_mic_sent;
     return true;

@@ -39,6 +39,9 @@ bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES])
 #endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
 bool ble_audio_live_poll(uint16_t connection);
+#ifdef PHYSICAL_AUDIO_CREDIT_LIMIT
+bool physical_audio_credit_available(uint8_t counter);
+#endif
 #endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
 bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms);

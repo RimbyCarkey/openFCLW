@@ -90,6 +90,8 @@ with session:
             if 'physical_live_mic_report' in symbols:
                 fields['physical_live_mic_report'] = 13
                 fields['physical_live_mic_sent'] = 1
+            if 'physical_audio_credit_skips' in symbols:
+                fields['physical_audio_credit_skips'] = 1
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:
@@ -131,7 +133,7 @@ with session:
                          kind=kind_and_retries >> 5, zero_writes=kind_and_retries & 31)
                     for tick, pending, elapsed, value, kind_and_retries in struct.iter_unpack('<IBBBB', events)
                 ]
-                if any(not 1 <= entry['kind'] <= 5 for entry in header['events']):
+                if any(not 1 <= entry['kind'] <= 6 for entry in header['events']):
                     raise RuntimeError('Audio TX trace entries were not retained')
                 results['audio_tx_trace'] = header
             if 'physical_connected_sleep_report' in symbols:

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 Lab Mode, both BLE links connected, display paused, RAM credit cap",
+  "firmware_source_base": "da11b50",
+  "credit_limit": 1,
+  "policy": "Gate new microphone notifications using right-link submitted ACL minus observed completions. Skip groups when the slot is occupied and advance their source counters. Control traffic bypasses the mic gate.",
+  "ram_image_sha256": {
+    "left": "a9d175e5187cd2123407e9d598254695bc68f5d40d2a02828a777843e487b772",
+    "right": "71dcd41153fd361952ab13c36ccc45ba759809c15316820f0e4698e38f15556f"
+  },
+  "tone": {
+    "wav_sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98",
+    "frequency_hz": 1000,
+    "duration_s": 3
+  },
+  "uncapped_reference": {
+    "received": 16,
+    "median_gap_ms": 120,
+    "max_gap_ms": 135
+  },
+  "q25_measurement": {
+    "both_q25_links_held": true,
+    "standalone_display_writes": 0,
+    "analysis_window_ms": 2300,
+    "audio_arrivals": 13,
+    "packets": 13,
+    "first_counter": 0,
+    "last_counter": 38,
+    "missing": 26,
+    "duplicates": 0,
+    "counter_jumps_ge_128": 0,
+    "gap_ms_max": 180,
+    "gap_ms_median": 150.0,
+    "gaps_over_90_ms": 12,
+    "decode_errors": 0,
+    "tone_median_pcm": 781.51,
+    "tone_peak_pcm": 890.03,
+    "tone_median_fraction": 0.7313,
+    "pre_tone_median_pcm": null,
+    "tone_groups": 13
+  },
+  "case_contact_verified_after_tone": true,
+  "temple_readback": "pending. The operator requested that the live RAM session remain held.",
+  "run_held_in_native_lab_mode": true,
+  "persistent_firmware": "Rev 45 checksum verified before RAM boot, no flash writes"
+}
