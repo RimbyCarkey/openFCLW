@@ -1,0 +1,52 @@
+{
+  "trial": 144,
+  "scope": "right-temple docked RAM-only I2S quiet control",
+  "matched_trial": 143,
+  "probe_sha256": "83b82628b9595c6ae49ca1e6c1f8fe04adb6067beaeae2cab26f5b1c44571c16",
+  "ambient_condition": "quiet room with light PC fan noise by owner report",
+  "speaker_test_playback": false,
+  "duration_seconds": 8,
+  "startup_window_excluded_ms": 250,
+  "channels": [
+    {
+      "quiet_median_window_peak_pcm_counts": 90,
+      "quiet_maximum_window_peak_pcm_counts": 135,
+      "tone_bands": {
+        "1000": {
+          "quiet_peak_pcm_counts": 4.83,
+          "trial_143_playback_peak_pcm_counts": 2002.95,
+          "playback_to_quiet_peak_db": 52.4
+        },
+        "1750": {
+          "quiet_peak_pcm_counts": 1.23,
+          "trial_143_playback_peak_pcm_counts": 1300.88,
+          "playback_to_quiet_peak_db": 60.5
+        }
+      }
+    },
+    {
+      "quiet_median_window_peak_pcm_counts": 92,
+      "quiet_maximum_window_peak_pcm_counts": 202,
+      "tone_bands": {
+        "1000": {
+          "quiet_peak_pcm_counts": 4.52,
+          "trial_143_playback_peak_pcm_counts": 2002.99,
+          "playback_to_quiet_peak_db": 52.9
+        },
+        "1750": {
+          "quiet_peak_pcm_counts": 1.47,
+          "trial_143_playback_peak_pcm_counts": 1302.06,
+          "playback_to_quiet_peak_db": 58.9
+        }
+      }
+    }
+  ],
+  "ordered_tone_pattern_detected": [
+    false,
+    false
+  ],
+  "output_stop_acknowledged": true,
+  "samples_after_stop_250_ms": 0,
+  "normal_boot_released_and_case_restored": true,
+  "persistent_writes": false
+}
