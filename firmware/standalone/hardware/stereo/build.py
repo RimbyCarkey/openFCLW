@@ -26,6 +26,8 @@ parser.add_argument('--persistent-bonds', action='store_true',
                     help='Enable the Apollo510 MRAM journal in a development application image')
 parser.add_argument('--seed-ram-bonds', action='store_true',
                     help='Seed a RAM-only trial from the installed development journal')
+parser.add_argument('--audio-mtu-check', action='store_true',
+                    help='Qualify the 220-byte right-link audio MTU in RAM')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -82,6 +84,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.audio_mtu_check and (args.application_image or not args.seed_ram_bonds):
+    parser.error('--audio-mtu-check requires --seed-ram-bonds and a RAM build')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -176,6 +180,8 @@ output.mkdir(parents=True)
 trial['images'] = {}
 if args.seed_ram_bonds:
     trial['seed_ram_bonds'] = True
+if args.audio_mtu_check:
+    trial['audio_mtu_check'] = True
 if args.application_image:
     trial['application_base'] = APPLICATION_BASE
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
@@ -288,7 +294,7 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'physical_audio_mtu_report', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
@@ -330,6 +336,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_VOLATILE_BOND_STORE')
     if args.seed_ram_bonds:
         flags.append(f'-DFACECLAW_RAM_BOND_SEED={BOND_START}')
+    if args.audio_mtu_check and side == 'right':
+        flags.append('-DFACECLAW_PHYSICAL_AUDIO_MTU')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

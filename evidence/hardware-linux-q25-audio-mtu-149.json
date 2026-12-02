@@ -1,0 +1,99 @@
+{
+  "trial": 149,
+  "scope": "physical Q25 and OpenCFW RAM MTU preflight",
+  "image_sha256": {
+    "left": "aaa751bef779ac04f9d1cfb8f76e740a2759034052be3a38f6de8c0b0c91f7e9",
+    "right": "d0d6c080ac68ac06c22a6f125a0494a8fd0eb0a0e85e341a17e491b07bb21d67"
+  },
+  "required_att_mtu": 208,
+  "right_att_mtu_configured": 220,
+  "transport_start_error": "display initialization rejected the legacy RAM board cookie before BLE startup",
+  "mtu_verified": false,
+  "persistent_writes": false,
+  "runs": [
+    {
+      "method": "regular_app_profile",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "lab_links_attempted": 0,
+      "daily_links_attempted": 4,
+      "app_profile_restored": true,
+      "left_installed_boot_restored": true
+    },
+    {
+      "method": "regular_app_profile",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "lab_links_attempted": 0,
+      "daily_links_attempted": 4,
+      "app_profile_restored": true,
+      "left_installed_boot_restored": true
+    },
+    {
+      "method": "direct_gatt",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "android_observation": "requested address unbonded"
+    },
+    {
+      "method": "direct_gatt",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "android_observation": "requested address unbonded"
+    },
+    {
+      "method": "direct_gatt",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "android_observation": "timed out awaiting a GATT callback"
+    },
+    {
+      "method": "direct_gatt",
+      "right_transport_start_error": 1,
+      "right_panel_legacy_cookie_matches": false,
+      "right_ble_startup_step": 0,
+      "right_ble_connections": 0,
+      "right_att_request_and_effective": [
+        0,
+        0
+      ],
+      "right_installed_boot_restored": true,
+      "android_observation": "timed out awaiting a GATT callback"
+    }
+  ]
+}

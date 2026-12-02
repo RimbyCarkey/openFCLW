@@ -59,6 +59,8 @@ with session:
             if 'physical_ambient_display_report' in symbols and 'physical_links' not in symbols:
                 fields = {name: fields[name] for name in
                           ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
+            if 'physical_audio_mtu_report' in symbols:
+                fields['physical_audio_mtu_report'] = 2
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:

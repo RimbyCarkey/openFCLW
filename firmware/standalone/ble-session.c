@@ -21,7 +21,7 @@ static bool render_subscribed;
 #define SERVICE_HANDLE 0x0040u
 #define ATT_DEFAULT_MTU 23u
 #ifdef FACECLAW_LIVE_HCI
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
 #define ATT_MTU 220u
 #else
 #define ATT_MTU 64u
@@ -34,6 +34,9 @@ static bool render_subscribed;
 #if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
+#ifdef FACECLAW_PHYSICAL_AUDIO_MTU
+volatile uint32_t physical_audio_mtu_report[2]; /* central request, effective MTU */
+#endif
 #else
 #define RESPONSE_LIMIT ATT_DEFAULT_MTU
 #endif
@@ -227,6 +230,10 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
 #if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
+#ifdef FACECLAW_PHYSICAL_AUDIO_MTU
+            physical_audio_mtu_report[0] = first;
+            physical_audio_mtu_report[1] = peer_mtu;
+#endif
 #endif
             return reply(connection, mtu, sizeof(mtu));
         }
