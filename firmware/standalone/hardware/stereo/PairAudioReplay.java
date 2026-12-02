@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.SystemClock;
 import android.util.Base64;
 
 import java.util.UUID;
@@ -24,6 +25,7 @@ final class PairAudioReplay extends BluetoothGattCallback {
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     private static final int GROUPS = 20;
 
+    private final boolean fastLink;
     private final CountDownLatch done = new CountDownLatch(1);
     private BluetoothGattCharacteristic write;
     private BluetoothGattCharacteristic render;
@@ -34,10 +36,14 @@ final class PairAudioReplay extends BluetoothGattCallback {
         return UUID.fromString("00002760-08c2-11e1-9073-0e8ac72e" + suffix);
     }
 
-    static boolean check(Context context, BluetoothDevice target) throws InterruptedException {
+    private PairAudioReplay(boolean fastLink) {
+        this.fastLink = fastLink;
+    }
+
+    static boolean check(Context context, BluetoothDevice target, boolean fastLink) throws InterruptedException {
         HandlerThread callbacks = new HandlerThread("audio-replay-gatt");
         callbacks.start();
-        PairAudioReplay probe = new PairAudioReplay();
+        PairAudioReplay probe = new PairAudioReplay(fastLink);
         BluetoothGatt link = null;
         try {
             link = target.connectGatt(context, false, probe, BluetoothDevice.TRANSPORT_LE,
@@ -54,8 +60,13 @@ final class PairAudioReplay extends BluetoothGattCallback {
     }
 
     @Override public void onConnectionStateChange(BluetoothGatt link, int status, int state) {
-        if (status == BluetoothGatt.GATT_SUCCESS && state == BluetoothProfile.STATE_CONNECTED
-                && link.requestMtu(220)) return;
+        if (status == BluetoothGatt.GATT_SUCCESS && state == BluetoothProfile.STATE_CONNECTED) {
+            if (fastLink && !link.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)) {
+                done.countDown();
+                return;
+            }
+            if (link.requestMtu(220)) return;
+        }
         done.countDown();
     }
 
@@ -70,6 +81,8 @@ final class PairAudioReplay extends BluetoothGattCallback {
             done.countDown();
             return;
         }
+        if (fastLink) link.setPreferredPhy(BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_LE_2M_MASK,
+                                          BluetoothDevice.PHY_OPTION_NO_PREFERRED);
         write = control.getCharacteristic(WRITE);
         render = audio.getCharacteristic(RENDER_NOTIFY);
         if (write == null || render == null || !subscribe(link, control.getCharacteristic(CONTROL_NOTIFY))) {
@@ -81,6 +94,10 @@ final class PairAudioReplay extends BluetoothGattCallback {
         if (characteristic == null || !link.setCharacteristicNotification(characteristic, true)) return false;
         BluetoothGattDescriptor descriptor = characteristic.getDescriptor(CCCD);
         return descriptor != null && link.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == 0;
+    }
+
+    @Override public void onPhyUpdate(BluetoothGatt link, int tx, int rx, int status) {
+        if (fastLink) System.out.println("audio_phy_tx=" + tx + " rx=" + rx + " status=" + status);
     }
 
     @Override public void onDescriptorWrite(BluetoothGatt link, BluetoothGattDescriptor descriptor, int status) {
@@ -95,10 +112,13 @@ final class PairAudioReplay extends BluetoothGattCallback {
 
     @Override public void onCharacteristicChanged(BluetoothGatt link, BluetoothGattCharacteristic characteristic, byte[] bytes) {
         if (RENDER_NOTIFY.equals(characteristic.getUuid())) {
-            if (bytes.length != 205 || groups >= GROUPS || (bytes[204] & 0xff) != groups) {
+            // The final receive callback queues stop; a streamed group can already be in flight.
+            if (groups == GROUPS) return;
+            if (bytes.length != 205 || (bytes[204] & 0xff) != groups) {
                 done.countDown();
                 return;
             }
+            System.out.println("audio_arrival_ns=" + SystemClock.elapsedRealtimeNanos());
             System.out.println("audio_group=" + Base64.encodeToString(bytes, Base64.NO_WRAP));
             if (++groups == GROUPS && !control(link, false)) done.countDown();
         } else if (groups == GROUPS && bytes.length >= 8 && (bytes[2] & 0xff) == 0x66

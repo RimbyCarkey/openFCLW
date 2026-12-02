@@ -2,7 +2,7 @@
 #ifdef FACECLAW_INPUT_FIXTURE
 static struct MicStream mic_stream;
 #endif
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
 static bool mixed_mic_active;
 static uint8_t mixed_mic_counter;
 static bool render_subscribed;
@@ -12,6 +12,10 @@ static bool render_subscribed;
 _Static_assert(sizeof(audio_replay) == MIC_LC3_BYTES, "Expected five encoded frames");
 volatile uint32_t physical_audio_replay_report[3]; /* starts, stops, notifications */
 static uint32_t audio_replay_next_ms;
+#endif
+#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+#include "gx8002-live.h"
+volatile uint32_t physical_live_mic_sent;
 #endif
 #ifdef FACECLAW_CORDIO_SESSION
 #include "cordio-session.h"
@@ -298,7 +302,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
         )) {
             static const uint8_t written[] = {0x13};
             if (first == CCCD_HANDLE) ble_notifications_enabled = last == 1;
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
             else render_subscribed = last == 1;
 #endif
             return reply(connection, written, sizeof(written));
@@ -336,7 +340,7 @@ bool ble_restart_advertising(void)
 #ifdef FACECLAW_INPUT_FIXTURE
     mic_stream.active = false;
 #endif
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
     render_subscribed = false;
     mixed_mic_active = false;
     mixed_mic_counter = 0;
@@ -423,9 +427,12 @@ bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t siz
 #endif
 #endif
 
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
 {
+#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+    (void)now_ms;
+#endif
     *handled = false;
     if (length >= 19 && length <= 20 && tpl[0] == 0xaa && tpl[1] == 0x21
         && tpl[3] == length - 8 && tpl[4] == 1 && tpl[5] == 1
@@ -513,6 +520,18 @@ bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms)
     audio_replay_next_ms = now_ms + 50;
     if (!ble_mixed_mic_sample(connection, audio_replay)) return false;
     ++physical_audio_replay_report[2];
+    return true;
+}
+#endif
+
+#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+bool ble_audio_live_poll(uint16_t connection)
+{
+    uint8_t frames[MIC_LC3_BYTES];
+    bool enabled = connection && render_subscribed && mixed_mic_active && peer_mtu >= 3 + MIC_LC3_PACKET_BYTES;
+    if (!gx8002_poll(enabled, frames)) return true;
+    if (!ble_mixed_mic_sample(connection, frames)) return false;
+    ++physical_live_mic_sent;
     return true;
 }
 #endif

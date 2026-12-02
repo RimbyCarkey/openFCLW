@@ -77,6 +77,9 @@ with session:
                 fields['physical_audio_mtu_report'] = 2
             if 'physical_audio_replay_report' in symbols:
                 fields['physical_audio_replay_report'] = 3
+            if 'physical_live_mic_report' in symbols:
+                fields['physical_live_mic_report'] = 13
+                fields['physical_live_mic_sent'] = 1
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:

@@ -32,8 +32,8 @@ def run(root, prepare_only=False, side=None, audio_mode=None):
                       or (root / 'phase').read_text().strip() != 'boot'):
         raise SystemExit('Audio MTU requires the verified RAM boot trial')
 
-    if audio_mode == 'audio-replay' and not trial.get('audio_replay_sha256'):
-        raise SystemExit('Audio replay requires the bounded LC3 fixture build')
+    if audio_mode in ('audio-replay', 'audio-fast-link') and not (trial.get('audio_replay_sha256') or trial.get('audio_live_lc3_commit')):
+        raise SystemExit('Audio receive requires the LC3 replay or live RAM build')
 
     if prepare_only:
         with tempfile.TemporaryDirectory() as directory:
@@ -101,7 +101,9 @@ if __name__ == '__main__':
     mode.add_argument('--prepare', action='store_true')
     mode.add_argument('--audio-mtu', action='store_true')
     mode.add_argument('--audio-replay', action='store_true')
+    mode.add_argument('--audio-fast-link', action='store_true')
     mode.add_argument('--side', choices=('left', 'right'))
     args = parser.parse_args()
-    audio_mode = 'audio-mtu' if args.audio_mtu else 'audio-replay' if args.audio_replay else None
+    audio_mode = next((name for name in ('audio-mtu', 'audio-replay', 'audio-fast-link')
+                       if getattr(args, name.replace('-', '_'))), None)
     run(args.trial, prepare_only=args.prepare, side=args.side, audio_mode=audio_mode)

@@ -1,0 +1,316 @@
+{
+  "trials": [
+    156,
+    157,
+    158,
+    159
+  ],
+  "scope": "live right-temple GX8002 microphone, physical Q25, verified RAM-only images",
+  "stimulus_hz": 1000,
+  "crystal_hz": 32768,
+  "app_late_threshold_ms": 90,
+  "single_link": {
+    "temple": {
+      "image_sha256": "5be210d09afa160c93619cd43618bc81112ce315c0335780d19471776dba2092",
+      "identity_verified": true,
+      "restored": true,
+      "transport_error": 0,
+      "present_acks": 0,
+      "driver": {
+        "start_requests": 1,
+        "codec_started": 1,
+        "codec_stopped": 1,
+        "dma_blocks": 21,
+        "short_blocks": 0,
+        "fault_stage": 0,
+        "min_block_ticks": 1650,
+        "max_block_ticks": 1651,
+        "total_inter_block_ticks": 33014,
+        "max_encode_group_ticks": 271,
+        "peak_pcm": 16234,
+        "timer_config": 259,
+        "codec_stop_failures": 0
+      },
+      "transmitted_groups": 21,
+      "att_request_and_effective": [
+        517,
+        220
+      ]
+    },
+    "capture": {
+      "received_groups": 20,
+      "decoded_samples": 16000,
+      "last_group_tone_hz": 1009,
+      "last_group_tone_energy_fraction": 0.9938,
+      "last_group_peak_pcm": 1682,
+      "gaps_ms": [
+        38.765,
+        78.241,
+        42.0,
+        38.122,
+        39.777,
+        80.206,
+        40.487,
+        40.029,
+        39.935,
+        81.698,
+        37.7,
+        42.133,
+        37.426,
+        80.439,
+        40.495,
+        40.219,
+        39.986,
+        79.8,
+        40.006
+      ],
+      "median_gap_ms": 40.219,
+      "maximum_gap_ms": 81.698,
+      "late_intervals": 0
+    },
+    "starter_helper_result": "received the target 20 but rejected the next in-flight group while waiting for stop ACK",
+    "android_bond_state_unchanged": true
+  },
+  "regular_lab": {
+    "157": {
+      "temples": {
+        "left": {
+          "image_sha256": "f5caeadafa4225152ce4b3856cdf0486eece8d087ebf5c1d01efb224cc0d5efa",
+          "identity_verified": true,
+          "restored": true,
+          "transport_error": 0,
+          "present_acks": 3
+        },
+        "right": {
+          "image_sha256": "5be210d09afa160c93619cd43618bc81112ce315c0335780d19471776dba2092",
+          "identity_verified": true,
+          "restored": true,
+          "transport_error": 0,
+          "present_acks": 3,
+          "driver": {
+            "start_requests": 1,
+            "codec_started": 1,
+            "codec_stopped": 1,
+            "dma_blocks": 180,
+            "short_blocks": 0,
+            "fault_stage": 0,
+            "min_block_ticks": 1646,
+            "max_block_ticks": 1656,
+            "total_inter_block_ticks": 295481,
+            "max_encode_group_ticks": 271,
+            "peak_pcm": 14745,
+            "timer_config": 259,
+            "codec_stop_failures": 0
+          },
+          "transmitted_groups": 180,
+          "att_request_and_effective": [
+            517,
+            220
+          ]
+        }
+      },
+      "stereo_home_acknowledged": true,
+      "app_decoder": {
+        "received": 27,
+        "decoded": 27,
+        "missing": 29,
+        "duplicate": 0,
+        "late": 26,
+        "max_gap_ms": 123,
+        "queue_drop": 0,
+        "decode_errors": 0,
+        "wrong_arm": 27
+      },
+      "local_fixture": {
+        "model_requested": true,
+        "valid_wav": {
+          "channels": 1,
+          "sample_rate_hz": 16000,
+          "samples": 24000,
+          "peak": 1817
+        },
+        "invalid_wav": false
+      },
+      "app_prefs_verified": true
+    },
+    "158": {
+      "temples": {
+        "left": {
+          "image_sha256": "f5caeadafa4225152ce4b3856cdf0486eece8d087ebf5c1d01efb224cc0d5efa",
+          "identity_verified": true,
+          "restored": true,
+          "transport_error": 0,
+          "present_acks": 3
+        },
+        "right": {
+          "image_sha256": "5be210d09afa160c93619cd43618bc81112ce315c0335780d19471776dba2092",
+          "identity_verified": true,
+          "restored": true,
+          "transport_error": 0,
+          "present_acks": 3,
+          "driver": {
+            "start_requests": 1,
+            "codec_started": 1,
+            "codec_stopped": 1,
+            "dma_blocks": 176,
+            "short_blocks": 0,
+            "fault_stage": 0,
+            "min_block_ticks": 1646,
+            "max_block_ticks": 1656,
+            "total_inter_block_ticks": 288874,
+            "max_encode_group_ticks": 273,
+            "peak_pcm": 17978,
+            "timer_config": 259,
+            "codec_stop_failures": 0
+          },
+          "transmitted_groups": 176,
+          "att_request_and_effective": [
+            517,
+            220
+          ]
+        }
+      },
+      "stereo_home_acknowledged": true,
+      "app_decoder": {
+        "received": 27,
+        "decoded": 27,
+        "missing": 30,
+        "duplicate": 0,
+        "late": 26,
+        "max_gap_ms": 137,
+        "queue_drop": 0,
+        "decode_errors": 0,
+        "wrong_arm": 27
+      },
+      "local_fixture": {
+        "model_requested": true,
+        "valid_wav": {
+          "channels": 1,
+          "sample_rate_hz": 16000,
+          "samples": 24000,
+          "peak": 2487
+        },
+        "invalid_wav": false
+      },
+      "app_prefs_verified": true,
+      "android_hci": {
+        "received_at_app_counter_snapshot": 27,
+        "missed_at_app_counter_snapshot": 30,
+        "observed_total": 36,
+        "counters": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          11,
+          13,
+          16,
+          18,
+          20,
+          23,
+          25,
+          28,
+          30,
+          32,
+          35,
+          37,
+          40,
+          42,
+          44,
+          47,
+          49,
+          52,
+          54,
+          56
+        ],
+        "gaps_ms": [
+          121,
+          136,
+          135,
+          119,
+          120,
+          121,
+          119,
+          120,
+          122,
+          118,
+          120,
+          123,
+          117,
+          120,
+          121,
+          134,
+          122,
+          120,
+          118,
+          124,
+          116,
+          120,
+          121,
+          119,
+          120,
+          122
+        ],
+        "median_gap_ms": 120.0,
+        "maximum_gap_ms": 136,
+        "late_intervals": 26,
+        "final_connection_interval_ms": 15.0,
+        "peripheral_latency": 1,
+        "tx_phy_mbit": 2,
+        "rx_phy_mbit": 2
+      }
+    }
+  },
+  "persistent_firmware_writes": false,
+  "single_link_high_priority_2m": {
+    "image_sha256": "5be210d09afa160c93619cd43618bc81112ce315c0335780d19471776dba2092",
+    "identity_verified": true,
+    "q25_tx_phy_mbit": 2,
+    "q25_rx_phy_mbit": 2,
+    "high_priority_request_accepted": true,
+    "stop_acknowledged": true,
+    "android_bond_state_unchanged": true,
+    "capture": {
+      "received_groups": 20,
+      "decoded_samples": 16000,
+      "last_group_tone_hz": 1009,
+      "last_group_tone_energy_fraction": 0.9978,
+      "last_group_peak_pcm": 1605,
+      "gaps_ms": [
+        76.667,
+        45.506,
+        42.59,
+        45.844,
+        43.969,
+        76.416,
+        45.432,
+        43.985,
+        46.516,
+        44.954,
+        45.364,
+        73.059,
+        45.91,
+        44.787,
+        45.354,
+        45.128,
+        60.015,
+        58.542,
+        29.424
+      ],
+      "median_gap_ms": 45.432,
+      "maximum_gap_ms": 76.667,
+      "late_intervals": 0
+    },
+    "tx_groups": 21,
+    "normal_boot_restored": true
+  },
+  "owner_state_after_test": {
+    "q25_daily_ui_verified": true,
+    "q25_original_preferences_verified": true,
+    "bluetooth_trace_setting_restored": true,
+    "temporary_forwarding_removed": true
+  }
+}

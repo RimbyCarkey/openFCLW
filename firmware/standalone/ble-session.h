@@ -32,10 +32,13 @@ bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce);
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_WEAR_REPORT)
 bool ble_notify_wear(uint16_t connection, uint8_t wearing);
 #endif
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
 #include "mic-stream.h"
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled);
 bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES]);
+#endif
+#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+bool ble_audio_live_poll(uint16_t connection);
 #endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
 bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms);

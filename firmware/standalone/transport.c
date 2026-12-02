@@ -882,6 +882,12 @@ void transport_run(void)
     ++physical_local_wake_report[3];
 #endif
     for (uint32_t received = 0;;) {
+#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+        if (!ble_audio_live_poll((uint16_t)transport_report.handle)) {
+            transport_report.error = 18;
+            return;
+        }
+#endif
 #ifdef FACECLAW_LIVE_HCI
         transport_accepting_ingress = 1;
 #endif
@@ -1163,7 +1169,7 @@ void transport_run(void)
                 if (!blank_released_frame(&frame_id)) return;
                 continue;
             }
-#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
             bool mic_handled;
             if (!ble_mic_command((uint16_t)transport_report.handle, tpl, tpl_length, now_ms, &mic_handled)) {
                 transport_report.error = 18;

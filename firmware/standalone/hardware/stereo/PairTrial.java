@@ -96,7 +96,8 @@ public final class PairTrial {
     @SuppressWarnings("deprecation")
     public static void main(String[] args) throws Exception {
         boolean audioMtu = args.length == 3 && args[2].equals("audio-mtu");
-        boolean audioReplay = args.length == 3 && args[2].equals("audio-replay");
+        boolean audioFast = args.length == 3 && args[2].equals("audio-fast-link");
+        boolean audioReplay = args.length == 3 && (audioFast || args[2].equals("audio-replay"));
         if (!"Q25".equals(Build.DEVICE) || Process.myUid() != 2000 || (args.length != 2 && args.length != 3)
                 || !args[0].matches("C2:46:43:33:4B:[0-9A-F]{2}")
                 || !args[1].matches("C2:46:43:33:4B:[0-9A-F]{2}") || args[0].equals(args[1])
@@ -125,7 +126,7 @@ public final class PairTrial {
         if (audioReplay) {
             BluetoothDevice right = adapter.getRemoteLeDevice(args[1], BluetoothDevice.ADDRESS_TYPE_RANDOM);
             int bondBefore = right.getBondState();
-            boolean received = PairAudioReplay.check(shell, right);
+            boolean received = PairAudioReplay.check(shell, right, audioFast);
             boolean bondUnchanged = bondBefore == right.getBondState();
             System.out.println("right_audio_replay_received=" + received + " bond_unchanged=" + bondUnchanged);
             System.exit(received && bondUnchanged ? 0 : 1);

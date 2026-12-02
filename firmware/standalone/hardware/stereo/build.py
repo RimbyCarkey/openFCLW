@@ -26,7 +26,10 @@ parser.add_argument('--persistent-bonds', action='store_true',
                     help='Enable the Apollo510 MRAM journal in a development application image')
 parser.add_argument('--seed-ram-bonds', action='store_true',
                     help='Seed a RAM-only trial from the installed development journal')
-parser.add_argument('--audio-replay', type=Path, help='Replay a five-frame LC3 group after a Q25 mic start')
+audio = parser.add_mutually_exclusive_group()
+audio.add_argument('--audio-replay', type=Path, help='Replay a five-frame LC3 group after a Q25 mic start')
+audio.add_argument('--audio-live', type=Path, metavar='LIBLC3', help='Capture live GX8002 audio with pinned liblc3')
+parser.add_argument('--audio-newlib', type=Path, help='ARM newlib sysroot for --audio-live')
 parser.add_argument('--audio-mtu-check', action='store_true',
                     help='Qualify the 220-byte right-link audio MTU in RAM')
 parser.add_argument('--pair-index', type=int, default=5)
@@ -89,6 +92,21 @@ if args.audio_replay:
     replay = args.audio_replay.read_bytes()
     if not args.audio_mtu_check or not args.awake_touch or len(replay) != 200:
         parser.error('--audio-replay requires --audio-mtu-check, --awake-touch and a 200-byte LC3 group')
+if bool(args.audio_live) != bool(args.audio_newlib):
+    parser.error('--audio-live and --audio-newlib are required together')
+if args.audio_live:
+    if not (args.audio_mtu_check and args.awake_touch and args.panel_crystal_delays) or args.connected_sleep:
+        parser.error('--audio-live requires the awake, verified crystal-clock audio RAM trial')
+    lc3 = args.audio_live.resolve()
+    newlib = args.audio_newlib.resolve()
+    lc3_pin = '96a3af0beb5487aca3b98a4b992a539a1f6d80d1'
+    if (subprocess.check_output(['git', '-C', lc3, 'rev-parse', 'HEAD'], text=True).strip() != lc3_pin
+            or subprocess.check_output(['git', '-C', lc3, 'status', '--porcelain', '--untracked-files=no'], text=True)):
+        parser.error(f'Expected a clean liblc3 at {lc3_pin}')
+    lc3_sources = sorted((lc3 / 'src').glob('*.c'))
+    audio_libs = tuple(newlib / 'lib/thumb/v8-m.main+fp/softfp' / name for name in ('libm.a', 'libc.a'))
+    if not (newlib / 'include/math.h').is_file() or not all(path.is_file() for path in audio_libs):
+        parser.error('Expected the ARM newlib softfp headers and libraries')
 if args.audio_mtu_check and (args.application_image or not args.seed_ram_bonds):
     parser.error('--audio-mtu-check requires --seed-ram-bonds and a RAM build')
 if args.persistent_bonds and not args.application_image:
@@ -263,6 +281,8 @@ if args.touch_bus_input:
     trial['touch_bus_input'] = True
 if args.touch_bus_bits:
     trial['touch_bus_bits'] = True
+if args.audio_live:
+    trial['audio_live_lc3_commit'] = lc3_pin
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -275,6 +295,15 @@ def build(out, sources, flags, link_flags, source_flags):
               if args.pair_index == 5 else '/faceclaw/deps/cordio')
     cordio_root = next(parent for src in sources for parent in src.parents if parent.name == 'stacks-3656312d')
     objects = []
+    audio_build = args.audio_live and out.name == 'right'
+    if audio_build:
+        audio_flags = ('-mfloat-abi=softfp', '-mfpu=fpv5-sp-d16', '-isystem', str(newlib / 'include'),
+                       '-I' + str(lc3 / 'include'), '-fno-math-errno', '-O2',
+                       '-DLC3_PLUS=0', '-DLC3_PLUS_HR=0')
+        source_flags = {**source_flags, root / 'gx8002-live.c': audio_flags}
+        # Cordio's minimal string shim precedes system include directories.
+        source_flags.update({src: (*audio_flags, '-include', str(newlib / 'include/string.h'),
+                                   '-Wno-unused-parameter') for src in lc3_sources})
     for src in [fw / 'startup.c', *sources]:
         build_src = generated / src.name if src.parent == fw and (generated / src.name).exists() else src
         obj = out / (src.stem + '.o')
@@ -284,6 +313,16 @@ def build(out, sources, flags, link_flags, source_flags):
         objects.append(obj)
     elf = out / 'faceclaw.elf'
     layout = generated / 'itcm.ld'
+    if audio_build:
+        ram_layout = layout.read_text()
+        start = 'ORIGIN = 0x2007a000, LENGTH = 11K'
+        stack = 'stack_top - 3072'
+        if ram_layout.count(start) != 1 or ram_layout.count(stack) != 1:
+            raise RuntimeError('Unexpected physical audio RAM layout')
+        layout = generated / 'audio-itcm.ld'
+        # Keep the existing stack top. LC3's MDCT alone uses about 2 KiB.
+        layout.write_text(ram_layout.replace(start, 'ORIGIN = 0x20079000, LENGTH = 15K')
+                          .replace(stack, 'stack_top - 5120'))
     if args.application_image:
         ram_layout = layout.read_text()
         layout = generated / 'application.ld'
@@ -291,8 +330,9 @@ def build(out, sources, flags, link_flags, source_flags):
         if ram_layout.count(start) != 1:
             raise RuntimeError('Unexpected physical image layout')
         layout.write_text(ram_layout.replace(start, 'ORIGIN = 0x438000, LENGTH = 0x3c6000'))
+    runtime_libs = audio_libs if audio_build else ()
     subprocess.run(['ld.lld', '-T', layout, '-Map', out / 'faceclaw.map',
-                    *link_flags, '-o', elf, *objects], check=True)
+                    *link_flags, '-o', elf, *objects, *runtime_libs], check=True)
     flat = out / 'faceclaw.bin'
     subprocess.run(['llvm-objcopy', '-O', 'binary', elf, flat], check=True)
     symbols = {}
@@ -300,7 +340,7 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
@@ -351,6 +391,9 @@ for side, role in [('left', 76), ('right', 82)]:
         (out / 'audio-replay-data.h').write_text(f'static const uint8_t audio_replay[] = {{{encoded}}};\n')
         flags.extend(['-DFACECLAW_PHYSICAL_AUDIO_REPLAY', '-I' + str(out)])
         trial['audio_replay_sha256'] = hashlib.sha256(replay).hexdigest()
+    if args.audio_live and side == 'right':
+        sources.extend([root / 'gx8002-live.c', *lc3_sources])
+        flags.append('-DFACECLAW_PHYSICAL_AUDIO_LIVE')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

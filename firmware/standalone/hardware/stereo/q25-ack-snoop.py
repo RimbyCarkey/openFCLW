@@ -14,9 +14,19 @@ BTSNOOP_UNIX_EPOCH_US = 0x00dcddb30f2f8000
 RECORD_HEADER = struct.Struct('>IIIIQ')
 
 
+class AudioTrace(AckWireTrace):
+    """Emit packet counters for complete mixed LC3 notifications."""
+
+    def att(self, handle, att, toward_android):
+        super().att(handle, att, toward_android)
+        if toward_android and len(att) == 208 and att[:3] == bytes((0x1b, 0x4a, 0)):
+            self.link_event(handle, 'audio_notification', counter=att[-1])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trial', type=Path, help='Trial build directory containing manifest.json')
+    parser.add_argument('--audio-timing', action='store_true')
     args = parser.parse_args()
     trial = manifest(args.trial)
     sides = {bytes.fromhex(address.replace(':', ''))[::-1]: side
@@ -29,7 +39,8 @@ def main():
         print(json.dumps({'unix_ms': (timestamp - BTSNOOP_UNIX_EPOCH_US) // 1000,
                           'event': event, **fields}), flush=True)
 
-    observer = AckWireTrace(sides, emit)
+    trace = AudioTrace if args.audio_timing else AckWireTrace
+    observer = trace(sides, emit)
     while header := stream.read(RECORD_HEADER.size):
         if len(header) < RECORD_HEADER.size:
             print('Incomplete final BTSnoop record header', file=sys.stderr)
