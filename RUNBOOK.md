@@ -2229,6 +2229,17 @@ OpenCFW's recovered drivers describe separate GX8002 I2S and Apollo PDM paths. T
 
 Trials 156–159 took audio from the right GX8002 through I2S0, averaged the two signed halfwords of each received word and encoded the resulting mono PCM. Trials 142 and 143 established acoustic pickup on one PDM input lane per temple and both analyzed lanes of the right I2S receiver. Individual capsule contribution and the stock interleaved sample layout remain unverified on our bench. The simulator timing test injects already encoded LC3 and supplies no microphone-routing evidence. [Live capture implementation](firmware/standalone/hardware/stereo/gx8002-live.c) · [Live capture receipt](evidence/hardware-linux-q25-live-mic-156-159.json) · [Simulator timing receipt](evidence/android-mic-timing-stereo.json)
 
+#### Verify the Rev 45 PCM path in Renode
+
+The CPU-only fixture runs the exact application image restored in Trial 160. It runs the image's C data initializer, then feeds four 800-frame interleaved S16 buffers to the stock codec dispatcher. The fixture stubs the RTOS clock and captures the completed notification at the BLE send boundary. The microphone bus, radio, and second temple are outside this fixture. [Emulator receipt](evidence/renode-rev45-mic-path.json)
+
+All 800 encoder-input samples in each case matched the sum of the two channels after dividing each signed sample by two with truncation toward zero. Rev 45 produced five 40-byte LC3 frames in each 205-byte notification. Host liblc3 decoded all four groups as 800 samples of 16 kHz mono. Swapping the channels preserved the LC3 audio bytes and flipped the direction for the two-sample lag from +17° to −17°. With a stock callback registered in codec slot 0, the dispatcher delivered the full 3,200-byte interleaved buffer byte for byte and bypassed the mono encoder. This verifies the pre-mix callback that the raw PCM extension uses. The extension's live forwarding and the participation of all four physical microphones in the stock voice stream remain open.
+
+```bash
+python3 firmware/standalone/rev45-mic-emulator.py --renode "$renode" \
+  --rev45 "$rev45" --output "$(mktemp -d)/rev45-mic.json"
+```
+
 #### Next physical microphone checks
 
 1. Record a Rev 45 reference on the Q25 with both BLE links connected and Voice Input set to the glasses. Keep Rev 45 installed. Log the transmitting temple, packet counters and timestamps, and the decoded mono audio. Use the [local capture fixture](#decode-the-synthetic-microphone-stream-in-regular-faceclaw) and leave raw audio and HCI logs in the bench output directory.

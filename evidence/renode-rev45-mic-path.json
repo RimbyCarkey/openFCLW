@@ -1,0 +1,63 @@
+{
+  "scope": "Rev 45 CPU-only Renode emulation with injected PCM",
+  "rev45_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "sample_rate_hz": 16000,
+  "codec_frame_us": 10000,
+  "codec_target_bitrate_bps": 32000,
+  "channels_in": 2,
+  "channels_out": 1,
+  "tone_hz": 550,
+  "injected_delay_samples": 2,
+  "stock_codec_dispatch": {
+    "channel_0_only": {
+      "mono_samples_matching": 800,
+      "lc3_bytes": 200,
+      "notification_bytes": 205,
+      "lc3_payload_sha256": "b40448d86f1ae9d6255e5eabc3392dc531a6b35aa1652969e2924aeb7c9f7aef",
+      "decoded_samples": 800,
+      "decoded_peak": 6571,
+      "tone_energy_fraction": 0.944604,
+      "ssr": 0,
+      "angle_degrees": -90
+    },
+    "channel_1_only": {
+      "mono_samples_matching": 800,
+      "lc3_bytes": 200,
+      "notification_bytes": 205,
+      "lc3_payload_sha256": "b40448d86f1ae9d6255e5eabc3392dc531a6b35aa1652969e2924aeb7c9f7aef",
+      "decoded_samples": 800,
+      "decoded_peak": 6571,
+      "tone_energy_fraction": 0.944604,
+      "ssr": 0,
+      "angle_degrees": -90
+    },
+    "channel_0_leads": {
+      "mono_samples_matching": 800,
+      "lc3_bytes": 200,
+      "notification_bytes": 205,
+      "lc3_payload_sha256": "428872d1c2f0ffd0277a3f096a33dd5d7701135d6e117fdf5ee72a0f5039e99f",
+      "decoded_samples": 800,
+      "decoded_peak": 12843,
+      "tone_energy_fraction": 0.944065,
+      "ssr": -24021,
+      "angle_degrees": 17
+    },
+    "channel_1_leads": {
+      "mono_samples_matching": 800,
+      "lc3_bytes": 200,
+      "notification_bytes": 205,
+      "lc3_payload_sha256": "428872d1c2f0ffd0277a3f096a33dd5d7701135d6e117fdf5ee72a0f5039e99f",
+      "decoded_samples": 800,
+      "decoded_peak": 12843,
+      "tone_energy_fraction": 0.944065,
+      "ssr": -24021,
+      "angle_degrees": -17
+    }
+  },
+  "registered_raw_callback": {
+    "codec_slot": 0,
+    "interleaved_s16_frames": 800,
+    "byte_exact": true,
+    "encoder_called": false
+  }
+}
