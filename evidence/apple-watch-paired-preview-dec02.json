@@ -27,7 +27,10 @@
   ],
   "typing_input": "12 + 34",
   "watch_typing_test_passed": true,
-  "phone_expression_or_result_visually_verified": false,
+  "phone_expression_or_result_visually_verified": true,
   "preview_blocker": "The simulator displayed a speech-recognition permission prompt. The simctl grant was denied.",
-  "physical_ble_or_native_phone_rebuild_tested": false
+  "physical_ble_or_native_phone_rebuild_tested": false,
+  "phone_expression_visually_verified": "y = 12 + 34",
+  "phone_numeric_result_visually_verified": false,
+  "preview_workaround": "A headless XCTest tapped Don\u2019t Allow in the simulator\u2019s SpringBoard. Its exact Preview accessibility assertion failed. A fresh iPhone screenshot confirmed the prompt was gone and Calculator showed the expression."
 }
