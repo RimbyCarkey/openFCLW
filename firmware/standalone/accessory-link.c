@@ -264,7 +264,7 @@ bool accessory_event(const uint8_t *packet, size_t length)
         if (!packet[4] && handle && handle <= 0x0eff) {
             accessory_handle = handle;
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
-            cordio_session_connected(handle, packet[8], packet + 9);
+            cordio_session_connected(handle, packet[8], packet + 9, NULL, NULL);
 #endif
         }
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE

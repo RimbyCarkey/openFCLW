@@ -25,6 +25,8 @@ def main():
     parser.add_argument("--expect-retained-bond", action="store_true", help="also require encrypted reconnect after reset")
     parser.add_argument("--expect-stale-bond", action="store_true",
                         help="also invalidate virtual bonds and verify rejection and re-pairing")
+    parser.add_argument("--expect-phone-forget", action="store_true",
+                        help="forget the Android bonds, keep the temple journals and pair again")
     parser.add_argument("--expect-standalone-ready", action="store_true",
                         help="verify the app accepts both standalone capabilities")
     parser.add_argument("--output", required=True, type=Path)
@@ -38,8 +40,10 @@ def main():
     if args.expect_retained_bond and not args.expect_encrypted:
         parser.error("--expect-retained-bond requires --expect-encrypted")
 
-    if args.expect_stale_bond and not args.expect_retained_bond:
-        parser.error("--expect-stale-bond requires --expect-retained-bond")
+    if (args.expect_stale_bond or args.expect_phone_forget) and not args.expect_retained_bond:
+        parser.error("Forget checks require --expect-retained-bond")
+    if args.expect_stale_bond and args.expect_phone_forget:
+        parser.error("Run each forget direction separately")
 
     if args.expect_standalone_ready and not args.expect_encrypted:
         parser.error("--expect-standalone-ready requires --expect-encrypted")
@@ -188,6 +192,35 @@ def main():
                     pairing["standalone_capability_agreement"] = 1
                 return pairing
 
+            def forget_android_bonds():
+                adb("shell", "am", "force-stop", APP)
+                adb("shell", "am", "start", "-W", "-a", "android.settings.BLUETOOTH_SETTINGS")
+                for side in ("right", "left"):
+                    address = addresses[side]
+                    suffix = address.replace(":", "")[-6:]
+                    name = f"Even G2_0_{side[0].upper()}_{suffix}"
+                    details = f"{name}. Configure device detail."
+
+                    # A rejected encryption attempt can temporarily hide the bond
+                    # while Android is still completing the pairing transaction.
+                    def saved_device():
+                        nodes = screen(include_descriptions=True)
+                        if f"Can’t connect {name}" in nodes and "Close" in nodes:
+                            click(nodes["Close"].get("bounds"))
+                            return None
+                        if "Connected devices" in nodes and details in nodes:
+                            return nodes[details].get("bounds")
+                        return None
+
+                    click(wait_for(f"the saved {side} bond to settle", saved_device, seconds=70))
+                    tap("Forget", f"Device's Bluetooth address: {address}")
+                    tap("Forget device", "Forget device?")
+                    def bond_removed():
+                        nodes = screen(include_descriptions=True)
+                        return "Connected devices" in nodes and details not in nodes
+
+                    wait_for(f"Android to remove the {side} bond", bond_removed)
+
             receipt["pairing"] = pair()
             if args.expect_cordio or args.expect_cordio_crypto:
                 receipt["pairing"]["cordio"] = wait_for(
@@ -229,37 +262,31 @@ def main():
                     return "FACECLAW_HCI_TX right 011b2002" in wire
 
                 wait_for("the right temple to reject Android's stale key", stale_key_rejected)
-                adb("shell", "am", "force-stop", APP)
-                adb("shell", "am", "start", "-W", "-a", "android.settings.BLUETOOTH_SETTINGS")
-                for side in ("right", "left"):
-                    address = addresses[side]
-                    suffix = address.replace(":", "")[-6:]
-                    name = f"Even G2_0_{side[0].upper()}_{suffix}"
-                    details = f"{name}. Configure device detail."
-
-                    # A rejected encryption attempt can temporarily hide the bond
-                    # while Android is still completing the pairing transaction.
-                    def saved_device():
-                        nodes = screen(include_descriptions=True)
-                        if f"Can’t connect {name}" in nodes and "Close" in nodes:
-                            click(nodes["Close"].get("bounds"))
-                            return None
-                        if "Connected devices" in nodes and details in nodes:
-                            return nodes[details].get("bounds")
-                        return None
-
-                    click(wait_for(f"the saved {side} bond to settle", saved_device, seconds=70))
-                    tap("Forget", f"Device's Bluetooth address: {address}")
-                    tap("Forget device", "Forget device?")
-                    def bond_removed():
-                        nodes = screen(include_descriptions=True)
-                        return "Connected devices" in nodes and details not in nodes
-
-                    wait_for(f"Android to remove the {side} bond", bond_removed)
+                forget_android_bonds()
                 start_scan()
                 wait_for("onboarding to rediscover the unbonded pair", rows)
                 tap(args.serials[0], "Pair Your Glasses")
                 receipt["stale_bond"] = {"right_key_rejected": True, "re_pairing": pair()}
+            if args.expect_phone_forget:
+                forget_android_bonds()
+                trace = args.pairing_trace
+                reboot_bonded_temples(trace)
+                start_scan()
+                wait_for("onboarding to rediscover the phone-forgotten pair", rows)
+                tap(args.serials[0], "Pair Your Glasses")
+                start = trace.stat().st_size
+                (args.output / "phone-forget-trace-offset").write_text(f"{start}\n")
+                receipt["phone_forget"] = {"re_pairing": pair()}
+
+                def both_replaced():
+                    wire = trace.read_bytes()[start:].decode(errors="replace")
+                    return all(f'FACECLAW_HCI_BOND_STORE {side} {{"committed": 1, "failed": 0, "unchanged": 0}}'
+                               in wire for side in ("right", "left"))
+
+                wait_for("both temples to commit replacement bonds", both_replaced)
+                receipt["phone_forget"]["replacement_bonds_committed"] = True
+                receipt["phone_forget"]["reconnect"] = reconnect_bonds(
+                    adb, trace, start_scan, rows, tap, args.serials[0])
             receipt["minimum_workstation_available_kib"] = min(minimum_memory, available_memory_kib())
         (args.output / "discovery.json").write_text(json.dumps(receipt, indent=2) + "\n")
         print(args.output / "discovery.json")
@@ -347,8 +374,7 @@ def cordio_observation(trace, expect_crypto):
     return {side: state["cordio"] for side, state in latest.items()}
 
 
-def reconnect_bonds(adb, trace, start_scan, rows, tap, serial):
-    adb("shell", "am", "force-stop", APP)
+def reboot_bonded_temples(trace):
     before = len(trace.read_bytes())
     for side in ("right", "left"):
         (trace.parent / f"reboot-{side}").touch()
@@ -364,6 +390,12 @@ def reconnect_bonds(adb, trace, start_scan, rows, tap, serial):
         )
 
     wait_for("bond records to restore before advertising", both_restored)
+
+
+
+def reconnect_bonds(adb, trace, start_scan, rows, tap, serial):
+    adb("shell", "am", "force-stop", APP)
+    reboot_bonded_temples(trace)
     before = len(trace.read_bytes())
     start_scan()
     wait_for("onboarding to find the rebooted pair", rows)

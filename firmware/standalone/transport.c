@@ -196,7 +196,9 @@ static bool accept_connection(const uint8_t *packet, size_t length)
     ++physical_links;
 #endif
 #if defined(FACECLAW_CORDIO_SESSION) && !defined(FACECLAW_ACCESSORY_PAIRING_FIXTURE)
-    cordio_session_connected(handle, packet[8], packet + 9);
+    const bool enhanced = packet[3] == 0x0a;
+    cordio_session_connected(handle, packet[8], packet + 9,
+                             enhanced ? packet + 15 : NULL, enhanced ? packet + 21 : NULL);
 #endif
     return true;
 }

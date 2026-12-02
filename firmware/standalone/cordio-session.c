@@ -6,6 +6,7 @@
 #include "hci_api.h"
 #include "l2c_api.h"
 #include "smp_api.h"
+#include "smp_defs.h"
 #include "smp_handler.h"
 #include "dm_main.h"
 #include "dm_conn.h"
@@ -34,6 +35,9 @@ static uint8_t magic;
 static bool key_ready;
 static bool encrypted;
 static bool failed;
+#ifdef FACECLAW_RAM_BOND_SEED
+volatile uint32_t ram_bond_repair_requests;
+#endif
 #ifdef FACECLAW_ACCESSORY_PAIRING_FIXTURE
 static bool pairing_complete, accessory_restoring, accessory_encryption_pending;
 static uint8_t accessory_pair_error;
@@ -47,6 +51,8 @@ static struct {
 #endif
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
 static bool restoring, captured_ltk, captured_irk;
+static uint8_t peer_identity_type;
+static uint8_t peer_identity[6];
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
 volatile uint32_t physical_reencrypted, physical_bonds;
 #endif
@@ -69,17 +75,26 @@ void cordio_session_address(const uint8_t *bytes)
     memcpy(address, bytes, sizeof(address));
 }
 
-void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer)
+void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer,
+                              const uint8_t *local_rpa, const uint8_t *peer_rpa)
 {
     connection_handle = link.handle = handle;
-    memcpy(link.localAddr, address, sizeof(address));
-    memcpy(link.peerAddr, peer, sizeof(address));
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    peer_identity_type = peer_type;
+    memcpy(peer_identity, peer, sizeof(peer_identity));
+#endif
+    // Bond lookup uses the resolved identity. Secure Connections uses the
+    // addresses exchanged over the air, including any resolvable private address.
+    const bool local_private = local_rpa && (local_rpa[5] & 0xc0u) == 0x40u;
+    const bool peer_private = peer_rpa && (peer_rpa[5] & 0xc0u) == 0x40u;
+    memcpy(link.localAddr, local_private ? local_rpa : address, sizeof(address));
+    memcpy(link.peerAddr, peer_private ? peer_rpa : peer, sizeof(address));
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
     link.localAddrType = DM_ADDR_RANDOM;
 #else
-    link.localAddrType = DM_ADDR_PUBLIC;
+    link.localAddrType = local_private ? DM_ADDR_RANDOM : DM_ADDR_PUBLIC;
 #endif
-    link.peerAddrType = peer_type;
+    link.peerAddrType = peer_private ? DM_ADDR_RANDOM : peer_type & 1u;
     dmEvt_t event;
     event.hdr.event = DM_CONN_OPEN_IND;
     event.hdr.param = CONNECTION_ID;
@@ -184,7 +199,7 @@ bool cordio_session_auth(const uint8_t *frame)
     if (encrypted) return ble_reply_authentication(connection_handle, frame[2], request);
     if (magic) return true;
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
-    if (cordio_bond_matches(link.peerAddrType, link.peerAddr)) {
+    if (cordio_bond_matches(peer_identity_type, peer_identity)) {
         sequence = frame[2];
         magic = request;
         DmSecSlaveReq(CONNECTION_ID, AUTH_REQ);
@@ -200,7 +215,22 @@ bool cordio_session_auth(const uint8_t *frame)
 
 void cordio_session_smp(uint16_t handle, uint8_t *acl, size_t payload_size)
 {
-    if (key_ready && smp_ingress && payload_size) smp_ingress(handle, (uint16_t)payload_size, acl);
+    if (!smp_ingress || !payload_size) return;
+#ifdef FACECLAW_CORDIO_BOND_FIXTURE
+    // A known peer can answer our Security Request with fresh pairing after it
+    // forgot its bond. Keep the saved-key path free of ephemeral key generation.
+    if (!key_ready && handle == connection_handle && magic && !encrypted
+        && payload_size == SMP_PAIR_REQ_LEN && acl[L2C_PAYLOAD_START] == SMP_CMD_PAIR_REQ) {
+        if (!prepare_key()) {
+            failed = true;
+            return;
+        }
+#ifdef FACECLAW_RAM_BOND_SEED
+        ++ram_bond_repair_requests;
+#endif
+    }
+#endif
+    if (key_ready) smp_ingress(handle, (uint16_t)payload_size, acl);
 }
 
 static uint16_t word(const uint8_t *bytes)
@@ -229,7 +259,7 @@ bool cordio_session_event(const uint8_t *packet, size_t length)
         if (key) {
             memcpy(candidate_ltk, key, sizeof(candidate_ltk));
             captured_ltk = true;
-        } else if (!key_id && cordio_bond_matches(link.peerAddrType, link.peerAddr)) {
+        } else if (!key_id && cordio_bond_matches(peer_identity_type, peer_identity)) {
             key = cordio_bond_key();
             restoring = key != NULL;
             if (restoring) level = DM_SEC_LEVEL_ENC;

@@ -7,7 +7,8 @@
 
 void cordio_session_init(void);
 void cordio_session_address(const uint8_t *address);
-void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer);
+void cordio_session_connected(uint16_t handle, uint8_t peer_type, const uint8_t *peer,
+                              const uint8_t *local_rpa, const uint8_t *peer_rpa);
 void cordio_session_disconnected(uint16_t handle, uint8_t reason);
 bool cordio_session_auth(const uint8_t *frame);
 void cordio_session_smp(uint16_t handle, uint8_t *acl, size_t payload_size);

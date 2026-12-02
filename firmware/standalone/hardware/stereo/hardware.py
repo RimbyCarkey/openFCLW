@@ -257,6 +257,9 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if 'ram_bond_repair_requests' in symbols:
+                results['ram_bond_repair_requests'], = struct.unpack(
+                    '<I', helper.read(symbols['ram_bond_repair_requests'], 4))
             if 'bond_store_report' in symbols:
                 results['bond_store'] = read_bond_store_report(helper, symbols['bond_store_report'])
             session.report.update(physical_session=results)

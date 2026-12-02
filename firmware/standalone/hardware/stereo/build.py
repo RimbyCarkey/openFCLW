@@ -24,6 +24,8 @@ parser.add_argument('--application-image', action='store_true',
                     help='Link the connected development pair for the MRAM main application slot')
 parser.add_argument('--persistent-bonds', action='store_true',
                     help='Enable the Apollo510 MRAM journal in a development application image')
+parser.add_argument('--seed-ram-bonds', action='store_true',
+                    help='Seed a RAM-only trial from the installed development journal')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -82,6 +84,8 @@ parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable
 args = parser.parse_args()
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
+if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
+    parser.error('--seed-ram-bonds requires the installed development identities in a RAM-only build')
 if args.application_image:
     if (args.live_log or args.touch_local_display or args.touch_local_wake
             or (args.ambient_display and not args.ambient_live) or args.connected_sleep):
@@ -170,6 +174,8 @@ subprocess.run(['git', '-C', zlib, 'diff', '--quiet', 'HEAD'], check=True)
 output = args.output.resolve()
 output.mkdir(parents=True)
 trial['images'] = {}
+if args.seed_ram_bonds:
+    trial['seed_ram_bonds'] = True
 if args.application_image:
     trial['application_base'] = APPLICATION_BASE
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
@@ -282,7 +288,7 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'bond_store_report', 'physical_reencrypted', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
@@ -322,6 +328,8 @@ for side, role in [('left', 76), ('right', 82)]:
     ]
     if not args.persistent_bonds:
         flags.append('-DFACECLAW_VOLATILE_BOND_STORE')
+    if args.seed_ram_bonds:
+        flags.append(f'-DFACECLAW_RAM_BOND_SEED={BOND_START}')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

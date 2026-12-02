@@ -37,6 +37,13 @@ static bool valid;
 static int active_slot = -1;
 static uint32_t generation;
 
+#ifdef FACECLAW_RAM_BOND_SEED
+#ifndef FACECLAW_VOLATILE_BOND_STORE
+#error RAM bond seed requires the volatile store
+#endif
+static bool seeded;
+#endif
+
 static uint16_t slot_crc(const struct bond_slot *slot)
 {
     uint8_t checked[4 + RECORD_SIZE];
@@ -56,6 +63,14 @@ static bool read_slot(unsigned index, struct bond_slot *slot)
 
 bool cordio_bond_load(void)
 {
+#ifdef FACECLAW_RAM_BOND_SEED
+    if (!seeded) {
+        const volatile uint8_t *source = (const volatile void *)FACECLAW_RAM_BOND_SEED;
+        volatile uint8_t *destination = (volatile void *)retained;
+        for (size_t i = 0; i < sizeof(retained); ++i) destination[i] = source[i];
+        seeded = true;
+    }
+#endif
     active_slot = -1;
     for (unsigned i = 0; i < 2; ++i) {
         struct bond_slot slot;

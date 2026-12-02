@@ -1,0 +1,109 @@
+{
+  "scope": "Blackwall baseline with Android API 37 and physical RAM trials with the Q25",
+  "blackwall_unmodified_firmware": {
+    "phone_only_forget_reproduced_original_failure": false,
+    "replacement_pairs_and_encrypted_post_reset_reconnect": true,
+    "peer_addresses_resolved_only_in_saved_bond_control": true
+  },
+  "physical_key_preparation_only": {
+    "right_dhkey_check_failure": 11,
+    "right": {
+      "fresh_requests_from_saved_peer": 2,
+      "completed_pairings": 0,
+      "encrypted_reconnects": 0,
+      "present_acks": 0,
+      "bond_store": {
+        "committed": 0,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "physical_corrected_ram_images_sha256": {
+    "left": "aaa751bef779ac04f9d1cfb8f76e740a2759034052be3a38f6de8c0b0c91f7e9",
+    "right": "38411ec67d6e1fd180806094ea018fdb0235d4d27296af848915ebbe1debeea6"
+  },
+  "physical_corrected_sequential_pairing": {
+    "left": {
+      "fresh_requests_from_saved_peer": 1,
+      "completed_pairings": 1,
+      "encrypted_reconnects": 0,
+      "present_acks": 0,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "right": {
+      "fresh_requests_from_saved_peer": 1,
+      "completed_pairings": 1,
+      "encrypted_reconnects": 0,
+      "present_acks": 0,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "physical_corrected_direct_app_attempt": {
+    "left": {
+      "fresh_requests_from_saved_peer": 1,
+      "completed_pairings": 0,
+      "encrypted_reconnects": 0,
+      "present_acks": 1,
+      "bond_store": {
+        "committed": 0,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "right": {
+      "fresh_requests_from_saved_peer": 0,
+      "completed_pairings": 0,
+      "encrypted_reconnects": 0,
+      "present_acks": 1,
+      "bond_store": {
+        "committed": 0,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "physical_corrected_sequential_retry": {
+    "left": {
+      "fresh_requests_from_saved_peer": 1,
+      "completed_pairings": 1,
+      "encrypted_reconnects": 1,
+      "present_acks": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "right": {
+      "fresh_requests_from_saved_peer": 1,
+      "completed_pairings": 1,
+      "encrypted_reconnects": 1,
+      "present_acks": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "faceclaw_reopen_required_in_successful_hardware_run": true,
+  "no_additional_pairing_on_render_links": true,
+  "persistent_candidate_images_sha256": {
+    "left": "698cb0f6a592d83ddae88c7b5fc81dbb72ee0584249ac096f4c37e5ad8451077",
+    "right": "48385d6730c4aead5c4b439cefc00b4db22a142b3129cb5f3152634619a46bdd"
+  },
+  "encrypted_stereo_home_after_re_pair": true,
+  "wearer_confirmed_home": true,
+  "phone_profiles_screen_timeout_and_logging_restored": true,
+  "installed_firmware_preserved": true,
+  "installed_replacement_bond_after_reboot_tested": false
+}
