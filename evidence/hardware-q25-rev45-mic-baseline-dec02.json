@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical installed Rev 45 and regular Faceclaw Daily on the Q25, with both temple BLE links",
+  "installed_image_sha256_from_trial_160": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "firmware_flashing_or_ram_boot": false,
+  "faceclaw": {
+    "version_name": "0.9.1",
+    "version_code": 9018
+  },
+  "stimulus": {
+    "frequency_hz": 1000,
+    "duration_s": 3,
+    "wav_rate_hz": 48000,
+    "playback_channel": "right",
+    "speaker_sink_volume_percent": 60,
+    "wav_sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98",
+    "positions": "One pass, user repositioned lens-end then ear-end on each temple, at an approximately matched distance"
+  },
+  "stream": {
+    "observed_transmitting_temple": "left",
+    "notifications_on_right_in_measured_windows": 0,
+    "notification_value_bytes": 205,
+    "lc3_frames_per_notification": 5,
+    "sample_rate_hz": 16000,
+    "decoded_channels": 1
+  },
+  "quiet_faceclaw_capture": {
+    "mic_enable_and_disable_acknowledged": true,
+    "packets": 120,
+    "decoded": 120,
+    "missing": 0,
+    "gaps_over_90_ms": 0,
+    "max_gap_ms": 72,
+    "decode_errors": 0
+  },
+  "tone_capture_path": "Existing Rev 45 notifications in Q25 HCI; host liblc3 decoded the measured windows",
+  "measurements": {
+    "quiet": {
+      "position": "quiet at the left lens-end position",
+      "packets": 120,
+      "first_counter": 179,
+      "last_counter": 42,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 72,
+      "gap_ms_median": 52,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 3.49,
+      "tone_peak_pcm": 10.83,
+      "tone_median_fraction": 0.0002,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 107,
+      "reported_dsp_angle_median_deg": -8.0,
+      "reported_dsp_angle_range_deg": [
+        -17,
+        0
+      ],
+      "reported_dsp_ssr_median": 22.0
+    },
+    "L1": {
+      "position": "left lens-end opening",
+      "packets": 126,
+      "first_counter": 214,
+      "last_counter": 83,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 69,
+      "gap_ms_median": 52,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 1186.405,
+      "tone_peak_pcm": 1235.9,
+      "tone_median_fraction": 0.9768,
+      "pre_tone_median_pcm": 3.5300000000000002,
+      "tone_groups": 46,
+      "reported_dsp_angle_median_deg": 49.0,
+      "reported_dsp_angle_range_deg": [
+        37,
+        49
+      ],
+      "reported_dsp_ssr_median": 7.0
+    },
+    "L2": {
+      "position": "left ear-end opening",
+      "packets": 125,
+      "first_counter": 61,
+      "last_counter": 185,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 69,
+      "gap_ms_median": 52.0,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 1336.33,
+      "tone_peak_pcm": 1359.55,
+      "tone_median_fraction": 0.9851,
+      "pre_tone_median_pcm": 1.13,
+      "tone_groups": 46,
+      "reported_dsp_angle_median_deg": 49.0,
+      "reported_dsp_angle_range_deg": [
+        37,
+        49
+      ],
+      "reported_dsp_ssr_median": 4.0
+    },
+    "R1": {
+      "position": "right lens-end opening",
+      "packets": 126,
+      "first_counter": 242,
+      "last_counter": 111,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 63,
+      "gap_ms_median": 51,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 2467.7349999999997,
+      "tone_peak_pcm": 2513.1,
+      "tone_median_fraction": 0.98865,
+      "pre_tone_median_pcm": 1.73,
+      "tone_groups": 46,
+      "reported_dsp_angle_median_deg": 0.0,
+      "reported_dsp_angle_range_deg": [
+        -8,
+        0
+      ],
+      "reported_dsp_ssr_median": 9.0
+    },
+    "R2": {
+      "position": "right ear-end opening",
+      "packets": 125,
+      "first_counter": 141,
+      "last_counter": 9,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 62,
+      "gap_ms_median": 52.0,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 915.8,
+      "tone_peak_pcm": 942.6,
+      "tone_median_fraction": 0.98385,
+      "pre_tone_median_pcm": 0.95,
+      "tone_groups": 46,
+      "reported_dsp_angle_median_deg": -66.0,
+      "reported_dsp_angle_range_deg": [
+        -66,
+        90
+      ],
+      "reported_dsp_ssr_median": 9.0
+    }
+  },
+  "cleanup": {
+    "original_daily_settings_verified": true,
+    "scoped_port_forwarding_removed": true,
+    "bluetooth_on_and_snoop_setting_restored": true,
+    "temples_reseated_by_user": true
+  },
+  "open": [
+    "individual capsule contribution",
+    "cross-temple mixing",
+    "reverse-order repeat",
+    "matched physical standalone audio timing with stereo paused and active",
+    "wearer speech"
+  ]
+}
