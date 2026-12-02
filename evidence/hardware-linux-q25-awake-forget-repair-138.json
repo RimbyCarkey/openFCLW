@@ -1,0 +1,19 @@
+{
+  "scope": "physical installed OpenCFW pair, Q25 kept awake and unlocked after Trial 137 forget",
+  "firmware_source": "7bd4659",
+  "awake_unlocked_observations": 71,
+  "attempts": {
+    "right": {
+      "pairing_requests": 1,
+      "pairing_responses": 0,
+      "encrypted_links": 0
+    },
+    "left": {
+      "pairing_requests": 1,
+      "pairing_responses": 0,
+      "encrypted_links": 0
+    }
+  },
+  "phone_timeout_profiles_and_logging_restored": true,
+  "installed_firmware_preserved": true
+}
