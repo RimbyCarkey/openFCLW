@@ -1,0 +1,48 @@
+{
+  "trial": 153,
+  "scope": "physical Q25 Android GATT and right-temple RAM synthetic LC3 replay",
+  "image_sha256": "db24b5551fd345cb039b9657f11dda214deb699ca652ea147c20362a05c6bc03",
+  "fixture_sha256": "3f6bdd0bff201f90a10e3d10f47ba98d75c0d566c2ad7feb8ef587c62bff5744",
+  "installed_identity_verified": true,
+  "att_request_and_effective": [
+    517,
+    220
+  ],
+  "mic_start_and_stop_and_sent_groups": [
+    1,
+    1,
+    20
+  ],
+  "q25_received_groups": 20,
+  "notification_value_bytes": 205,
+  "counters": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "exact_packet_match": true,
+  "host_decoded_samples": 16000,
+  "stimulus_hz": 1000,
+  "host_tone_energy_fraction": 0.9986,
+  "transport_error": 0,
+  "android_bond_state_unchanged": true,
+  "persistent_writes": false,
+  "normal_boot_restored": true
+}

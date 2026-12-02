@@ -26,6 +26,7 @@ parser.add_argument('--persistent-bonds', action='store_true',
                     help='Enable the Apollo510 MRAM journal in a development application image')
 parser.add_argument('--seed-ram-bonds', action='store_true',
                     help='Seed a RAM-only trial from the installed development journal')
+parser.add_argument('--audio-replay', type=Path, help='Replay a five-frame LC3 group after a Q25 mic start')
 parser.add_argument('--audio-mtu-check', action='store_true',
                     help='Qualify the 220-byte right-link audio MTU in RAM')
 parser.add_argument('--pair-index', type=int, default=5)
@@ -84,6 +85,10 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.audio_replay:
+    replay = args.audio_replay.read_bytes()
+    if not args.audio_mtu_check or not args.awake_touch or len(replay) != 200:
+        parser.error('--audio-replay requires --audio-mtu-check, --awake-touch and a 200-byte LC3 group')
 if args.audio_mtu_check and (args.application_image or not args.seed_ram_bonds):
     parser.error('--audio-mtu-check requires --seed-ram-bonds and a RAM build')
 if args.persistent_bonds and not args.application_image:
@@ -295,7 +300,7 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'physical_audio_mtu_report', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
@@ -341,6 +346,11 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_VERIFIED_RAM_BOARD')
         if side == 'right':
             flags.append('-DFACECLAW_PHYSICAL_AUDIO_MTU')
+    if args.audio_replay and side == 'right':
+        encoded = ', '.join(f'0x{value:02x}' for value in replay)
+        (out / 'audio-replay-data.h').write_text(f'static const uint8_t audio_replay[] = {{{encoded}}};\n')
+        flags.extend(['-DFACECLAW_PHYSICAL_AUDIO_REPLAY', '-I' + str(out)])
+        trial['audio_replay_sha256'] = hashlib.sha256(replay).hexdigest()
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

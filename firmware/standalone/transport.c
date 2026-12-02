@@ -949,6 +949,12 @@ void transport_run(void)
                 return;
             }
 #endif
+#ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
+            if (!ble_audio_replay_poll((uint16_t)transport_report.handle, wake_now_ms())) {
+                transport_report.error = 18;
+                return;
+            }
+#endif
 #ifdef FACECLAW_INPUT_FIXTURE
             if (!show_wake_fallback(&frame_id)) return;
 #ifdef FACECLAW_TOUCH_GPIO
@@ -1157,7 +1163,7 @@ void transport_run(void)
                 if (!blank_released_frame(&frame_id)) return;
                 continue;
             }
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
             bool mic_handled;
             if (!ble_mic_command((uint16_t)transport_report.handle, tpl, tpl_length, now_ms, &mic_handled)) {
                 transport_report.error = 18;

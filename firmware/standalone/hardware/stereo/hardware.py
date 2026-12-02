@@ -75,6 +75,8 @@ with session:
                           ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
             if 'physical_audio_mtu_report' in symbols:
                 fields['physical_audio_mtu_report'] = 2
+            if 'physical_audio_replay_report' in symbols:
+                fields['physical_audio_replay_report'] = 3
             if 'panel_startup_black_report' in symbols:
                 fields['panel_startup_black_report'] = 2
             if 'panel_timing_ticks' in symbols:

@@ -1,10 +1,17 @@
 #include "ble-session.h"
 #ifdef FACECLAW_INPUT_FIXTURE
-#include "mic-stream.h"
 static struct MicStream mic_stream;
+#endif
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
 static bool mixed_mic_active;
 static uint8_t mixed_mic_counter;
 static bool render_subscribed;
+#endif
+#ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
+#include "audio-replay-data.h"
+_Static_assert(sizeof(audio_replay) == MIC_LC3_BYTES, "Expected five encoded frames");
+volatile uint32_t physical_audio_replay_report[3]; /* starts, stops, notifications */
+static uint32_t audio_replay_next_ms;
 #endif
 #ifdef FACECLAW_CORDIO_SESSION
 #include "cordio-session.h"
@@ -291,7 +298,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
         )) {
             static const uint8_t written[] = {0x13};
             if (first == CCCD_HANDLE) ble_notifications_enabled = last == 1;
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
             else render_subscribed = last == 1;
 #endif
             return reply(connection, written, sizeof(written));
@@ -327,8 +334,10 @@ bool ble_restart_advertising(void)
 #endif
     ble_notifications_enabled = false;
 #ifdef FACECLAW_INPUT_FIXTURE
-    render_subscribed = false;
     mic_stream.active = false;
+#endif
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
+    render_subscribed = false;
     mixed_mic_active = false;
     mixed_mic_counter = 0;
 #endif
@@ -412,7 +421,9 @@ bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t siz
     return send_tpl(connection, 0, 9, 1, body, size + 7u);
 }
 #endif
+#endif
 
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY)
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
 {
     *handled = false;
@@ -432,10 +443,15 @@ bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uin
                 bool enable = body[magic_end + 4] != 0;
                 if (enable && !mixed_mic_active) mixed_mic_counter = 0;
                 mixed_mic_active = enable;
+#ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
+                ++physical_audio_replay_report[enable ? 0 : 1];
+                audio_replay_next_ms = now_ms;
+#endif
                 return reply_tpl(connection, tpl[2], tpl[6], body, magic_end);
             }
         }
     }
+#ifdef FACECLAW_INPUT_FIXTURE
     if (length < 21 || length > 30 || tpl[0] != 0xaa || tpl[1] != 0x21
         || tpl[3] != length - 8 || tpl[4] != 1 || tpl[5] != 1 || tpl[6] != 9 || tpl[7] != 0x20) return true;
 
@@ -457,8 +473,12 @@ bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uin
     status[6] = MIC_STATUS_BYTES;
     mic_status(&mic_stream, board_identity.role == 'R' ? 1 : 2, status + 7);
     return peer_mtu < 13 + sizeof(status) || send_tpl(connection, 0, 9, 1, status, sizeof(status));
+#else
+    return true;
+#endif
 }
 
+#ifdef FACECLAW_INPUT_FIXTURE
 bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms)
 {
     if (!connection || !render_subscribed || peer_mtu < 3 + MIC_HEADER_BYTES + length) return true;
@@ -469,6 +489,7 @@ bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint
     size_t bytes = mic_frame(&mic_stream, now_ms, pcm, length, att + 3);
     return !bytes || reply(connection, att, 3 + bytes);
 }
+#endif
 
 bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES])
 {
@@ -483,6 +504,18 @@ bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES])
     att[sizeof(att) - 1] = mixed_mic_counter++;
     return reply(connection, att, sizeof(att));
 }
+
+#ifdef FACECLAW_PHYSICAL_AUDIO_REPLAY
+bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms)
+{
+    if (!connection || !render_subscribed || !mixed_mic_active || mixed_mic_counter >= 20
+        || peer_mtu < 3 + MIC_LC3_PACKET_BYTES || (int32_t)(now_ms - audio_replay_next_ms) < 0) return true;
+    audio_replay_next_ms = now_ms + 50;
+    if (!ble_mixed_mic_sample(connection, audio_replay)) return false;
+    ++physical_audio_replay_report[2];
+    return true;
+}
+#endif
 
 #endif
 
