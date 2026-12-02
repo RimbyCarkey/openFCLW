@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-02",
+  "scope": "Paired Wear OS and Android emulators with two Renode standalone temples",
+  "firmware_source": "cef5364f933b906f81a46e5138da812066d2324b",
+  "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+  "phone": {
+    "api": 37,
+    "apk_sha256": "6da855b4eda6071ec6a9d0a79b0ae699603a94b57b1e3dad6155098fccecd31b",
+    "lab_mode": true
+  },
+  "watch": {
+    "api": 35,
+    "image": "system-images;android-35-ext15;android-wear;x86_64",
+    "image_revision": 1,
+    "source": "4b8d0a1c75f260138e08290966057dd93cb227df",
+    "apk_sha256": "2ae006aa702222aa101a923f0f6ab3d42d2a0a7fcaaa331acfe663c19102d0eb"
+  },
+  "stimulus": {
+    "spoken_phrase": "twelve plus thirty four",
+    "generator": "espeak en-us, 142 words per minute",
+    "pcm_format": "mono signed 16-bit little endian, 16000 Hz",
+    "pcm_sha256": "225e8863373a7a700cffa4e50ab9edc93198c0c201070c58063a8b8a169c5880",
+    "route": "authenticated localhost Wear emulator microphone injection",
+    "host_microphone_enabled": false
+  },
+  "native_recognizer_transcript": "12 + 34",
+  "watch_preview_png_sha256": "5fbbda453970e5c2e34336c28be8e11ac433f06ba880a2104dacd6428e192d82",
+  "wear_message": {
+    "path": "/faceclaw/text",
+    "sequence": 3,
+    "acknowledged": true
+  },
+  "calculator_result": "46",
+  "panels": {
+    "left": {
+      "last_verified_frame": 6,
+      "before_sha256": "763fb7632b88983f4f3e6056f5dfd721202d2255b1942845c8f15f371d56a05c",
+      "after_sha256": "44dc1db28e824581b0c574c9a716e45eb15a1065b542e2fabe51961e4a96eebf",
+      "expression_and_result_in_after_capture": true,
+      "expression_and_result_in_before_capture": false
+    },
+    "right": {
+      "last_verified_frame": 6,
+      "before_sha256": "4b6cd5a45d39ab53d3f7a829a3b3d3a958eb85785fab756f53f25ca1290b8949",
+      "after_sha256": "b4fb664bfc3619ce35b75c47e27f47024a2394502aad51b0fcd330e1ea4ccb96",
+      "expression_and_result_in_after_capture": true,
+      "expression_and_result_in_before_capture": false
+    }
+  }
+}

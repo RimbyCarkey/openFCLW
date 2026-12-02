@@ -659,7 +659,15 @@ python3 firmware/standalone/android-session.py --device emulator-5582 --hci-port
   --regular-lab-mtu-check --keep-running --output /path/to/new/output
 ```
 
-After the runner's bilateral baseline, open Apps on the Watch, launch Calculator, and use **Type into app** with the native keyboard to submit the expression. Check both 576 × 288 `radio/{left,right}-live.raw` panel captures for the expression and result. Then restart Faceclaw on the phone and wait for both lenses to acknowledge a fresh frame. Relaunch the Wear app and verify a fresh state-request acknowledgment. Send rotary scroll-up and scroll-down and the first stem button. In this run Faceclaw rejected inputs while the lenses were reconnecting, then acknowledged all three controls after stereo returned. Both virtual lenses rendered further frames. Stop the held runner by creating `radio/stop`. Native Wear speech-to-text through the paired route and physical Wear behavior remain open.
+After the runner's bilateral baseline, open Apps on the Watch, launch Calculator, and use **Type into app** with the native keyboard to submit the expression. Check both 576 × 288 `radio/{left,right}-live.raw` panel captures for the expression and result. Then restart Faceclaw on the phone and wait for both lenses to acknowledge a fresh frame. Relaunch the Wear app and verify a fresh state-request acknowledgment. Send rotary scroll-up and scroll-down and the first stem button. In this run Faceclaw rejected inputs while the lenses were reconnecting, then acknowledged all three controls after stereo returned. Both virtual lenses rendered further frames. Stop the held runner by creating `radio/stop`.
+
+### Verify native Wear OS dictation on both virtual lenses
+
+**Passed December 2, 2026 at emulator scope.** The paired Watch's system voice input recognized the generated phrase “twelve plus thirty four” as `12 + 34`. The Watch showed the transcript before submission. Tapping Send delivered it over `/faceclaw/text`, and Faceclaw returned a successful acknowledgment. Both Renode lenses presented fresh frames showing the expression and `46`. The pre-input captures lacked the expression and result. Physical microphone and real-world speech behavior are outside this check. [Dictation receipt](evidence/paired-wear-dictation-dec02.json)
+
+Reuse the paired setup above. Before booting the Watch AVD, set `hw.audioInput = yes` in its disposable profile. Start it with `-grpc 8559 -grpc-use-token` and leave host microphone access disabled. With Calculator open in Solve mode, choose **Type into app**, then **Voice input**. Use the SDK's `emulator_controller.proto` to call `EmulatorController.injectAudio` on localhost. Use the disposable AVD's discovery token without printing it. Stream mono signed 16-bit PCM at 16 kHz in 20 ms packets, with 0.5 seconds of silence before the phrase and one second after it. The fixture phrase came from `espeak -v en-us -s 142 -w phrase.wav 'twelve plus thirty four'`, resampled with `ffmpeg -i phrase.wav -ac 1 -ar 16000 -f s16le phrase-16k.pcm`.
+
+Confirm the transcript on the native voice result screen and tap Send. Match the Watch text sequence to the Android log and its acknowledgment, then read both panel captures. Stop the held runner and restore the Watch AVD settings when done.
 
 ## 19. Virtual recovery at application scale
 
