@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 native Lab Mode and two temporary standalone RAM temples",
+  "firmware_source": "2457b9ee9ae69d30f31e10564378940cd6b5e896",
+  "images": {
+    "left": {
+      "ram_sha256": "98f67ca1ea86d46e42052701060ac40ac4031a40a2bfd6a58b1329d1261655a9",
+      "verified_rev45_before_ram_boot": true,
+      "normal_boot_released": true
+    },
+    "right": {
+      "ram_sha256": "26ce74f3185a10ec878ac51ccac8d6cdd6b021f4acaf0677f6e9dc4083fbbe9d",
+      "verified_rev45_before_ram_boot": true,
+      "normal_boot_released": true
+    }
+  },
+  "setup": "Fresh volatile bonds, one temple at a time, archived 9018 Faceclaw APK",
+  "phone_apk_sha256": "19c80226fe3f24bf266f9776d41a952941c63c56df5ca9cd0665d45dca062548",
+  "tone": {
+    "frequency_hz": 1000,
+    "duration_s": 3,
+    "wav_sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98",
+    "placement": "Right temple opening closest to the lens, same position for both conditions"
+  },
+  "att_mtu": {
+    "left": 64,
+    "right": 220
+  },
+  "phy": {
+    "left": "2M",
+    "right": "2M"
+  },
+  "last_connection_interval_ms": {
+    "left": 15,
+    "right": 15
+  },
+  "last_peripheral_latency": {
+    "left": 1,
+    "right": 1
+  },
+  "native_transcribe_control": {
+    "audio_packets": 23,
+    "decoded": 23,
+    "missing": 24,
+    "late_intervals": 22,
+    "max_gap_ms": 134,
+    "transport_timeout": true
+  },
+  "comparison_route": "The existing Lab Mode links stayed up. A second Android GATT client on the right link started and stopped the RAM microphone. Interval and MTU were unchanged in the sampled windows. Packet measurements came from Q25 HCI, with host LC3 decode.",
+  "matched_windows": {
+    "paused-repeat": {
+      "both_links_held": true,
+      "window_duration_ms": 2300,
+      "display_write_messages": {
+        "left": 0,
+        "right": 0
+      },
+      "display_acks": {
+        "left": 0,
+        "right": 0
+      },
+      "packets": 16,
+      "first_counter": 0,
+      "last_counter": 32,
+      "missing": 17,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 167,
+      "gap_ms_median": 120,
+      "gaps_over_90_ms": 15,
+      "decode_errors": 0,
+      "tone_median_pcm": 792.7,
+      "tone_peak_pcm": 899.92,
+      "tone_median_fraction": 0.7803,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 16
+    },
+    "active-final": {
+      "both_links_held": true,
+      "window_duration_ms": 2300,
+      "display_write_messages": {
+        "left": 0,
+        "right": 5
+      },
+      "display_acks": {
+        "left": 0,
+        "right": 1
+      },
+      "packets": 19,
+      "first_counter": 97,
+      "last_counter": 140,
+      "missing": 25,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 135,
+      "gap_ms_median": 120.0,
+      "gaps_over_90_ms": 18,
+      "decode_errors": 0,
+      "tone_median_pcm": 671.09,
+      "tone_peak_pcm": 758.6,
+      "tone_median_fraction": 0.5735,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 19
+    }
+  },
+  "repeat_control_windows": {
+    "paused": {
+      "both_links_held": true,
+      "window_duration_ms": 2300,
+      "display_write_messages": {
+        "left": 0,
+        "right": 0
+      },
+      "display_acks": {
+        "left": 0,
+        "right": 0
+      },
+      "packets": 17,
+      "first_counter": 0,
+      "last_counter": 32,
+      "missing": 16,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 121,
+      "gap_ms_median": 120.0,
+      "gaps_over_90_ms": 16,
+      "decode_errors": 0,
+      "tone_median_pcm": 772.97,
+      "tone_peak_pcm": 852.62,
+      "tone_median_fraction": 0.832,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 17
+    },
+    "active-repeat": {
+      "both_links_held": true,
+      "window_duration_ms": 2300,
+      "display_write_messages": {
+        "left": 0,
+        "right": 0
+      },
+      "display_acks": {
+        "left": 0,
+        "right": 0
+      },
+      "packets": 19,
+      "first_counter": 97,
+      "last_counter": 140,
+      "missing": 25,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 123,
+      "gap_ms_median": 120.0,
+      "gaps_over_90_ms": 18,
+      "decode_errors": 0,
+      "tone_median_pcm": 610.94,
+      "tone_peak_pcm": 694.23,
+      "tone_median_fraction": 0.5532,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 19
+    }
+  },
+  "active_scene": {
+    "both_eyes_scheduled": true,
+    "right_only_reached_the_wire": true,
+    "bilateral_present_acknowledged": false,
+    "app_frame_ack_timeout_after_the_measured_window": true
+  },
+  "right_ram_readback": {
+    "dma_blocks": 1180,
+    "ram_lc3_groups_submitted": 1180,
+    "short_dma_blocks": 0,
+    "dma_period_ticks_min": 1638,
+    "dma_period_ticks_max": 1663,
+    "dma_period_ms_min": 49.988,
+    "dma_period_ms_max": 50.751,
+    "current_failure_code": 0
+  },
+  "cleanup": {
+    "flash_writes": false,
+    "both_temples_seated": true,
+    "q25_preferences_and_snoop_restored": true,
+    "q25_daily_screen_verified": true,
+    "post_reopen_preference_drift": "Faceclaw refreshed its Spotify account cache. The Lab profile and all trial settings matched the backup."
+  }
+}
