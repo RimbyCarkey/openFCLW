@@ -1,0 +1,112 @@
+{
+  "scope": "physical, docked, RAM-only PDM FIFO and acoustic check",
+  "trial": 141,
+  "stimulus": {
+    "format": "48 kHz signed 16-bit stereo, left silent",
+    "right_channel_one_second_windows_hz": [
+      0,
+      1000,
+      0,
+      1750,
+      0
+    ],
+    "wave_sha256": "73927a662f4579475c4f52b353af648a532fad4f1c0f14ac772972c8b312f4a6"
+  },
+  "runs": {
+    "right_mono_left": {
+      "image_sha256": "17ebba114b48262503baa61ab979e3ece4f01ccaa09a084fb4dbe1dc29ceda07",
+      "windows": 32,
+      "samples_per_window_range": [
+        3906,
+        3908
+      ],
+      "samples_total": 125037,
+      "windows_with_samples": 32,
+      "fifo_status": 0,
+      "startup_transient_present": true,
+      "later_active_window_extrema": [
+        -1,
+        0
+      ],
+      "later_active_window_tone_amplitudes": [
+        0.0,
+        0.0
+      ],
+      "both_tones_detected": false,
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "right_mono_left_sensor_rail": {
+      "image_sha256": "c8b2cdf340089214fe193584f107912d0eb54408a1bc1b738ad4e159bd1fa8c3",
+      "windows": 32,
+      "samples_per_window_range": [
+        0,
+        3908
+      ],
+      "samples_total": 26873,
+      "windows_with_samples": 7,
+      "fifo_status": 0,
+      "startup_transient_present": true,
+      "later_active_window_extrema": [
+        -1,
+        0
+      ],
+      "later_active_window_tone_amplitudes": [
+        0.0,
+        0.0
+      ],
+      "both_tones_detected": false,
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "right_mono_right": {
+      "image_sha256": "ce1e3c48fb5c744e4fb2aeebd0fa965a4c2210d1900792104d06f4adf573ebd9",
+      "windows": 32,
+      "samples_per_window_range": [
+        3906,
+        3908
+      ],
+      "samples_total": 125025,
+      "windows_with_samples": 32,
+      "fifo_status": 0,
+      "startup_transient_present": true,
+      "later_active_window_extrema": [
+        -1,
+        0
+      ],
+      "later_active_window_tone_amplitudes": [
+        0.0,
+        0.0
+      ],
+      "both_tones_detected": false,
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "left_mono_left": {
+      "image_sha256": "17ebba114b48262503baa61ab979e3ece4f01ccaa09a084fb4dbe1dc29ceda07",
+      "windows": 32,
+      "samples_per_window_range": [
+        3920,
+        3921
+      ],
+      "samples_total": 125462,
+      "windows_with_samples": 32,
+      "fifo_status": 0,
+      "startup_transient_present": true,
+      "later_active_window_extrema": [
+        -1,
+        0
+      ],
+      "later_active_window_tone_amplitudes": [
+        0.0,
+        0.0
+      ],
+      "both_tones_detected": false,
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    }
+  },
+  "fifo_timing_verified_both_temples": true,
+  "acoustic_pickup_verified": false,
+  "persistent_writes": false
+}

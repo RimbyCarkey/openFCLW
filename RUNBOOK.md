@@ -2144,3 +2144,47 @@ Android freshly paired both temples in sequence. Faceclaw needed one reopen befo
 The physical baseline is Neural Band to Android to the two G2 temples. Android handles gesture classification and app actions. [Trial 098](#2235-check-the-real-neural-band-system-menu-in-regular-lab-mode) verified the wearer-visible menu path. The [R1 fixture](#1814-encrypted-accessory-reconnect-and-android-fixture-acceptance) verified that the virtual right temple can maintain an encrypted accessory link alongside both phone links and forward ring events to Android. Direct Neural Band enrollment, protocol support and physical link coexistence on G2 remain unverified.
 
 Start with a gesture-only workload and local wake or a local menu action. Compare the current phone relay with a direct connection to the right temple using the same gestures, display timing and brightness. Capture battery draw separately on the phone, right temple and Band where measurable. Compare idle and active use, gesture-to-display latency, missed gestures, and stereo link stability. For phone-owned actions, also test straight-through forwarding to the existing Faceclaw route. Treat a phone power saving, a total energy saving, and phone-independent wake as separate hypotheses. Defer continuous motion, pointing and handwriting to their own workloads.
+
+## 22.49. Check physical microphone pickup through Apollo PDM0
+
+Keep both temples seated and place the glasses near the right PC speaker. Use the pinned Linux recovery checkout and the installed development images from [Trial 140](#2181-verify-mram-bond-replacement-after-an-installed-upgrade). The PDM runner checks the case, recovery bootloader, clear OTA flag, immutable installed application prefix for the selected side, and probe image before selecting a one-time ITCM boot. Readback releases the temple to its installed application. The probe samples the PDM0 mono-left lane in 32 quarter-second windows and stores sample counts, extrema, FIFO flags, and two frequency measurements. It sends no audio over Bluetooth.
+
+From the firmware checkout, with the [physical bench environment](firmware/standalone/hardware/README.md) set up, generate the test stimulus and select the analog stereo sink from `wpctl status`.
+
+```bash
+firmware_root=$PWD
+probe=$(mktemp -d)/pdm
+bash firmware/standalone/hardware/power/build.sh "$probe" pdm
+probe_sha=$(sha256sum "$probe/faceclaw.bin" | cut -d' ' -f1)
+python3 - "$probe/tones.wav" <<'PY'
+import math
+import struct
+import sys
+import wave
+
+rate = 48_000
+with wave.open(sys.argv[1], "wb") as audio:
+    audio.setparams((2, 2, rate, 0, "NONE", "not compressed"))
+    for frequency in (0, 1000, 0, 1750, 0):
+        frames = bytearray()
+        for sample in range(rate):
+            ramp = min(1, sample / 480, (rate - 1 - sample) / 480)
+            right = round(4000 * ramp * math.sin(2 * math.pi * frequency * sample / rate))
+            frames.extend(struct.pack("<hh", 0, right))
+        audio.writeframes(frames)
+PY
+
+export PYTHONPATH="$FACECLAW_RECOVERY/tools:$PYTHONPATH"
+cd "$FACECLAW_RECOVERY"
+python3 "$firmware_root/firmware/standalone/hardware/power/run.py" "$probe" right \
+    --probe pdm --image-sha256 "$probe_sha" --installed-image "$right_installed_image" \
+    --tone-file "$probe/tones.wav" --tone-sink "$analog_sink"
+```
+
+For acoustic acceptance, require the two frequency peaks to occur in order about two seconds apart with lower amplitudes in the surrounding quiet windows. A completed report and correct FIFO rate qualify the peripheral timing. The codec I2S channels, physical microphone count per input path, real LC3 encoding, and downstream Faceclaw voice capture need their own hardware checks.
+
+**Trial 141 verified FIFO timing. Acoustic pickup remains open.** Both right-temple PDM edges and the left temple’s reference edge produced all 32 windows with no FIFO errors. The right runs measured 3,906–3,908 samples per 250 ms and the left measured 3,920–3,921. After the first window’s startup transient, every sampled window had extrema of −1 and 0 and neither test frequency rose above the analyzer’s reporting floor. The `pdm-rail` variant enabled the shared GPIO134 sensor supply on the right during capture. It also showed no tone and stopped yielding samples during window seven, with the crystal timer still advancing. The `pdm-right` variant selected the opposite PDM edge on that same temple.
+
+Two early attempts received only 13 of 16 case UART header bytes during readback. Reopening the normal case console for fresh contact telemetry before requesting the bridge restored repeatable readback. The right temple’s legacy RAM board cookie was stale under this boot path. The working runner establishes the side from the case route and checks the exact Trial 140 bootloader and immutable side-specific application prefix before selecting the RAM boot. Both temples were released to installed OpenCFW. [Trial 141 receipt](evidence/hardware-linux-pdm-acoustic-141.json)
+
+Confirm the codec pin routing before trying the GX8002-to-I2S0 path. Public board research describes the codec as the I2S clock master and Apollo I2S0 as the slave receiver. The required board mux and a bounded capture of either tone from that path remain unverified. [G2 audio hardware notes](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/main/g2/docs/reference/findings-hardware-drivers.md) · [Apollo510 PDM HAL](https://github.com/zephyrproject-rtos/hal_ambiq/blob/aadddfa0412cfe931d507515448ba2a84c998933/mcu/apollo510/hal/am_hal_pdm.c)
