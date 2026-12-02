@@ -15,9 +15,9 @@ MEMORY_HEADROOM_KIB = 5 * 1024 * 1024
 COMMAND = "files/standalone-display-lab"
 
 
-def set_command(adb, command):
+def set_command(adb, command, app=APP):
     script = f"'mkdir -p files && cat > {COMMAND}.tmp && mv {COMMAND}.tmp {COMMAND}'"
-    adb("shell", "-T", "run-as", APP, "sh", "-c", script, data=command.encode())
+    adb("shell", "-T", "run-as", app, "sh", "-c", script, data=command.encode())
 
 
 def observations(log):

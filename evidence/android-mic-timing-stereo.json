@@ -1,0 +1,285 @@
+{
+  "android_api": 37,
+  "apk_package": "com.faceclaw.app.cfwlab",
+  "apk_sha256": "7d2e7327ba4128e94a3aee3db8f2c5e0201305ffd9b1da104556ffec75f1abea",
+  "blackwall_revision": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "cases": {
+    "dual_active": {
+      "android_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [
+          5,
+          10,
+          17
+        ],
+        "max_gap_ms": 240.24
+      },
+      "disconnects": 0,
+      "faceclaw_decoder": {
+        "count": 20,
+        "counters_after_late_gaps": [
+          5,
+          10,
+          17
+        ],
+        "max_gap_ms": 241.0
+      },
+      "firmware_counters": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "firmware_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [
+          5,
+          10,
+          17
+        ],
+        "max_gap_ms": 240.549
+      },
+      "injected": {
+        "count": 20,
+        "counters_after_late_gaps": [
+          5,
+          10,
+          17
+        ],
+        "max_gap_ms": 237.589
+      },
+      "input_sequence_complete": true,
+      "max_injection_slip_ms": 273.146,
+      "scheduled": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 50.0
+      },
+      "stereo_gatt_writes": {
+        "left": 68,
+        "right": 68
+      },
+      "valid_firmware_payloads": 20
+    },
+    "dual_paused": {
+      "android_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 59.106
+      },
+      "disconnects": 0,
+      "faceclaw_decoder": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 63.0
+      },
+      "firmware_counters": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "firmware_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 52.135
+      },
+      "injected": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 52.859
+      },
+      "input_sequence_complete": true,
+      "max_injection_slip_ms": 3.125,
+      "scheduled": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 50.0
+      },
+      "stereo_gatt_writes": {
+        "left": 0,
+        "right": 0
+      },
+      "valid_firmware_payloads": 20
+    },
+    "single_link": {
+      "android_gatt": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 78.098
+      },
+      "android_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 70.748
+      },
+      "disconnects": 0,
+      "firmware_counters": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "firmware_hci": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 64.439
+      },
+      "injected": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 55.854
+      },
+      "input_sequence_complete": true,
+      "max_injection_slip_ms": 6.099,
+      "scheduled": {
+        "count": 20,
+        "counters_after_late_gaps": [],
+        "max_gap_ms": 50.0
+      },
+      "stereo_gatt_writes": {
+        "left": 0,
+        "right": 0
+      },
+      "valid_firmware_payloads": 20
+    }
+  },
+  "date": "2026-12-02",
+  "expected_groups": 20,
+  "finding": "In both active runs all late gaps started by actual simulator mailbox injection. The same gaps propagated through firmware HCI, Android HCI and Faceclaw decode. No missing sequences were reproduced.",
+  "firmware_base_commit": "67c4741",
+  "firmware_sha256": "0a0462b6db1ddd81a339e6b86702c0ca1c7ca20633f61b3f492c90e00856b60c",
+  "hardware_touched": false,
+  "hci_capture": "Netsim Android controller H4 PCAP",
+  "independent_dual_active_repeat": {
+    "android_hci": {
+      "count": 20,
+      "counters_after_late_gaps": [
+        4,
+        11,
+        16
+      ],
+      "max_gap_ms": 240.846
+    },
+    "disconnects": 0,
+    "faceclaw_decoder": {
+      "count": 20,
+      "counters_after_late_gaps": [
+        4,
+        11,
+        16
+      ],
+      "max_gap_ms": 241.0
+    },
+    "firmware_counters": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "firmware_hci": {
+      "count": 20,
+      "counters_after_late_gaps": [
+        4,
+        11,
+        16
+      ],
+      "max_gap_ms": 243.855
+    },
+    "injected": {
+      "count": 20,
+      "counters_after_late_gaps": [
+        4,
+        11,
+        16
+      ],
+      "max_gap_ms": 241.124
+    },
+    "input_sequence_complete": true,
+    "max_injection_slip_ms": 262.855,
+    "scheduled": {
+      "count": 20,
+      "counters_after_late_gaps": [],
+      "max_gap_ms": 50.0
+    },
+    "stereo_gatt_writes": {
+      "left": 70,
+      "right": 68
+    },
+    "valid_firmware_payloads": 20
+  },
+  "input": "Host-encoded LC3 fed to the virtual firmware microphone mailbox",
+  "installed_hardware_firmware": "Rev 45 per trial 160",
+  "late_threshold_ms": 90,
+  "lc3_payload_sha256": "3f6bdd0bff201f90a10e3d10f47ba98d75c0d566c2ad7feb8ef587c62bff5744",
+  "phone_fixture_base_revision": "8daa61dc7cee3c03c54ce0a91fa02506951e7a06",
+  "renode_version": "1.17.0",
+  "requested_group_interval_ms": 50,
+  "scope": "Android API 37 emulator and two Renode virtual temples",
+  "scope_limit": "The bridge gives queued controller traffic priority over external input injection. This test does not model physical capture DMA, radio scheduling or the Q25 controller.",
+  "zlib_revision": "99623ef7097352da7993ba614161fd6a311e046e"
+}

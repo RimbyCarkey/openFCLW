@@ -70,6 +70,7 @@ static void input_peer_read_pads(void)
 }
 #endif
 
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
 static void input_peer_mux_forward(bool right)
 {
 #if defined(PHYSICAL_TOUCH_LOCAL_WAKE) || defined(PHYSICAL_AMBIENT_DISPLAY)
@@ -89,6 +90,8 @@ static void input_peer_mux_forward(bool right)
     MMIO(0x40010400) = 0;
 #endif
 }
+
+#endif
 
 static uint8_t length_for(uint8_t kind)
 {
@@ -136,7 +139,12 @@ bool input_peer_start(bool right)
     for (unsigned tries = 0; tries < 1000; ++tries) {
         if (!(MMIO(0x40021008) & UART0_POWER)) continue;
         input_peer_resume();
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
         input_peer_mux_forward(right);
+#else
+        /* The virtual UART peer routes bytes in the Renode bridge. */
+        (void)right;
+#endif
 #ifdef PHYSICAL_PEER_UART_TRACE
         input_peer_read_pads();
         physical_peer_uart_trace.initial_uart[0] = UART0(0x18);

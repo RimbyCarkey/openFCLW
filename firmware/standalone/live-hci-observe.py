@@ -58,6 +58,7 @@ class HciLink(object):
         self.accessory_handle = 0
         self.delay_present_ack = RIGHT_PRESENT_ACK_DELAY_MS if name == "right" else 0
         self.delayed_ack = None
+        self.mic_train = None
 
     def trace(self, tag, value):
         if self.recording:
@@ -166,11 +167,37 @@ class HciLink(object):
         self.observer.bus.WriteDoubleWord(INPUT_SAMPLE, record)
         self.trace("INPUT_SAMPLE", "%05x" % record)
 
+    def read_mic_train(self):
+        path = OUTPUT + "/mic-train-" + self.name
+        if not File.Exists(path):
+            return
+        if self.mic_train is not None:
+            raise ValueError("Overlapping microphone trains")
+        count, interval, wire = File.ReadAllText(path).split()
+        count, interval = int(count), int(interval)
+        if not (1 <= count <= 200 and 20 <= interval <= 500 and len(wire) == 400):
+            raise ValueError("Expected a bounded five-frame LC3 train")
+        File.Delete(path)
+        now = Stopwatch.GetTimestamp()
+        self.mic_train = (count, interval * Stopwatch.Frequency // 1000, wire, 0, now)
+
     def update_microphone(self):
         path = OUTPUT + "/mic-input-" + self.name
-        if not File.Exists(path) or self.observer.bus.ReadDoubleWord(MIC_INPUT):
+        if self.observer.bus.ReadDoubleWord(MIC_INPUT):
             return
-        wire = File.ReadAllText(path).strip()
+        now = Stopwatch.GetTimestamp()
+        if self.mic_train is not None:
+            count, interval, wire, index, target = self.mic_train
+            if now < target:
+                return
+            self.trace("MIC_IN_TIME", "%d %d %d" % (index, target, now))
+            self.mic_train = ((count, interval, wire, index + 1, target + interval)
+                              if index + 1 < count else None)
+        elif File.Exists(path):
+            wire = File.ReadAllText(path).strip()
+            File.Delete(path)
+        else:
+            return
         audio = from_hex(wire)
         mixed = len(audio) == 200
         if not mixed and (not audio or len(audio) > 40 or len(audio) % 2):
@@ -179,7 +206,6 @@ class HciLink(object):
             word = sum(byte << (8 * index) for index, byte in enumerate(audio[offset:offset + 4]))
             self.observer.bus.WriteDoubleWord(MIC_INPUT + 4 + offset, word)
         self.observer.bus.WriteDoubleWord(MIC_INPUT, len(audio))
-        File.Delete(path)
         self.trace("MIC_LC3" if mixed else "MIC_PCM", wire)
 
     def update_touch_gpio(self):
@@ -258,6 +284,8 @@ class HciLink(object):
                 self.trace("PRESENT_ACK_DELAYED", "%d %d %d" % (message_id, elapsed_ms, release_ms))
             else:
                 write_h4(self.stream, packet)
+                if len(packet) == 217 and packet[9:12] == [0x1b, 0x4a, 0]:
+                    self.trace("MIC_TX_TIME", "%d %d" % (packet[-1], Stopwatch.GetTimestamp()))
         state = self.observer.capture()
         guest = state["guest"]
         self.handle = guest[2]
@@ -322,6 +350,8 @@ def run_live():
                 if BATTERY_SAMPLE and link.handle:
                     link.update_battery()
                 link.receive()
+                if MIC_INPUT and link.handle:
+                    link.read_mic_train()
                 # A queued controller packet owns the SPI peer until the guest drains it.
                 if (INPUT_SAMPLE and link.handle and not link.inbox
                         and link.observer.peer.CanQueueExternal):

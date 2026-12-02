@@ -529,6 +529,28 @@ python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port
   --output "$(mktemp -d)/mixed-mic"
 ```
 
+### Compare microphone timing during stereo writes
+
+**December 2, 2026, emulator comparison.** Android API 37 and two Renode temples ran the same 20 LC3 groups with 50 ms target spacing. Both two-link cases used the archived Faceclaw Lab APK and its LC3 decoder. The one-link control used the Android GATT callback because the Faceclaw session expects a pair. The decoder verified 800 samples with a non-silent tone for each group in the two-link cases. The one-link callback verified the exact encoded payload. [Timing receipt](evidence/android-mic-timing-stereo.json)
+
+| Workload | Stereo GATT writes, L/R | Maximum gap at simulator input | Maximum gap at Android HCI | Maximum gap at Android consumer |
+| --- | ---: | ---: | ---: | ---: |
+| One right link | 0/0 | 55.854 ms | 70.748 ms | 78.098 ms at GATT |
+| Two links, stereo paused | 0/0 | 52.859 ms | 59.106 ms | 63 ms at the Faceclaw decoder |
+| Two links, stereo active | 68/68 | 237.589 ms | 240.240 ms | 241 ms at the Faceclaw decoder |
+
+All three cases delivered counters 0–19. Two independent active runs produced three intervals above 90 ms each. Within each run, the same three intervals were already late when the Renode bridge fed the microphone mailbox and stayed late through firmware egress, Android HCI and LC3 decode. The bridge prioritizes queued controller traffic over external fixture input. The test uses host-encoded LC3. Physical audio capture timing, controller scheduling and the Q25 packet loss from Trials 156–159 remain unverified by this comparison. Rev 45 stayed installed on both physical temples.
+
+Use the archived side-by-side Flat Display Lab APK from the private phone base and lab patches through 18.7. This runner expects application ID `com.faceclaw.app.cfwlab`. Verify the APK against the receipt. The local archived artifact was `faceclaw-flat-display-lab/phone/platforms/android/app/build/outputs/apk/debug/app-debug.apk`. Start the disposable read-only API 37 emulator with Netsim's `--hci-port 18893 --pcap` arguments. Use the Android controller's `Medium_Phone_API_37_0-BLUETOOTH.pcap`, alongside the two socket captures. Put the JDK, adb and host liblc3 on the runner's path and set `ANDROID_HOME` for Android platform 35 and build-tools 36.0.0.
+
+```bash
+python3 firmware/standalone/android-session.py --device emulator-5580 --hci-port 18893 \
+  --apk "$apk" --zlib-source "$zlib" --mic-timing-pcap "$android_h4_pcap" \
+  --output "$(mktemp -d)/mic-timing"
+```
+
+**Follow-up after parity.** Give the simulated microphone its own periodic event and compare maximum injection gap and intervals above 90 ms during the same stereo burst. A physical comparison can hold both Q25 links while suppressing stereo writes, then resume the same frame workload on the same links and compare missing counters at the temple and Android HCI.
+
 ## 18.8. Android phone voice dialog
 
 **Fixture checkpoint passed November 24, 2026.** The ordinary Android **Voice input** button started the right temple's mixed microphone stream. Fourteen modeled LC3 packets reached the Android voice app. A modeled temple tap ended capture, and the app uploaded a non-silent 16 kHz mono WAV to a local Whisper-compatible fixture. The fixture validated the uploaded audio and returned the fixed transcript `21 + 23`. The existing voice dialog displayed that transcript on both temples. A second temple tap selected **Type Into App** and Calculator displayed `44` on both temples. This exercises the Android capture, transcript display, and app submission path with modeled input and a fixed response. Speech recognition accuracy and microphone hardware capture are separate checks. [Fixture receipt](evidence/android-phone-voice-dialog.json)

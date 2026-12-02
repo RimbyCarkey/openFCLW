@@ -23,6 +23,7 @@ import android_reboot_check
 import android_battery_check
 import android_input_check
 import android_voice_check
+import android_mic_timing_check
 import android_accessory_check
 import sustained_display_check
 
@@ -72,6 +73,7 @@ def check_regular_lab_mtu(app_log, wire):
 
 
 def main():
+    global APP
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="emulator-5580")
     parser.add_argument("--hci-port", type=int, required=True)
@@ -103,6 +105,7 @@ def main():
                         help="exercise the Android keyboard UI and check both standalone displays")
     mode.add_argument("--mixed-mic-check", action="store_true",
                         help="verify the stock Android G2 microphone controls and LC3 decoder")
+    mode.add_argument("--mic-timing-pcap", type=Path, help="compare paced mic timing with a Netsim Android H4 PCAP")
     mode.add_argument("--phone-voice-check", action="store_true",
                         help="verify the Android voice dialog and rendered transcript with a local transcription fixture")
     mode.add_argument("--accessory-link-check", action="store_true",
@@ -114,6 +117,8 @@ def main():
     parser.add_argument("--keep-running", action="store_true", help="leave the disposable app and Renode running on success")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.mic_timing_pcap:
+        APP = android_mic_timing_check.LAB_APP
     if args.regular_lab_mtu_check and not args.zlib_source:
         parser.error("--regular-lab-mtu-check requires --zlib-source")
     if args.first_frame_recovery_check and not args.right_present_ack_delay_ms:
@@ -139,7 +144,7 @@ def main():
     text_check = (args.watch_message_check or args.phone_keyboard_check or args.phone_voice_check
                   or args.band_press_before_hold)
     if (args.sustained or args.long_run or args.reboot_check or args.battery_check
-            or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check or args.accessory_link_check) and not args.zlib_source:
+            or args.input_check or text_check or args.neural_band_check or args.mixed_mic_check or args.mic_timing_pcap or args.accessory_link_check) and not args.zlib_source:
         parser.error("display verification needs --zlib-source")
     if text_check and shutil.which("tesseract") is None:
         parser.error("text verification needs tesseract to read the rendered display")
@@ -164,7 +169,7 @@ def main():
             tags.append("FaceclawBandLab")
         if args.band_menu_route_check:
             tags.append("JS")
-        return adb("logcat", "-d", "--pid", pid, "-s", *tags).decode() if pid else ""
+        return adb("logcat", "-d", "--pid", pid, *(("-v", "epoch") if args.mic_timing_pcap else ()), "-s", *tags).decode() if pid else ""
 
     def wait_for_session():
         def complete():
@@ -220,19 +225,24 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
         raise SystemExit("Selected device did not identify itself as an Android emulator")
     if args.reboot_check or args.battery_check or args.accessory_link_check:
         android_long_display_check.available_memory_kib()
+    if args.mic_timing_pcap:
+        adb("install", "-r", str(args.apk.resolve()))
     adb("shell", "am", "force-stop", APP)
+    if args.mic_timing_pcap:
+        adb("shell", "run-as", APP, "mkdir", "-p", "shared_prefs")
     backup = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
     if not backup:
         raise SystemExit("Installed Faceclaw preferences could not be backed up")
     (scratch / "preferences.tar").write_bytes(backup)
-    adb("install", "-r", str(args.apk.resolve()))
+    if not args.mic_timing_pcap:
+        adb("install", "-r", str(args.apk.resolve()))
     if adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs") != backup:
         raise SystemExit("Preferences changed during APK install")
 
     controlled_session = (args.long_run or args.reboot_check or args.battery_check
                           or args.input_check or args.watch_message_check or args.neural_band_check
                           or args.first_frame_recovery_check
-                          or args.phone_keyboard_check or args.mixed_mic_check or args.phone_voice_check
+                          or args.phone_keyboard_check or args.mixed_mic_check or args.mic_timing_pcap or args.phone_voice_check
                           or args.accessory_link_check)
     env = dict(os.environ)
     env.setdefault("DOTNET_GCHeapHardLimit", "0x60000000")
@@ -247,7 +257,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
               if args.right_present_ack_delay_ms else ()),
             *(("--battery-fixture",) if args.battery_check else ()),
             *(("--input-fixture", "--touch-gpio", "--pair-serials", "S211GBBC000001", "S211GBBC000001")
-              if args.input_check or args.mixed_mic_check or args.phone_voice_check or args.accessory_link_check else ()),
+              if args.input_check or args.mixed_mic_check or args.mic_timing_pcap or args.phone_voice_check or args.accessory_link_check else ()),
             *(("--accessory-link-fixture",) if args.accessory_link_check else ()),
             *(("--accessory-pairing-fixture", "--cordio-session", "--cordio-crypto-probe",
                "--cordio-archive", str(args.accessory_cordio.resolve())) if args.accessory_cordio else ()),
@@ -306,7 +316,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                     xml.SubElement(settings, "string", name="voice.whisperServerUrl").text = f"http://10.0.2.2:{voice.server_port}"
                 adb("shell", "-T", "run-as", APP, "sh", "-c", "'cat > shared_prefs/faceclaw_settings.xml'",
                     data=xml.tostring(settings, encoding="utf-8", xml_declaration=True))
-                android_long_display_check.set_command(adb, "idle")
+                android_long_display_check.set_command(adb, "idle", app=APP)
                 if hid:
                     adb("shell", "run-as", APP, "touch", "files/standalone-hid-lab")
             launch()
@@ -366,6 +376,9 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                         press_before_hold=args.band_press_before_hold, trace_menu_route=args.band_menu_route_check)
                 elif args.phone_keyboard_check:
                     proof = android_input_check.check_phone_keyboard(adb, radio, current_app_log, wait_for)
+                elif args.mic_timing_pcap:
+                    proof = android_mic_timing_check.exercise(
+                        args.device, args.mic_timing_pcap, adb, radio, addresses, get_log, current_app_log, wait_for, root)
                 elif args.mixed_mic_check:
                     proof = android_input_check.check_mixed_microphone(adb, radio, get_log, current_app_log, wait_for)
                 elif args.phone_voice_check:
@@ -391,7 +404,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
 
                     wait_for("both input-session leases to clear on disconnect", leases_cleared)
                     try:
-                        android_long_display_check.set_command(adb, "idle")
+                        android_long_display_check.set_command(adb, "idle", app=APP)
                         launch()
                         wait_for_session()
                         wait_for("both framebuffer leases to recover", lambda: controls_seen(2))
@@ -513,7 +526,7 @@ def run_locked(args, root, scratch, radio, trace, adb, get_log, wait_for_session
                         adb("shell", "run-as", APP, "rm", "-f", "files/standalone-hid-lab")
                     adb("shell", "-T", "run-as", APP, "tar", "-xf", "-", data=backup)
                     restored = adb("exec-out", "run-as", APP, "tar", "-cf", "-", "shared_prefs")
-                    if args.regular_lab_mtu_check:
+                    if args.regular_lab_mtu_check or args.mic_timing_pcap:
                         before = read_preferences(backup)
                         for path in read_preferences(restored).keys() - before.keys():
                             if not re.fullmatch(r"shared_prefs/[A-Za-z0-9._-]+\.xml", path):
