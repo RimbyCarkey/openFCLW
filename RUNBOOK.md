@@ -2102,6 +2102,15 @@ Keep the installed MRAM development pair from Trial 135 and its saved Q25 Lab Mo
 
 The case indicator and reset-sensitive RAM counters provide evidence of a firmware restart. Electrical power loss on the temple supply rails remains unverified. The development application remains installed. [Trial 136 receipt](evidence/hardware-linux-q25-case-restart-reconnect-136.json) · [Even case restart procedure](https://support.evenrealities.com/hc/en-us/articles/17132180024975-G2-Battery-Level-Shows-in-the-App)
 
+
+## 21.79. Forget the Q25 Lab Mode bonds and try to pair again
+
+Use the installed MRAM pair from Trial 135. Compare the two pinned trial identities with the Daily profile before removing them. Stop Android Bluetooth and remove exactly those two sections from its bond configuration. Verify the resulting file against the scoped removal before restarting Bluetooth. Keep both temple journals intact. Use `install.py verify-boot` on each side to check the installed application and start the temples cleanly. Capture Android HCI and run the address-scoped Q25 pairing helper. Require a fresh Pairing Request and Response, encryption, two successful Android bonds and fresh Lab Mode Home acknowledgments from both temples. Try each side independently if the normal sequential runner stops on the first failure.
+
+**Trial 137 reproduced a fresh pairing failure after phone-side forget.** The Android API helper exited before removal and both trial records were still present. The scoped fallback verified the removal of exactly the two trial sections. The captured attempts reached GATT, started Faceclaw authentication and delivered a fresh SMP Pairing Request. The firmware did not return a Pairing Response. No fresh bond or stereo Home was verified. The installed application and its saved temple records were preserved, and the prior phone profile and logging settings were restored.
+
+The leading code hypothesis is in `cordio_session_auth()` and `cordio_session_smp()`. A matched saved identity can take the fast security-request path before an ephemeral pairing key is prepared. The SMP ingress handler requires that key before it forwards packets. Reproduce phone-only forget with the temple journal intact in Blackwall before changing the handler. Qualify fresh pairing, replacement journal commits and encrypted reconnect after another reboot, alongside an unchanged saved-bond reconnect control. [Trial 137 receipt](evidence/hardware-linux-q25-forget-repair-137.json)
+
 ### Follow-up after parity
 
 #### Direct Neural Band connection
