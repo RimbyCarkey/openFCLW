@@ -1,0 +1,174 @@
+{
+  "trial": 148,
+  "scope": "right-temple docked RAM-only queued DMA and LC3",
+  "runs": {
+    "immediate_rearm": {
+      "image_sha256": "73d3add0cd8115749a5d45ac91f6f003253c2295e2d088cb8aa5b5a66ff31ac1",
+      "dma": [
+        {
+          "elapsed_ticks": 1704,
+          "ws_rising_edges": 827,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -4676,
+            797
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        }
+      ],
+      "stopped_samples": 0
+    },
+    "deferred_rearm": {
+      "image_sha256": "3045a380eb7c6d608738ddad837ebf6d7e49445c61d3e3e1ae28291f392d5d1b",
+      "dma": [
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 826,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -4419,
+            857
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1651,
+          "ws_rising_edges": 795,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -6942,
+            25689
+          ],
+          "low_half_extrema": [
+            -6023,
+            27947
+          ]
+        },
+        {
+          "elapsed_ticks": 1650,
+          "ws_rising_edges": 795,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -146,
+            122
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1650,
+          "ws_rising_edges": 796,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -73,
+            67
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        }
+      ],
+      "stopped_samples": 0
+    },
+    "deferred_rearm_with_lc3": {
+      "image_sha256": "4b75590940830e36490818bdb47ace396cf250f4d37e5e3a8f60587a15a768b7",
+      "dma": [
+        {
+          "elapsed_ticks": 1704,
+          "ws_rising_edges": 827,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -6754,
+            3525
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1650,
+          "ws_rising_edges": 796,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -22829,
+            7638
+          ],
+          "low_half_extrema": [
+            -1839,
+            6627
+          ]
+        },
+        {
+          "elapsed_ticks": 1650,
+          "ws_rising_edges": 796,
+          "dma_status": 3,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -2926,
+            2895
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1650,
+          "ws_rising_edges": 667,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -2939,
+            2923
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        }
+      ],
+      "stopped_samples": 0,
+      "encoded_frames": 5,
+      "frame_ticks": [
+        56,
+        52,
+        51,
+        53,
+        52
+      ],
+      "decoded_samples": 800,
+      "encoded_sha256": "aeacfd53850f0af0800f4dae3fab463b6fa6937c0732e9a97fbbbb2ba0000668",
+      "tone_energy_fraction": 0.9987,
+      "tone_peak_hz": 1003,
+      "decoded_peak_pcm": 1624
+    }
+  },
+  "persistent_writes": false,
+  "normal_boot_restored": true
+}

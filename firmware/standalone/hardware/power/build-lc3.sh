@@ -16,11 +16,12 @@ clang "${flags[@]}" -DFACECLAW_REV45_RAM_TEST -c "$source_dir/../../startup.c" -
 probe_flags=(-Wall -Wextra -Werror)
 case "${4:-synthetic}" in
     synthetic) ;;
-    codec)
+    codec|codec-queued)
         probe_flags+=(-DFACECLAW_CODEC_I2S -DFACECLAW_CODEC_I2S_DMA -DFACECLAW_CODEC_I2S_LC3)
+        if [[ $4 == codec-queued ]]; then probe_flags+=(-DFACECLAW_CODEC_I2S_QUEUED); fi
         clang "${flags[@]}" "${probe_flags[@]}" -c "$source_dir/codec.c" -o "$out/codec.o"
         ;;
-    *) echo 'Choose synthetic or codec' >&2; exit 2 ;;
+    *) echo 'Choose synthetic, codec, or codec-queued' >&2; exit 2 ;;
 esac
 clang "${flags[@]}" "${probe_flags[@]}" -c "$source_dir/lc3.c" -o "$out/probe.o"
 for source in "$lc3"/src/*.c; do

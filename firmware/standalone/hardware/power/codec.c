@@ -163,24 +163,141 @@ static bool command_accepted(uint8_t command, uint8_t sequence, unsigned size, u
 #define DMA_COMPLETE 0x10u
 #define SAMPLE_WORDS 800u
 #define DMA_SENTINEL 0xa5a5f00du
+#ifdef FACECLAW_CODEC_I2S_QUEUED
+static volatile uint32_t dma_buffers[2][SAMPLE_WORDS] __attribute__((section(".staging"), aligned(32)));
+#else
 static volatile uint32_t dma_buffer[SAMPLE_WORDS] __attribute__((section(".staging"), aligned(32)));
+#endif
 
 #ifdef FACECLAW_CODEC_I2S_LC3
 static int16_t live_pcm[SAMPLE_WORDS] __attribute__((section(".staging")));
 _Static_assert(SAMPLE_WORDS == LC3_BENCH_FRAMES * LC3_BENCH_FRAME_SAMPLES, "LC3 block size");
 #endif
 
-static void maintain_dma_buffer(uint32_t register_address)
+static void maintain_dma_buffer(volatile uint32_t *buffer, uint32_t register_address)
 {
     __asm volatile("dsb" ::: "memory");
     if (REG(0xe000ed14u) & (1u << 16)) {
-        uintptr_t end = (uintptr_t)dma_buffer + sizeof(dma_buffer);
-        for (uintptr_t address = (uintptr_t)dma_buffer; address < end; address += 32)
+        uintptr_t end = (uintptr_t)buffer + SAMPLE_WORDS * sizeof(*buffer);
+        for (uintptr_t address = (uintptr_t)buffer; address < end; address += 32)
             *(volatile uint32_t *)(uintptr_t)register_address = address;
     }
     __asm volatile("dsb" ::: "memory");
 }
 
+static void record_dma_block(unsigned block, const volatile uint32_t *buffer)
+{
+    for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
+        uint32_t word = buffer[i];
+        if (word == DMA_SENTINEL) continue;
+        ++codec_report.dma[block].overwritten;
+        int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
+        if (i < 4) codec_report.dma[block].first[i] = (int32_t)word;
+        if (i >= SAMPLE_WORDS - 4) codec_report.dma[block].last[i - (SAMPLE_WORDS - 4)] = (int32_t)word;
+        if (high < codec_report.dma[block].high_half_min) codec_report.dma[block].high_half_min = high;
+        if (high > codec_report.dma[block].high_half_max) codec_report.dma[block].high_half_max = high;
+        if (low < codec_report.dma[block].low_half_min) codec_report.dma[block].low_half_min = low;
+        if (low > codec_report.dma[block].low_half_max) codec_report.dma[block].low_half_max = low;
+    }
+#ifdef FACECLAW_CODEC_I2S_LC3
+    /* Allow the codec filters and acoustic stimulus to settle. */
+    if (block == 2 && codec_report.dma[block].overwritten == SAMPLE_WORDS) {
+        /* Keep both halfwords. The active signal has appeared in each
+         * half on different captures. Average to keep headroom. */
+        for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
+            const uint32_t word = buffer[i];
+            const int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
+            live_pcm[i] = (int16_t)((high + low) / 2);
+        }
+        codec_report.encoded_frames = lc3_bench_encode(live_pcm, LC3_BENCH_FRAME_SAMPLES, &codec_report.lc3);
+    }
+#endif
+}
+
+#ifdef FACECLAW_CODEC_I2S_QUEUED
+static void queue_dma_block(volatile uint32_t *buffer)
+{
+    I2S(0x224) = (uintptr_t)buffer;
+    I2S(0x220) = SAMPLE_WORDS;
+    I2S(0x21c) = 1;
+}
+
+static void collect_i2s_dma(void)
+{
+    const unsigned offsets[] = {0x10, 0x4c, 0x200, 0x204, 0x208, 0x21c, 0x220, 0x224};
+    uint32_t original[8];
+    for (unsigned i = 0; i < 8; ++i) original[i] = I2S(offsets[i]);
+    for (unsigned bank = 0; bank < 2; ++bank) {
+        for (unsigned i = 0; i < SAMPLE_WORDS; ++i) dma_buffers[bank][i] = DMA_SENTINEL;
+        maintain_dma_buffer(dma_buffers[bank], 0xe000ef70u); /* DCCIMVAC */
+    }
+
+    I2S(0x10) = 32;
+    I2S(0x48) = 0x22;
+    (void)wait_ticks(8);
+    I2S(0x48) = 0;
+    I2S(I2S_DMA_CONFIG) = 1u << 24;
+    I2S(I2S_DMA_STATUS) = 0;
+    I2S(I2S_INTERRUPT_CLEAR) = DMA_COMPLETE;
+    I2S(0x4c) = 0x10;
+    queue_dma_block(dma_buffers[0]);
+    uint32_t start = TIMER_COUNTER, previous = start;
+    uint32_t previous_ws = REG(0x40010410u) & (1u << 6);
+    unsigned stalled = 50000;
+    bool second_queued = false;
+    I2S(I2S_DMA_CONFIG) = (1u << 24) | 3u;
+    I2S(0x48) = 0x10;
+    for (unsigned block = 0; block < 4;) {
+        uint32_t now = TIMER_COUNTER;
+        if (now - start >= 8192) break;
+        if (now != previous) stalled = 50000;
+        else if (!--stalled) break;
+        previous = now;
+        uint32_t ws = REG(0x40010410u) & (1u << 6);
+        if (ws && !previous_ws) ++codec_report.dma[block].wire_frames;
+        previous_ws = ws;
+        if (!second_queued && !(I2S(0x21c) & 1u)) {
+            queue_dma_block(dma_buffers[1]);
+            second_queued = true;
+        }
+        uint32_t irq = I2S(I2S_INTERRUPT_STATUS);
+        if (!(irq & DMA_COMPLETE)) continue;
+        codec_report.dma[block].elapsed_ticks = now - start;
+        codec_report.dma[block].status = I2S(I2S_DMA_STATUS);
+        codec_report.dma[block].interrupt_status = irq;
+        I2S(I2S_INTERRUPT_CLEAR) = DMA_COMPLETE;
+        I2S(I2S_DMA_STATUS) &= ~2u;
+        volatile uint32_t *buffer = dma_buffers[block & 1u];
+        maintain_dma_buffer(buffer, 0xe000ef5cu); /* DCIMVAC */
+        record_dma_block(block, buffer);
+        ++codec_report.windows;
+        if (block < 2) {
+            /* Completion can precede promotion of the queued descriptor. */
+            unsigned poll_budget = 500000;
+            while ((I2S(0x21c) & 1u) && TIMER_COUNTER - now < 4096 && --poll_budget) {
+                uint32_t current_ws = REG(0x40010410u) & (1u << 6);
+                if (current_ws && !previous_ws) ++codec_report.dma[block + 1].wire_frames;
+                previous_ws = current_ws;
+            }
+            if (I2S(0x21c) & 1u) break;
+            /* Refill the completed buffer while the other buffer is active. */
+            for (unsigned i = 0; i < SAMPLE_WORDS; ++i) buffer[i] = DMA_SENTINEL;
+            maintain_dma_buffer(buffer, 0xe000ef70u);
+            queue_dma_block(buffer);
+        }
+        ++block;
+        start = now;
+    }
+    I2S(0x48) = 0;
+    I2S(I2S_DMA_CONFIG) = 0;
+    I2S(0x21c) = 0;
+    I2S(I2S_INTERRUPT_CLEAR) = DMA_COMPLETE;
+    I2S(0x10) = original[0];
+    I2S(0x4c) = original[1] & 0x1fu;
+    for (unsigned i = 3; i < 8; ++i) I2S(offsets[i]) = original[i];
+    I2S(I2S_DMA_CONFIG) = original[2];
+}
+#else
 static void collect_i2s_dma(void)
 {
     const uint32_t old_mask = I2S(0x4c), old_dma = I2S(I2S_DMA_CONFIG);
@@ -189,7 +306,7 @@ static void collect_i2s_dma(void)
     const uint32_t old_count = I2S(I2S_DMA_COUNT), old_addr = I2S(I2S_DMA_ADDRESS);
     for (unsigned block = 0; block < 4; ++block) {
         for (unsigned i = 0; i < SAMPLE_WORDS; ++i) dma_buffer[i] = DMA_SENTINEL;
-        maintain_dma_buffer(0xe000ef70u); /* DCCIMVAC */
+        maintain_dma_buffer(dma_buffer, 0xe000ef70u); /* DCCIMVAC */
         I2S(0x48) = 0x22;
         if (!wait_ticks(8)) break;
         I2S(0x48) = 0;
@@ -219,32 +336,8 @@ static void collect_i2s_dma(void)
         codec_report.dma[block].interrupt_status = I2S(I2S_INTERRUPT_STATUS);
         I2S(0x48) = 0;
         I2S(I2S_DMA_CONFIG) = 0;
-        maintain_dma_buffer(0xe000ef5cu); /* DCIMVAC */
-        for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
-            uint32_t word = dma_buffer[i];
-            if (word == DMA_SENTINEL) continue;
-            ++codec_report.dma[block].overwritten;
-            int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
-            if (i < 4) codec_report.dma[block].first[i] = (int32_t)word;
-            if (i >= SAMPLE_WORDS - 4) codec_report.dma[block].last[i - (SAMPLE_WORDS - 4)] = (int32_t)word;
-            if (high < codec_report.dma[block].high_half_min) codec_report.dma[block].high_half_min = high;
-            if (high > codec_report.dma[block].high_half_max) codec_report.dma[block].high_half_max = high;
-            if (low < codec_report.dma[block].low_half_min) codec_report.dma[block].low_half_min = low;
-            if (low > codec_report.dma[block].low_half_max) codec_report.dma[block].low_half_max = low;
-        }
-#ifdef FACECLAW_CODEC_I2S_LC3
-        /* Allow the codec filters and acoustic stimulus to settle. */
-        if (block == 2 && codec_report.dma[block].overwritten == SAMPLE_WORDS) {
-            /* Keep both halfwords. The active signal has appeared in each
-             * half on different captures. Average to keep headroom. */
-            for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
-                const uint32_t word = dma_buffer[i];
-                const int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
-                live_pcm[i] = (int16_t)((high + low) / 2);
-            }
-            codec_report.encoded_frames = lc3_bench_encode(live_pcm, LC3_BENCH_FRAME_SAMPLES, &codec_report.lc3);
-        }
-#endif
+        maintain_dma_buffer(dma_buffer, 0xe000ef5cu); /* DCIMVAC */
+        record_dma_block(block, dma_buffer);
         ++codec_report.windows;
     }
     I2S(I2S_DMA_ADDRESS) = old_addr;
@@ -253,6 +346,7 @@ static void collect_i2s_dma(void)
     I2S(0x4c) = old_mask & 0x1fu;
     I2S(0x10) = old_watermark;
 }
+#endif
 #else
 static void collect_i2s(void)
 {
