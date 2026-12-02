@@ -1,0 +1,30 @@
+{
+  "trial": 151,
+  "scope": "right-temple docked RAM-only sustained DMA and stateful LC3",
+  "image_sha256": "e8350ef156637719a0fbed776a2fb2c95884a15677aff6e3a159c0752604bbb4",
+  "liblc3_revision": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "stimulus": "9-second 1 kHz right-speaker tone",
+  "nominal_pcm_hz": 16000,
+  "crystal_hz": 32768,
+  "measured_dma": {
+    "words": 102400,
+    "short_blocks": 0,
+    "last_completion_ticks": 211268,
+    "stall_ticks": 0,
+    "stall_ws_edges": 0,
+    "blocks": 128
+  },
+  "capture_seconds": 6.447388,
+  "codec_output_stop_acknowledged": true,
+  "fifo_samples_after_stop": 0,
+  "total_encoded_frames": 640,
+  "max_encode_ticks": 53,
+  "encode_errors": 0,
+  "decoded_samples": 800,
+  "encoded_sha256": "93c6716911a1834d36cfdf5f3e68dc243b4cd056029edda4c5f97a5e2e2a2770",
+  "tone_energy_fraction": 0.9947,
+  "tone_peak_hz": 1008,
+  "decoded_peak_pcm": 1668,
+  "persistent_writes": false,
+  "normal_boot_restored": true
+}

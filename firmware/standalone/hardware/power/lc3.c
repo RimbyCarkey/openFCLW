@@ -14,7 +14,12 @@ unsigned lc3_bench_encode(const int16_t *samples, unsigned stride, volatile stru
     const uint32_t original_access = COPROCESSOR_ACCESS;
     COPROCESSOR_ACCESS = original_access | (0xfu << 20);
     __asm volatile("dsb\n\tisb" ::: "memory");
+#ifdef FACECLAW_CODEC_LC3_CONTINUOUS
+    static lc3_encoder_t encoder;
+    if (!encoder) encoder = lc3_setup_encoder(10000, 16000, 16000, &encoder_memory);
+#else
     lc3_encoder_t encoder = lc3_setup_encoder(10000, 16000, 16000, &encoder_memory);
+#endif
     unsigned frames = 0;
     while (encoder && frames < LC3_BENCH_FRAMES) {
         uint8_t encoded[LC3_BENCH_FRAME_BYTES];

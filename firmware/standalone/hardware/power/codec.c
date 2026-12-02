@@ -54,10 +54,15 @@ volatile struct {
 #ifdef FACECLAW_CODEC_I2S_LC3
     uint32_t encoded_frames;
     struct Lc3BenchResult lc3;
+#ifdef FACECLAW_CODEC_LC3_CONTINUOUS
+    uint32_t total_encoded_frames, max_encode_ticks, encode_errors;
+#endif
 #endif
 #endif
 } codec_report;
-#ifdef FACECLAW_CODEC_I2S_LC3
+#if defined(FACECLAW_CODEC_LC3_CONTINUOUS)
+_Static_assert(sizeof(codec_report) == 728, "Unexpected continuous codec LC3 report size");
+#elif defined(FACECLAW_CODEC_I2S_LC3)
 _Static_assert(sizeof(codec_report) == 696, "Unexpected codec LC3 report size");
 #elif defined(FACECLAW_CODEC_I2S_DMA)
 _Static_assert(sizeof(codec_report) == 472 + (FACECLAW_CODEC_DMA_BLOCKS > 4 ? 20 : 0), "Unexpected codec DMA report size");
@@ -207,8 +212,12 @@ static void record_dma_block(unsigned block, const volatile uint32_t *buffer)
         if (low > codec_report.dma[block].low_half_max) codec_report.dma[block].low_half_max = low;
     }
 #ifdef FACECLAW_CODEC_I2S_LC3
+#ifdef FACECLAW_CODEC_LC3_CONTINUOUS
+    if (codec_report.dma[block].overwritten == SAMPLE_WORDS) {
+#else
     /* Allow the codec filters and acoustic stimulus to settle. */
     if (block == 2 && codec_report.dma[block].overwritten == SAMPLE_WORDS) {
+#endif
         /* Keep both halfwords. The active signal has appeared in each
          * half on different captures. Average to keep headroom. */
         for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
@@ -217,6 +226,14 @@ static void record_dma_block(unsigned block, const volatile uint32_t *buffer)
             live_pcm[i] = (int16_t)((high + low) / 2);
         }
         codec_report.encoded_frames = lc3_bench_encode(live_pcm, LC3_BENCH_FRAME_SAMPLES, &codec_report.lc3);
+#ifdef FACECLAW_CODEC_LC3_CONTINUOUS
+        codec_report.total_encoded_frames += codec_report.encoded_frames;
+        codec_report.encode_errors += codec_report.encoded_frames != LC3_BENCH_FRAMES;
+        for (unsigned i = 0; i < codec_report.encoded_frames; ++i) {
+            const uint32_t ticks = codec_report.lc3.frame_ticks[i];
+            if (ticks > codec_report.max_encode_ticks) codec_report.max_encode_ticks = ticks;
+        }
+#endif
     }
 #endif
 }

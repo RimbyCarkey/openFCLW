@@ -31,8 +31,8 @@ parser.add_argument('--i2s-word-stream', action='store_true', help='expect one o
 parser.add_argument('--tone-file', type=Path)
 parser.add_argument('--tone-sink')
 args = parser.parse_args()
-if args.i2s_long_dma and args.probe != 'codec-i2s-dma':
-    parser.error('--i2s-long-dma requires --probe codec-i2s-dma')
+if args.i2s_long_dma and args.probe not in ('codec-i2s-dma', 'codec-i2s-lc3'):
+    parser.error('--i2s-long-dma requires a codec I2S DMA probe')
 dma_blocks = 128 if args.i2s_long_dma else 4
 if args.i2s_word_stream and args.probe != 'codec-i2s':
     parser.error('--i2s-word-stream requires --probe codec-i2s')
@@ -81,7 +81,7 @@ symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
 complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332, 'codec-i2s-dma': 0x47584332, 'codec-i2s-lc3': 0x47584332, 'lc3': 0x4c433332}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 492 if args.i2s_long_dma else 472, 'codec-i2s-lc3': 696, 'lc3': 236}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 492 if args.i2s_long_dma else 472, 'codec-i2s-lc3': 728 if args.i2s_long_dma else 696, 'lc3': 236}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -216,9 +216,13 @@ with readback:
                 record['long_dma']['blocks'] = completed
                 del record['dma']
             if args.probe == 'codec-i2s-lc3':
-                frames, *frame_ticks = struct.unpack_from('<6I', payload, 472)
+                lc3_offset = 492 if args.i2s_long_dma else 472
+                frames, *frame_ticks = struct.unpack_from('<6I', payload, lc3_offset)
                 record.update(encoded_frames=frames, frame_ticks=frame_ticks)
-                encoded = payload[496:696]
+                encoded = payload[lc3_offset + 24:lc3_offset + 224]
+                if args.i2s_long_dma:
+                    keys = ('total_encoded_frames', 'max_encode_ticks', 'encode_errors')
+                    record.update(zip(keys, struct.unpack_from('<3I', payload, lc3_offset + 224)))
             readback.report['codec'] = record
         elif args.probe == 'pdm':
             coefficients = (30154 / 16384, 24984 / 16384)
@@ -314,6 +318,9 @@ elif args.probe in ('codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3'):
         passed = (passed and bool(args.tone_file) and playback_ok and record['encoded_frames'] == 5
                   and record.get('decoded_samples') == 800 and record['tone_energy_fraction'] >= 0.8
                   and record['decoded_peak_pcm'] > 500 and all(0 < ticks < 328 for ticks in record['frame_ticks']))
+        if args.i2s_long_dma:
+            passed = (passed and record['total_encoded_frames'] == 5 * dma_blocks
+                      and record['encode_errors'] == 0 and 0 < record['max_encode_ticks'] < 328)
     if args.probe == 'codec-i2s':
         passed = passed and playback_ok and all(record[key] for key in
                                                 ('dmic_open', 'i2s_start', 'i2s_stop')) and record['stopped_samples'] == 0 and record['fresh']
