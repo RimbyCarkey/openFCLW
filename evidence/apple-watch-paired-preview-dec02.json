@@ -31,6 +31,23 @@
   "preview_blocker": "The simulator displayed a speech-recognition permission prompt. The simctl grant was denied.",
   "physical_ble_or_native_phone_rebuild_tested": false,
   "phone_expression_visually_verified": "y = 12 + 34",
-  "phone_numeric_result_visually_verified": false,
-  "preview_workaround": "A headless XCTest tapped Don\u2019t Allow in the simulator\u2019s SpringBoard. Its exact Preview accessibility assertion failed. A fresh iPhone screenshot confirmed the prompt was gone and Calculator showed the expression."
+  "phone_numeric_result_visually_verified": true,
+  "preview_workaround": "A headless XCTest tapped Don\u2019t Allow in the simulator\u2019s SpringBoard. Its exact Preview accessibility assertion failed. A fresh iPhone screenshot confirmed the prompt was gone and Calculator showed the expression.",
+  "solve_mode_repeat": {
+    "starting_mode": "Graph",
+    "mode_confirmed_before_submission": "Solve",
+    "mode_setup": "Set calculator.defaultMode in the simulator app container while the iPhone simulator was shut down, then booted and relaunched Faceclaw.",
+    "watch_input": "12 + 34",
+    "watch_ui_tests": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "iphone_preview_ocr": [
+      "Faceclaw Preview",
+      "Solve",
+      "46",
+      "Calculator"
+    ]
+  }
 }
