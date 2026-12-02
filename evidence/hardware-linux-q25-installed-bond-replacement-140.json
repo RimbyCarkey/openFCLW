@@ -1,0 +1,68 @@
+{
+  "scope": "application-only upgrade, physical MRAM replacement and Q25 Lab Mode",
+  "candidate_source": "1c5772f",
+  "old_images_sha256": {
+    "left": "ce078c405fa56c9719224989768034f65537d9e8ac260d77ea0c4569518e28a9",
+    "right": "16b8414e42c098900705e5585b58fb44b24cbde3354508001e2c64470db7fb11"
+  },
+  "candidate_images_sha256": {
+    "left": "698cb0f6a592d83ddae88c7b5fc81dbb72ee0584249ac096f4c37e5ad8451077",
+    "right": "48385d6730c4aead5c4b439cefc00b4db22a142b3129cb5f3152634619a46bdd"
+  },
+  "rollback_image_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "immutable_bytes_written_per_side": 65408,
+  "journal_bytes_preserved_per_side": 128,
+  "upgrade": {
+    "right": {
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "bond_journal_preserved": true,
+      "route_restored": true,
+      "continued": true
+    },
+    "left": {
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "bond_journal_preserved": true,
+      "route_restored": true,
+      "continued": true
+    }
+  },
+  "interrupted_right_upgrade": {
+    "body_bytes_acknowledged_before_interruption": 26624,
+    "validated_partial_image_and_resumed": true
+  },
+  "replacement_bonds": {
+    "right": {
+      "physical_bonds": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "left": {
+      "physical_bonds": 1,
+      "bond_store": {
+        "committed": 1,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "repair_connection_required_app_reopen": true,
+  "post_reboot": {
+    "encrypted_sides": [
+      "left",
+      "right"
+    ],
+    "fresh_stereo_acked": true,
+    "new_pairing_requests": 0,
+    "connection_required_app_reopen": false,
+    "wearer_confirmed": true
+  },
+  "q25_screen_profiles_and_logging_restored": true,
+  "corrected_development_application_left_installed": true
+}

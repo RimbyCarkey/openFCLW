@@ -32,8 +32,12 @@ def main():
     parser.add_argument('side', choices=('right', 'left'))
     parser.add_argument('--pair', type=Path, required=True)
     parser.add_argument('--rollback', type=Path, required=True, help='Pinned full Rev 45 application')
+    parser.add_argument('--upgrade-from', type=Path,
+                        help='Install over this verified development pair while preserving its bond journal')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    if args.upgrade_from and args.mode != 'install':
+        parser.error('--upgrade-from requires install')
     os.umask(0o077)
 
     pair = manifest(args.pair)
@@ -57,6 +61,17 @@ def main():
                 candidate[-BOND_SIZE:] != bytes(BOND_SIZE)):
             raise RuntimeError('Unexpected MRAM bond region in the development image')
         immutable_size = BOND_START - base
+    before_image = rollback
+    if args.upgrade_from:
+        previous = manifest(args.upgrade_from)
+        before_image = recovery.application((args.upgrade_from / args.side / 'faceclaw.bin').read_bytes())
+        if (journal is None or previous.get('bond_mram') != journal
+                or not previous.get('power_cycle_bonds_persist') or previous.get('application_base') != base
+                or previous.get('serial') != pair['serial'] or previous.get('addresses') != pair['addresses']
+                or len(before_image) != size or sha(before_image) != previous['images'][args.side]):
+            raise RuntimeError('Previous image or bond identity differs from the development upgrade plan')
+        size = immutable_size
+        candidate = candidate[:size]
     programs = {name: recovery.load_program(name) for name in PROGRAMS}
     if any(sha(programs[name]) != digest for name, digest in PROGRAMS.items()):
         raise RuntimeError('Recovery helper hash mismatch')
@@ -77,7 +92,11 @@ def main():
             flag = self.read(recovery.UPDATE_FLAG, 4)
             if actual != boot or flag != b'\xff' * 4:
                 raise RuntimeError('Recovery bootloader mismatch or OTA flag set')
-            if args.mode == 'install' and self.checksum(base, len(rollback)) != zlib.crc32(rollback):
+            if args.upgrade_from:
+                if self.checksum(base, size) != zlib.crc32(before_image[:size]):
+                    raise RuntimeError('The installed application does not match the previous development image')
+                self.journal_crc = self.checksum(BOND_START, BOND_SIZE)
+            elif args.mode == 'install' and self.checksum(base, len(rollback)) != zlib.crc32(rollback):
                 raise RuntimeError('The installed application does not match Rev 45')
             session.report.update(bootloader_sha256=sha(actual), ota_flag=flag.hex())
             session.save()
@@ -89,8 +108,8 @@ def main():
             return super().write(address, data, progress)
 
         def install(self, image, before, progress, address=base, vectors_last=True):
-            if args.mode == 'install' and before != rollback[:size]:
-                raise RuntimeError('Application backup differs from the pinned Rev 45 prefix')
+            if args.mode == 'install' and before != before_image[:size]:
+                raise RuntimeError('Application backup differs from the expected starting prefix')
             super().install(image, before, progress, address, vectors_last)
             expected = rollback[:size] if args.mode == 'rollback' else expected_candidate
             if self.read(base, size) != expected:
@@ -99,6 +118,10 @@ def main():
                 raise RuntimeError('Bootloader or OTA flag changed')
             if args.mode == 'rollback' and self.checksum(base, len(rollback)) != zlib.crc32(rollback):
                 raise RuntimeError('Full Rev 45 image CRC differs after rollback')
+            if args.upgrade_from:
+                if self.checksum(BOND_START, BOND_SIZE) != self.journal_crc:
+                    raise RuntimeError('The bond journal changed during the application upgrade')
+                session.report['bond_journal_preserved'] = True
             session.report.update(exact_application_readback=True, bootloader_preserved=True, ota_flag_clear=True)
             session.save()
 
@@ -118,6 +141,9 @@ def main():
                     session.report['bond_store'] = read_bond_store_report(helper, symbols['bond_store_report'])
                     paired, = struct.unpack('<I', helper.read(symbols['physical_bonds'], 4))
                     session.report['physical_bonds'] = paired
+                    if 'physical_reencrypted' in symbols:
+                        reencrypted, = struct.unpack('<I', helper.read(symbols['physical_reencrypted'], 4))
+                        session.report['physical_reencrypted'] = reencrypted
                 session.save()
                 if boot_report[0] != 0x46434c57 or boot_report[3] or transport[6] or not transport[0]:
                     raise RuntimeError('Installed transport did not start cleanly')

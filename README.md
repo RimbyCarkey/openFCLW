@@ -6,7 +6,7 @@ This repo is organized around documented progress and llm control/co-work. Ideal
 
 ## [21/24 milestones](HANDOFF.md#forward-roadmap) passed · 1 in progress
 
-Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** passed on the development pair. The [phone-side forget and re-pair check](RUNBOOK.md#2179-forget-the-q25-lab-mode-bonds-and-try-to-pair-again) is an open follow-up. **22 · Physical input qualification** is in progress. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
+Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** passed on the development pair. [Phone-side forget and re-pair](RUNBOOK.md#2181-verify-mram-bond-replacement-after-an-installed-upgrade) also passed after the installed upgrade, with encrypted stereo recovery across both temple reboots. **22 · Physical input qualification** is in progress. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
 
 ## What works today
 
