@@ -2093,6 +2093,15 @@ For the combined check, stop Faceclaw and use the same verified recovery route f
 
 Between stages, a Q25 adapter restart stalled before GATT connection. The case's bilateral reset command returned its expected banner and Faceclaw recovered after reopening, but the left readback still contained its first-boot bond commit. Use the verified per-temple route for the combined check. Simultaneous reset, measured power removal and hardware forget/re-pair remain open. The development pair remains installed. [Trial 135 receipt](evidence/hardware-linux-q25-persistent-bond-reboot-135.json)
 
+
+## 21.78. Reconnect after the charging-case restart with Faceclaw open
+
+Keep the installed MRAM development pair from Trial 135 and its saved Q25 Lab Mode bonds. Start a non-PTY Android HCI capture and app log, then require bilateral authentication and a fresh Home acknowledgment before cueing the wearer. With both temples seated, use Even's documented charging-case restart by unplugging and reconnecting the case USB power three times within seven seconds. Confirm alternating white and orange on the case indicator. Keep the Q25 Bluetooth adapter on and Faceclaw open throughout the measured interval. Check that the same app process receives both encryption changes, bilateral authentication and a fresh Home acknowledgment without SMP pairing packets. Check the lenses after recovery. Reseat and use the pinned `verify-boot` route to collect `physical_reencrypted`, `physical_disconnects`, `physical_present_acks` and `bond_store_report` from the preceding application boot. Restore the original phone profile and HCI logging setting.
+
+**Trial 136 passed unattended encrypted stereo recovery after the charging-case restart.** Both Q25 links timed out twice around the case sequence. The same Faceclaw process restored encryption, authenticated both temples and received both Home acknowledgments after each interruption. The last ACK arrived 6.005 seconds after the first pair of disconnects completed and 9.725 seconds after the second. The wearer saw Home on both lenses. No new SMP pairing exchange appeared. An adapter restart during setup required a verified recovery boot of both temples before establishing the baseline. The adapter and app process stayed up during the measured interval.
+
+The case indicator and reset-sensitive RAM counters provide evidence of a firmware restart. Electrical power loss on the temple supply rails remains unverified. The development application remains installed. [Trial 136 receipt](evidence/hardware-linux-q25-case-restart-reconnect-136.json) · [Even case restart procedure](https://support.evenrealities.com/hc/en-us/articles/17132180024975-G2-Battery-Level-Shows-in-the-App)
+
 ### Follow-up after parity
 
 #### Direct Neural Band connection

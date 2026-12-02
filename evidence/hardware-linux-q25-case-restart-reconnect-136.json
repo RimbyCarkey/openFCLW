@@ -1,0 +1,67 @@
+{
+  "scope": "physical installed development pair and Q25 Lab Mode",
+  "firmware_source": "7bd4659",
+  "development_images_sha256": {
+    "left": "ce078c405fa56c9719224989768034f65537d9e8ac260d77ea0c4569518e28a9",
+    "right": "16b8414e42c098900705e5585b58fb44b24cbde3354508001e2c64470db7fb11"
+  },
+  "case_restart_indicator_confirmed": true,
+  "same_faceclaw_process": true,
+  "new_smp_pairing_packets": 0,
+  "recoveries": [
+    {
+      "frame": 2,
+      "disconnect_reason": 8,
+      "disconnect_seconds_after_cue": {
+        "left": 30.581,
+        "right": 30.699
+      },
+      "encrypted_seconds_after_cue": {
+        "left": 32.78,
+        "right": 32.902
+      },
+      "last_disconnect_to_bilateral_home_ack_seconds": 6.005
+    },
+    {
+      "frame": 3,
+      "disconnect_reason": 8,
+      "disconnect_seconds_after_cue": {
+        "left": 47.262,
+        "right": 47.365
+      },
+      "encrypted_seconds_after_cue": {
+        "right": 53.466,
+        "left": 53.542
+      },
+      "last_disconnect_to_bilateral_home_ack_seconds": 9.725
+    }
+  ],
+  "last_boot_counters": {
+    "right": {
+      "physical_reencrypted": 1,
+      "physical_disconnects": 0,
+      "physical_present_acks": 3,
+      "physical_bonds": 0,
+      "bond_store": {
+        "committed": 0,
+        "failed": 0,
+        "unchanged": 0
+      }
+    },
+    "left": {
+      "physical_reencrypted": 1,
+      "physical_disconnects": 1,
+      "physical_present_acks": 3,
+      "physical_bonds": 0,
+      "bond_store": {
+        "committed": 0,
+        "failed": 0,
+        "unchanged": 0
+      }
+    }
+  },
+  "home_visible_on_both": true,
+  "temple_supply_rail_power_loss_verified": false,
+  "phone_profiles_and_logging_restored": true,
+  "installed_firmware_preserved": true
+}
