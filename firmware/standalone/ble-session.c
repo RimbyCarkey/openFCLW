@@ -428,6 +428,20 @@ bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t siz
 #endif
 
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_PHYSICAL_AUDIO_REPLAY) || defined(FACECLAW_PHYSICAL_AUDIO_LIVE)
+#ifdef PHYSICAL_AUDIO_LATENCY_ZERO
+static bool request_audio_latency_zero(uint16_t connection)
+{
+    /* LE signaling CID 5. Keep the observed 15 ms interval and 5 s timeout. */
+    static uint8_t identifier;
+    if (++identifier == 0) ++identifier;
+    const uint8_t packet[] = {
+        2, (uint8_t)connection, (uint8_t)(connection >> 8), 16, 0,
+        12, 0, 5, 0, 0x12, identifier, 8, 0, 12, 0, 12, 0, 0, 0, 0xf4, 1
+    };
+    return transport_send(packet, sizeof(packet));
+}
+#endif
+
 bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uint32_t now_ms, bool *handled)
 {
 #ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
@@ -454,7 +468,11 @@ bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uin
                 ++physical_audio_replay_report[enable ? 0 : 1];
                 audio_replay_next_ms = now_ms;
 #endif
-                return reply_tpl(connection, tpl[2], tpl[6], body, magic_end);
+                if (!reply_tpl(connection, tpl[2], tpl[6], body, magic_end)) return false;
+#ifdef PHYSICAL_AUDIO_LATENCY_ZERO
+                if (enable) return request_audio_latency_zero(connection);
+#endif
+                return true;
             }
         }
     }

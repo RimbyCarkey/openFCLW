@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 Lab Mode, two BLE links, zero display writes, uncapped right live mic, RAM only",
+  "source_base": "5841b220130112b895af2e34657e78e5650ad210",
+  "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "ram_image_sha256": {
+    "left": "58355d9a84e1c8c38de7d010e8f07d1b387f2516c4f14decfbda221270e451d9",
+    "right": "bea65169f455424bec72d10e2db5d95b8f665302e2654f41c974f41c16d80cac"
+  },
+  "baseline_commit": "da11b50",
+  "baseline_receipt": "hardware-q25-right-mic-tx-credits-dec02.json",
+  "extra_build_flag": "--audio-latency-zero",
+  "tone": {
+    "frequency_hz": 1000,
+    "duration_s": 3,
+    "wav_sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98"
+  },
+  "comparison_window_s": 2.3,
+  "link_parameters": {
+    "interval_ms": 15,
+    "supervision_timeout_ms": 5000,
+    "left_peripheral_latency": 1,
+    "right_peripheral_latency": 0,
+    "both_phy_tx_rx": "LE 2M",
+    "left_att_mtu": 64,
+    "right_att_mtu": 220,
+    "right_update_complete_before_tone_ms": 819,
+    "link_transitions_in_window": 0
+  },
+  "right_trace": {
+    "firmware_counter_span": [
+      0,
+      30
+    ],
+    "firmware_submitted_in_span": 31,
+    "q25_received_in_span": 16,
+    "submitted_missing_at_q25": [
+      6,
+      7,
+      9,
+      10,
+      12,
+      14,
+      15,
+      17,
+      19,
+      21,
+      22,
+      24,
+      26,
+      28,
+      29
+    ],
+    "firmware_submission_spacing": {
+      "min_ms": 49.683,
+      "median_ms": 50.354,
+      "max_ms": 51.086
+    },
+    "q25_arrival_spacing": {
+      "min_ms": 117,
+      "median_ms": 120,
+      "max_ms": 135
+    },
+    "spi_max_submit_ms": 2.594,
+    "controller_returned_credits_in_tx_span": 12,
+    "controller_credit_batch_histogram": {
+      "1": 12
+    },
+    "controller_credit_event_spacing": {
+      "min_ms": 113.159,
+      "median_ms": 120.056,
+      "max_ms": 134.979
+    },
+    "outstanding_at_first_submission": 1,
+    "outstanding_at_last_submission": 19
+  },
+  "q25_decode_errors": 0,
+  "conclusion": "Confirmed zero peripheral latency preserved the baseline packet count and Q25 cadence. The controller completion cadence persisted with both BLE links connected. Radio retries and controller queue occupancy were not measured.",
+  "cleanup": {
+    "both_case_routes_released": true,
+    "phone_test_settings_restored": true,
+    "flash_written": false
+  }
+}

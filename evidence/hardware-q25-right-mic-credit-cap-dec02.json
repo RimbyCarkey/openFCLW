@@ -40,7 +40,23 @@
     "tone_groups": 13
   },
   "case_contact_verified_after_tone": true,
-  "temple_readback": "pending. The operator requested that the live RAM session remain held.",
-  "run_held_in_native_lab_mode": true,
-  "persistent_firmware": "Rev 45 checksum verified before RAM boot, no flash writes"
+  "temple_readback": {
+    "firmware_mic_groups_produced": 95,
+    "deliberately_skipped_groups": 65,
+    "mic_groups_submitted": 30,
+    "all_right_link_acl_submissions": 95,
+    "all_right_link_controller_credits_seen": 95,
+    "retained_trace_entry_kinds": {
+      "0": 103,
+      "7": 2,
+      "6": 11,
+      "4": 6,
+      "1": 4,
+      "3": 1
+    },
+    "counter_attribution_for_tone": "Unresolved. The per-packet trace contained invalid entries at readback after the dock hold."
+  },
+  "run_held_in_native_lab_mode": false,
+  "persistent_firmware": "Rev 45 checksum verified before RAM boot, no flash writes",
+  "normal_boot_released_for_next_ram_trial": true
 }

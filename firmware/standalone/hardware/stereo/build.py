@@ -36,6 +36,8 @@ parser.add_argument('--audio-tx-trace', action='store_true',
                     help='Record audio submissions and controller ACL credits in RAM')
 parser.add_argument('--audio-credit-limit', type=int, choices=range(1, 5),
                     help='Skip new mic groups while right-link ACL packets awaiting credits reach this limit')
+parser.add_argument('--audio-latency-zero', action='store_true',
+                    help='Request 15 ms interval and zero peripheral latency when the right mic starts')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -117,6 +119,8 @@ if args.audio_tx_trace and not args.audio_live:
     parser.error('--audio-tx-trace requires --audio-live')
 if args.audio_credit_limit and not args.audio_tx_trace:
     parser.error('--audio-credit-limit requires --audio-tx-trace')
+if args.audio_latency_zero and (not args.audio_tx_trace or args.audio_credit_limit):
+    parser.error('--audio-latency-zero requires the uncapped --audio-tx-trace build')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -218,6 +222,8 @@ if args.audio_tx_trace:
     trial['audio_tx_trace'] = True
 if args.audio_credit_limit:
     trial['audio_credit_limit'] = args.audio_credit_limit
+if args.audio_latency_zero:
+    trial['audio_latency_zero'] = True
 if args.application_image:
     trial['application_base'] = APPLICATION_BASE
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
@@ -412,6 +418,8 @@ for side, role in [('left', 76), ('right', 82)]:
             flags.append('-DPHYSICAL_AUDIO_TX_TRACE')
         if args.audio_credit_limit:
             flags.append(f'-DPHYSICAL_AUDIO_CREDIT_LIMIT={args.audio_credit_limit}')
+        if args.audio_latency_zero:
+            flags.append('-DPHYSICAL_AUDIO_LATENCY_ZERO')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:
