@@ -15,9 +15,10 @@ case "$kind" in
         }
         defines=(-DFACECLAW_REV45_RAM_TEST "-DFACECLAW_AMBIENT_TAG=$tag")
         ;;
-    codec-i2s-queued)
+    codec-i2s-queued|codec-i2s-queued-long)
         source=codec.c
         defines=(-DFACECLAW_REV45_RAM_TEST -DFACECLAW_CODEC_I2S -DFACECLAW_CODEC_I2S_DMA -DFACECLAW_CODEC_I2S_QUEUED)
+        if [[ $kind == codec-i2s-queued-long ]]; then defines+=(-DFACECLAW_CODEC_DMA_BLOCKS=128); fi
         ;;
     codec-i2s-dma)
         source=codec.c
@@ -58,7 +59,7 @@ case "$kind" in
         source=wake.c
         defines=(-DFACECLAW_STIMER_WAKE_TEST -DFACECLAW_SYSTEM_DEEP_SLEEP_TEST)
         ;;
-    *) echo 'Unknown probe. Choose docked, ambient, codec, codec-i2s, codec-i2s-16, codec-i2s-untagged, codec-i2s-dma, codec-i2s-queued, codec-i2s-words, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
+    *) echo 'Unknown probe. Choose docked, ambient, codec, codec-i2s, codec-i2s-16, codec-i2s-untagged, codec-i2s-dma, codec-i2s-queued, codec-i2s-queued-long, codec-i2s-words, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
 esac
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
     -ffreestanding -fno-builtin "${defines[@]}" -Wall -Wextra -Werror -Oz)

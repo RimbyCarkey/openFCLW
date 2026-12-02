@@ -26,6 +26,10 @@ enum {
 static const uint8_t supplies[] = {134, 143, 146};
 static const uint32_t startup_ticks[] = {164, 656, 49152};
 
+#ifndef FACECLAW_CODEC_DMA_BLOCKS
+#define FACECLAW_CODEC_DMA_BLOCKS 4
+#endif
+
 volatile struct {
     uint32_t marker, timer_config, received, error, device_status, uart_status;
     uint8_t reply[32];
@@ -44,6 +48,9 @@ volatile struct {
     uint32_t stopped_samples, ws_rising_edges;
     int32_t tone_coefficients[2];
     int32_t low_half_minimum, low_half_maximum;
+#if FACECLAW_CODEC_DMA_BLOCKS > 4
+    uint32_t long_words, long_short_blocks, long_last_ticks, long_stall_ticks, long_stall_ws;
+#endif
 #ifdef FACECLAW_CODEC_I2S_LC3
     uint32_t encoded_frames;
     struct Lc3BenchResult lc3;
@@ -53,7 +60,7 @@ volatile struct {
 #ifdef FACECLAW_CODEC_I2S_LC3
 _Static_assert(sizeof(codec_report) == 696, "Unexpected codec LC3 report size");
 #elif defined(FACECLAW_CODEC_I2S_DMA)
-_Static_assert(sizeof(codec_report) == 472, "Unexpected codec DMA report size");
+_Static_assert(sizeof(codec_report) == 472 + (FACECLAW_CODEC_DMA_BLOCKS > 4 ? 20 : 0), "Unexpected codec DMA report size");
 #elif defined(FACECLAW_CODEC_I2S)
 _Static_assert(sizeof(codec_report) == 1992, "Unexpected codec I2S report size");
 #else
@@ -247,14 +254,24 @@ static void collect_i2s_dma(void)
     bool second_queued = false;
     I2S(I2S_DMA_CONFIG) = (1u << 24) | 3u;
     I2S(0x48) = 0x10;
-    for (unsigned block = 0; block < 4;) {
+#if FACECLAW_CODEC_DMA_BLOCKS > 4
+    const uint32_t capture_start = start;
+#endif
+    for (unsigned block = 0; block < FACECLAW_CODEC_DMA_BLOCKS;) {
+        const unsigned slot = block % 4;
         uint32_t now = TIMER_COUNTER;
-        if (now - start >= 8192) break;
+        if (now - start >= 8192) {
+#if FACECLAW_CODEC_DMA_BLOCKS > 4
+            codec_report.long_stall_ticks = now - start;
+            codec_report.long_stall_ws = codec_report.dma[slot].wire_frames;
+#endif
+            break;
+        }
         if (now != previous) stalled = 50000;
         else if (!--stalled) break;
         previous = now;
         uint32_t ws = REG(0x40010410u) & (1u << 6);
-        if (ws && !previous_ws) ++codec_report.dma[block].wire_frames;
+        if (ws && !previous_ws) ++codec_report.dma[slot].wire_frames;
         previous_ws = ws;
         if (!second_queued && !(I2S(0x21c) & 1u)) {
             queue_dma_block(dma_buffers[1]);
@@ -262,21 +279,27 @@ static void collect_i2s_dma(void)
         }
         uint32_t irq = I2S(I2S_INTERRUPT_STATUS);
         if (!(irq & DMA_COMPLETE)) continue;
-        codec_report.dma[block].elapsed_ticks = now - start;
-        codec_report.dma[block].status = I2S(I2S_DMA_STATUS);
-        codec_report.dma[block].interrupt_status = irq;
+        codec_report.dma[slot].elapsed_ticks = now - start;
+        codec_report.dma[slot].status = I2S(I2S_DMA_STATUS);
+        codec_report.dma[slot].interrupt_status = irq;
         I2S(I2S_INTERRUPT_CLEAR) = DMA_COMPLETE;
         I2S(I2S_DMA_STATUS) &= ~2u;
         volatile uint32_t *buffer = dma_buffers[block & 1u];
         maintain_dma_buffer(buffer, 0xe000ef5cu); /* DCIMVAC */
-        record_dma_block(block, buffer);
+        record_dma_block(slot, buffer);
+#if FACECLAW_CODEC_DMA_BLOCKS > 4
+        codec_report.long_words += codec_report.dma[slot].overwritten;
+        codec_report.long_short_blocks += codec_report.dma[slot].overwritten != SAMPLE_WORDS;
+        codec_report.long_last_ticks = now - capture_start;
+        __builtin_memset((void *)&codec_report.dma[slot], 0, sizeof(codec_report.dma[slot]));
+#endif
         ++codec_report.windows;
-        if (block < 2) {
+        if (block + 2 < FACECLAW_CODEC_DMA_BLOCKS) {
             /* Completion can precede promotion of the queued descriptor. */
             unsigned poll_budget = 500000;
             while ((I2S(0x21c) & 1u) && TIMER_COUNTER - now < 4096 && --poll_budget) {
                 uint32_t current_ws = REG(0x40010410u) & (1u << 6);
-                if (current_ws && !previous_ws) ++codec_report.dma[block + 1].wire_frames;
+                if (current_ws && !previous_ws) ++codec_report.dma[(block + 1) % 4].wire_frames;
                 previous_ws = current_ws;
             }
             if (I2S(0x21c) & 1u) break;

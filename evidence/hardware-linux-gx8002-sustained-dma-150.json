@@ -1,0 +1,28 @@
+{
+  "trial": 150,
+  "scope": "right-temple docked RAM-only sustained queued DMA",
+  "image_sha256": "8d25c8067a192c47d8489563fdf0356c19addd7ea0bc771dc03aa75a836f287f",
+  "codec_version": [
+    0,
+    0,
+    2,
+    3
+  ],
+  "target_blocks": 128,
+  "words_per_block": 800,
+  "crystal_hz": 32768,
+  "measured": {
+    "words": 102400,
+    "short_blocks": 0,
+    "last_completion_ticks": 211298,
+    "stall_ticks": 0,
+    "stall_ws_edges": 0,
+    "blocks": 128
+  },
+  "capture_seconds": 6.448303,
+  "codec_output_started": true,
+  "codec_output_stop_acknowledged": true,
+  "fifo_samples_after_stop": 0,
+  "persistent_writes": false,
+  "normal_boot_restored": true
+}

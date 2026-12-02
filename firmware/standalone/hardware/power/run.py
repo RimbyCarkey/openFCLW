@@ -26,10 +26,14 @@ parser.add_argument('--image-sha256', required=True)
 parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3'], default='docked')
 parser.add_argument('--ambient-tag', type=int, default=0x5333, help='tag compiled into the ambient image')
 parser.add_argument('--installed-image', type=Path, help='pinned Trial 140 image for the selected temple')
+parser.add_argument('--i2s-long-dma', action='store_true', help='expect 128 consecutive DMA blocks')
 parser.add_argument('--i2s-word-stream', action='store_true', help='expect one ordered FIFO word stream')
 parser.add_argument('--tone-file', type=Path)
 parser.add_argument('--tone-sink')
 args = parser.parse_args()
+if args.i2s_long_dma and args.probe != 'codec-i2s-dma':
+    parser.error('--i2s-long-dma requires --probe codec-i2s-dma')
+dma_blocks = 128 if args.i2s_long_dma else 4
 if args.i2s_word_stream and args.probe != 'codec-i2s':
     parser.error('--i2s-word-stream requires --probe codec-i2s')
 if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.probe not in ('pdm', 'codec-i2s', 'codec-i2s-lc3')):
@@ -77,7 +81,7 @@ symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
 complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332, 'codec-i2s-dma': 0x47584332, 'codec-i2s-lc3': 0x47584332, 'lc3': 0x4c433332}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 472, 'codec-i2s-lc3': 696, 'lc3': 236}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 492 if args.i2s_long_dma else 472, 'codec-i2s-lc3': 696, 'lc3': 236}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -206,6 +210,11 @@ with readback:
                 record.update(dmic_open=bool(opened), i2s_start=bool(started), i2s_stop=bool(stopped),
                               dmic_close=bool(closed), i2s_status=status, dma=dma[:completed],
                               stopped_samples=struct.unpack_from('<I', payload, 448)[0])
+            if args.i2s_long_dma:
+                keys = ('words', 'short_blocks', 'last_completion_ticks', 'stall_ticks', 'stall_ws_edges')
+                record['long_dma'] = dict(zip(keys, struct.unpack_from('<5I', payload, 472)))
+                record['long_dma']['blocks'] = completed
+                del record['dma']
             if args.probe == 'codec-i2s-lc3':
                 frames, *frame_ticks = struct.unpack_from('<6I', payload, 472)
                 record.update(encoded_frames=frames, frame_ticks=frame_ticks)
@@ -294,9 +303,13 @@ elif args.probe in ('codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3'):
     passed = magic == complete and error == 0 and bool(record['version'])
     if args.probe in ('codec-i2s-dma', 'codec-i2s-lc3'):
         passed = (passed and record['fresh'] and record['i2s_start'] and record['i2s_stop']
-                  and record['stopped_samples'] == 0 and len(record['dma']) == 4
-                  and all(block['written_words'] == 800 and block['irq_status'] & 0x10
-                          for block in record['dma']))
+                  and record['stopped_samples'] == 0)
+        if args.i2s_long_dma:
+            long_dma = record['long_dma']
+            passed = passed and long_dma['blocks'] == dma_blocks and long_dma['words'] == 800 * dma_blocks
+        else:
+            passed = passed and len(record['dma']) == dma_blocks and all(block['written_words'] == 800 and block['irq_status'] & 0x10
+                          for block in record['dma'])
     if args.probe == 'codec-i2s-lc3':
         passed = (passed and bool(args.tone_file) and playback_ok and record['encoded_frames'] == 5
                   and record.get('decoded_samples') == 800 and record['tone_energy_fraction'] >= 0.8
