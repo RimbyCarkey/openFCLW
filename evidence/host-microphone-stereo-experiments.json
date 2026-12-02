@@ -1,0 +1,30 @@
+{
+  "scope": "host fixture with modeled transport",
+  "raw_pcm": {
+    "left": {
+      "channels": 2,
+      "samples_per_channel": 10,
+      "byte_exact": true
+    },
+    "right": {
+      "channels": 2,
+      "samples_per_channel": 10,
+      "byte_exact": true
+    }
+  },
+  "four_channel_relay": {
+    "phone_link": "left, modeled",
+    "right_to_left_record": "0x010c",
+    "notifications": 25,
+    "notification_bytes": 185,
+    "required_att_mtu": 188,
+    "recovered_channel_tones_hz": [
+      500,
+      800,
+      1200,
+      1600
+    ],
+    "stereo_samples_per_side": 4000,
+    "missing_right_flagged": 5
+  }
+}

@@ -2246,6 +2246,16 @@ The pinned Rev 45 image registers inter-temple record `0x010c` to the unmodified
 
 The g2flash commit used to build Rev 45 registers a PCM callback on each armed temple and sends that temple's interleaved `SM` frame to its BLE notification facade. The callback limits the PCM payload to 1,600 bytes, sets the truncation flag if necessary, and issues one facade call. It has no record-splitting or per-temple retransmit loop. A 3,200-byte two-channel callback therefore supplies at most 400 of its 800 sample pairs to that call. Successful forwarding of both pairs and packet handling on the physical links remain open. The separate Glassly fork added an opt-in four-channel LC3 path that relays the right pair to the left through `0x010c` and uses one phone link. That implementation is separate from our pinned Rev 45. [Rev 45 g2flash source](https://github.com/jimrandomh/g2flash/blob/c8fd8e85c77e8f378cce52029dd1225e4ab11caa/patches/mic_control.c#L286-L342) · [Glassly relay source](https://github.com/tetramo-labs/g2flash/blob/ed131d1db14acf74c79380fb5dca699111dd2072/patches/mic_control.c#L618-L651)
 
+#### Prototype stereo PCM and a four-channel relay after parity
+
+Run the host fixture with Python, a C compiler, and liblc3. The raw case compiles the existing standalone PCM framer and verifies that two distinct S16 channels survive on each modeled temple. The relay case models the Glassly packet boundaries and uses real LC3 encode/decode. Four distinct tones survived 25 left-link notifications and produced 4,000 stereo samples per side. Losing a right peer chunk produced five notifications with an explicit missing-right flag and no stale right data. The 185-byte notification value requires at least 188-byte ATT MTU. [Host fixture receipt](evidence/host-microphone-stereo-experiments.json) · [Pinned Glassly packet format](https://github.com/tetramo-labs/g2flash/blob/ed131d1db14acf74c79380fb5dca699111dd2072/patches/mic_control.c#L775-L852)
+
+```bash
+python3 firmware/standalone/microphone-stereo-check.py
+```
+
+Physical microphone mapping, BLE delivery, and the relay's clock and queue behavior remain open. Keep both paths separate from ordinary mono voice during parity. After parity, qualify each as an independent opt-in firmware module. Start with byte-accurate stereo PCM delivery on each phone link. Then verify the four-channel LC3 relay across the real temple wire and the left BLE link, including missing right chunks, recovery and stereo output on the phone.
+
 #### Next physical microphone checks
 
 1. Record a Rev 45 reference on the Q25 with both BLE links connected and Voice Input set to the glasses. Keep Rev 45 installed. Log the transmitting temple, packet counters and timestamps, and the decoded mono audio. Use the [local capture fixture](#decode-the-synthetic-microphone-stream-in-regular-faceclaw) and leave raw audio and HCI logs in the bench output directory.
