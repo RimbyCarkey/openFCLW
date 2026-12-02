@@ -1,0 +1,44 @@
+{
+  "trial": 160,
+  "scope": "application-only USB rollback from installed Trial 140 development pair to pinned Faceclaw Rev 45",
+  "restored_image_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "full_rev45_application_crc32": "c407588d",
+  "full_rev45_application_crc_verified": true,
+  "order": [
+    "right",
+    "left"
+  ],
+  "initial_right_runtime_transport_error": 1,
+  "identity_and_stock_tail_verified_before_write": true,
+  "temples": {
+    "right": {
+      "case_version": "1.2.57",
+      "image_bytes": 65536,
+      "verified_bytes": 65536,
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "route_restored": true,
+      "continued": true,
+      "case_flash_writes": false
+    },
+    "left": {
+      "case_version": "1.2.57",
+      "image_bytes": 65536,
+      "verified_bytes": 65536,
+      "exact_application_readback": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "route_restored": true,
+      "continued": true,
+      "case_flash_writes": false
+    }
+  },
+  "post_release_case": {
+    "case_version": "1.2.57",
+    "left_present": true,
+    "right_present": true
+  },
+  "q25_settings_or_pairings_changed": false,
+  "wearer_visual_check": false
+}
