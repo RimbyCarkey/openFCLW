@@ -1,0 +1,52 @@
+{
+  "trial": 143,
+  "scope": "physical right-temple docked RAM-only GX8002 UART3 control and I2S0 acoustic capture",
+  "public_route_source": "b83261fc80b8cf805959b57137645cb6e8484913",
+  "probe_sha256": "83b82628b9595c6ae49ca1e6c1f8fe04adb6067beaeae2cab26f5b1c44571c16",
+  "stimulus_sha256": "585ed1c73b68119123667e4b329dcb6d7ae63f57fcb93ce58406b95e400614fc",
+  "codec_version": "0.0.2.3",
+  "duration_seconds": 8,
+  "ws_rising_edges": 127097,
+  "low_half_extrema": [
+    -7,
+    0
+  ],
+  "slot_bits": 32,
+  "channels": [
+    {
+      "windows": 32,
+      "sample_count": 63547,
+      "peaks": {
+        "1000": {
+          "amplitude_pcm_counts": 2002.95,
+          "window_zero_based": 10
+        },
+        "1750": {
+          "amplitude_pcm_counts": 1300.88,
+          "window_zero_based": 18
+        }
+      }
+    },
+    {
+      "windows": 32,
+      "sample_count": 63548,
+      "peaks": {
+        "1000": {
+          "amplitude_pcm_counts": 2002.99,
+          "window_zero_based": 10
+        },
+        "1750": {
+          "amplitude_pcm_counts": 1302.06,
+          "window_zero_based": 18
+        }
+      }
+    }
+  ],
+  "dmic_open_acknowledged": true,
+  "i2s_start_acknowledged": true,
+  "i2s_stop_acknowledged": true,
+  "samples_after_stop_250_ms": 0,
+  "dmic_close_acknowledged": false,
+  "normal_boot_released_and_case_restored": true,
+  "persistent_writes": false
+}

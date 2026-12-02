@@ -4,6 +4,7 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import median
 import struct
 import subprocess
 import sys
@@ -21,18 +22,19 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
-parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm'], default='docked')
+parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s'], default='docked')
 parser.add_argument('--ambient-tag', type=int, default=0x5333, help='tag compiled into the ambient image')
 parser.add_argument('--installed-image', type=Path, help='pinned Trial 140 image for the selected temple')
 parser.add_argument('--tone-file', type=Path)
 parser.add_argument('--tone-sink')
 args = parser.parse_args()
-if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.probe != 'pdm'):
-    parser.error('--tone-file and --tone-sink must be used together with the pdm probe')
+if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.probe not in ('pdm', 'codec-i2s')):
+    parser.error('--tone-file and --tone-sink must be used together with the pdm or codec-i2s probe')
 if not 1 <= args.ambient_tag <= 0xffff:
     parser.error('--ambient-tag must be an integer from 1 to 65535')
-if bool(args.installed_image) != (args.probe == 'pdm'):
-    parser.error('--installed-image is required for the pdm probe')
+audio_probe = args.probe in ('pdm', 'codec', 'codec-i2s')
+if bool(args.installed_image) != audio_probe:
+    parser.error('--installed-image is required for PDM and codec probes only')
 if args.installed_image:
     receipt = json.loads((REPO / 'evidence/hardware-linux-q25-installed-bond-replacement-140.json').read_text())
     installed = args.installed_image.read_bytes()
@@ -67,11 +69,11 @@ crc = zlib.crc32(padded)
 lines = (out / 'symbols.txt').read_text().splitlines()
 docked = args.probe == 'docked'
 ambient = args.probe == 'ambient'
-symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report'}.get(args.probe, 'wake_report')
+symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report', 'codec': 'codec_report', 'codec-i2s': 'codec_report'}.get(args.probe, 'wake_report')
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920}[args.probe]
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -87,8 +89,8 @@ with boot:
                 raise RuntimeError('Temple recovery bootloader checksum mismatch')
             if helper.checksum(recovery.APP_BASE, len(installed_prefix)) != zlib.crc32(installed_prefix):
                 raise RuntimeError('Temple application checksum does not match the selected Trial 140 image')
-            boot.report['pdm_installed_application_verified'] = True
-        if system_wake or args.probe == 'pdm':
+            boot.report[f'{args.probe}_installed_application_verified'] = True
+        if system_wake or audio_probe:
             previous_report = helper.read(report_address, report_size)
         elif struct.unpack('<I', helper.read(report_address, 4))[0] == complete:
             raise RuntimeError('A completed report is already present')
@@ -113,16 +115,16 @@ if args.tone_file:
     except (OSError, subprocess.TimeoutExpired) as error:
         print(f'Tone playback failed: {error}', file=sys.stderr, flush=True)
 time.sleep(12)
-if args.probe == 'pdm':
+if audio_probe:
     case = read_post_reset_case_telemetry(port, attempts=1)
     if case['case_version'] != '1.2.57' or not case[f'{args.side}_present']:
-        raise SystemExit('Case version or temple contact changed during PDM capture')
+        raise SystemExit('Case version or temple contact changed during the audio probe')
 
 readback = link.CaseLink(port, audit / 'readback', args.side, stream_transactions=True)
 with readback:
     helper = recovery.Recovery(recovery.Client(readback.exchange), programs)
     try:
-        if args.probe == 'pdm':
+        if audio_probe:
             boot_report_address = next(int(line.split()[0], 16) for line in lines
                                        if line.endswith(' report'))
             boot_report = struct.unpack('<4I', helper.read(boot_report_address, 16))
@@ -140,6 +142,50 @@ with readback:
                           restored_config=f'{restored:04x}',
                           raw=raw, centilux=[(sample & 0xfff) << (sample >> 12) for sample in raw])
             readback.report['ambient_light'] = record
+        elif args.probe in ('codec', 'codec-i2s'):
+            device_status, uart_status = struct.unpack_from('<2I', payload, 16)
+            reply = payload[24:24 + min(samples, 32)]
+            body = reply[14:]
+            valid = (len(reply) >= 18 and reply[:6] == b'BUXX\x02\x02'
+                     and reply[7] in (0, 1) and len(body) == int.from_bytes(reply[8:10], 'little')
+                     and zlib.crc32(reply[:10]) == int.from_bytes(reply[10:14], 'little'))
+            if valid and reply[7]:
+                valid = len(body) == 8 and zlib.crc32(body[:-4]) == int.from_bytes(body[-4:], 'little')
+            record.update(boot_report=boot_report, fresh=payload != previous_report,
+                          device_status=device_status, uart_status=uart_status,
+                          reply=reply.hex(), version=list(reply[14:18]) if valid else None)
+            if args.probe == 'codec-i2s':
+                opened, started, stopped, closed, status, windows = struct.unpack_from('<6I', payload, 56)
+                channels = [[], []]
+                coefficients = [value / 16384 for value in struct.unpack_from('<2i', payload, 1976)]
+                for index, (count, low, high, *states) in enumerate(struct.iter_unpack('<I6i', payload[80:1872])):
+                    amplitudes = [
+                        round(2 * math.sqrt(max(0, last * last + prev * prev - coeff * last * prev))
+                              / max(count, 1), 2)
+                        for coeff, last, prev in zip(coefficients, states[::2], states[1::2])
+                    ]
+                    if index // 2 < windows:
+                        channels[index % 2].append(dict(samples=count, minimum=low, maximum=high,
+                                                       tones=amplitudes))
+                stopped_samples, ws_edges = struct.unpack_from('<2I', payload, 1968)
+                tone_pickup = []
+                for channel in channels:
+                    if len(channel) < 2:
+                        tone_pickup.append(False)
+                        continue
+                    values = [[window['tones'][tone] for window in channel[1:]] for tone in range(2)]
+                    peaks = [max((amplitude, index) for index, amplitude in enumerate(band))
+                             for band in values]
+                    separated = 6 <= peaks[1][1] - peaks[0][1] <= 10
+                    above_floor = all(peak > max(5, 5 * median(band))
+                                      for (peak, _), band in zip(peaks, values))
+                    tone_pickup.append(separated and above_floor)
+                record.update(tone_pickup=tone_pickup, low_half_extrema=struct.unpack_from('<2i', payload, 1984),
+                              stopped_samples=stopped_samples, ws_rising_edges=ws_edges,
+                              dmic_open=bool(opened), i2s_start=bool(started), i2s_stop=bool(stopped),
+                              dmic_close=bool(closed), i2s_status=status, channels=channels,
+                              command_replies=[payload[i:i + 24].hex() for i in range(1872, 1968, 24)])
+            readback.report['codec'] = record
         elif args.probe == 'pdm':
             coefficients = (30154 / 16384, 24984 / 16384)
             windows = []
@@ -182,6 +228,15 @@ if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
 elif ambient:
     passed = (magic, context, samples, error) == (complete, 0x54493001, 8, 0)
+elif args.probe in ('codec', 'codec-i2s'):
+    passed = magic == complete and error == 0 and bool(record['version'])
+    if args.probe == 'codec-i2s':
+        passed = passed and playback_ok and all(record[key] for key in
+                                                ('dmic_open', 'i2s_start', 'i2s_stop')) and record['stopped_samples'] == 0 and record['fresh']
+        passed = passed and all(len(channel) == 32 and all(w['samples'] for w in channel)
+                                for channel in record['channels'])
+        if args.tone_file:
+            passed = passed and all(record['tone_pickup'])
 elif args.probe == 'pdm':
     passed = ((magic, samples, error) == (complete, 32, 0)
               and record['fresh'] and playback_ok and not (record['fifo_status'] & 6)

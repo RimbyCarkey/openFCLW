@@ -15,6 +15,15 @@ case "$kind" in
         }
         defines=(-DFACECLAW_REV45_RAM_TEST "-DFACECLAW_AMBIENT_TAG=$tag")
         ;;
+    codec-i2s-16)
+        source=codec.c
+        defines=(-DFACECLAW_REV45_RAM_TEST -DFACECLAW_CODEC_I2S -DFACECLAW_CODEC_I2S_SHORT_SLOT)
+        ;;
+    codec-i2s)
+        source=codec.c
+        defines=(-DFACECLAW_REV45_RAM_TEST -DFACECLAW_CODEC_I2S)
+        ;;
+    codec) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
     pdm) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
     pdm-rail)
         source=pdm.c
@@ -33,7 +42,7 @@ case "$kind" in
         source=wake.c
         defines=(-DFACECLAW_STIMER_WAKE_TEST -DFACECLAW_SYSTEM_DEEP_SLEEP_TEST)
         ;;
-    *) echo 'Unknown probe. Choose docked, ambient, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
+    *) echo 'Unknown probe. Choose docked, ambient, codec, codec-i2s, codec-i2s-16, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
 esac
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
     -ffreestanding -fno-builtin "${defines[@]}" -Wall -Wextra -Werror -Oz)
