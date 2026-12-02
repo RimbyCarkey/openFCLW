@@ -629,6 +629,23 @@ Full Xcode and the iOS simulator runtime are needed for `npm run test:kotlin:ios
 
 Use the paired simulator procedure in the pinned phone checkout's `apple-watch/README.md`. Apply the [Calculator test patch](firmware/standalone/apple-watch-calculator-test.patch) for the expression repeat. NativeScript 9.1.2 failed to finish preparing resources once the legacy watch marker existed. On Xcode 27.2, prepare the phone first with `FACECLAW_EMBED_WATCH=0`, then run `FACECLAW_EMBED_WATCH=1 node scripts/apple-watch-embed.cjs sync` and build the prepared workspace with `xcodebuild`, a generic iOS simulator destination, `IPHONEOS_DEPLOYMENT_TARGET=15.0` and `CODE_SIGNING_ALLOWED=NO`. Verify the built phone bundle contains both `app/package.json` and `Watch/Faceclaw.app`. The embedding script expects the generated project and target to be named `faceclaw`. Use a checkout named `faceclaw` or point the hook at the generated names in the disposable checkout.
 
+## 18.19. Prepare the paired watch regression without bench devices
+
+The private phone revision in the receipt passed the six host test files for the iOS watch bridge and install flow, remote controls and text, and voice recording and finalization. Its Wear OS debug APK built offline with JDK 17. The project's Gradle unit-test task had no test sources. The APK is staged locally under `build/offline-milestones`. This Linux workstation had a phone Android AVD. The paired Wear OS Data Layer and native Apple simulator paths still need their respective runtimes. [Offline receipt](evidence/offline-m22-m23-baseline.json)
+
+From a disposable copy of the recorded phone source, compile the TypeScript fixture and run the selected phone checks.
+
+```bash
+./node_modules/.bin/tsc -p tests/tsconfig.json
+node --test tests/ios-watch-remote.test.cjs tests/watch-app-install.test.cjs \
+  tests/remote-controls.test.cjs tests/remote-text.test.cjs \
+  tests/voice-finalization.test.cjs tests/voice-recording.test.cjs
+cd wear
+./gradlew --offline --no-daemon --max-workers=2 :app:assembleDebug
+```
+
+For the paired Wear test, use the same package ID and signing key on the phone and watch, as required by the phone repository's Wear README. A side-by-side `com.faceclaw.app.cfwlab` APK will fail that match with the stock watch debug build. Pair the Wear and phone AVDs, confirm both Data Layer capabilities, and connect the phone to the virtual temples. First check that Calculator opens, receives `12 + 34`, and displays `46` on both virtual lenses. Then check crown direction, side-button dispatch, and a fixed transcript through the watch voice-to-text route. Restart the phone app and require a fresh status and one successful post-reconnect action. On the MacBook, use the paired Apple procedure above to repeat Calculator and platform-specific controls on the same phone revision when available.
+
 ## 19. Virtual recovery at application scale
 
 **Passed November 24, 2026.** Both virtual temple roles restored the complete 37,068-byte transport image built with the Milestone 17 retained-bond configuration. Each role passed an uninterrupted restore from deliberately corrupted bytes and a new recovery session started from an interrupted write. The contents read back through Blackwall matched the entire application byte for byte, and all 159,744 bootloader bytes stayed identical in every phase. Four new Renode processes loaded the recovered application and original bootloader into fresh machines, ran the bootloader handoff, and reached the application's transport entry with the expected startup marker and no faults. The board fixture supplies the left or right identity at application reset. [Recovery evidence](evidence/recovery-application-scale.json)
@@ -2333,3 +2350,14 @@ Start playback when running `pair-q25.py TRIAL_DIR --audio-replay` for a single-
 Use the native Lab Mode Voice Input and the loopback fixture from Trial 155 for regular Faceclaw. Wait for matching Home acknowledgments and play the same tone before tapping **Voice input**. Use `q25-ack-snoop.py TRIAL_DIR --audio-timing` on the scoped Bluetooth capture to extract packet counters and times without printing payloads. Compare with the app's `FaceclawVoice` counters in the same time window and the temple's RAM readback. Restore the app profile, Bluetooth trace and both installed boots after the check.
 
 **Trials 156 and 159 passed the single-link timing check.** Each delivered 20 consecutive live LC3 groups to the Q25 and recovered the 1 kHz tone with host liblc3. The maximum arrival gaps were 81.7 ms and 76.7 ms. Trial 159 confirmed 2M in both directions and saw the stop ACK. **Trials 157 and 158 delivered live audio to regular Faceclaw with both displays active, and missed the timing target.** Each produced a valid non-silent 16 kHz mono WAV at the local fixture. In Trial 158, the temple produced a DMA block every 50.23–50.54 ms with no short blocks. At the app's counter snapshot, the Android HCI trace already showed 27 arrivals, 30 missing counters and 26 gaps over 90 ms. The HCI median gap was 120 ms and the maximum was 136 ms. Faceclaw decoded 27 packets with zero decode errors or queue drops. The gaps are present before the app decoder. High priority and 2M alone did not reproduce them on one link. Dual links and stereo work have not yet been separated. The wearer speech check remains open. [Trials 156–159 receipt](evidence/hardware-linux-q25-live-mic-156-159.json)
+
+## 23.1. Establish the offline resource and recovery baseline
+
+December 2, 2026. The compressed transport and GPIO27 fixture rendered its reference frame with four injected touch reports under Renode. The image occupied 16,688 bytes and the ELF recorded 216,480 bytes of static RAM. The host session-control test passed with address and undefined-behavior sanitizers. The host bond journal test passed all three simulated write-failure phases, fallback and corruption checks. These measurements apply to the pinned virtual image. [Offline receipt](evidence/offline-m22-m23-baseline.json)
+
+```bash
+python3 firmware/standalone/transport-smoke.py --zlib-source "$zlib" \
+  --touch-gpio --output "$(mktemp -d)/m23-transport"
+```
+
+For the first matched physical comparison, record the exact Rev 45 and standalone image hashes, Q25 build, negotiated BLE parameters, display brightness, starting charge, and whether both temples are seated. Reuse the same phone and frame sequence on both builds. Capture connected idle first, then a fixed stereo frame loop, then sleep and wake. Report acknowledgment latency and reconnects for each phase. Record measured power and physical peak stack separately when bench instrumentation is available. Keep the virtual image and host checks as regressions alongside that comparison.

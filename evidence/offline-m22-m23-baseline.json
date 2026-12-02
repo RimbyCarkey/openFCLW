@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-02",
+  "firmware_source": "8f09163a3d8309d94951de7c7cfb50429b2cbded",
+  "phone_source": "4b8d0a1c75f260138e08290966057dd93cb227df",
+  "phone_host": {
+    "tests_passed": [
+      "ios-watch-remote",
+      "watch-app-install",
+      "remote-controls",
+      "remote-text",
+      "voice-finalization",
+      "voice-recording"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "node": "26.13.1"
+  },
+  "wear_apk": {
+    "build": "Gradle offline assembleDebug, JDK 17.0.15",
+    "application_id": "com.faceclaw.app",
+    "version_code": 9011,
+    "sha256": "2ae006aa702222aa101a923f0f6ab3d42d2a0a7fcaaa331acfe663c19102d0eb",
+    "gradle_unit_tests": "NO-SOURCE",
+    "paired_data_layer_tested": false
+  },
+  "standalone_host": {
+    "session_controls_asan_ubsan": "passed",
+    "bond_journal_write_failures_and_fallback": "passed"
+  },
+  "standalone_renode": {
+    "image_sha256": "5f61fe79f431fe19d63478b4bd84f18baf8565b0b2618a19c93cacd14bc04e4f",
+    "frame_sha256": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70",
+    "renode": "1.17.0",
+    "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+    "zlib_commit": "99623ef7097352da7993ba614161fd6a311e046e",
+    "static_ram_bytes": 216480,
+    "image_bytes": 16688,
+    "compressed_check": "passed",
+    "touch_reports": 4
+  }
+}
