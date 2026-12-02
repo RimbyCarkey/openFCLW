@@ -10,12 +10,14 @@ from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
 from fixture import manifest, read_bond_store_report
-from install import trial_140_identity, verify_trial_140
+from install import BOOT_SHA, REV45_SHA, trial_140_identity, verify_trial_140
 from observed_case import prepare, sha
 
 parser = argparse.ArgumentParser(description='Run a selected stereo RAM boot or readback')
 parser.add_argument('output', type=Path)
-parser.add_argument('--installed-image', type=Path, help='Pinned Trial 140 image for the selected temple')
+installed = parser.add_mutually_exclusive_group()
+installed.add_argument('--installed-image', type=Path, help='Pinned Trial 140 image for the selected temple')
+installed.add_argument('--rev45-image', type=Path, help='Pinned full Rev 45 application')
 args = parser.parse_args()
 out = args.output.resolve()
 port = os.environ['FACECLAW_CASE_PORT']
@@ -31,10 +33,18 @@ for name, expected in {'ramload': 'a32357edeb5cd94de21bc8f7755655feeb8e779426af2
 side = out.name
 trial = manifest(out.parent)
 validate_installed = trial.get('audio_mtu_verified_boot', False)
-if validate_installed != bool(args.installed_image):
-    parser.error('--installed-image is required for the verified audio RAM trial only')
-if validate_installed:
+if validate_installed != bool(args.installed_image or args.rev45_image):
+    parser.error('The verified audio RAM trial requires --installed-image or --rev45-image')
+if args.rev45_image and trial.get('seed_ram_bonds'):
+    parser.error('A Rev 45 boot requires fresh RAM bonds')
+if args.installed_image:
     installed_identity = trial_140_identity(side, args.installed_image)
+elif args.rev45_image:
+    rev45 = recovery.application(args.rev45_image.read_bytes())
+    bootloader = Path('build/bootloader.bin').read_bytes()
+    if sha(rev45) != REV45_SHA or sha(bootloader) != BOOT_SHA:
+        raise RuntimeError('Pinned Rev 45 application or recovery bootloader hash mismatch')
+    installed_identity = (bootloader, rev45)
 digest = trial['images'][side]
 symbols = json.loads((out / 'symbols.json').read_text())
 image = (out / 'faceclaw.bin').read_bytes()
@@ -105,6 +115,25 @@ with session:
                 fields['physical_peer_touch_overflows'] = 1
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if 'physical_audio_tx_trace' in symbols:
+                trace = symbols['physical_audio_tx_trace']
+                names = ('count', 'omitted', 'outstanding', 'max_outstanding', 'unmatched_credits',
+                         'submitted', 'completed')
+                header = dict(zip(names, struct.unpack('<7I', helper.read(trace, 28))))
+                count = header['count']
+                if count > 176:
+                    raise RuntimeError('Invalid audio TX trace count')
+                entries = symbols['physical_audio_tx_entries']
+                events = b''.join(helper.read(entries + start * 8, min(30, count - start) * 8)
+                                  for start in range(0, count, 30))
+                header['events'] = [
+                    dict(tick=tick, outstanding=pending, elapsed_ticks=elapsed, value=value,
+                         kind=kind_and_retries >> 5, zero_writes=kind_and_retries & 31)
+                    for tick, pending, elapsed, value, kind_and_retries in struct.iter_unpack('<IBBBB', events)
+                ]
+                if any(not 1 <= entry['kind'] <= 5 for entry in header['events']):
+                    raise RuntimeError('Audio TX trace entries were not retained')
+                results['audio_tx_trace'] = header
             if 'physical_connected_sleep_report' in symbols:
                 keys = ('attempts', 'core_returns', 'system_returns', 'timer_returns',
                         'radio_ready_returns', 'elapsed_ticks', 'longest_ticks', 'last_power',

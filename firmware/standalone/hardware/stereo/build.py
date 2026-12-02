@@ -32,6 +32,8 @@ audio.add_argument('--audio-live', type=Path, metavar='LIBLC3', help='Capture li
 parser.add_argument('--audio-newlib', type=Path, help='ARM newlib sysroot for --audio-live')
 parser.add_argument('--audio-mtu-check', action='store_true',
                     help='Qualify the 220-byte right-link audio MTU in RAM')
+parser.add_argument('--audio-tx-trace', action='store_true',
+                    help='Record audio submissions and controller ACL credits in RAM')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -107,8 +109,10 @@ if args.audio_live:
     audio_libs = tuple(newlib / 'lib/thumb/v8-m.main+fp/softfp' / name for name in ('libm.a', 'libc.a'))
     if not (newlib / 'include/math.h').is_file() or not all(path.is_file() for path in audio_libs):
         parser.error('Expected the ARM newlib softfp headers and libraries')
-if args.audio_mtu_check and (args.application_image or not args.seed_ram_bonds):
-    parser.error('--audio-mtu-check requires --seed-ram-bonds and a RAM build')
+if args.audio_mtu_check and args.application_image:
+    parser.error('--audio-mtu-check requires a verified RAM build')
+if args.audio_tx_trace and not args.audio_live:
+    parser.error('--audio-tx-trace requires --audio-live')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -206,6 +210,8 @@ if args.seed_ram_bonds:
 if args.audio_mtu_check:
     trial['audio_mtu_check'] = True
     trial['audio_mtu_verified_boot'] = True
+if args.audio_tx_trace:
+    trial['audio_tx_trace'] = True
 if args.application_image:
     trial['application_base'] = APPLICATION_BASE
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
@@ -343,7 +349,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
-                    'physical_hci_read_trace', 'physical_battery_report', 'physical_touch_report',
+                    'physical_hci_read_trace', 'physical_audio_tx_trace', 'physical_audio_tx_entries',
+                    'physical_battery_report', 'physical_touch_report',
                     'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace',
                     'physical_touch_gpio_trace', 'physical_touch_iom_trace', 'physical_touch_local_picture',
                     'physical_touch_bus_trace', 'physical_touch_bus_bits', 'physical_peer_uart_trace',
@@ -394,6 +401,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.audio_live and side == 'right':
         sources.extend([root / 'gx8002-live.c', *lc3_sources])
         flags.append('-DFACECLAW_PHYSICAL_AUDIO_LIVE')
+        if args.audio_tx_trace:
+            flags.append('-DPHYSICAL_AUDIO_TX_TRACE')
     if args.ambient_display:
         flags.append(f'-DPHYSICAL_AMBIENT_DISPLAY={args.pair_index}')
         if not args.awake_touch:

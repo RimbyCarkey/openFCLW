@@ -7,6 +7,67 @@ volatile uint32_t physical_connection_event[4];
 volatile uint32_t physical_acl_event[3];
 static bool alias_active;
 
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+enum { AUDIO_TX_TRACE_CAPACITY = 176 };
+enum { AUDIO_TX_SENT = 1, AUDIO_TX_FAILED, ACL_TX_SENT, ACL_COMPLETED, ACL_DISCONNECTED };
+volatile struct {
+    uint32_t count, omitted, outstanding, max_outstanding, unmatched_credits;
+    uint32_t submitted, completed;
+} physical_audio_tx_trace;
+/* Keep timestamps in the recovery-retained RAM used by the aggregate counters. */
+volatile struct {
+    uint32_t tick;
+    uint8_t outstanding, elapsed_ticks, value, kind_and_retries;
+} physical_audio_tx_entries[AUDIO_TX_TRACE_CAPACITY];
+_Static_assert(sizeof(physical_audio_tx_entries[0]) == 8, "Unexpected audio trace layout");
+static bool audio_tx_recording;
+static uint16_t audio_tx_handle;
+
+static void audio_tx_event(uint8_t kind, uint16_t value, unsigned zero_writes, uint32_t elapsed)
+{
+    if (!audio_tx_recording) return;
+    uint32_t index = physical_audio_tx_trace.count;
+    if (index == AUDIO_TX_TRACE_CAPACITY) {
+        ++physical_audio_tx_trace.omitted;
+        return;
+    }
+    const uint32_t pending = physical_audio_tx_trace.outstanding;
+    physical_audio_tx_entries[index].tick = MMIO(0x40008804);
+    physical_audio_tx_entries[index].outstanding = pending > 255 ? 255 : pending;
+    physical_audio_tx_entries[index].elapsed_ticks = elapsed > 255 ? 255 : elapsed;
+    physical_audio_tx_entries[index].value = value > 255 ? 255 : value;
+    physical_audio_tx_entries[index].kind_and_retries = (kind << 5) | (zero_writes > 31 ? 31 : zero_writes);
+    physical_audio_tx_trace.count = index + 1;
+}
+
+static void audio_tx_ingress(const uint8_t *packet, size_t length)
+{
+    if (packet[0] != 4 || length < 4) return;
+    if (packet[1] == 0x3e && length >= 8 && (packet[3] == 1 || packet[3] == 0x0a)
+        && !packet[4] && packet[7] == 1) {
+        audio_tx_handle = u16(packet + 5) & 0x0fffu;
+        physical_audio_tx_trace.outstanding = 0;
+    } else if (packet[1] == 5 && length == 7 && !packet[3]
+               && (u16(packet + 4) & 0x0fffu) == audio_tx_handle) {
+        audio_tx_event(ACL_DISCONNECTED, packet[6], 0, 0);
+        physical_audio_tx_trace.outstanding = 0;
+    } else if (packet[1] == 0x13 && length == 4u + 4u * packet[3]) {
+        for (size_t offset = 4; offset < length; offset += 4) {
+            if ((u16(packet + offset) & 0x0fffu) != audio_tx_handle) continue;
+            uint32_t credits = u16(packet + offset + 2);
+            physical_audio_tx_trace.completed += credits;
+            uint32_t pending = physical_audio_tx_trace.outstanding;
+            if (credits > pending) {
+                physical_audio_tx_trace.unmatched_credits += credits - pending;
+                pending = credits;
+            }
+            physical_audio_tx_trace.outstanding = pending - credits;
+            audio_tx_event(ACL_COMPLETED, (uint16_t)credits, 0, 0);
+        }
+    }
+}
+#endif
+
 #ifdef PHYSICAL_HCI_READ_TRACE
 static uint32_t hci_read_tick(void);
 
@@ -62,6 +123,9 @@ static void hci_read_complete(const uint8_t *packet, size_t length)
 
 static void translate_ingress(uint8_t *packet, size_t length)
 {
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+    audio_tx_ingress(packet, length);
+#endif
     size_t offset = 0;
     if (packet[0] == 2 && length >= 5) {
         ++physical_acl_event[0];
@@ -208,15 +272,43 @@ bool transport_send(const uint8_t *packet, size_t length)
         set_u16(translated + offset, u16(packet + offset) & 0xf000u);
         packet = translated;
     }
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+    const bool counted_acl = length >= 5 && packet[0] == 2
+        && (u16(packet + 1) & 0x0fffu) == audio_tx_handle;
+    const bool audio = counted_acl && length == 217 && packet[9] == 0x1b
+        && u16(packet + 10) == 0x004a;
+    const uint8_t counter = audio ? packet[length - 1] : 0;
+    unsigned zero_writes = 0;
+    if (audio) audio_tx_recording = true;
+    const uint32_t started = audio_tx_recording ? MMIO(0x40008804) : 0;
+#endif
     while (length) {
         size_t written = 0;
         for (unsigned retries = 0; retries < 64 && !written; ++retries) {
             written = write_packet(packet, length > TX_CHUNK ? TX_CHUNK : length);
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+            if (!written) ++zero_writes;
+#endif
             if (!written) for (volatile unsigned delay = 0; delay < 15000; ++delay) {}
         }
-        if (!written) return false;
+        if (!written) {
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+            if (audio) audio_tx_event(AUDIO_TX_FAILED, counter, zero_writes, MMIO(0x40008804) - started);
+#endif
+            return false;
+        }
         packet += written;
         length -= written;
     }
+#ifdef PHYSICAL_AUDIO_TX_TRACE
+    if (counted_acl) {
+        ++physical_audio_tx_trace.submitted;
+        uint32_t outstanding = ++physical_audio_tx_trace.outstanding;
+        if (outstanding > physical_audio_tx_trace.max_outstanding)
+            physical_audio_tx_trace.max_outstanding = outstanding;
+        audio_tx_event(audio ? AUDIO_TX_SENT : ACL_TX_SENT, counter, zero_writes,
+                       audio_tx_recording ? MMIO(0x40008804) - started : 0);
+    }
+#endif
     return true;
 }

@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 Lab Mode, two BLE links connected, paused display, right temple RAM trace",
+  "firmware_source_base": "3bfff19",
+  "trace_source_sha256": {
+    "firmware/standalone/hardware/stereo/build.py": "a0d7e1af6babd04067067f3d1f139aa6382f264096033e1b186a3da62b874042",
+    "firmware/standalone/hardware/stereo/hardware.py": "7093e9354b0f68e740bffab09424a69dd5c572c3d7951127ebf0afe32d85bba6",
+    "firmware/standalone/hardware/stereo/physical-hci.inc": "87939588bb1c4e686024ee3047764491ac18d2d8a9f24f7614a8e302c2f9bd87"
+  },
+  "ram_image_sha256": {
+    "left": "60657a01b4d6bebc8178c802967dfee7d62dacecadca179e261afc80f84267bf",
+    "right": "ec08badc91a0e2d7ab05fdaeb3d11d2bce33616ad19a79a016781a7b0588e668"
+  },
+  "installed_rev45_crc32": "c407588d",
+  "tone": {
+    "wav_sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98",
+    "frequency_hz": 1000,
+    "duration_s": 3
+  },
+  "left_att_mtu": 64,
+  "right_att_mtu": 220,
+  "q25_window": {
+    "host_lc3_decode_errors": 0,
+    "gaps_over_90_ms": 15,
+    "both_q25_links_held": true,
+    "standalone_display_writes": 0,
+    "analysis_window_ms": 2300,
+    "audio_arrivals": 16
+  },
+  "correlation": {
+    "firmware_counter_span": [
+      0,
+      30
+    ],
+    "firmware_submitted_in_span": 31,
+    "q25_received_in_span": 16,
+    "submitted_missing_at_q25": [
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      17,
+      19,
+      21,
+      22,
+      24,
+      26,
+      27,
+      29
+    ],
+    "firmware_submission_spacing": {
+      "min_ms": 49.591,
+      "median_ms": 50.339,
+      "max_ms": 51.147
+    },
+    "q25_arrival_spacing": {
+      "min_ms": 118,
+      "median_ms": 120,
+      "max_ms": 135
+    },
+    "spi_no_progress_writes": 31,
+    "spi_max_submit_ms": 2.502,
+    "controller_completion_events": 12,
+    "controller_returned_credits_in_tx_span": 12,
+    "controller_credit_batch_histogram": {
+      "1": 12
+    },
+    "controller_credit_event_spacing": {
+      "min_ms": 110.748,
+      "median_ms": 119.995,
+      "max_ms": 135.162
+    },
+    "outstanding_at_first_submission": 1,
+    "outstanding_at_last_submission": 19,
+    "maximum_outstanding_in_span": 19,
+    "trace": {
+      "count": 141,
+      "omitted": 0,
+      "outstanding": 0,
+      "max_outstanding": 58,
+      "unmatched_credits": 0,
+      "submitted": 162,
+      "completed": 108
+    },
+    "all_trace_event_counts": {
+      "1": 96,
+      "4": 43,
+      "3": 1,
+      "5": 1
+    },
+    "all_trace_credit_batch_histogram": {
+      "1": 43
+    },
+    "right_live_mic_report": [
+      1,
+      1,
+      1,
+      96,
+      0,
+      0,
+      1649,
+      1652,
+      156793,
+      273,
+      14333,
+      259,
+      0
+    ]
+  },
+  "interpretation": {
+    "clock_alignment": "Matched by packet counter. Controller credit intervals are in the temple clock and Android arrivals in the Q25 clock.",
+    "outstanding": "ACL packets submitted to the controller minus credits observed on the same link. This is not a direct reading of controller buffer occupancy.",
+    "remaining_uncertainty": "The trace has no over-the-air reception timestamps or individual link-layer retry outcomes."
+  },
+  "first_attempt": {
+    "aggregate_readback_present": true,
+    "event_entries_retained": false,
+    "repeated_with_compact_trace_in_bss": true
+  },
+  "cleanup": {
+    "both_normal_boots_released": true,
+    "flash_writes": false,
+    "q25_original_profile_settings_verified": true,
+    "q25_daily_mode_and_both_case_contacts_verified": true
+  }
+}
