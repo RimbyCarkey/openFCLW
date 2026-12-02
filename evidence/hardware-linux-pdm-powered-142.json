@@ -1,0 +1,85 @@
+{
+  "trial": 142,
+  "scope": "physical docked RAM-only acoustic pickup",
+  "public_route_source": "b83261fc80b8cf805959b57137645cb6e8484913",
+  "power_enable_gpio": 143,
+  "image_sha256": "d4b43d016040d717f83cf7ea92d70501ec6180a9ad3ca57d9ecd750d3debd634",
+  "window_ms": 250,
+  "runs": {
+    "right": {
+      "tone_playback": true,
+      "sample_windows": 32,
+      "sample_count": 125028,
+      "fifo_status": 0,
+      "post_startup_tone_peaks": {
+        "1000_hz": {
+          "amplitude_pcm_counts": 64.02,
+          "window_zero_based": 9
+        },
+        "1750_hz": {
+          "amplitude_pcm_counts": 48.5,
+          "window_zero_based": 17
+        }
+      },
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "left": {
+      "tone_playback": true,
+      "sample_windows": 15,
+      "sample_count": 57387,
+      "fifo_status": 0,
+      "post_startup_tone_peaks": {
+        "1000_hz": {
+          "amplitude_pcm_counts": 182.74,
+          "window_zero_based": 9
+        },
+        "1750_hz": {
+          "amplitude_pcm_counts": 274.95,
+          "window_zero_based": 14
+        }
+      },
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "right-control": {
+      "tone_playback": false,
+      "sample_windows": 32,
+      "sample_count": 125021,
+      "fifo_status": 0,
+      "post_startup_tone_peaks": {
+        "1000_hz": {
+          "amplitude_pcm_counts": 7.82,
+          "window_zero_based": 27
+        },
+        "1750_hz": {
+          "amplitude_pcm_counts": 11.94,
+          "window_zero_based": 27
+        }
+      },
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    },
+    "left-repeat": {
+      "tone_playback": true,
+      "sample_windows": 32,
+      "sample_count": 125463,
+      "fifo_status": 0,
+      "post_startup_tone_peaks": {
+        "1000_hz": {
+          "amplitude_pcm_counts": 183.13,
+          "window_zero_based": 9
+        },
+        "1750_hz": {
+          "amplitude_pcm_counts": 113.18,
+          "window_zero_based": 14
+        }
+      },
+      "installed_application_verified_before_load": true,
+      "normal_boot_released_and_case_restored": true
+    }
+  },
+  "acoustic_pickup_verified_on_each_temple": true,
+  "left_short_capture_reproduced_on_repeat": false,
+  "persistent_writes": false
+}

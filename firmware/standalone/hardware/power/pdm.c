@@ -9,11 +9,16 @@
 #define AUDIO_ENABLE REG(0x4002100cu)
 #define AUDIO_STATUS REG(0x40021010u)
 #define PLL_MUX REG(0x400204e8u)
-#ifdef FACECLAW_PDM_SENSOR_RAIL
+#if defined(FACECLAW_PDM_SENSOR_RAIL) || defined(FACECLAW_PDM_MIC_POWER)
 #define GPIO_OUTPUT_4 REG(0x40010434u)
 #define GPIO_SET_4 REG(0x4001044cu)
 #define GPIO_CLEAR_4 REG(0x40010464u)
-#define SENSOR_RAIL (1u << 6) /* GPIO134, shared sensor supply. */
+#ifdef FACECLAW_PDM_MIC_POWER
+#define POWER_PIN 143u /* PDM supply enable in the G2 PDM driver. */
+#else
+#define POWER_PIN 134u /* Shared sensor supply comparison. */
+#endif
+#define POWER_MASK (1u << (POWER_PIN - 128u))
 #endif
 #define PDM_CTRL REG(0x40201000u)
 #define PDM_CORE0 REG(0x40201004u)
@@ -76,18 +81,18 @@ void rev45_ram_test(void)
 
     const uint32_t original_mux = PLL_MUX;
     const uint32_t original_clock_pad = PAD(50), original_data_pad = PAD(51);
-#ifdef FACECLAW_PDM_SENSOR_RAIL
-    const uint32_t original_rail_pad = PAD(134);
-    const uint32_t original_rail_level = GPIO_OUTPUT_4 & SENSOR_RAIL;
+#if defined(FACECLAW_PDM_SENSOR_RAIL) || defined(FACECLAW_PDM_MIC_POWER)
+    const uint32_t original_rail_pad = PAD(POWER_PIN);
+    const uint32_t original_rail_level = GPIO_OUTPUT_4 & POWER_MASK;
 #endif
     PDM_CTRL = 0;
     PLL_MUX = (original_mux & ~3u) | 2u;
     PAD_KEY = 0x73;
     PAD(50) = 0x100; /* PDM0 clock, push-pull. */
     PAD(51) = 0x10; /* PDM0 data, input enabled. */
-#ifdef FACECLAW_PDM_SENSOR_RAIL
-    GPIO_SET_4 = SENSOR_RAIL;
-    PAD(134) = 0x183u;
+#if defined(FACECLAW_PDM_SENSOR_RAIL) || defined(FACECLAW_PDM_MIC_POWER)
+    GPIO_SET_4 = POWER_MASK;
+    PAD(POWER_PIN) = 0x183u;
 #endif
     PAD_KEY = 0;
     /* HFRC 24 MHz / 2 / 8 = 1.5 MHz. Sinc ratio 96 targets 15,625 Hz. */
@@ -143,9 +148,9 @@ void rev45_ram_test(void)
     PAD_KEY = 0x73;
     PAD(50) = original_clock_pad;
     PAD(51) = original_data_pad;
-#ifdef FACECLAW_PDM_SENSOR_RAIL
-    PAD(134) = original_rail_pad;
-    if (!original_rail_level) GPIO_CLEAR_4 = SENSOR_RAIL;
+#if defined(FACECLAW_PDM_SENSOR_RAIL) || defined(FACECLAW_PDM_MIC_POWER)
+    PAD(POWER_PIN) = original_rail_pad;
+    if (!original_rail_level) GPIO_CLEAR_4 = POWER_MASK;
 #endif
     PAD_KEY = 0;
     PLL_MUX = original_mux;
