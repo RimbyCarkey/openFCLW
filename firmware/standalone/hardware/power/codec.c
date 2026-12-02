@@ -1,6 +1,9 @@
 /* Read the GX8002 version through the G2 UART3 route. */
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef FACECLAW_CODEC_I2S_LC3
+#include "lc3-encode.h"
+#endif
 
 #define REG(address) (*(volatile uint32_t *)(address))
 #define PAD(pin) REG(0x40010000u + 4u * (pin))
@@ -28,14 +31,30 @@ volatile struct {
     uint8_t reply[32];
 #ifdef FACECLAW_CODEC_I2S
     uint32_t opened, started, stopped, closed, i2s_status, windows;
+#ifdef FACECLAW_CODEC_I2S_DMA
+    struct {
+        uint32_t elapsed_ticks, wire_frames, status, interrupt_status, overwritten;
+        int32_t first[4], last[4];
+        int32_t high_half_min, high_half_max, low_half_min, low_half_max;
+    } dma[4];
+#else
     int32_t tone_windows[32][2][7];
+#endif
     uint8_t command_replies[4][24];
     uint32_t stopped_samples, ws_rising_edges;
     int32_t tone_coefficients[2];
     int32_t low_half_minimum, low_half_maximum;
+#ifdef FACECLAW_CODEC_I2S_LC3
+    uint32_t encoded_frames;
+    struct Lc3BenchResult lc3;
+#endif
 #endif
 } codec_report;
-#ifdef FACECLAW_CODEC_I2S
+#ifdef FACECLAW_CODEC_I2S_LC3
+_Static_assert(sizeof(codec_report) == 696, "Unexpected codec LC3 report size");
+#elif defined(FACECLAW_CODEC_I2S_DMA)
+_Static_assert(sizeof(codec_report) == 472, "Unexpected codec DMA report size");
+#elif defined(FACECLAW_CODEC_I2S)
 _Static_assert(sizeof(codec_report) == 1992, "Unexpected codec I2S report size");
 #else
 _Static_assert(sizeof(codec_report) == 56, "Unexpected codec report size");
@@ -134,9 +153,110 @@ static bool command_accepted(uint8_t command, uint8_t sequence, unsigned size, u
     return reply_valid(response, received, command, 1) && response[14] == 1;
 }
 
+#ifdef FACECLAW_CODEC_I2S_DMA
+#define I2S_DMA_CONFIG 0x200u
+#define I2S_DMA_COUNT 0x204u
+#define I2S_DMA_ADDRESS 0x208u
+#define I2S_DMA_STATUS 0x20cu
+#define I2S_INTERRUPT_STATUS 0x304u
+#define I2S_INTERRUPT_CLEAR 0x308u
+#define DMA_COMPLETE 0x10u
+#define SAMPLE_WORDS 800u
+#define DMA_SENTINEL 0xa5a5f00du
+static volatile uint32_t dma_buffer[SAMPLE_WORDS] __attribute__((section(".staging"), aligned(32)));
+
+#ifdef FACECLAW_CODEC_I2S_LC3
+static int16_t live_pcm[SAMPLE_WORDS] __attribute__((section(".staging")));
+_Static_assert(SAMPLE_WORDS == LC3_BENCH_FRAMES * LC3_BENCH_FRAME_SAMPLES, "LC3 block size");
+#endif
+
+static void maintain_dma_buffer(uint32_t register_address)
+{
+    __asm volatile("dsb" ::: "memory");
+    if (REG(0xe000ed14u) & (1u << 16)) {
+        uintptr_t end = (uintptr_t)dma_buffer + sizeof(dma_buffer);
+        for (uintptr_t address = (uintptr_t)dma_buffer; address < end; address += 32)
+            *(volatile uint32_t *)(uintptr_t)register_address = address;
+    }
+    __asm volatile("dsb" ::: "memory");
+}
+
+static void collect_i2s_dma(void)
+{
+    const uint32_t old_mask = I2S(0x4c), old_dma = I2S(I2S_DMA_CONFIG);
+    const uint32_t old_watermark = I2S(0x10);
+    I2S(0x10) = 0x20; /* Ambiq RX DMA watermark. */
+    const uint32_t old_count = I2S(I2S_DMA_COUNT), old_addr = I2S(I2S_DMA_ADDRESS);
+    for (unsigned block = 0; block < 4; ++block) {
+        for (unsigned i = 0; i < SAMPLE_WORDS; ++i) dma_buffer[i] = DMA_SENTINEL;
+        maintain_dma_buffer(0xe000ef70u); /* DCCIMVAC */
+        I2S(0x48) = 0x22;
+        if (!wait_ticks(8)) break;
+        I2S(0x48) = 0;
+        I2S(I2S_DMA_CONFIG) = 0;
+        I2S(I2S_DMA_STATUS) = 0;
+        I2S(I2S_INTERRUPT_CLEAR) = DMA_COMPLETE;
+        I2S(I2S_DMA_COUNT) = SAMPLE_WORDS;
+        I2S(I2S_DMA_ADDRESS) = (uintptr_t)dma_buffer;
+        I2S(0x4c) = 0x10u; /* RX IPB DMA request. */
+        I2S(I2S_DMA_CONFIG) = 3u;
+        uint32_t start = TIMER_COUNTER, previous = start;
+        uint32_t ws_previous = REG(0x40010410u) & (1u << 6);
+        unsigned stalled = 50000;
+        I2S(0x48) = 0x10;
+        while (!(I2S(I2S_INTERRUPT_STATUS) & DMA_COMPLETE)) {
+            uint32_t now = TIMER_COUNTER;
+            if (now - start >= 8192) break;
+            if (now != previous) stalled = 50000;
+            else if (!--stalled) break;
+            previous = now;
+            uint32_t ws = REG(0x40010410u) & (1u << 6);
+            if (ws && !ws_previous) ++codec_report.dma[block].wire_frames;
+            ws_previous = ws;
+        }
+        codec_report.dma[block].elapsed_ticks = TIMER_COUNTER - start;
+        codec_report.dma[block].status = I2S(I2S_DMA_STATUS);
+        codec_report.dma[block].interrupt_status = I2S(I2S_INTERRUPT_STATUS);
+        I2S(0x48) = 0;
+        I2S(I2S_DMA_CONFIG) = 0;
+        maintain_dma_buffer(0xe000ef5cu); /* DCIMVAC */
+        for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
+            uint32_t word = dma_buffer[i];
+            if (word == DMA_SENTINEL) continue;
+            ++codec_report.dma[block].overwritten;
+            int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
+            if (i < 4) codec_report.dma[block].first[i] = (int32_t)word;
+            if (i >= SAMPLE_WORDS - 4) codec_report.dma[block].last[i - (SAMPLE_WORDS - 4)] = (int32_t)word;
+            if (high < codec_report.dma[block].high_half_min) codec_report.dma[block].high_half_min = high;
+            if (high > codec_report.dma[block].high_half_max) codec_report.dma[block].high_half_max = high;
+            if (low < codec_report.dma[block].low_half_min) codec_report.dma[block].low_half_min = low;
+            if (low > codec_report.dma[block].low_half_max) codec_report.dma[block].low_half_max = low;
+        }
+#ifdef FACECLAW_CODEC_I2S_LC3
+        /* Allow the codec filters and acoustic stimulus to settle. */
+        if (block == 2 && codec_report.dma[block].overwritten == SAMPLE_WORDS) {
+            /* Keep both halfwords. The active signal has appeared in each
+             * half on different captures. Average to keep headroom. */
+            for (unsigned i = 0; i < SAMPLE_WORDS; ++i) {
+                const uint32_t word = dma_buffer[i];
+                const int32_t high = (int16_t)(word >> 16), low = (int16_t)word;
+                live_pcm[i] = (int16_t)((high + low) / 2);
+            }
+            codec_report.encoded_frames = lc3_bench_encode(live_pcm, LC3_BENCH_FRAME_SAMPLES, &codec_report.lc3);
+        }
+#endif
+        ++codec_report.windows;
+    }
+    I2S(I2S_DMA_ADDRESS) = old_addr;
+    I2S(I2S_DMA_COUNT) = old_count;
+    I2S(I2S_DMA_CONFIG) = old_dma;
+    I2S(0x4c) = old_mask & 0x1fu;
+    I2S(0x10) = old_watermark;
+}
+#else
 static void collect_i2s(void)
 {
-#ifdef FACECLAW_CODEC_I2S_SHORT_SLOT
+#if defined(FACECLAW_CODEC_I2S_SHORT_SLOT) || defined(FACECLAW_CODEC_I2S_WORD_STREAM)
     static const int32_t coefficients[] = {30238, 25225};
 #else
     /* The 32-bit slot probe delivered approximately 7,945 Hz per lane. */
@@ -145,6 +265,9 @@ static void collect_i2s(void)
     for (unsigned i = 0; i < 2; ++i) codec_report.tone_coefficients[i] = coefficients[i];
     uint32_t previous_ws = REG(0x40010410u) & (1u << 6); /* GPIO102. */
     uint32_t start = TIMER_COUNTER;
+#ifdef FACECLAW_CODEC_I2S_NO_CHANNEL_READ
+    unsigned word_parity = 0;
+#endif
     for (unsigned index = 0; index < 32; ++index) {
         int32_t window[2][7] = {{0}};
         uint32_t previous = start;
@@ -164,7 +287,14 @@ static void collect_i2s(void)
             int32_t low_half = (int16_t)word;
             if (low_half < codec_report.low_half_minimum) codec_report.low_half_minimum = low_half;
             if (low_half > codec_report.low_half_maximum) codec_report.low_half_maximum = low_half;
+#ifdef FACECLAW_CODEC_I2S_WORD_STREAM
+            unsigned channel = 0;
+#elif defined(FACECLAW_CODEC_I2S_NO_CHANNEL_READ)
+            unsigned channel = word_parity;
+            word_parity ^= 1u;
+#else
             unsigned channel = I2S(4) & 1u;
+#endif
             int32_t *state = window[channel];
             ++state[0];
             if (sample < state[1]) state[1] = sample;
@@ -184,6 +314,8 @@ static void collect_i2s(void)
         start += 8192;
     }
 }
+
+#endif
 
 static void capture_i2s(void)
 {
@@ -224,8 +356,12 @@ static void capture_i2s(void)
     (void)wait_ticks(1639);
     codec_report.started = codec_report.opened && command_accepted(15, 3, 1, 1);
     if (codec_report.started) {
+#ifdef FACECLAW_CODEC_I2S_DMA
+        collect_i2s_dma();
+#else
         I2S(0x48) = 0x10;
         collect_i2s();
+#endif
         codec_report.i2s_status = I2S(0x4c);
     }
     I2S(0x48) = 0;

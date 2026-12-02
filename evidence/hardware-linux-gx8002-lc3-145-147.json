@@ -1,0 +1,344 @@
+{
+  "trials": [
+    145,
+    146,
+    147
+  ],
+  "scope": "physical right temple in USB case, RAM only",
+  "lc3_source_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "newlib_package_sha256": "52a414b03ef9a641b0d1e2009e093998954cbe95196cfac7649e47f97e23eda3",
+  "frame_samples": 160,
+  "frame_bytes": 40,
+  "frames_per_group": 5,
+  "runs": [
+    {
+      "role": "untagged_fifo_control",
+      "image_sha256": "518f755643bc6a1daaca7c194ed4512a020e3b8ea305de18a5546846f6f50a14",
+      "ws_rising_edges": 25421,
+      "tone_pickup": [
+        false,
+        false
+      ],
+      "words": 25420,
+      "windows_with_words": 7
+    },
+    {
+      "role": "dma_without_watermark",
+      "image_sha256": "fbfd751e5316c828ee58c24e41b2a6269af9c12486f2364d7b15cf0a00c4f6f4",
+      "dma": [
+        {
+          "elapsed_ticks": 8192,
+          "ws_rising_edges": 3972,
+          "dma_status": 1,
+          "irq_status": 0,
+          "written_words": 0,
+          "high_half_extrema": [
+            0,
+            0
+          ],
+          "low_half_extrema": [
+            0,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 8192,
+          "ws_rising_edges": 3972,
+          "dma_status": 1,
+          "irq_status": 0,
+          "written_words": 0,
+          "high_half_extrema": [
+            0,
+            0
+          ],
+          "low_half_extrema": [
+            0,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 8192,
+          "ws_rising_edges": 3972,
+          "dma_status": 1,
+          "irq_status": 0,
+          "written_words": 0,
+          "high_half_extrema": [
+            0,
+            0
+          ],
+          "low_half_extrema": [
+            0,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 8192,
+          "ws_rising_edges": 3972,
+          "dma_status": 1,
+          "irq_status": 0,
+          "written_words": 0,
+          "high_half_extrema": [
+            0,
+            0
+          ],
+          "low_half_extrema": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "role": "dma_with_watermark",
+      "image_sha256": "5595dbed21704a56896050a7bd7eb9d3e1cd0f293682ddc101e8e01828355d82",
+      "dma": [
+        {
+          "elapsed_ticks": 1704,
+          "ws_rising_edges": 827,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -5330,
+            829
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 827,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -8373,
+            32665
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 826,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -80,
+            46
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 826,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -87,
+            68
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "role": "ordered_word_stream",
+      "image_sha256": "9aca4f41eed2c2e4a15f4c21b81228f836625a8448fe210b0b95e98b4a6b7688",
+      "ws_rising_edges": 79301,
+      "tone_pickup": [
+        true
+      ],
+      "words": 79300,
+      "windows_with_words": 20
+    },
+    {
+      "role": "synthetic_encoder",
+      "image_sha256": "b4fbaeebfb53c2cab63a644d953352107d0f4b3eacaf3f6febc4454f8863736f",
+      "frame_ticks": [
+        55,
+        47,
+        48,
+        48,
+        47
+      ],
+      "decoded_samples": 800,
+      "tone_energy_fraction": 0.9988,
+      "tone_peak_hz": 1000,
+      "decoded_peak_pcm": 6522,
+      "encoded_sha256": "d952df95b73d70958ca1a2dada1ae6ea1eec08c3655f89f9e367e380bb912b26"
+    },
+    {
+      "role": "physical_upper_half_only",
+      "image_sha256": "cf849a35254b76c8fd0cd513f7b4c066c3e1162a7ac976313a12c24d17954de4",
+      "dma": [
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 826,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -6511,
+            3485
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1702,
+          "ws_rising_edges": 825,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -1072,
+            3610
+          ],
+          "low_half_extrema": [
+            -26446,
+            8779
+          ]
+        },
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 826,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -7,
+            0
+          ],
+          "low_half_extrema": [
+            -2889,
+            2859
+          ]
+        },
+        {
+          "elapsed_ticks": 1688,
+          "ws_rising_edges": 819,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -2932,
+            2876
+          ],
+          "low_half_extrema": [
+            -7,
+            844
+          ]
+        }
+      ],
+      "frame_ticks": [
+        47,
+        46,
+        46,
+        46,
+        45
+      ],
+      "decoded_samples": 800,
+      "tone_energy_fraction": 0.0001,
+      "tone_peak_hz": 987,
+      "decoded_peak_pcm": 7,
+      "encoded_sha256": "d8ca2a4256f016abcb11db537f334cef6eb8e4fe781fd77af800cbdf3678f11d"
+    },
+    {
+      "role": "physical_both_halves",
+      "image_sha256": "e7570f58eb2f171b121a70a925adca597349d508fb6742e61d142fb4becd142f",
+      "dma": [
+        {
+          "elapsed_ticks": 1703,
+          "ws_rising_edges": 827,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -6441,
+            3620
+          ],
+          "low_half_extrema": [
+            -7,
+            0
+          ]
+        },
+        {
+          "elapsed_ticks": 1701,
+          "ws_rising_edges": 825,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -7,
+            0
+          ],
+          "low_half_extrema": [
+            -32768,
+            5929
+          ]
+        },
+        {
+          "elapsed_ticks": 1702,
+          "ws_rising_edges": 826,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -7,
+            0
+          ],
+          "low_half_extrema": [
+            -2890,
+            2871
+          ]
+        },
+        {
+          "elapsed_ticks": 1687,
+          "ws_rising_edges": 819,
+          "dma_status": 2,
+          "irq_status": 18,
+          "written_words": 800,
+          "high_half_extrema": [
+            -2916,
+            2868
+          ],
+          "low_half_extrema": [
+            -765,
+            0
+          ]
+        }
+      ],
+      "frame_ticks": [
+        55,
+        52,
+        53,
+        52,
+        52
+      ],
+      "decoded_samples": 800,
+      "tone_energy_fraction": 0.9936,
+      "tone_peak_hz": 1003,
+      "decoded_peak_pcm": 1549,
+      "encoded_sha256": "4e25019a734e2040d1c232830e1edac5fbc75e09f1a0ce1eab1fb4d8a88e369c"
+    }
+  ],
+  "all_released_installed_boot": true,
+  "persistent_writes": false,
+  "continuous_dma_verified": false,
+  "ble_voice_verified": false
+}

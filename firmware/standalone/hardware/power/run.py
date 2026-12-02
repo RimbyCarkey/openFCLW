@@ -1,5 +1,6 @@
 """Run and read back a power probe through the pinned RAM loader."""
 import argparse
+import ctypes
 import json
 import math
 import os
@@ -22,19 +23,22 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
-parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s'], default='docked')
+parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3'], default='docked')
 parser.add_argument('--ambient-tag', type=int, default=0x5333, help='tag compiled into the ambient image')
 parser.add_argument('--installed-image', type=Path, help='pinned Trial 140 image for the selected temple')
+parser.add_argument('--i2s-word-stream', action='store_true', help='expect one ordered FIFO word stream')
 parser.add_argument('--tone-file', type=Path)
 parser.add_argument('--tone-sink')
 args = parser.parse_args()
-if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.probe not in ('pdm', 'codec-i2s')):
-    parser.error('--tone-file and --tone-sink must be used together with the pdm or codec-i2s probe')
+if args.i2s_word_stream and args.probe != 'codec-i2s':
+    parser.error('--i2s-word-stream requires --probe codec-i2s')
+if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.probe not in ('pdm', 'codec-i2s', 'codec-i2s-lc3')):
+    parser.error('--tone-file and --tone-sink must be used together with the pdm or codec I2S tone probe')
 if not 1 <= args.ambient_tag <= 0xffff:
     parser.error('--ambient-tag must be an integer from 1 to 65535')
-audio_probe = args.probe in ('pdm', 'codec', 'codec-i2s')
+audio_probe = args.probe in ('pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3')
 if bool(args.installed_image) != audio_probe:
-    parser.error('--installed-image is required for PDM and codec probes only')
+    parser.error('--installed-image is required for microphone and LC3 probes only')
 if args.installed_image:
     receipt = json.loads((REPO / 'evidence/hardware-linux-q25-installed-bond-replacement-140.json').read_text())
     installed = args.installed_image.read_bytes()
@@ -69,11 +73,11 @@ crc = zlib.crc32(padded)
 lines = (out / 'symbols.txt').read_text().splitlines()
 docked = args.probe == 'docked'
 ambient = args.probe == 'ambient'
-symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report', 'codec': 'codec_report', 'codec-i2s': 'codec_report'}.get(args.probe, 'wake_report')
+symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report', 'codec': 'codec_report', 'codec-i2s': 'codec_report', 'codec-i2s-dma': 'codec_report', 'codec-i2s-lc3': 'codec_report', 'lc3': 'lc3_report'}.get(args.probe, 'wake_report')
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992}[args.probe]
+complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332, 'codec-i2s-dma': 0x47584332, 'codec-i2s-lc3': 0x47584332, 'lc3': 0x4c433332}[args.probe]
+report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 472, 'codec-i2s-lc3': 696, 'lc3': 236}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -142,7 +146,11 @@ with readback:
                           restored_config=f'{restored:04x}',
                           raw=raw, centilux=[(sample & 0xfff) << (sample >> 12) for sample in raw])
             readback.report['ambient_light'] = record
-        elif args.probe in ('codec', 'codec-i2s'):
+        elif args.probe == 'lc3':
+            record.update(frame_ticks=struct.unpack_from('<5I', payload, 16), boot_report=boot_report)
+            encoded = payload[36:]
+            readback.report['lc3'] = record
+        elif args.probe in ('codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3'):
             device_status, uart_status = struct.unpack_from('<2I', payload, 16)
             reply = payload[24:24 + min(samples, 32)]
             body = reply[14:]
@@ -180,11 +188,28 @@ with readback:
                     above_floor = all(peak > max(5, 5 * median(band))
                                       for (peak, _), band in zip(peaks, values))
                     tone_pickup.append(separated and above_floor)
+                if args.i2s_word_stream:
+                    record['unused_channel_samples'] = sum(w['samples'] for w in channels[1])
+                    channels, tone_pickup = channels[:1], tone_pickup[:1]
                 record.update(tone_pickup=tone_pickup, low_half_extrema=struct.unpack_from('<2i', payload, 1984),
                               stopped_samples=stopped_samples, ws_rising_edges=ws_edges,
                               dmic_open=bool(opened), i2s_start=bool(started), i2s_stop=bool(stopped),
                               dmic_close=bool(closed), i2s_status=status, channels=channels,
                               command_replies=[payload[i:i + 24].hex() for i in range(1872, 1968, 24)])
+            if args.probe in ('codec-i2s-dma', 'codec-i2s-lc3'):
+                opened, started, stopped, closed, status, completed = struct.unpack_from('<6I', payload, 56)
+                dma = []
+                for ticks, frames, dma_status, irq, words, *values in struct.iter_unpack('<5I12i', payload[80:352]):
+                    dma.append(dict(elapsed_ticks=ticks, ws_rising_edges=frames, dma_status=dma_status,
+                                    irq_status=irq, written_words=words, high_half_extrema=values[8:10],
+                                    low_half_extrema=values[10:12]))
+                record.update(dmic_open=bool(opened), i2s_start=bool(started), i2s_stop=bool(stopped),
+                              dmic_close=bool(closed), i2s_status=status, dma=dma[:completed],
+                              stopped_samples=struct.unpack_from('<I', payload, 448)[0])
+            if args.probe == 'codec-i2s-lc3':
+                frames, *frame_ticks = struct.unpack_from('<6I', payload, 472)
+                record.update(encoded_frames=frames, frame_ticks=frame_ticks)
+                encoded = payload[496:696]
             readback.report['codec'] = record
         elif args.probe == 'pdm':
             coefficients = (30154 / 16384, 24984 / 16384)
@@ -223,18 +248,66 @@ with readback:
             readback.report['timer_normal_sleep'] = record
     finally:
         readback.continue_boot()
+decode_lc3 = (args.probe == 'lc3' and samples == 5
+              or args.probe == 'codec-i2s-lc3' and record['encoded_frames'] == 5)
+if decode_lc3 and magic == complete and error == 0:
+    library = ctypes.CDLL('liblc3.so.1')
+    library.lc3_decoder_size.argtypes = [ctypes.c_int, ctypes.c_int]
+    library.lc3_decoder_size.restype = ctypes.c_uint
+    library.lc3_setup_decoder.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    library.lc3_setup_decoder.restype = ctypes.c_void_p
+    library.lc3_decode.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int,
+                                  ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+    library.lc3_decode.restype = ctypes.c_int
+    state = ctypes.create_string_buffer(library.lc3_decoder_size(10000, 16000))
+    decoder = library.lc3_setup_decoder(10000, 16000, 16000, state)
+    pcm = (ctypes.c_int16 * 160)()
+    decoded = []
+    if decoder:
+        for offset in range(0, len(encoded), 40):
+            frame = ctypes.create_string_buffer(encoded[offset:offset + 40])
+            if library.lc3_decode(decoder, frame, 40, 0, pcm, 1):
+                break
+            decoded.extend(pcm)
+    settled = decoded[160:]
+    energy = sum(value * value for value in settled)
+    def energy_at(frequency):
+        radians = 2 * math.pi * frequency / 16000
+        cosine = sum(value * math.cos(radians * i) for i, value in enumerate(settled))
+        sine = sum(value * math.sin(radians * i) for i, value in enumerate(settled))
+        return 2 * (cosine**2 + sine**2) / max(1, len(settled) * energy)
+
+    fraction, peak_hz = max((energy_at(frequency), frequency) for frequency in range(980, 1021))
+    record.update(decoded_samples=len(decoded), encoded_sha256=sha(encoded),
+                  tone_energy_fraction=round(fraction, 4), tone_peak_hz=peak_hz,
+                  decoded_peak_pcm=max((abs(value) for value in settled), default=0))
+    readback.save()
 print(json.dumps(record), flush=True)
 if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
 elif ambient:
     passed = (magic, context, samples, error) == (complete, 0x54493001, 8, 0)
-elif args.probe in ('codec', 'codec-i2s'):
+elif args.probe == 'lc3':
+    passed = ((magic, samples, error) == (complete, 5, 0) and record['decoded_samples'] == 800
+              and record['tone_energy_fraction'] >= 0.95 and all(0 < ticks < 328 for ticks in record['frame_ticks']))
+elif args.probe in ('codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3'):
     passed = magic == complete and error == 0 and bool(record['version'])
+    if args.probe in ('codec-i2s-dma', 'codec-i2s-lc3'):
+        passed = (passed and record['fresh'] and record['i2s_start'] and record['i2s_stop']
+                  and record['stopped_samples'] == 0 and len(record['dma']) == 4
+                  and all(block['written_words'] == 800 and block['irq_status'] & 0x10
+                          for block in record['dma']))
+    if args.probe == 'codec-i2s-lc3':
+        passed = (passed and bool(args.tone_file) and playback_ok and record['encoded_frames'] == 5
+                  and record.get('decoded_samples') == 800 and record['tone_energy_fraction'] >= 0.8
+                  and record['decoded_peak_pcm'] > 500 and all(0 < ticks < 328 for ticks in record['frame_ticks']))
     if args.probe == 'codec-i2s':
         passed = passed and playback_ok and all(record[key] for key in
                                                 ('dmic_open', 'i2s_start', 'i2s_stop')) and record['stopped_samples'] == 0 and record['fresh']
         passed = passed and all(len(channel) == 32 and all(w['samples'] for w in channel)
                                 for channel in record['channels'])
+        if args.i2s_word_stream:
+            passed = passed and record['unused_channel_samples'] == 0
         if args.tone_file:
             passed = passed and all(record['tone_pickup'])
 elif args.probe == 'pdm':
