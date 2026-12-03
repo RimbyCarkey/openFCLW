@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-02",
+  "scope": "Q25 regular Faceclaw Lab Mode, seated physical G2 in RAM, two right-speaker replays",
+  "private_app_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "app_version_code": 9018,
+  "test_apk_sha256": "ba06fcae781fa7e8eb571d5e3132206dfe75b63c6351ee8f1e015a57a5239855",
+  "firmware_source_commit": "bb04a84b1dee628d5a9fc4fa05f7057e605ec98e",
+  "ram_images_sha256": {
+    "left": "b4e82cd90d6fdc78b9254fc78995e62bba4296a3ecf561948bcb2ee088aa5ce8",
+    "right": "8d8c129519b163b939833a359c9b0799afd491e14e0ceb14b929d12a833c565c"
+  },
+  "host_recognizer_reference": "host-m22-voice-reference-dec02.json",
+  "prior_replay": "hardware-q25-mono-speaker-replay-dec02.json",
+  "pairing": "Verified left pairing before booting and pairing right in the regular app workflow",
+  "controlled_by_app_without_bench_priority_helper": true,
+  "both_ble_links_held_through_both_cycles": true,
+  "cycles": [
+    {
+      "clip": "short",
+      "left_40_ms_confirmed_before_enable_queue_ms": 3,
+      "enable_ack_to_first_decode_ms": 1692,
+      "packets": 59,
+      "first_counter": 0,
+      "last_counter": 58,
+      "missing_counters": 0,
+      "max_gap_ms": 75,
+      "new_lens_frames_scheduled_during_capture": 0,
+      "mic_disable_ack": true,
+      "left_15_ms_confirmed_after_stop_ack_ms": 2910,
+      "first_bilateral_ack_after_15_ms": {
+        "serial": 5,
+        "right_ack_ms_after_stop_ack": 6328,
+        "left_ack_ms_after_stop_ack": 6449
+      },
+      "final_upload": {
+        "duration_s": 2.9,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "transcript": "Blue Bicycle by the Library"
+      },
+      "independent_hci_transcript": "Blue Bicycle by the Library"
+    },
+    {
+      "clip": "long",
+      "left_40_ms_confirmed_before_enable_queue_ms": 2,
+      "enable_ack_to_first_decode_ms": 1708,
+      "packets": 80,
+      "first_counter": 0,
+      "last_counter": 79,
+      "missing_counters": 0,
+      "max_gap_ms": 88,
+      "new_lens_frames_scheduled_during_capture": 0,
+      "mic_disable_ack": true,
+      "left_15_ms_confirmed_after_stop_ack_ms": 1859,
+      "first_bilateral_ack_after_15_ms": {
+        "serial": 8,
+        "right_ack_ms_after_stop_ack": 1863,
+        "left_ack_ms_after_stop_ack": 2102
+      },
+      "final_upload": {
+        "duration_s": 3.95,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "transcript": "The blue bicycle is part by the library."
+      },
+      "independent_hci_transcript": "The blue bicycle is part by the library."
+    }
+  ],
+  "final_state": {
+    "original_q25_apk_and_profiles_verified": true,
+    "installed_rev_45_restored_on_both": true,
+    "persistent_flash_written": false,
+    "separate_lab_apk_installed": false
+  },
+  "wearer_speech_verified": false
+}
