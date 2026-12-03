@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "scope": "Exact Rev 45 OTA replay, component comparison and Faceclaw source audit",
+  "stock_version": "2.3.0.24",
+  "phone_rev45_pin": "4091ae29ae632226da280d869556b48c88ab934c",
+  "phone_route_review_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "embedded_patch_sets_match": true,
+  "patched_ota_sha256": "43e94bdbd1f094b0f4f8a770c86da69f34e9dfa84e3144daf9488f98f9435b0b",
+  "application_matches_verified_physical_rollback_image": true,
+  "application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "only_application_component_payload_changed": true,
+  "codec_payload_unchanged_sha256": "b06dfef7faa2f1e52d2aacd07958d4b96ffc36dca5077ac9149e48f19fc9c4d0",
+  "even_ai_display_hook_present": true,
+  "phone_consumes": {
+    "sid": 7,
+    "event": "EVEN_AI_WAKE_UP",
+    "default_action": "voice-input"
+  },
+  "rev45_uses_glasses_originated_wake_word": "confirmed by pinned patch, Faceclaw route and upstream feature documentation",
+  "live_acoustic_test": false,
+  "standalone_physical_detection": "open",
+  "exact_phrase_open_pretrained_model_verified": false,
+  "open_microcontroller_candidate": {
+    "model": "ESPHome microWakeWord Okay Nabu",
+    "phrase_matches_rev45": false,
+    "models_license": "Apache-2.0",
+    "documented_tensor_arena_bytes": 26080,
+    "g2_measured": false
+  }
+}
