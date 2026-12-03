@@ -2929,6 +2929,21 @@ The case recovery path reads Apollo application RAM. The separate EM9305 reports
 
 An ordinary `connEventCount` advances even when a device skips listening or the central skips transmission. Comparing final counters cannot identify the last received packet. A last CRC-valid RX event index or timestamp, correlated to the same link and anchor timeline at each controller, could provide that comparison. [Bluetooth Core Specification, Link Layer §4.5.1](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-62/out/en/low-energy-controller/link-layer-specification.html)
 
+### Compare the scheduler sequence before the paired timeout
+
+Use the [pair 111 firmware capture](evidence/q25-mtk-seated-drop-mac-111.json) and dictionary. For each eight-byte-aligned `HAL_TRX_LL_ASSMNT_INFO` (`0x6c28`) record, group by the low nibble of byte 2 and compare the exact next six record IDs. Assign the sequence to the chunk that supplied the last byte of the assignment record. The control is the same 16.840-second HCI-quiet encrypted interval used in the payload comparison. The failure window is the five seconds ending at the first HCI timeout.
+
+The common prefix was `6788 6786 5059 505a 3449`, corresponding to radio mode, standby, stop-next-action and two anchor-update records. No exact six-record sequence was new in the failure window. The relative frequencies changed sharply.
+
+| Context | Normal ending `0x6466` at +6, idle → final 5 s | Dominant alternate sixth ID, idle → final 5 s |
+| --- | ---: | ---: |
+| Left `0x08` | 530/1,142 → 12/322 | `0x352c` scheduler pick check, 573/1,142 → 308/322 |
+| Right `0x09` | 555/1,118 → 17/321 | `0x6788` set radio mode, 545/1,118 → 304/321 |
+
+Walking up to 64 records forward with a stop at the next assignment yielded 555 normal endings per context in the idle interval and the same 12 left and 17 right in the final five seconds. The first five seconds of the quiet control yielded 176 normal endings on each side. There were zero normal endings before the next assignment in the final four seconds before each link's own timeout. The last assignments associated with a normal ending were read 4.925 s and 4.486 s before the left and right HCI timeouts, respectively.
+
+Within 12 records or before the next assignment, `STATE_EXT_LL_NO_PKT` (`0xdc00`) appeared in 389/1,142 left and 545/1,118 right idle sequences, rising to 212/322 left and 304/321 right in the final five seconds. The normal ending gave way to existing scheduler and no-packet paths. No PTA-disallow, known BLE RX-abort, or preempted ending ID appeared before the next assignment in that final window. These sequences show a controller status-path change while scheduler activity continues. They do not identify a PTA denial, confirm a TX/RX engine trigger, or establish which end first lost the RF exchange. Chunk-read times bound observation and may lag the underlying events.
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.
