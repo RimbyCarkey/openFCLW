@@ -134,5 +134,19 @@
   ],
   "local_endpoint_returned_stub_for_tone_check": true,
   "left_priority_changed_by_bench_helper": true,
-  "flash_written": false
+  "flash_written": false,
+  "temple_readback": {
+    "starts": 2,
+    "output_starts": 2,
+    "output_stops": 2,
+    "dmic_close_acknowledgments": 2,
+    "dma_groups": 178,
+    "short_blocks": 0,
+    "codec_failure": 0
+  },
+  "post_recording_idle": {
+    "both_links_timed_out_after_recording_checks": true,
+    "no_speech_uploaded_during_first_cue": true,
+    "both_case_routes_released": true
+  }
 }

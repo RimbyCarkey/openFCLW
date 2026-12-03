@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical wearer speech with regular Faceclaw Lab Mode and RAM-only firmware",
+  "firmware_source": "4b123252382f114c07001918ff4431211906352c",
+  "ram_build": {
+    "pair_index": 98,
+    "sha256": {
+      "left": "33131ce61d7527b9c5099e04ab519786fa7bb8135b333b0984f3db6edd3f8284",
+      "right": "77369165d55c2bca3b5c3ff4219d71a18a9569711e702ce7a050412970b5698a"
+    }
+  },
+  "local_recognizer": {
+    "name": "whisper.cpp v1.8.2",
+    "source_commit": "4979e04f5dcaccb36057e059bbaed8a2f5288315",
+    "model": "ggml-base.en-q5_1",
+    "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+    "public_sample_smoke_passed": true
+  },
+  "initial_cue": "The preceding seated pair timed out before a speech upload. The wearer reported Connecting.",
+  "first_live_recording": {
+    "left_interval_ms_at_enable": 40,
+    "app_decoded": 65,
+    "missing": 0,
+    "late": 0,
+    "max_app_gap_ms": 78,
+    "display_frame_ack_timeout_ms_after_enable": 4951,
+    "endpoint_upload_during_first_recording": false
+  },
+  "wearer_retry": {
+    "left_interval_ms_at_enable": 15,
+    "app_decoded": 27,
+    "missing": 30,
+    "late": 26,
+    "long_phrase_transcript_match": false,
+    "wearer_reported_incorrect_displayed_transcript": true
+  },
+  "short_phrase_cue": {
+    "left_interval_ms_at_enable": 15,
+    "app_decoded": 45,
+    "missing": 58,
+    "late": 43,
+    "exact_phrase_returned_on_one_segment": true,
+    "subsequent_segment_match": false,
+    "wearer_reported_delayed_lens_update": true
+  },
+  "temple_readback": {
+    "capture_requests": 4,
+    "output_starts": 4,
+    "output_stops": 4,
+    "dma_groups": 1216,
+    "short_blocks": 0,
+    "driver_failure": 0,
+    "dmic_closes": 4
+  },
+  "decision": "Back-to-back bench recording passed. Speech sign-off remains open because of the display ACK timeout, reconnects, packet loss on the fast profile, and inconsistent recognition. Source of transcript errors was not isolated.",
+  "cleanup": {
+    "both_case_routes_released": true,
+    "q25_daily_confirmed": true,
+    "bluetooth_snoop_restored": true,
+    "flash_written": false
+  }
+}
