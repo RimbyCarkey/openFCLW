@@ -2956,6 +2956,25 @@ The same class of seated timeout can occur with one connected temple and without
 
 The left RAM readback retained a phone handle and had the prior single disconnect event and zero SPI ingress faults. Normal Rev 45 release and case route restoration passed with zero flash writes. The right was never RAM-booted. Both contacts remained seated. Cleanup removed the one experimental bond, reopened regular Faceclaw and restored the original HCI snoop mode. [Sanitized receipt](evidence/q25-mtk-seated-left-only-mac-114.json)
 
+### Delay the wake replay on the left-only seated link
+
+Repeat [Mac RAM pair 114](#repeat-the-seated-timeout-with-only-the-left-temple-connected) with a fresh RAM identity and independent HCI and MediaTek captures. Mac pair 115 used source `3558e29c436db0d0544c1cb6861afb9ebb20af7a` and the same build flags and direct GATT replay. Keep the right temple disconnected and on installed Rev 45. Authenticate and negotiate link settings normally, then wait 60 seconds from the GATT connection callback before sending the framebuffer lease, wake lease and original display replay. Keep the lease refreshes at the same offsets from the restored-frame ACK. Compare all times against HCI Connection Complete on the measured generation.
+
+| Anchor relative to HCI Connection Complete | Pair 114 immediate replay | Pair 115 delayed replay |
+| --- | ---: | ---: |
+| Authentication write | 0.376 s | 0.387 s |
+| First framebuffer lease | 0.451 s | 60.075 s |
+| First wake lease | 0.490 s | 60.114 s |
+| Restored-frame ACK | 24.035 s | 83.665 s |
+| HCI supervision timeout | 179.170 s | 179.230 s |
+| Restored-frame ACK to timeout | 155.135 s | 95.565 s |
+
+Pair 115 had only the left encrypted link, HCI handle `0x0200` and MediaTek context `0x08`, at LE 2M, a 15 ms interval, latency 1 and a five-second supervision timeout. Before the first lease, the only application write was authentication. All 150 display ACKs arrived, and wire replay recovered the same 15 left crops. There was no host disconnect command. The normal ending `0x6466` occurred after 162 of 323 early-awake assignments, eight of 339 assignments in the final five seconds, and none of 292 in the final four seconds.
+
+The restored-frame ACK shifted by 59.630 seconds and the connection-to-timeout interval shifted by 60 ms. Delay of the display and wake workload did not move the fault appreciably relative to connection establishment. This comparison does not separate connection complete from the nearby authentication or encryption events. It does not assign the fault to either radio.
+
+The left readback retained its phone handle with the earlier single controller disconnect count and zero SPI ingress faults. The case restored the route and released the left temple to normal Rev 45 with zero flash writes. Both contacts remained seated, the right never booted from RAM, and cleanup removed only the new left bond, restored HCI snoop mode and reopened Faceclaw. [Sanitized receipt](evidence/q25-mtk-left-delayed-wake-mac-115.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.

@@ -1,0 +1,155 @@
+{
+  "scope": "Mac seated RAM pair 115, left only, Q25 over wireless ADB",
+  "reference": "Mac pair 114 immediate-wake single-link replay",
+  "intervention": "Keep authentication and negotiated connection parameters unchanged. Wait 60 seconds from the GATT connected callback before sending the first framebuffer or wake lease. Use the identical display replay and wake-relative renewal schedule.",
+  "trace": {
+    "source": "3558e29c436db0d0544c1cb6861afb9ebb20af7a",
+    "target_generations": [
+      {
+        "handle": "0x0200",
+        "connected_ms": 444.284,
+        "side": "left",
+        "host_disconnect_commands": [],
+        "parameter_updates": [
+          {
+            "at_ms": 694.61,
+            "interval_ms": 40.0,
+            "latency": 0,
+            "supervision_ms": 5000
+          },
+          {
+            "at_ms": 1106.594,
+            "interval_ms": 15.0,
+            "latency": 1,
+            "supervision_ms": 5000
+          }
+        ],
+        "phy_updates": [
+          {
+            "at_ms": 1346.948,
+            "phy": [
+              2,
+              2
+            ]
+          }
+        ],
+        "encrypted_ms": 563.136,
+        "disconnect_ms": 179674.492,
+        "reason": "0x08"
+      }
+    ],
+    "other_links": [],
+    "display_ack_count": 150,
+    "left_scene_count": 15,
+    "scene_sequence_matches_paired_left": true,
+    "wake_verified": true,
+    "wake_ms": 84109,
+    "finish_ms": 179674.492,
+    "hold_duration_ms": 95565.492,
+    "hold_hci_acl_packets": {
+      "tx": 2
+    },
+    "firmware_size": 8887880,
+    "firmware_sha256": "091050014c0f6ee4d06ec735e427a05db2fdcaac635bc6e70b27b6e8a5eeb7fd",
+    "firmware_counts_since_launch": {
+      "prepare_0x08": 12089,
+      "assignment_0x08": 12078,
+      "stop_next_0x08": 11836
+    },
+    "firmware_counts_during_hold": {
+      "assignment_0x08": 6335,
+      "stop_next_0x08": 6270,
+      "prepare_0x08": 6340
+    },
+    "firmware_counts_past_paired_drop": {},
+    "last_firmware_chunk_ms": 184463,
+    "last_firmware_context_reads_ms": {
+      "prepare_0x08": 180901,
+      "assignment_0x08": 180901,
+      "stop_next_0x08": 180901
+    }
+  },
+  "timing_comparison": {
+    "baseline": {
+      "first_write_ms_after_connection": {
+        "auth": 376.078,
+        "lease": 451.129,
+        "wake_lease": 490.128,
+        "display": 876.936
+      },
+      "write_counts_before_first_lease": {
+        "auth": 1
+      },
+      "wake_ack_ms_after_connection": 24034.667,
+      "first_lease_to_wake_ack_ms": 23583.538,
+      "hci_end_ms_after_connection": 179170.002,
+      "hci_end_ms_after_wake_ack": 155135.335,
+      "ended_reason": "0x08",
+      "host_disconnect_commands": [],
+      "scene_sequence_verified": true
+    },
+    "delayed": {
+      "first_write_ms_after_connection": {
+        "auth": 387.371,
+        "lease": 60075.026,
+        "wake_lease": 60114.437,
+        "display": 60501.594
+      },
+      "write_counts_before_first_lease": {
+        "auth": 1
+      },
+      "wake_ack_ms_after_connection": 83664.716,
+      "first_lease_to_wake_ack_ms": 23589.69,
+      "hci_end_ms_after_connection": 179230.208,
+      "hci_end_ms_after_wake_ack": 95565.492,
+      "ended_reason": "0x08",
+      "host_disconnect_commands": [],
+      "scene_sequence_verified": true
+    },
+    "wake_ack_ms_after_connection_shift": 59630.049,
+    "hci_end_ms_after_connection_shift": 60.206,
+    "hci_end_ms_after_wake_ack_shift": -59569.843
+  },
+  "scheduler": {
+    "early_awake": {
+      "assignments": 323,
+      "normal_endings": 162,
+      "last_normal_ending_read_ms_relative_to_HCI_timeout": -87927.492
+    },
+    "last_5s": {
+      "assignments": 339,
+      "normal_endings": 8,
+      "last_normal_ending_read_ms_relative_to_HCI_timeout": -4536.492
+    },
+    "last_4s": {
+      "assignments": 292,
+      "normal_endings": 0,
+      "last_normal_ending_read_ms_relative_to_HCI_timeout": null
+    }
+  },
+  "readback": {
+    "left_host_phone_handle_retained": true,
+    "left_temple_disconnect_count": 1,
+    "spi_receive_faults": {
+      "bad_status": 0,
+      "empty_header": 0,
+      "buffer_overflow": 0,
+      "ready_low_after_header": 0,
+      "fifo_timeout": 0,
+      "invalid_h4": 0
+    },
+    "forced_right_disconnect_attempts": 0
+  },
+  "cleanup": {
+    "both_case_contacts_present": true,
+    "left_normal_Rev45_release": true,
+    "right_RAM_boots": 0,
+    "case_routing_restored": true,
+    "case_flash_writes": 0,
+    "test_bonds_removed": 1,
+    "original_hci_snoop_mode_restored": true,
+    "other_bond_addresses_match": true,
+    "faceclaw_reopened": true
+  },
+  "inference": "Shifting wake by 59.630 s shifted connect-to-timeout by 0.060 s. Timing follows the initial connection phase in these two runs. The experiment does not distinguish connection complete from nearby encryption or authentication events or identify which controller initiates the failure."
+}
