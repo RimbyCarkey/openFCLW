@@ -1,5 +1,12 @@
 /* Poll from the transport loop. Only a presented, visible scene is eligible. */
-#if defined(PHYSICAL_AMBIENT_INDOOR_CURVE) && defined(PHYSICAL_AWAKE_TOUCH)
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+static uint8_t live_level = 35;
+
+static void physical_ambient_reset_level(void)
+{
+    live_level = 35;
+}
+#elif defined(PHYSICAL_AMBIENT_INDOOR_CURVE) && defined(PHYSICAL_AWAKE_TOUCH)
 static uint8_t live_level = 62; // Indoor gain while waiting for the first valid sample.
 #elif defined(PHYSICAL_AMBIENT_REFERENCE_CURVE)
 static uint8_t live_level = 35;
@@ -17,12 +24,16 @@ static unsigned live_prepare_misses;
 
 static uint16_t physical_ambient_pixel_gain(uint16_t gain)
 {
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+    return gain;
+#else
 #ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
     const uint32_t scale = ambient_reference_gain(live_level);
 #else
     const uint32_t scale = live_level == AMBIENT_HIGH ? 1024u : 272u;
 #endif
     return (gain * scale + 512u) / 1024u;
+#endif
 }
 
 static void live_restore_sensor(void)

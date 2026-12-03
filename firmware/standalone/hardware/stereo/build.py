@@ -241,6 +241,8 @@ if args.application_image:
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
     if args.persistent_bonds:
         trial['bond_mram'] = {'start': BOND_START, 'length': BOND_SIZE}
+if args.ambient_indoor_curve and not args.panel_luminance_probe:
+    trial['ambient_panel_luminance'] = True
 if args.panel_luminance_probe:
     trial['panel_luminance_probe'] = True
 if args.ambient_display:
@@ -375,6 +377,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                    'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
@@ -445,6 +448,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_SYNC')
     if args.ambient_live:
         flags.append('-DPHYSICAL_AMBIENT_LIVE')
+    if args.ambient_indoor_curve and not args.panel_luminance_probe:
+        flags.append('-DPHYSICAL_AMBIENT_PANEL_LUMINANCE')
     if args.panel_luminance_probe:
         flags.append('-DPHYSICAL_PANEL_LUMINANCE_PROBE')
     if args.ambient_reference_curve:

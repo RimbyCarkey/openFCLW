@@ -9,6 +9,22 @@ void panel_configure(uint32_t board_mode);
 bool panel_start(void);
 bool panel_present(const uint8_t *l8);
 bool panel_present_gain(const uint8_t *l8, uint16_t gain);
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+enum {
+    PANEL_REV45_LUMINANCE_CEILING = 7100,
+    PANEL_REV45_CURRENT_CODE_CAP = 36,
+    PANEL_LUMINANCE_LOW = 2400,
+    PANEL_LUMINANCE_HIGH = 4800,
+    PANEL_AMBIENT_CURRENT_CODE = 0,
+};
+_Static_assert(PANEL_LUMINANCE_LOW <= PANEL_LUMINANCE_HIGH
+               && PANEL_LUMINANCE_HIGH <= PANEL_REV45_LUMINANCE_CEILING,
+               "Ambient luminance must stay within the Rev 45 ceiling");
+_Static_assert(PANEL_AMBIENT_CURRENT_CODE <= PANEL_REV45_CURRENT_CODE_CAP,
+               "Ambient current must stay within the Rev 45 current cap");
+bool panel_commit_luminance(uint16_t value);
+uint16_t panel_read_luminance(void);
+#endif
 #ifdef PHYSICAL_AMBIENT_SYNC
 bool panel_stage_gain(const uint8_t *l8, uint16_t gain);
 bool panel_commit_staged(void);

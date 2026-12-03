@@ -11,6 +11,9 @@ static bool pmic_ready;
 #ifdef PHYSICAL_AMBIENT_LIVE
 static uint16_t ambient_scene_gain;
 static uint16_t physical_ambient_pixel_gain(uint16_t gain);
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+static void physical_ambient_reset_level(void);
+#endif
 #endif
 volatile uint32_t physical_visible_checksum;
 
@@ -93,6 +96,9 @@ static bool enable_panel(void)
 #endif
         panel_configure(0);
         if (panel_start()) {
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+            physical_ambient_reset_level();
+#endif
             active = true;
             return true;
         }

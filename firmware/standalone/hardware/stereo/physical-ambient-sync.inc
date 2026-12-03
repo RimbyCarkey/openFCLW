@@ -49,6 +49,16 @@ static bool wait_peer(uint8_t kind, uint8_t sequence, uint32_t deadline,
     return false;
 }
 
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+volatile uint32_t physical_ambient_luminance_readbacks[AMBIENT_EVENTS];
+
+static uint16_t ambient_panel_luminance(uint8_t level)
+{
+    /* Preserve the indoor lux thresholds. The upper endpoint is provisional. */
+    return PANEL_LUMINANCE_LOW + ((level - 35u) * (PANEL_LUMINANCE_HIGH - PANEL_LUMINANCE_LOW) + 32u) / 65u;
+}
+#endif
+
 static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
 {
     struct InputPeerRecord record;
@@ -58,12 +68,21 @@ static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
             return false;
     }
     event->issued = panel_clock_now();
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+    if (!panel_commit_luminance(ambient_panel_luminance(event->level))) return false;
+#else
     if (!panel_commit_staged()) return false;
+#endif
     event->completed = panel_clock_now();
     // The ordinary report keeps the output signature and the committed brightness.
     ambient_record_commit(event->level, event->completed);
     const unsigned index = physical_ambient_sync_report.count++;
-    if (index < AMBIENT_EVENTS) physical_ambient_sync_report.events[index] = *event;
+    if (index < AMBIENT_EVENTS) {
+        physical_ambient_sync_report.events[index] = *event;
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+        physical_ambient_luminance_readbacks[index] = panel_wait(1) ? panel_read_luminance() : 0;
+#endif
+    }
     return true;
 }
 

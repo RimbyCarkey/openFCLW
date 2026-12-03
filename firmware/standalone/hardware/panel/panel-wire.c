@@ -65,7 +65,7 @@ static bool pio_write(unsigned instruction, unsigned count, uint32_t bytes)
     return pio_complete();
 }
 
-#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+#if defined(PHYSICAL_PANEL_LUMINANCE_PROBE) || defined(PHYSICAL_AMBIENT_PANEL_LUMINANCE)
 static bool pio_read_control(unsigned command, bool address, unsigned count, bool turnaround, uint32_t *value)
 #else
 static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *value)
@@ -74,7 +74,7 @@ static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *v
     MSPI(0x208) = 1u;
     (void)MSPI(0x204);
     MSPI(address ? 0x08 : 0x0c) = command;
-#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+#if defined(PHYSICAL_PANEL_LUMINANCE_PROBE) || defined(PHYSICAL_AMBIENT_PANEL_LUMINANCE)
     const uint32_t ctrl_turnaround = turnaround ? (1u << 10) : 0;
     MSPI(0x00) = (count << 16) | (address ? 0x21u : 0x41u) | ctrl_turnaround;
 #else
@@ -86,14 +86,20 @@ static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *v
     return true;
 }
 
-#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+#if defined(PHYSICAL_PANEL_LUMINANCE_PROBE) || defined(PHYSICAL_AMBIENT_PANEL_LUMINANCE)
 static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *value)
 {
     return pio_read_control(command, address, count, true, value);
 }
 
+#endif
+
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
 static const unsigned trial_luminance = 2400u;
 volatile uint32_t panel_drive_probe[6];
+#elif defined(PHYSICAL_AMBIENT_PANEL_LUMINANCE)
+static const unsigned trial_luminance = PANEL_LUMINANCE_LOW;
+volatile uint32_t panel_initial_luminance;
 #else
 static const unsigned trial_luminance = 333u;
 #endif
@@ -215,8 +221,36 @@ bool panel_start(void)
     MSPI(0x208) = UINT32_MAX;
     serial_mode();
     ready = panel_variant == PANEL_JBD4010 ? init_jbd4010() : init_hongshi();
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+    panel_initial_luminance = ready ? panel_read_luminance() : 0;
+#endif
     return ready;
 }
+
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+bool panel_commit_luminance(uint16_t value)
+{
+    /* Follow the panel's live brightness sequence with the next frame staged. */
+    if (!staged || panel_variant != PANEL_JBD4010 || !pio_write(0x06, 0, 0)) return false;
+    const bool settings_written = pio_write(0xa9, 0, 0)
+        && pio_write(0x36, 2, ((value & 0xffu) << 8) | (value >> 8))
+        && pio_write(0x46, 1, PANEL_AMBIENT_CURRENT_CODE)
+        && pio_write(0x31, 1, 4);
+    /* Resume scan even if a settings write failed after display disable. */
+    const bool frame_committed = pio_write(0xa3, 0, 0) && panel_commit_staged();
+    return settings_written && frame_committed;
+}
+
+uint16_t panel_read_luminance(void)
+{
+    if (!ready || panel_variant != PANEL_JBD4010) return 0;
+    const uint32_t prior_reply = panel_wire_status[2];
+    uint32_t value;
+    const bool read = pio_read_control(0x37, false, 2, false, &value);
+    panel_wire_status[2] = prior_reply;
+    return read ? ((value & 0xffu) << 8) | ((value >> 8) & 0xffu) : 0;
+}
+#endif
 
 #if defined(FACECLAW_PANEL_EMISSION_COMPARE)
 bool panel_set_emission(bool enabled)

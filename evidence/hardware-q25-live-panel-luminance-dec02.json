@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-02",
+  "scope": "Worn physical Q25 Lab Mode, both standalone temples in RAM, identical grayscale target.",
+  "base_commit": "05b8a6183c46532b321d33d93d8dd3b4f3f0483a",
+  "passing_pair_index": 35,
+  "ram_image_sha256": {
+    "left": "991787a5180c8bc0895b1fa073c2cc22355f12dab4c8b457f9933fca81468ce1",
+    "right": "ee2bd28765a8c55d296058c339481ee6781f2f2b29da2613dd1db8a011218d01"
+  },
+  "rev45_static_limits": {
+    "uncalibrated_luminance_ceiling_code": 7100,
+    "separate_current_code_cap": 36
+  },
+  "standalone_policy": {
+    "startup_and_low_light_luminance_code": 2400,
+    "provisional_upper_luminance_code": 4800,
+    "current_code": 0
+  },
+  "failed_attempts": [
+    {
+      "index": 33,
+      "max_luminance_readback": 3692,
+      "wearer_observation": "The frame disappeared with reflected light and did not return when light was removed."
+    },
+    {
+      "index": 34,
+      "max_luminance_readback": 3692,
+      "wearer_observation": "Both went dark under reflected light. Only the right briefly returned after removal."
+    }
+  ],
+  "final_sequence": "Restage the unchanged frame, then at the common deadline issue write-enable, scan disable, luminance and current settings, status 2, scan enable, and SYNC. Allow 1 ms before register readback.",
+  "startup_luminance_readback_both": 2400,
+  "panel_payload_fnv1a32_both": "42ba005d",
+  "right_als_raw_centilux": {
+    "samples": 468,
+    "min_centilux": 0,
+    "max_centilux": 2600
+  },
+  "commits": [
+    {
+      "sequence": 1,
+      "level": 54,
+      "luminance_readback_both": 3102,
+      "completion_skew_upper_bound_ms": 1.13
+    },
+    {
+      "sequence": 2,
+      "level": 70,
+      "luminance_readback_both": 3692,
+      "completion_skew_upper_bound_ms": 1.13
+    },
+    {
+      "sequence": 3,
+      "level": 64,
+      "luminance_readback_both": 3471,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 4,
+      "level": 58,
+      "luminance_readback_both": 3249,
+      "completion_skew_upper_bound_ms": 1.13
+    },
+    {
+      "sequence": 5,
+      "level": 66,
+      "luminance_readback_both": 3545,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 6,
+      "level": 70,
+      "luminance_readback_both": 3692,
+      "completion_skew_upper_bound_ms": 1.13
+    },
+    {
+      "sequence": 7,
+      "level": 63,
+      "luminance_readback_both": 3434,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 8,
+      "level": 70,
+      "luminance_readback_both": 3692,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 9,
+      "level": 65,
+      "luminance_readback_both": 3508,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 10,
+      "level": 35,
+      "luminance_readback_both": 2400,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "sequence": 11,
+      "level": 100,
+      "luminance_readback_both": 4800,
+      "completion_skew_upper_bound_ms": 1.13
+    },
+    {
+      "sequence": 12,
+      "level": 35,
+      "luminance_readback_both": 2400,
+      "completion_skew_upper_bound_ms": 1.16
+    }
+  ],
+  "wearer_observation": "The bars stayed visible. Both lenses brightened and dimmed together on the corrected pair.",
+  "hardware_binaries_reproduced": true,
+  "fixed_luminance_probe_binaries_unchanged": true,
+  "released_to_installed_rev45": true,
+  "case_flash_writes": false,
+  "original_q25_apk_and_profiles_verified": true
+}

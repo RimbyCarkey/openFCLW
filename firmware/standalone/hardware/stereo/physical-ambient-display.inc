@@ -15,6 +15,10 @@ volatile struct {
 
 static uint16_t ambient_gain(uint8_t level)
 {
+#ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+    (void)level;
+    return ambient_scene_gain;
+#else
 #ifdef PHYSICAL_AMBIENT_REFERENCE_CURVE
     uint32_t gain = ambient_reference_gain(level);
 #else
@@ -24,6 +28,7 @@ static uint16_t ambient_gain(uint8_t level)
     gain = (gain * ambient_scene_gain + 512u) / 1024u;
 #endif
     return gain;
+#endif
 }
 
 static void ambient_record_commit(uint8_t level, uint32_t tick)
