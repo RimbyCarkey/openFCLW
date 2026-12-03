@@ -340,6 +340,29 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if trial.get('ready_trace'):
+                stages = ('idle', 'gpio_irq', 'spi_begin', 'spi_header', 'spi_payload',
+                          'spi_timeout', 'h4_packet', 'spi_bad_header')
+                ready_trace = {}
+                for role, capacity in (('irq', 24), ('host', 64)):
+                    address = symbols[f'physical_ready_{role}_trace']
+                    count, crystal, host_tick = struct.unpack('<III', helper.read(address, 12))
+                    retained = min(count, capacity)
+                    raw = b''.join(
+                        helper.read(address + 12 + start * 4, min(48, retained - start) * 4)
+                        for start in range(0, retained, 48))
+                    entries = list(struct.iter_unpack('<HBB', raw))
+                    oldest = (count - retained) % capacity
+                    ready_trace[role] = {'count': count, 'last_crystal_tick': crystal,
+                                         'last_host_tick': host_tick, 'samples': [
+                        {'crystal_tick_div128_low16': tick, 'value': value,
+                         'stage': stages[state >> 5],
+                         'ready_high': bool(state & 1), 'gpio_latched': bool(state & 2),
+                         'gpio_enabled': bool(state & 4), 'nvic_pending': bool(state & 8),
+                         'nvic_enabled': bool(state & 16)}
+                        for tick, value, state in entries[oldest:] + entries[:oldest]
+                    ]}
+                results['ready_trace'] = ready_trace
             if 'ram_bond_repair_requests' in symbols:
                 results['ram_bond_repair_requests'], = struct.unpack(
                     '<I', helper.read(symbols['ram_bond_repair_requests'], 4))

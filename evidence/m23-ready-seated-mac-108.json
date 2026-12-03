@@ -1,0 +1,115 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Mac RAM pair 108, seated powered USB case and Q25 wireless ADB.",
+  "base_commit": "2cb31ace673273aae6a193a4842f7ddc7a6bed8a",
+  "source": "The opt-in READY trace in the commit containing this receipt.",
+  "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "rev45_application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "trace_disabled_build_matches_pair068_both": true,
+  "bilateral_updates": 12,
+  "exact_initial_blank_and_restored_crops": true,
+  "initial_right_pairing_gatt_133_recovered_after_stopping_faceclaw": true,
+  "idle_link_parameters": {
+    "phy": "LE 2M",
+    "interval_ms": 15,
+    "peripheral_latency": 1,
+    "supervision_timeout_ms": 5000
+  },
+  "q25_capture_spans_drop": true,
+  "live_mac_telemetry_after_drop": false,
+  "temples": {
+    "left": {
+      "ram_image_sha256": "339be1a6328cf62d6584a50077f0bba745f9778ca7ac2fef6f05cf7194b274c8",
+      "timeout_reason": "0x08",
+      "drop_after_wake_ms": 93362,
+      "drop_after_session_ready_ms": 116666,
+      "host_disconnect_commands_on_link": 0,
+      "gpio_isr_entries": 0,
+      "retained_host_samples_by_stage": {
+        "spi_header": 14,
+        "spi_payload": 14,
+        "h4_packet": 12,
+        "spi_begin": 13,
+        "idle": 11
+      },
+      "host_history_span_ms": 21891,
+      "idle_ready_high_samples": 0,
+      "all_retained_samples_gpio_enabled_latched_nvic_pending": true,
+      "nvic_irq59_enabled_samples": 0,
+      "hci_packets": 519,
+      "hci_disconnects_last_live_and_readback": [
+        2,
+        2
+      ],
+      "hci_spi_ingress_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "last_live_sample_vbus_present": true,
+      "vbus_absent_live_samples_before_idle": 0,
+      "vbus_absent_live_samples_during_idle": 0,
+      "last_live_sample_before_q25_drop_ms_approx": 10545,
+      "matching_live_packet_counter_anchors": 4,
+      "conservative_estimate_min_ms_from_last_temple_ring_entry_to_q25_drop": 730,
+      "retained_phone_handle": true,
+      "rev45_release_and_route_verified": true,
+      "case_flash_writes": 0
+    },
+    "right": {
+      "ram_image_sha256": "92c77f5f5e083b83409e393907892b28aa89c1a3cefd079b66586944a171e0f2",
+      "timeout_reason": "0x08",
+      "drop_after_wake_ms": 93495,
+      "drop_after_session_ready_ms": 116799,
+      "host_disconnect_commands_on_link": 0,
+      "gpio_isr_entries": 0,
+      "retained_host_samples_by_stage": {
+        "spi_header": 14,
+        "spi_payload": 14,
+        "h4_packet": 12,
+        "spi_begin": 13,
+        "idle": 11
+      },
+      "host_history_span_ms": 20824,
+      "idle_ready_high_samples": 0,
+      "all_retained_samples_gpio_enabled_latched_nvic_pending": true,
+      "nvic_irq59_enabled_samples": 0,
+      "hci_packets": 495,
+      "hci_disconnects_last_live_and_readback": [
+        0,
+        0
+      ],
+      "hci_spi_ingress_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "last_live_sample_vbus_present": true,
+      "vbus_absent_live_samples_before_idle": 1,
+      "vbus_absent_live_samples_during_idle": 0,
+      "last_live_sample_before_q25_drop_ms_approx": 10091,
+      "matching_live_packet_counter_anchors": 4,
+      "conservative_estimate_min_ms_from_last_temple_ring_entry_to_q25_drop": 2120,
+      "retained_phone_handle": true,
+      "rev45_release_and_route_verified": true,
+      "case_flash_writes": 0
+    }
+  },
+  "right_drop_after_left_ms": 133,
+  "temple_clock_alignment": "Nominal crystal rate, retained completed-packet ordinals and Mac arrival times adjusted by the Q25 offset. Exact time of the temple hardware failure was not observed.",
+  "cleanup": {
+    "both_seated": true,
+    "case_version": "1.2.57",
+    "ota_session": false,
+    "trial_bonds_removed": 2,
+    "trial_bonds_remaining": 0,
+    "original_q25_apk_five_profiles_and_snoop_setting_restored": true,
+    "daily_faceclaw_authenticated_both_rev45_temples": true
+  }
+}

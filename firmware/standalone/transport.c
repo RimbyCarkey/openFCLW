@@ -519,6 +519,9 @@ static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_
 void transport_ready_irq(void)
 {
     if (IRQ_STATUS & RADIO_PIN) {
+#ifdef PHYSICAL_READY_TRACE
+        ready_trace_irq();
+#endif
         IRQ_CLEAR = RADIO_PIN;
         ++transport_report.interrupts;
         __asm volatile("sev" ::: "memory");
@@ -960,6 +963,9 @@ void transport_run(void)
         transport_accepting_ingress = 1;
 #endif
         while (received == transport_report.interrupts) {
+#ifdef PHYSICAL_READY_TRACE
+            ready_trace_idle();
+#endif
 #ifdef PHYSICAL_WAKE_WORD
             if (!ble_audio_live_poll((uint16_t)transport_report.handle, app_suspended, wake_now_ms())) {
                 transport_report.error = 18;

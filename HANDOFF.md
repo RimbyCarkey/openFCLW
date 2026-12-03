@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 3, 2026 after RAM pair 068 on the Mac. Both temples returned to installed Rev 45 and are seated. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode.
+Snapshot updated December 3, 2026 after RAM pair 108 on the Mac. Both temples returned to installed Rev 45 and are seated. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode.
 
 ## Start here
 
@@ -23,6 +23,7 @@ Snapshot updated December 3, 2026 after RAM pair 068 on the Mac. Both temples re
 
 - **Identical-scene M23 seated fixture.** The same version 9018 APK and grayscale scenes ran on the Q25 with both temples seated. Installed Rev 45 passed 210 seconds idle, twelve updates and mirror sleep/wake. openFCLW RAM pair 042 passed the twelve updates and wake before idle. Both openFCLW links timed out 159.065 seconds into the hold, 102 ms apart. The HCI replay matched the scene pixels on both routes. Installed Rev 45 and the original Q25 app and settings were verified after cleanup. [Exact-frame procedure](RUNBOOK.md#use-identical-input-frames-for-the-physical-comparison) · [Seated comparison](RUNBOOK.md#compare-the-identical-scenes-with-both-temples-seated)
 - **Mac seated timeout repeat.** RAM pair 068 reproduced both `0x08` drops, left first at 128.404 seconds after wake and right 118 ms later. The Q25 sent no host disconnect on either link. Both temple readbacks retained the phone handle, with no new parsed disconnects or SPI ingress errors. The Mac received no fresh temple broadcast after the drop. Both temples resumed Rev 45 and Faceclaw authenticated both in Daily. [Pair 068 trace](RUNBOOK.md#trace-the-paired-seated-timeout-on-the-mac)
+- **Mac READY and SPI trace.** RAM pair 108 timed out on both links, left first at 93.362 seconds after wake and right 133 ms later. The physical build polled READY with GPIO IRQ 59 disabled. Both temple rings showed working SPI reads and no Disconnect Complete before their last retained samples, which preceded the Q25 drop. The initiating side remains unknown. To resolve the remaining timing gap, use an independent capture of READY and IOM6 alongside the Q25 trace. Rev 45 and Q25 Daily were restored. [Mac RAM pair 108 trace](RUNBOOK.md#trace-the-ready-pin-and-iom6-through-seated-idle)
 
 - **Rev 45 display cache.** The patch keeps uploaded images, fonts, display lists and the base screen in volatile RAM. The Q25 capture shows twelve warm menu moves and two Home wakes with zero resource uploads during those operations. OpenFCLW can replay small display lists, but regular Lab Mode still sends both full crops. The first candidate is a bounded Home cache comparison in RAM with a full refresh after invalidation. [Source, wire audit and candidate](RUNBOOK.md#identify-the-rev-45-display-cache)
 

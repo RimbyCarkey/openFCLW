@@ -63,6 +63,7 @@ parser.add_argument('--ambient-indoor-curve', action='store_true',
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
+parser.add_argument('--ready-trace', action='store_true', help='Retain READY, GPIO IRQ and IOM6 receive history in RAM')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
 parser.add_argument('--panel-luminance-probe', action='store_true',
                     help='Measure JBD4010 read timing at luminance 2400 and unity gain in a connected RAM pair')
@@ -106,6 +107,8 @@ parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable
 args = parser.parse_args()
 if args.stack_watermark and args.application_image:
     parser.error('--stack-watermark is for RAM trials')
+if args.ready_trace and (args.application_image or not args.hci_read_trace):
+    parser.error('--ready-trace requires a RAM build with --hci-read-trace')
 if args.audio_replay:
     replay = args.audio_replay.read_bytes()
     if not args.audio_mtu_check or not args.awake_touch or len(replay) != 200:
@@ -295,6 +298,8 @@ if args.battery_report:
     trial['battery_report'] = True
 if args.hci_read_trace:
     trial['hci_read_trace'] = True
+if args.ready_trace:
+    trial['ready_trace'] = True
 if args.undock_trace:
     trial['undock_trace'] = True
 if args.panel_crystal_delays:
@@ -425,7 +430,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
-                    'physical_hci_read_trace', 'physical_audio_tx_trace', 'physical_audio_tx_entries',
+                    'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                    'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
                     'physical_battery_report', 'physical_touch_report',
                     'touch_frames_read', 'touch_invalid_frames', 'touch_last_result', 'physical_touch_trace',
@@ -525,6 +531,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_PHYSICAL_BATTERY')
     if args.hci_read_trace:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
+    if args.ready_trace:
+        flags.append('-DPHYSICAL_READY_TRACE')
     if args.undock_trace:
         flags.append('-DPHYSICAL_UNDOCK_TRACE')
     if args.panel_crystal_delays:

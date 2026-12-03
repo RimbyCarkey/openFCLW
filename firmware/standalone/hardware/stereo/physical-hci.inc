@@ -7,6 +7,80 @@ volatile uint32_t physical_connection_event[4];
 volatile uint32_t physical_acl_event[3];
 static bool alias_active;
 
+#ifdef PHYSICAL_READY_TRACE
+static uint32_t hci_read_tick(void);
+
+enum { READY_IDLE, READY_GPIO_IRQ, READY_SPI_BEGIN, READY_SPI_HEADER, READY_SPI_PAYLOAD,
+       READY_SPI_TIMEOUT, READY_H4_PACKET, READY_SPI_BAD_HEADER };
+enum { READY_HIGH = 1, READY_GPIO_LATCH = 2, READY_GPIO_ENABLED = 4,
+       READY_NVIC_PENDING = 8, READY_NVIC_ENABLED = 16 };
+enum { READY_IRQ_CAPACITY = 24, READY_HOST_CAPACITY = 64 };
+/* Four bytes per sample keep the traces inside the recovery-retained BSS.
+ * The full last tick anchors the 3.90625 ms samples in each ring. */
+struct ReadyTraceEntry {
+    uint16_t crystal_tick_div128;
+    uint8_t value, kind_and_state;
+};
+_Static_assert(sizeof(struct ReadyTraceEntry) == 4, "Unexpected READY trace entry layout");
+
+/* Each ring has one writer, including when the GPIO handler preempts SPI. */
+volatile struct {
+    uint32_t count, crystal_tick, host_tick;
+    struct ReadyTraceEntry entries[READY_IRQ_CAPACITY];
+} physical_ready_irq_trace;
+volatile struct {
+    uint32_t count, crystal_tick, host_tick;
+    struct ReadyTraceEntry entries[READY_HOST_CAPACITY];
+} physical_ready_host_trace;
+
+static uint8_t ready_trace_state(void)
+{
+    const uint32_t nvic = 1u << (59 - 32);
+    return ((READY & RADIO_PIN) ? READY_HIGH : 0)
+         | ((IRQ_STATUS & RADIO_PIN) ? READY_GPIO_LATCH : 0)
+         | ((MMIO(0x40010560) & RADIO_PIN) ? READY_GPIO_ENABLED : 0)
+         | ((MMIO(0xe000e204) & nvic) ? READY_NVIC_PENDING : 0)
+         | ((MMIO(0xe000e104) & nvic) ? READY_NVIC_ENABLED : 0);
+}
+
+static void ready_trace_irq(void)
+{
+    const uint32_t count = physical_ready_irq_trace.count;
+    const uint32_t tick = MMIO(0x40008804);
+    physical_ready_irq_trace.entries[count % READY_IRQ_CAPACITY] = (struct ReadyTraceEntry){
+        (uint16_t)(tick >> 7), (uint8_t)(transport_report.interrupts + 1),
+        (READY_GPIO_IRQ << 5) | ready_trace_state() | READY_GPIO_LATCH,
+    };
+    physical_ready_irq_trace.crystal_tick = tick;
+    physical_ready_irq_trace.host_tick = hci_read_tick();
+    physical_ready_irq_trace.count = count + 1;
+}
+
+static void ready_trace_host(uint8_t kind, uint8_t value, uint8_t state)
+{
+    const uint32_t count = physical_ready_host_trace.count;
+    const uint32_t tick = MMIO(0x40008804);
+    physical_ready_host_trace.entries[count % READY_HOST_CAPACITY] = (struct ReadyTraceEntry){
+        (uint16_t)(tick >> 7), value, (uint8_t)((kind << 5) | state),
+    };
+    physical_ready_host_trace.crystal_tick = tick;
+    physical_ready_host_trace.host_tick = hci_read_tick();
+    physical_ready_host_trace.count = count + 1;
+}
+
+static void ready_trace_idle(void)
+{
+    static uint8_t previous = UINT8_MAX;
+    static uint32_t last_tick;
+    const uint8_t state = ready_trace_state();
+    const uint32_t tick = MMIO(0x40008804);
+    if (state == previous && tick - last_tick < 65536u) return;
+    ready_trace_host(READY_IDLE, (uint8_t)transport_report.interrupts, state);
+    previous = state;
+    last_tick = tick;
+}
+#endif
+
 #ifdef PHYSICAL_AUDIO_TX_TRACE
 enum { AUDIO_TX_TRACE_CAPACITY = 176 };
 enum { AUDIO_TX_SENT = 1, AUDIO_TX_FAILED, ACL_TX_SENT, ACL_COMPLETED, ACL_DISCONNECTED,
@@ -192,9 +266,18 @@ static size_t read_packet(uint8_t *bytes)
 {
     size_t length = packet_size(h4_rx, h4_used);
     if ((!length || length > h4_used) && (READY & RADIO_PIN)) {
+#ifdef PHYSICAL_READY_TRACE
+        ready_trace_host(READY_SPI_BEGIN, h4_used > UINT8_MAX ? UINT8_MAX : (uint8_t)h4_used,
+                         ready_trace_state());
+#endif
         MMIO(0x40010468) = RADIO_PIN;
         uint32_t header = exchange_header(0x81);
         size_t count = header >> 8;
+#ifdef PHYSICAL_READY_TRACE
+        const uint8_t status = (uint8_t)header;
+        ready_trace_host(status == 0xc0 ? READY_SPI_HEADER : READY_SPI_BAD_HEADER,
+                         status == 0xc0 ? (uint8_t)count : status, ready_trace_state());
+#endif
 #ifdef PHYSICAL_HCI_READ_TRACE
         hci_read_header(header, count);
 #endif
@@ -209,6 +292,9 @@ static size_t read_packet(uint8_t *bytes)
             if (!wait_fifo(n)) {
                 MMIO(0x4001044c) = RADIO_PIN;
                 h4_used = 0;
+#ifdef PHYSICAL_READY_TRACE
+                ready_trace_host(READY_SPI_TIMEOUT, (uint8_t)offset, ready_trace_state());
+#endif
 #ifdef PHYSICAL_HCI_READ_TRACE
                 ++physical_hci_read_trace.fifo_timeout;
                 physical_hci_read_trace.last_anomaly_tick = hci_read_tick();
@@ -221,6 +307,9 @@ static size_t read_packet(uint8_t *bytes)
             offset += n;
         }
         MMIO(0x4001044c) = RADIO_PIN;
+#ifdef PHYSICAL_READY_TRACE
+        ready_trace_host(READY_SPI_PAYLOAD, (uint8_t)count, ready_trace_state());
+#endif
         length = packet_size(h4_rx, h4_used);
     }
     if (length > MAX_PACKET) {
@@ -238,6 +327,9 @@ static size_t read_packet(uint8_t *bytes)
     for (size_t i = 0; i < h4_used; ++i) h4_rx[i] = h4_rx[length + i];
 #ifdef PHYSICAL_HCI_READ_TRACE
     hci_read_complete(bytes, length);
+#endif
+#ifdef PHYSICAL_READY_TRACE
+    ready_trace_host(READY_H4_PACKET, bytes[0] == 4 ? bytes[1] : 0xff, ready_trace_state());
 #endif
     translate_ingress(bytes, length);
     return length;
