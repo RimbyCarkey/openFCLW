@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical wearer, Q25 regular Faceclaw Lab Mode and both standalone RAM temples",
+  "private_app_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "app_version_code": 9018,
+  "test_apk_sha256": "ba06fcae781fa7e8eb571d5e3132206dfe75b63c6351ee8f1e015a57a5239855",
+  "firmware_source_commit": "8a4dad0c208d06f01d37f19518e4a60608cc91c2",
+  "ram_images_sha256": {
+    "left": "03c119375f6722f5301610693569036ea05a7a7a22a0c8f2116ce6eae26d7877",
+    "right": "7b9e6d66658ce9febebabcc796c6bc7e36b78f7f1ac670c5a778fcf1b54ec6d9"
+  },
+  "pairing": "Left paired and verified before right boot and pairing",
+  "mic_cycles": [
+    {
+      "cycle": 1,
+      "phrase": "short",
+      "left_interval_ms_at_enable": 40.0,
+      "interval_confirmed_before_enable_ack_ms": 45,
+      "enable_ack_to_first_decoded_ms": 1694,
+      "groups": 113,
+      "first_counter": 0,
+      "last_counter": 112,
+      "missing_groups": 0,
+      "max_gap_ms": 77,
+      "mic_disable_ack": true,
+      "left_15_ms_restored_after_disable_ack_ms": 1627,
+      "first_bilateral_acks_after_15_ms_restored": {
+        "right": 2451,
+        "left": 2908
+      }
+    },
+    {
+      "cycle": 2,
+      "phrase": "long",
+      "left_interval_ms_at_enable": 40.0,
+      "interval_confirmed_before_enable_ack_ms": 27,
+      "enable_ack_to_first_decoded_ms": 1720,
+      "groups": 62,
+      "first_counter": 0,
+      "last_counter": 61,
+      "missing_groups": 0,
+      "max_gap_ms": 88,
+      "mic_disable_ack": true,
+      "left_15_ms_restored_after_disable_ack_ms": 1676,
+      "first_bilateral_acks_after_15_ms_restored": {
+        "right": 2573,
+        "left": 2864
+      }
+    },
+    {
+      "cycle": 3,
+      "phrase": "long",
+      "left_interval_ms_at_enable": 40.0,
+      "interval_confirmed_before_enable_ack_ms": 36,
+      "enable_ack_to_first_decoded_ms": 1705,
+      "groups": 92,
+      "first_counter": 0,
+      "last_counter": 91,
+      "missing_groups": 0,
+      "max_gap_ms": 99,
+      "mic_disable_ack": true,
+      "left_15_ms_restored_after_disable_ack_ms": 1974,
+      "first_bilateral_acks_after_15_ms_restored": null
+    }
+  ],
+  "link_changes_during_check": 0,
+  "short": {
+    "completed_upload_s": 5.55,
+    "final_text": "Blue Bicycle by the Library",
+    "exact_on_both_lenses_wearer_verified": true
+  },
+  "long_first": {
+    "completed_upload_s": 3.0,
+    "local_final_text": "is parked beside the library.",
+    "same_wav_capri_gpt_transcribe_text": "Bicycle is parked beside the library.",
+    "capri_provider_confirmed_in_service_log": true
+  },
+  "long_retry": {
+    "completed_upload_s": 4.5,
+    "local_final_text": "The blue bicycle is parked beside the library.",
+    "exact_on_both_lenses_wearer_verified": true
+  },
+  "wearer_observation": "The short phrase appeared on both lenses with somewhat more delay than the long retry.",
+  "audio_and_raw_transport_traces": "kept local",
+  "cleanup": {
+    "installed_rev_45_released_on_both": true,
+    "persistent_flash_written": false,
+    "original_q25_app_and_profiles_verified": true,
+    "original_bluetooth_logging_restored": true
+  }
+}

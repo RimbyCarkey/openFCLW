@@ -2495,6 +2495,14 @@ The final short upload matched the phrase after ignoring case and punctuation. T
 
 **Follow-up after parity.** Measure time from mic stop to a fresh bilateral acknowledgment over repeated captures. In this run the first 15 ms update arrived 1.86–2.91 seconds after stop. Check whether different priority restoration timing improves transcript display latency while keeping both stop acknowledgments and zero audio loss.
 
+### Sign off wearer speech on both G2 lenses
+
+Temporarily install regular Faceclaw build 9018 from private app commit `6a3c3eab`. Use the [automatic recording priority setup](#verify-automatic-recording-priority-and-listening-readiness) with fresh RAM identities and pair left before booting and pairing right. Wait for both initial display acknowledgments, then undock and wear the glasses. For each take, tap Voice Input on the Q25, wait for Listening, say the phrase, tap the phone preview to stop, and compare the final text on both lenses. Use “Blue bicycle by the library” and “The blue bicycle is parked beside the library.” Compare completed takes with the local recognizer. For an off-target completed long take only, send the same WAV to the existing Capri transcription endpoint and verify its provider in the service journal. Keep recordings and raw traces local.
+
+**Passed December 2, 2026 at physical RAM scope with one long retry.** The wearer verified exact final text on both lenses for the short take and the second long take. The short result appeared with a little more delay by the wearer's observation. The first long recording rendered “is parked beside the library.” Capri's journal confirmed GPT Transcribe handled that same WAV and returned “Bicycle is parked beside the library.” The second long take matched locally without a provider switch.
+
+The short and two long captures delivered 113, 62 and 92 consecutive audio groups from counter zero. Maximum inter-arrival gaps were 77, 88 and 99 ms. Both BLE links stayed up through the three captures. All stops were acknowledged, the left interval returned to 15 ms after each, and both lenses acknowledged frames after each stop. This qualifies the two known wearer phrases in the tested setup. It leaves open how repeatable recognition is across other phrases and conditions. [Physical wearer receipt](evidence/hardware-q25-mono-wearer-signoff-fixed-dec02.json)
+
 ## 23.1. Establish the offline resource and recovery baseline
 
 December 2, 2026. The compressed transport and GPIO27 fixture rendered its reference frame with four injected touch reports under Renode. The image occupied 16,688 bytes and the ELF recorded 216,480 bytes of static RAM. The host session-control test passed with address and undefined-behavior sanitizers. The host bond journal test passed all three simulated write-failure phases, fallback and corruption checks. These measurements apply to the pinned virtual image. [Offline receipt](evidence/offline-m22-m23-baseline.json)
