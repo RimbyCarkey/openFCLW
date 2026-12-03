@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-02",
+  "scope": "Installed Faceclaw-patched Rev 45, Q25 Daily Faceclaw, right temple ALS report",
+  "q25_app_version_code": 9018,
+  "phone_control_checkpoint": "312afac",
+  "windows": {
+    "initial_wear_position_unconfirmed": {
+      "rows": 4,
+      "visible_only": true,
+      "visible_rows": 4,
+      "auto_enabled_rows": 4,
+      "approx_lux": {
+        "min": 2.0,
+        "median": 2.15,
+        "max": 2.2
+      },
+      "temple_brightness_setting": {
+        "min": 15.0,
+        "median": 15.0,
+        "max": 15.0
+      },
+      "requested_brightness": {
+        "min": 59.0,
+        "median": 59.0,
+        "max": 59.0
+      },
+      "faceclaw_target": {
+        "min": 59.0,
+        "median": 59.0,
+        "max": 59.0
+      },
+      "span_s": 7.325
+    },
+    "confirmed_worn": {
+      "rows": 4,
+      "visible_only": true,
+      "visible_rows": 4,
+      "auto_enabled_rows": 4,
+      "approx_lux": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "temple_brightness_setting": {
+        "min": 15.0,
+        "median": 15.0,
+        "max": 15.0
+      },
+      "requested_brightness": {
+        "min": 20.0,
+        "median": 20.0,
+        "max": 20.0
+      },
+      "faceclaw_target": {
+        "min": 20.0,
+        "median": 20.0,
+        "max": 20.0
+      },
+      "span_s": 7.319
+    },
+    "confirmed_worn_after_sensor_was_cleared": {
+      "rows": 4,
+      "visible_only": true,
+      "visible_rows": 4,
+      "auto_enabled_rows": 4,
+      "approx_lux": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.1
+      },
+      "temple_brightness_setting": {
+        "min": 15.0,
+        "median": 15.0,
+        "max": 15.0
+      },
+      "requested_brightness": {
+        "min": 20.0,
+        "median": 20.0,
+        "max": 20.0
+      },
+      "faceclaw_target": {
+        "min": 20.0,
+        "median": 20.0,
+        "max": 20.0
+      },
+      "span_s": 7.322
+    }
+  },
+  "measurement": "Approximate lux through existing firmware reporting, app target/request and temple-reported brightness setting",
+  "raw_csv": "kept local",
+  "wearer_reseated_after_sampling": true
+}
