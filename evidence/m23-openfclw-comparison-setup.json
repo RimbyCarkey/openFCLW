@@ -1,0 +1,43 @@
+{
+  "scope": "Offline M23 candidate sizing and first physical comparison setup",
+  "firmware_recipe": [
+    "--application-image",
+    "--persistent-bonds",
+    "--pair-index",
+    "130"
+  ],
+  "application_artifacts": {
+    "left": {
+      "ram_linked_sections_bytes": 557600,
+      "bytes_from_bss_end_to_stack_top": 4732,
+      "application_artifact_bytes": 65536,
+      "sha256": "8aa6c0cae99e5755adabb7dad605da9cee270c1a99bcf16ed83f12a022b82aa5"
+    },
+    "right": {
+      "ram_linked_sections_bytes": 558476,
+      "bytes_from_bss_end_to_stack_top": 3860,
+      "application_artifact_bytes": 65536,
+      "sha256": "2a446790d901ea938a2778e5656a12a992da2be801a7255a72f443206b922c57"
+    }
+  },
+  "first_comparison": {
+    "reference": "Installed Faceclaw Rev 45",
+    "candidate": "openFCLW normal standalone build",
+    "environment": "Same physical temples out of the case, Q25 and Lab Mode workload",
+    "connected_idle_seconds_per_run": 210,
+    "fixed_stereo_updates": 12,
+    "then": "Acknowledged suspend and same-link wake",
+    "measure": [
+      "link continuity",
+      "timeouts and reconnects",
+      "per-eye and stereo frame acknowledgments",
+      "same-link sleep and wake"
+    ],
+    "installed_comparison_required_for": [
+      "battery runtime",
+      "power baseline",
+      "installed boot behavior"
+    ]
+  },
+  "physical_comparison_run": false
+}
