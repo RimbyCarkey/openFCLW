@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-02",
+  "scope": "Sequential wearer comparison using the same physical temple pair and room setup. Installed Rev 45 followed by standalone RAM.",
+  "standalone_source_commit": "08a548a8d2ad045cd1c5b78d078a22e495afc7f6",
+  "faceclaw_base_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "test_apk_sha256": "a60f05fafacdbb19bb8f0ea6b1d6630b8c5dad148e0bc71bf84666f76db6b231",
+  "ram_image_sha256": {
+    "left": "57544bc4b08b3f6f42a55e38e93462c1ecace92bb027da5cf0ccda2fd18f9d5f",
+    "right": "18eeb47f66077736da82282ebc5c72cbe13c1cc908f439424b42a34a855decce"
+  },
+  "target": {
+    "full_gray_sha256": "34e0a895651705301176adac06d101e88a779811d701f0b83b1e69d06a0786f2",
+    "full_a4_sha256": "93409f356ddef35b8be999021307931ab10078262bfc7c2de63031bf970ec8da",
+    "wire_signature_fnv1a32": "42ba005d",
+    "crop_gray_fnv1a32": "d1b05c65",
+    "quantized_bar_codes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      15
+    ]
+  },
+  "rev45_bilateral_present_ack": true,
+  "rev45_visible_automatic_brightness": {
+    "rows": 4,
+    "visible_only": true,
+    "visible_rows": 4,
+    "auto_enabled_rows": 4,
+    "approx_lux": {
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "temple_brightness_setting": {
+      "min": 15.0,
+      "median": 15.0,
+      "max": 15.0
+    },
+    "requested_brightness": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "faceclaw_target": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "span_s": 7.316
+  },
+  "standalone_bilateral_render_ack": true,
+  "standalone_panel_readback": {
+    "left": {
+      "confirmed_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    },
+    "right": {
+      "confirmed_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    }
+  },
+  "standalone_right_als_full_run": {
+    "samples": 521,
+    "min_centilux": 0,
+    "max_centilux": 32
+  },
+  "wearer_observation": {
+    "rev45": "Visible on both lenses. Wearer believed all bars were visible.",
+    "standalone": "All bars still visible, uniformly dimmer than Rev 45. Both lenses appeared equally bright."
+  },
+  "interpretation": "Standalone sent the expected packed A4 transfer at unity gain on both panels. Standalone framebuffer gain did not cause the remaining gap. Rev 45 final panel bytes and panel drive, and absolute optical luminance, were not measured.",
+  "released_to_installed_rev45": true,
+  "case_flash_writes": false,
+  "original_q25_apk_and_profiles_verified": true
+}
