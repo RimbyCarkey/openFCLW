@@ -92,6 +92,8 @@ with session:
                 fields['physical_live_mic_sent'] = 1
             if 'physical_live_mic_close_report' in symbols:
                 fields['physical_live_mic_close_report'] = 5
+            if 'physical_live_mic_open_trace' in symbols:
+                fields['physical_live_mic_open_trace'] = 24
             if 'physical_audio_credit_skips' in symbols:
                 fields['physical_audio_credit_skips'] = 1
             if 'panel_startup_black_report' in symbols:

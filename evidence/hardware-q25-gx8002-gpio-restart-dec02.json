@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical seated Q25, direct GATT bench, two continuous BLE links, right mono mic, RAM only",
+  "before_gpio_fix": {
+    "firmware_source_base": "b1030004075f135998f15c5983bed57d138dcbfd",
+    "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+    "pair_index": 102,
+    "ram_image_sha256": {
+      "left": "56eb80f233d595161083065923e87d81c87b57fdedf2e451783f134c6269ada9",
+      "right": "72f364414d00819ec5faf98822c313a9340d6d676dc86bf0c58af726cb90713d"
+    },
+    "link_parameters": {
+      "left": {
+        "interval_units": 32,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      },
+      "right": {
+        "interval_units": 12,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      }
+    },
+    "right_att_mtu": 220,
+    "both_phys": "LE 2M",
+    "continuous_two_links": true,
+    "open_trace": [
+      {
+        "gpio_before": "0x00000",
+        "gpio_during_transmit": "0x00000",
+        "apollo_device_status": 134225888,
+        "apollo_audio_status": 192,
+        "uart_flags_before_transmit": 406,
+        "open_result": 1,
+        "uart_response_bytes": 20,
+        "uart_response_magic": 1482184002,
+        "uart_response_header": 16777740,
+        "uart_response_status": 1,
+        "gpio_after_restore": "0x00000",
+        "uart_rx_error_word": 0
+      },
+      {
+        "gpio_before": "0x00000",
+        "gpio_during_transmit": "0x00000",
+        "apollo_device_status": 134225888,
+        "apollo_audio_status": 192,
+        "uart_flags_before_transmit": 406,
+        "open_result": -1,
+        "uart_response_bytes": 0,
+        "uart_response_magic": 0,
+        "uart_response_header": 0,
+        "uart_response_status": 0,
+        "gpio_after_restore": "0x00000",
+        "uart_rx_error_word": 0
+      }
+    ],
+    "hci_before_stop_requests": [
+      {
+        "packets": 85,
+        "counter_span": [
+          0,
+          84
+        ],
+        "unexpected_steps": 0,
+        "median_gap_ms": 46.0,
+        "max_gap_ms": 75
+      },
+      {
+        "packets": 0,
+        "counter_span": [],
+        "unexpected_steps": 0,
+        "median_gap_ms": null,
+        "max_gap_ms": null
+      }
+    ],
+    "mic": {
+      "capture_requests": 2,
+      "output_starts": 1,
+      "output_stops": 1,
+      "dma_groups": 86,
+      "short_blocks": 0,
+      "last_failure": 3,
+      "dmic_close_acknowledgments": 1,
+      "dmic_close_errors": 0
+    },
+    "both_routes_released": true
+  },
+  "after_gpio_fix": {
+    "firmware_source_base": "b1030004075f135998f15c5983bed57d138dcbfd",
+    "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+    "pair_index": 101,
+    "ram_image_sha256": {
+      "left": "f00169a71725c9ae6d1a1d400fc53d001b1e72c7c723e6d069e92a6926447283",
+      "right": "dbe2b7089b67db2ef43adced63d33354797acecf4228eda68137751ae04e3256"
+    },
+    "link_parameters": {
+      "left": {
+        "interval_units": 32,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      },
+      "right": {
+        "interval_units": 12,
+        "peripheral_latency": 0,
+        "supervision_units": 500
+      }
+    },
+    "right_att_mtu": 220,
+    "both_phys": "LE 2M",
+    "continuous_two_links": true,
+    "open_trace": [
+      {
+        "gpio_before": "0x00000",
+        "gpio_during_transmit": "0x48040",
+        "apollo_device_status": 134225888,
+        "apollo_audio_status": 192,
+        "uart_flags_before_transmit": 406,
+        "open_result": 1,
+        "uart_response_bytes": 20,
+        "uart_response_magic": 1482184002,
+        "uart_response_header": 16777740,
+        "uart_response_status": 1,
+        "gpio_after_restore": "0x00000",
+        "uart_rx_error_word": 0
+      },
+      {
+        "gpio_before": "0x00000",
+        "gpio_during_transmit": "0x48040",
+        "apollo_device_status": 134225888,
+        "apollo_audio_status": 192,
+        "uart_flags_before_transmit": 406,
+        "open_result": 1,
+        "uart_response_bytes": 20,
+        "uart_response_magic": 1482184002,
+        "uart_response_header": 16777740,
+        "uart_response_status": 1,
+        "gpio_after_restore": "0x00000",
+        "uart_rx_error_word": 0
+      }
+    ],
+    "hci_before_stop_requests": [
+      {
+        "packets": 84,
+        "counter_span": [
+          0,
+          83
+        ],
+        "unexpected_steps": 0,
+        "median_gap_ms": 46,
+        "max_gap_ms": 74
+      },
+      {
+        "packets": 81,
+        "counter_span": [
+          0,
+          80
+        ],
+        "unexpected_steps": 0,
+        "median_gap_ms": 46.0,
+        "max_gap_ms": 77
+      }
+    ],
+    "mic": {
+      "capture_requests": 2,
+      "output_starts": 2,
+      "output_stops": 2,
+      "dma_groups": 172,
+      "short_blocks": 0,
+      "last_failure": 0,
+      "dmic_close_acknowledgments": 2,
+      "dmic_close_errors": 0
+    },
+    "both_routes_released": true
+  },
+  "corrected_gpio_registers": {
+    "WT4": "0x40010430",
+    "WTS4": "0x4001044c",
+    "WTC4": "0x40010468"
+  },
+  "limits": "GPIO reads show output latch values. No analog rail voltage, app-driven repeated capture, or wearer speech was tested.",
+  "cleanup": {
+    "q25_daily_confirmed": true,
+    "bluetooth_snoop_restored": true,
+    "both_routes_released": true,
+    "flash_written": false
+  }
+}

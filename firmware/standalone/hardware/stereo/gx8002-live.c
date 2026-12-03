@@ -13,9 +13,10 @@
 #define AUDIO_POWER REG(0x4002100cu)
 #define AUDIO_STATUS REG(0x40021010u)
 #define FORCE_CLOCK REG(0x40004044u)
-#define GPIO_OUTPUT REG(0x40010434u)
+/* Apollo510 WT4, WTS4 and WTC4 cover GPIO128–159. */
+#define GPIO_OUTPUT REG(0x40010430u)
 #define GPIO_SET REG(0x4001044cu)
-#define GPIO_CLEAR REG(0x40010464u)
+#define GPIO_CLEAR REG(0x40010468u)
 #define UART(offset) REG(0x4003c000u + (offset))
 #define I2S(offset) REG(0x40208000u + (offset))
 #define UART_POWER (1u << 12)
@@ -62,6 +63,33 @@ volatile uint32_t physical_live_mic_report[13];
 /* Acknowledged closes, close errors, last received length, response command and payload. */
 volatile uint32_t physical_live_mic_close_report[5];
 
+enum OpenTraceField {
+    OPEN_GPIO_BEFORE, OPEN_GPIO_TX, OPEN_DEVICE_STATUS, OPEN_AUDIO_STATUS,
+    OPEN_UART_FLAGS_TX, OPEN_RESULT, OPEN_RX_BYTES, OPEN_RX_MAGIC,
+    OPEN_RX_HEADER, OPEN_RX_STATUS, OPEN_GPIO_RESTORED, OPEN_UART_RX_ERROR,
+    OPEN_TRACE_FIELDS
+};
+
+enum CommandResult {
+    COMMAND_PENDING, COMMAND_ACK,
+    COMMAND_RX_TIMEOUT = -1, COMMAND_RX_ERROR = -2, COMMAND_HEADER_ERROR = -3,
+    COMMAND_BODY_ERROR = -4, COMMAND_TX_FULL = -5,
+};
+
+#ifdef PHYSICAL_AUDIO_OPEN_TRACE
+volatile uint32_t physical_live_mic_open_trace[2][OPEN_TRACE_FIELDS];
+#endif
+
+static volatile uint32_t *open_trace(void)
+{
+#ifdef PHYSICAL_AUDIO_OPEN_TRACE
+    unsigned start = physical_live_mic_report[0];
+    return start > 0 && start <= 2 ? physical_live_mic_open_trace[start - 1] : 0;
+#else
+    return 0;
+#endif
+}
+
 static bool due(uint32_t now, uint32_t deadline)
 {
     return (int32_t)(now - deadline) >= 0;
@@ -99,28 +127,33 @@ static bool send_command(uint32_t now, uint8_t command, unsigned size, uint8_t v
     return true;
 }
 
-/* Returns 0 while waiting, 1 after the expected checked acknowledgment, or -1 on failure. */
 static int poll_command(uint32_t now)
 {
     while (mic.received < sizeof(mic.response) && !(UART(0x18) & 0x10u)) {
         uint32_t word = UART(0);
-        if (word & 0xf00u) return -1;
+        if (word & 0xf00u) {
+            if (mic.command == 12) {
+                volatile uint32_t *trace = open_trace();
+                if (trace) trace[OPEN_UART_RX_ERROR] = word;
+            }
+            return COMMAND_RX_ERROR;
+        }
         mic.response[mic.received++] = (uint8_t)word;
         if (mic.received == 14) {
             const uint8_t *p = mic.response;
             if (little_word(p) != 0x58585542u || p[4] != mic.command
                 || p[5] != (mic.command == 15 ? 1u : 2u) || p[7] > 1 || p[9]
                 || p[8] > 18 || p[8] < (p[7] ? 5u : 1u)
-                || crc32(p, 10) != little_word(p + 10)) return -1;
+                || crc32(p, 10) != little_word(p + 10)) return COMMAND_HEADER_ERROR;
             mic.expected = 14u + p[8];
         }
         if (mic.expected && mic.received == mic.expected) {
             const uint8_t *p = mic.response;
             bool crc_ok = !p[7] || crc32(p + 14, p[8] - 4) == little_word(p + 14 + p[8] - 4);
-            return crc_ok && p[14] == 1 ? 1 : -1;
+            return crc_ok && p[14] == 1 ? COMMAND_ACK : COMMAND_BODY_ERROR;
         }
     }
-    return due(now, mic.deadline) ? -1 : 0;
+    return due(now, mic.deadline) ? COMMAND_RX_TIMEOUT : COMMAND_PENDING;
 }
 
 static void set_rail(unsigned rail)
@@ -228,6 +261,8 @@ static bool start_dma(uint32_t now)
 static bool finish_codec(bool enabled)
 {
     restore();
+    volatile uint32_t *trace = open_trace();
+    if (trace) trace[OPEN_GPIO_RESTORED] = GPIO_OUTPUT;
     mic.stage = physical_live_mic_report[5] && enabled ? FAILED : IDLE;
     return false;
 }
@@ -340,7 +375,7 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         return mic.stage == IDLE ? false : stop_codec(now);
 
     switch (mic.stage) {
-    case IDLE:
+    case IDLE: {
         ++physical_live_mic_report[0];
         physical_live_mic_report[5] = 0;
         physical_live_mic_report[11] = TIMER_CONFIG;
@@ -353,12 +388,15 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         mic.audio = AUDIO_POWER;
         mic.clock = FORCE_CLOCK;
         mic.gpio = GPIO_OUTPUT;
+        volatile uint32_t *trace = open_trace();
+        if (trace) trace[OPEN_GPIO_BEFORE] = mic.gpio;
         DEVICE_POWER |= UART_POWER;
         set_rail(0);
         mic.rails = 1;
         mic.deadline = now + supply_delay[0];
         mic.stage = POWER_RAILS;
         break;
+    }
     case POWER_RAILS:
         if (!due(now, mic.deadline)) break;
         if (mic.rails < 3) {
@@ -371,16 +409,36 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         mic.deadline = now + 164;
         mic.stage = I2S_POWERING;
         break;
-    case I2S_POWERING:
+    case I2S_POWERING: {
         if (!due(now, mic.deadline)) break;
         if (!(AUDIO_STATUS & I2S_POWER) || (DEVICE_STATUS & 0x1e00u) != 0x1e00u)
             return fail(now, I2S_POWERING);
         configure_buses();
-        if (!send_command(now, 12, 0, 0)) return fail(now, DMIC_OPEN);
+        volatile uint32_t *trace = open_trace();
+        if (trace) {
+            trace[OPEN_GPIO_TX] = GPIO_OUTPUT;
+            trace[OPEN_DEVICE_STATUS] = DEVICE_STATUS;
+            trace[OPEN_AUDIO_STATUS] = AUDIO_STATUS;
+            trace[OPEN_UART_FLAGS_TX] = UART(0x18);
+        }
+        if (!send_command(now, 12, 0, 0)) {
+            if (trace) trace[OPEN_RESULT] = COMMAND_TX_FULL;
+            return fail(now, DMIC_OPEN);
+        }
         mic.stage = DMIC_OPEN;
         break;
+    }
     case DMIC_OPEN: {
         int result = poll_command(now);
+        if (result == COMMAND_PENDING) break;
+        volatile uint32_t *trace = open_trace();
+        if (trace) {
+            trace[OPEN_RESULT] = result;
+            trace[OPEN_RX_BYTES] = mic.received;
+            trace[OPEN_RX_MAGIC] = mic.received >= 4 ? little_word(mic.response) : 0;
+            trace[OPEN_RX_HEADER] = mic.received >= 8 ? little_word(mic.response + 4) : 0;
+            trace[OPEN_RX_STATUS] = mic.received >= 16 ? little_word(mic.response + 12) >> 16 : 0;
+        }
         if (result < 0) return fail(now, DMIC_OPEN);
         if (result > 0) {
             mic.dmic_open = true;

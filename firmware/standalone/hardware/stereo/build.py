@@ -34,6 +34,8 @@ parser.add_argument('--audio-mtu-check', action='store_true',
                     help='Qualify the 220-byte right-link audio MTU in RAM')
 parser.add_argument('--audio-tx-trace', action='store_true',
                     help='Record audio submissions and controller ACL credits in RAM')
+parser.add_argument('--audio-open-trace', action='store_true',
+                    help='Retain power and UART state for the first two codec opens in RAM')
 parser.add_argument('--audio-credit-limit', type=int, choices=range(1, 5),
                     help='Skip new mic groups while right-link ACL packets awaiting credits reach this limit')
 parser.add_argument('--audio-latency-zero', action='store_true',
@@ -117,10 +119,12 @@ if args.audio_mtu_check and args.application_image:
     parser.error('--audio-mtu-check requires a verified RAM build')
 if args.audio_tx_trace and not args.audio_live:
     parser.error('--audio-tx-trace requires --audio-live')
+if args.audio_open_trace and not args.audio_live:
+    parser.error('--audio-open-trace requires --audio-live')
 if args.audio_credit_limit and not args.audio_tx_trace:
     parser.error('--audio-credit-limit requires --audio-tx-trace')
-if args.audio_latency_zero and (not args.audio_tx_trace or args.audio_credit_limit):
-    parser.error('--audio-latency-zero requires the uncapped --audio-tx-trace build')
+if args.audio_latency_zero and (not args.audio_live or args.audio_credit_limit):
+    parser.error('--audio-latency-zero requires an uncapped live microphone build')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -220,6 +224,8 @@ if args.audio_mtu_check:
     trial['audio_mtu_verified_boot'] = True
 if args.audio_tx_trace:
     trial['audio_tx_trace'] = True
+if args.audio_open_trace:
+    trial['audio_open_trace'] = True
 if args.audio_credit_limit:
     trial['audio_credit_limit'] = args.audio_credit_limit
 if args.audio_latency_zero:
@@ -358,7 +364,8 @@ def build(out, sources, flags, link_flags, source_flags):
         address, _, name = item.split()
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
-                    'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                    'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
+                    'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_audio_tx_trace', 'physical_audio_tx_entries',
@@ -416,6 +423,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_PHYSICAL_AUDIO_LIVE')
         if args.audio_tx_trace:
             flags.append('-DPHYSICAL_AUDIO_TX_TRACE')
+        if args.audio_open_trace:
+            flags.append('-DPHYSICAL_AUDIO_OPEN_TRACE')
         if args.audio_credit_limit:
             flags.append(f'-DPHYSICAL_AUDIO_CREDIT_LIMIT={args.audio_credit_limit}')
         if args.audio_latency_zero:
