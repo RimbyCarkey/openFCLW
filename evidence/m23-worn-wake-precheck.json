@@ -1,0 +1,41 @@
+{
+  "date_local": "2026-12-02",
+  "scope": "Physical bench precheck, with wearer observation and Q25 HCI",
+  "faceclaw_build": 9018,
+  "faceclaw_apk_sha256": "19c80226fe3f24bf266f9776d41a952941c63c56df5ca9cd0665d45dca062548",
+  "rev45": {
+    "application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+    "scope": "Installed firmware, Lab Mode, both temples worn after docked connection timed out",
+    "wearer_observation": "Even UI visible",
+    "bilateral_authentication_count": 3,
+    "right_disconnect_hci_reason": "0x13",
+    "right_session_ready_to_disconnect_ms": [497, 603, 553],
+    "first_stereo_frame_observed": false,
+    "matched_baseline_started": false
+  },
+  "openfclw": {
+    "source_commit": "21c29f2ebf471deb10b20c1fbc609f92d7a8b0f6",
+    "pair_index": 40,
+    "image_sha256": {
+      "left": "d60f2ca38ae8923e16580c5f9ffbd3abd7e04751f0a55103669d4f2797fb84a7",
+      "right": "ef0c4c5122f72ef7abcd68ec0c5c84029640dc278c1727e61cfa409c72e060b6"
+    },
+    "att_mtu": {"left": 64, "right": 220},
+    "wearer_observation": "Home clear on both, both dark after right double-tap, Home clean on both after head-up",
+    "shutdown_hci_ack_ms": 90,
+    "head_up_to_first_resumed_app_ack_ms": {"left": 631, "right": 481},
+    "resumed_app_ack_gap_ms": 150,
+    "link_changes_after_authenticated_start_through_wake": 0,
+    "both_ram_readbacks_passed": true
+  },
+  "cleanup": {
+    "normal_rev45_boot_released_both_temples": true,
+    "case_flash_writes": false,
+    "previous_q25_profiles_and_snoop_setting_restored": true
+  },
+  "remaining": [
+    "Stable Rev 45 stereo startup",
+    "Matched clock-hidden 210-second undocked idle, 12 stereo updates and suspend/resume",
+    "Installed-build power, runtime and physical memory high-water measurements"
+  ]
+}

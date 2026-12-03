@@ -11,7 +11,9 @@ Snapshot updated December 1, 2026 after physical verification of persistent BLE 
 
 ## Next checkpoint
 
-- **Milestone 23 matched baseline.** Start with installed Rev 45 on the Q25 and capture 210 seconds of connected idle out of the case, a fixed stereo sequence, and one suspend/resume cycle. Compare with the same workload on openFCLW. The first RAM run can qualify transport and timing. Compare installed builds before drawing power or battery conclusions. [M23 procedure](RUNBOOK.md#231-establish-the-offline-resource-and-recovery-baseline)
+- **Milestone 23 matched baseline.** The wearer verified openFCLW RAM Home, right double-tap sleep, and head-up recovery on both original BLE links. Rev 45 authenticated both sides while worn, then its right link disconnected before the initial stereo frame. Stabilize Rev 45 startup before timing it. The matched 210-second undocked idle, 12 stereo updates, and suspend/resume remain open. Compare installed builds for power and battery measurements. [Wearer precheck](RUNBOOK.md#qualify-the-worn-openfclw-ram-sleep-and-wake) · [M23 procedure](RUNBOOK.md#231-establish-the-offline-resource-and-recovery-baseline)
+
+- **Daily-use trial after M23.** Verify an opt-in Faceclaw capture before the owner wears the installed development build for a day. Record per-temple link changes, frame timing and failures, sleep and wake, battery and charging, and brightness and lux. Keep a timestamped wearer log for visible lag, false wakes, comfort and other bugs. Verify start, stop and export, record the build and starting charge, and keep raw logs local. Keep microphone recordings and transcript content outside this telemetry unless separately requested.
 
 - **Milestone 22 connected wake fallback passed in integrated RAM.** [Pair 038](RUNBOOK.md#enable-connected-wake-fallback-in-standalone-application-images) showed the local rectangle on both lenses after the first double-tap on each temple with CLAIM withheld and with READY withheld. Normal wake restored Home on the original two BLE links. The default application images include fallback at build scope. The [Rev 45 source audit](RUNBOOK.md#verify-whether-rev-45-uses-on-glasses-wake-word-detection) confirms the reference uses a glasses-originated spoken wake event.
 
@@ -136,7 +138,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 ## Post-parity follow-ups
 
-- **Spoken wake.** Choose a final phrase and confirm the target model format. The pretrained Okay Nabu phrase was for prototype testing. Even’s exact detector format remains unknown. Compare the eventual spoken route with the signed-off manual capture path for audio gaps and stereo recovery. [Pair 039](RUNBOOK.md#run-pretrained-okay-nabu-on-the-standalone-ram-pair)
+- **Spoken wake.** Train a model for our own phrase and benchmark detection accuracy, footprint, standby draw and wake delay. The stock evidence points to GX8002B codec-side SNPU inference and a separate keyword decoder. Stock weights and standalone model size remain unknown. Compare the new spoken route with the signed-off manual capture path for audio gaps and stereo recovery. [Stock packaging and training measurements](RUNBOOK.md#identify-rev-45-keyword-model-packaging) · [Pair 039 prototype](RUNBOOK.md#run-pretrained-okay-nabu-on-the-standalone-ram-pair)
 
 - **Local UI presentation.** Draw a shared local scene on both temples and schedule one presentation time. Compare wake-to-visible latency and inter-lens optical skew against the phone-driven Home recovery. [Integrated wake baseline](RUNBOOK.md#enable-connected-wake-fallback-in-standalone-application-images)
 
