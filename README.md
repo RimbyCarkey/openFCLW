@@ -4,9 +4,9 @@ We’re building a standalone Faceclaw application for both sides of the Even Re
 
 This repo is organized around documented progress and llm control/co-work. Ideally anyone should be able to point their LLM here and it will be able to continue right where I left off while also already being able to follow the developmental structure and documentation that this project requires to stay organized.
 
-## [21/24 milestones](HANDOFF.md#forward-roadmap) passed · 1 in progress
+## [22/24 milestones](HANDOFF.md#forward-roadmap) passed
 
-Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** passed on the development pair. [Phone-side forget and re-pair](RUNBOOK.md#2181-verify-mram-bond-replacement-after-an-installed-upgrade) also passed after the installed upgrade, with encrypted stereo recovery across both temple reboots. **22 · Physical input qualification** is in progress. Live right-temple audio reached Faceclaw in RAM. The [next microphone checks](RUNBOOK.md#next-physical-microphone-checks) cover the installed Rev 45 reference and physical packet timing. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
+Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** passed on the development pair. [Phone-side forget and re-pair](RUNBOOK.md#2181-verify-mram-bond-replacement-after-an-installed-upgrade) also passed after the installed upgrade, with encrypted stereo recovery across both temple reboots. **22 · Physical input qualification** passed at the [agreed scope](RUNBOOK.md#accept-milestone-22-physical-input-qualification), including manual mono voice input and connected touch wake. Spoken wake is deferred. Power and stability testing and a recovery-tested release are planned as milestones 23 and 24.
 
 ## What works today
 
