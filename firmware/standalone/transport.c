@@ -331,6 +331,13 @@ static bool close_phone_link(uint8_t reason, uint32_t *frame_id)
     return true;
 }
 
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+enum { CONNECTED_TOUCH_FALLBACK = 2, CONNECTED_FALLBACK_VISIBLE_MS = 3000 };
+static bool connected_touch_offer, connected_peer_fallback;
+/* Offers, expired offers, relays sent/received, visible and dark commits, signature. */
+volatile uint32_t physical_connected_wake_fallback_report[6];
+#endif
+
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH)
 static uint32_t wake_now_ms(void)
 {
@@ -344,6 +351,12 @@ static uint32_t wake_now_ms(void)
 static bool offer_wake(uint16_t connection, bool double_tap)
 {
     uint16_t nonce = session_offer_wake(&control_state, wake_now_ms(), double_tap);
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+    if (nonce) {
+        connected_touch_offer = connection != 0 && double_tap;
+        if (connected_touch_offer) ++physical_connected_wake_fallback_report[0];
+    }
+#endif
     return ble_notify_wake(connection, double_tap ? 1 : 5, nonce);
 }
 #endif
@@ -516,13 +529,6 @@ void transport_ready_irq(void)
 /* Local gestures queued for delivery, failed peer writes, and accepted peer gestures. */
 volatile uint32_t physical_touch_report[3];
 
-#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
-enum { CONNECTED_TOUCH_FALLBACK = 2, CONNECTED_FALLBACK_VISIBLE_MS = 3000 };
-static bool connected_touch_offer, connected_peer_fallback;
-/* Offers, expired offers, relays sent/received, visible and dark commits, signature. */
-volatile uint32_t physical_connected_wake_fallback_report[6];
-#endif
-
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
 // Local taps, peer requests, visible commits, black commits, and the last visible signature.
 volatile uint32_t physical_local_wake_report[5];
@@ -568,14 +574,7 @@ static bool physical_notify_touch(uint16_t connection, uint8_t source, uint8_t s
     }
     // Keep the outstanding offer intact while Faceclaw claims and presents it.
     if (control_state.wake_nonce) return true;
-    const bool sent = offer_wake(connection, true);
-#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
-    if (connection && control_state.wake_nonce) {
-        connected_touch_offer = true;
-        ++physical_connected_wake_fallback_report[0];
-    }
-#endif
-    return sent;
+    return offer_wake(connection, true);
 }
 
 #ifdef PHYSICAL_PEER_UART_PROBE

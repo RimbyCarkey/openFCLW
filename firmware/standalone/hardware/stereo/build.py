@@ -84,7 +84,7 @@ bus_diagnostics.add_argument('--touch-bus-bits', action='store_true', help='Capt
 bus_diagnostics.add_argument('--touch-bus-trace', action='store_true', help='Sample IOM5 pin levels during the touch pointer write')
 parser.add_argument('--touch-local-display', action='store_true', help='Show a local pattern during a touch-only hardware check')
 parser.add_argument('--connected-wake-fallback', action='store_true',
-                    help='Enable bilateral local touch fallback after a connected wake offer expires')
+                    help='Enable bilateral local touch fallback in RAM trials (on by default in application images)')
 parser.add_argument('--touch-local-wake', action='store_true', help='Wake both lenses to a local pattern while disconnected')
 parser.add_argument('--touch-local-panel-off', action='store_true',
                     help='Cycle both panel rails around a disconnected local touch wake')
@@ -129,9 +129,6 @@ if args.audio_credit_limit and not args.audio_tx_trace:
     parser.error('--audio-credit-limit requires --audio-tx-trace')
 if args.audio_latency_zero and (not args.audio_live or args.audio_credit_limit):
     parser.error('--audio-latency-zero requires an uncapped live microphone build')
-if args.connected_wake_fallback and (args.application_image or not args.awake_touch
-                                     or args.touch_local_wake or args.touch_local_display):
-    parser.error('--connected-wake-fallback requires an awake-touch RAM build')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -142,6 +139,10 @@ if args.application_image:
         parser.error('--application-image requires the connected driver without RAM-only experiments')
     args.no_forced_disconnect = args.awake_touch = args.panel_crystal_delays = True
     args.touch_wait_rx = args.touch_wait_cmdact = True
+    args.connected_wake_fallback = True
+if args.connected_wake_fallback and (not args.awake_touch
+                                     or args.touch_local_wake or args.touch_local_display):
+    parser.error('--connected-wake-fallback requires the connected awake-touch driver')
 if (not args.head_up_axis and not args.no_head_up and args.awake_touch
         and args.panel_crystal_delays and not (args.touch_local_display or args.touch_local_wake)):
     args.head_up_axis = 'x-'

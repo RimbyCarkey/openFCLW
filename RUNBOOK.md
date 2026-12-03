@@ -1629,6 +1629,15 @@ The right RAM report counted five touch offers and four expirations. Both temple
 
 **Follow-up after parity.** Count the physical double-tap decodes and first-attempt success by side for each fault window. Compare existing behavior with any change to touch gesture handling or fallback timing before enabling this path in the default application. This run establishes the fallback once a valid offer starts.
 
+
+### Enable connected wake fallback in standalone application images
+
+Build both roles with the pinned dependencies and `--application-image --persistent-bonds --pair-index 130`. The application builder selects connected wake fallback with the usual touch timing, head-up classifier and synchronized luminance. Only a new connected double-tap offer can schedule this local pattern. A later head-up offer has its own origin. Fallback requires the phone framebuffer leases to be released and the wake leases to remain active.
+
+Both default application images compiled with the fallback report present. The equivalent connected RAM recipe above also compiled with head-up enabled by omitting `--no-head-up`. The disconnected local wake control compiled byte for byte against the preceding offline fallback build. The session-control host test passed with address and undefined behavior sanitizers. [Build receipt](evidence/connected-wake-fallback-default-build.json)
+
+Pair 037 is the physical baseline. For integrated sign-off, run the same fault and normal-resume checks with head-up and synchronized luminance enabled. Verify first-attempt wake offers separately from successful fallback after an offer. The default application image has build coverage at this checkpoint.
+
 ## 22.28. Wake both lenses locally from panel power-off
 
 Repeat the offline, worn procedure in 22.27 with firmware `377f47281d41c65cea13251d25d548a7eab48067`. Use a fresh output directory, `--pair-index 85`, and add `--touch-local-panel-off` to the 22.27 build flags. The temple MCUs stay awake. The build checks the JBD4010 buck and load-switch status at startup and before each wake. It runs the existing full panel startup, including the 480-row black commit before the offset sweep, and checks both rail statuses after the rectangle is committed. When the pattern expires, the build uses the normal panel stop path and checks the rails again after a 30 ms settle.

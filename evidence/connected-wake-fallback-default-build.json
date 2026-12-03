@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-02",
+  "scope": "Host sanitizer and physical image builds",
+  "source_base": "329ccb0",
+  "session_controls_asan_ubsan": "pass",
+  "physical_hardware_run": false,
+  "offline_ram_control_matches_previous_pair_byte_for_byte": true,
+  "builds": {
+    "application": {
+      "flags": [
+        "--application-image",
+        "--persistent-bonds",
+        "--pair-index",
+        "130"
+      ],
+      "connected_wake_fallback": true,
+      "images": {
+        "left": {
+          "bytes": 65536,
+          "sha256": "8aa6c0cae99e5755adabb7dad605da9cee270c1a99bcf16ed83f12a022b82aa5"
+        },
+        "right": {
+          "bytes": 65536,
+          "sha256": "2a446790d901ea938a2778e5656a12a992da2be801a7255a72f443206b922c57"
+        }
+      },
+      "head_up_axis": "x-",
+      "ambient_panel_luminance": true,
+      "power_cycle_bonds_persist": true
+    },
+    "connected_ram": {
+      "flags": [
+        "--pair-index",
+        "37",
+        "--audio-mtu-check",
+        "--run-ticks",
+        "12000",
+        "--awake-touch",
+        "--no-forced-disconnect",
+        "--panel-crystal-delays",
+        "--touch-wait-rx",
+        "--touch-wait-cmdact",
+        "--connected-wake-fallback"
+      ],
+      "connected_wake_fallback": true,
+      "images": {
+        "left": {
+          "bytes": 49580,
+          "sha256": "cd76dcaf3ff1dfdc4c49655544e530e297aa0310b5b6b7597ec246b12df0cd1d"
+        },
+        "right": {
+          "bytes": 52536,
+          "sha256": "4550c3afeb307860dade4e1588bc48aac209b34b7b50384e4aef05fc97f4af60"
+        }
+      },
+      "head_up_axis": "x-",
+      "ambient_panel_luminance": true
+    },
+    "offline_ram_control": {
+      "flags": [
+        "--pair-index",
+        "36",
+        "--audio-mtu-check",
+        "--run-ticks",
+        "12000",
+        "--awake-touch",
+        "--no-forced-disconnect",
+        "--panel-crystal-delays",
+        "--touch-local-wake"
+      ],
+      "connected_wake_fallback": false,
+      "images": {
+        "left": {
+          "bytes": 48264,
+          "sha256": "2c5879b245ef13ae3cf57497eb8df352bce79665366c3e929373dd4b6c6223a7"
+        },
+        "right": {
+          "bytes": 48272,
+          "sha256": "feb1319272990b2897bd94e92e5404da3ae6bc8d77bc60bcc31dc135470c776d"
+        }
+      }
+    }
+  }
+}
