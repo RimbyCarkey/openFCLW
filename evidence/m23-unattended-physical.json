@@ -21,7 +21,21 @@
     "q25_bond_count_after_cleanup": 96,
     "seated_single_temple_retry_with_headroom": {"gatt_discovery": "both", "application_auth_write": "both", "gatt_disconnect_status": 8, "both_stock_bonds_present": false},
     "subsequent_lab_startup_with_headroom": {"both_links_encrypted": true, "bilateral_application_auth": true, "prelude_ack": true, "display_failure": "standalone lab profile was not acknowledged"},
-    "stereo_baseline_started": false
+    "lab_mode_stereo_baseline_started": false,
+    "daily_mode_seated_reference": {
+      "encryption_enabled": {"left": true, "right": true},
+      "connected_idle_seconds": 210,
+      "idle_presentations": 0,
+      "reconnects_during_workload": 0,
+      "bilateral_updates_before_idle": 12,
+      "bilateral_updates_after_idle": 12,
+      "app_ack_gap_before_idle_ms": {"min": 8, "median": 9, "max": 10},
+      "app_ack_gap_after_idle_ms": {"min": 6, "median": 9, "max": 10},
+      "shutdown_and_image_ack_cycles": 2,
+      "post_idle_wake_bilateral_present_ack": true,
+      "matched_pixel_content_with_lab_grid": false,
+      "stock_bonds_listed_after_adapter_restart": {"left": false, "right": false}
+    }
   },
   "openfclw": {
     "source_commit": "ef499f74d330d6c17fbd2fdac08f33ebb8172945",
@@ -56,10 +70,12 @@
     "both_contact_states_seated_at_readback": true,
     "normal_rev45_boot_released_both_temples": true,
     "case_flash_writes": false,
-    "previous_q25_profiles_and_snoop_setting_restored": true
+    "previous_q25_profiles_and_snoop_setting_restored": true,
+    "daily_trial_needed_explicit_restore_of_daily_files": true,
+    "all_five_saved_preferences_verified_byte_for_byte": true
   },
   "remaining": [
-    "Stable stock encrypted stereo and the matched physical comparison",
+    "Repeatable stock bonding and the matched physical comparison",
     "Both temples physically undocked during the prescribed 210-second interval",
     "Physical wearer observation following the unattended workload",
     "Matched installed power and runtime measurements"
