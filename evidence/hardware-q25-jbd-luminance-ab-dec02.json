@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical, worn, same A4 raster on both temples, with one luminance-register change in standalone RAM.",
+  "standalone_source_commit": "e52e1d69ba11d3b1d81ad0da3ed904c1e1a79289",
+  "rev45_source": "Pinned Faceclaw /45 on Even 2.3.0.24. Static inspection of application.",
+  "reference": {
+    "grayscale_receipt": "hardware-q25-rev45-ram-exact-gray-dec02.json",
+    "open_source_reconstruction": "9c54a6b8a06e9ceaf279af62fe88ebe6652ed785",
+    "rev45_low_brightness_mapping": "Below 31, current code is zero and luminance is interpolated from 333 toward a per-eye calibrated maximum.",
+    "rev45_frame_path": "Packed pixel pairs are staged by a GPU blit before panel transfer.",
+    "live_rev45_panel_codes_measured": false
+  },
+  "trial_index": 94,
+  "ram_image_sha256": {
+    "left": "d7c3589c0b9ad1258dbb76013c5f978c763f5b71669c81ebebf52d97b6c1a10c",
+    "right": "ed4a07a3a0ea748442e5065a16d37b2da27b0ac59c7cec3ddec68d29745b707f"
+  },
+  "eyes": {
+    "left": {
+      "commanded_luminance_code": 333,
+      "raw_luminance_pio_decode": 666,
+      "raw_current_pio_decode": 0,
+      "register_read_completion_flags": 3,
+      "confirmed_pixel_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    },
+    "right": {
+      "commanded_luminance_code": 2400,
+      "raw_luminance_pio_decode": 4800,
+      "raw_current_pio_decode": 0,
+      "register_read_completion_flags": 3,
+      "confirmed_pixel_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    }
+  },
+  "readback_note": "The two luminance PIO decodes are exactly twice their commanded values, consistent with a one-bit receive alignment error. The raw values are retained without treating them as calibrated register readbacks.",
+  "wearer_observation": "Right appeared significantly brighter and much closer to or the same as Rev 45. Dim bars remained visible on both.",
+  "result": "The panel luminance setting materially changes the brightness gap at unchanged A4 pixels and current. Exact optical equality and bilateral luminance calibration are unverified.",
+  "prep_retry": "First isolated runner lacked its local case-pin evidence path and stopped before load. Trial 97 later loaded and released the left RAM image, but authentication failed before any presentation. Fresh trial 94 completed.",
+  "released_to_installed_rev45": true,
+  "case_flash_writes": false,
+  "original_q25_apk_and_profiles_verified": true
+}
