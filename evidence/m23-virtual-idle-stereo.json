@@ -1,0 +1,25 @@
+{
+  "date_local": "2026-12-02",
+  "scope": "Disposable Android API 37, Netsim, and two Blackwall/Renode standalone fixture temples",
+  "source_commit": "ef499f74d330d6c17fbd2fdac08f33ebb8172945",
+  "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+  "apk_package": "com.faceclaw.app.cfwlab",
+  "apk_sha256": "7d2e7327ba4128e94a3aee3db8f2c5e0201305ffd9b1da104556ffec75f1abea",
+  "firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+  "idle_wall_seconds": 210.0,
+  "idle_capture_changes": 0,
+  "connections_per_side_through_idle_and_twelve_frames": {"left": 1, "right": 1},
+  "stereo_frames_passed": 12,
+  "stereo_burst_elapsed_ms": 3936,
+  "app_ack_age_ms": {"median": 298, "p95": 327, "max": 327},
+  "virtual_pixel_capture_gap_ms": {"median": 38.974, "p95": 69.357, "max": 69.357},
+  "blank_zero_pixels_and_exact_scene_restore": true,
+  "same_android_app_process": true,
+  "independent_wire_pixel_audit": {"left_captures": 17, "right_captures": 17, "pixels_checked": 5640192},
+  "after_workload_mid_frame_disconnects_recovered": ["right", "left"],
+  "limitations": [
+    "A standalone fixture image and disposable lab APK rather than the real Rev 45 physical baseline",
+    "Application-driven blanking and restore, without physical panel or MCU power measurement",
+    "No case contact, wearing, or optical observations"
+  ]
+}

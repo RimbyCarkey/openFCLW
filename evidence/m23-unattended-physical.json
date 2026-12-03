@@ -19,7 +19,8 @@
     "fixture_namespace_count_before_cleanup": 90,
     "only_retired_ram_pairs_removed": [123, 124],
     "q25_bond_count_after_cleanup": 96,
-    "seated_retry_with_headroom": {"gatt_discovery": "both", "application_auth_write": "both", "gatt_disconnect_status": 8, "both_stock_bonds_present": false},
+    "seated_single_temple_retry_with_headroom": {"gatt_discovery": "both", "application_auth_write": "both", "gatt_disconnect_status": 8, "both_stock_bonds_present": false},
+    "subsequent_lab_startup_with_headroom": {"both_links_encrypted": true, "bilateral_application_auth": true, "prelude_ack": true, "display_failure": "standalone lab profile was not acknowledged"},
     "stereo_baseline_started": false
   },
   "openfclw": {
