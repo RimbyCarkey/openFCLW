@@ -2878,6 +2878,18 @@ Applying the dictionary to little-endian 16-bit values at eight-byte-aligned pos
 
 The saved sample had no aligned matches for `LL_RX_PKT`, `LL_RX_EN_Q` or the named `LM_LL_TX_*` and `LM_LL_RX_*` control events. The partial decode establishes controller scheduler activity and packet preparation. Actual TX/RX on the left temple link remains unverified, so the seated RAM-only repeat was not started. No settings changed on the phone.
 
+### Isolate the two temples in the MediaTek controller log
+
+Mac RAM pair 106 used source `84380690ce89a1d66a3d3973d7d7dfb95e859e8a` with `--audio-mtu-check --run-ticks 1200 --no-forced-disconnect --panel-crystal-delays`. This bench used pair index 106 as a fresh local identity. Set the Q25 Bluetooth stack tag to Verbose and HCI snoop to `full`, then restart Bluetooth and verify the adapter is on. Stop regular Faceclaw to prevent a competing connection. With both case contacts present, boot only the target temple in RAM via the pinned Rev 45 verified route. Use the address-scoped `PairTrial` helper and hold its GATT link for eight seconds after bond verification. Read back and release that temple before booting the other side.
+
+Enable `/dev/fw_log_bt` at configured level `0x02` before opening GATT, timestamp the offset of every read using phone wall time, then disable firmware logging after the hold. Save full HCI locally and filter by the peer address from the connection complete event and by handle generation. Prefer post-capture filtering so the original connection, encryption, and disconnect evidence remains available. Use an interior hold window to avoid treating the firmware chunk read timestamp as the exact event time.
+
+Both isolated connections encrypted with HCI handle `0x0200`. From five to 10.5 seconds after helper launch, `HAL_TRX_LL_ASSMNT_INFO` had 151 left and 129 right records with `0x08` in the same low nibble and zero `0x09`. The nine `0x09` assignment records in the left capture all arrived in one read 2.188 seconds before its helper launched. The right capture had none. This rejects a fixed left/right assignment for the two values. Their meaning as a controller context or subtype remains open.
+
+In the older sample, each value occupied the same argument position in the same events. The assignment record was immediately between `LL_HDR_PKT_LEN` and `HAL_RADIO_SET_RADIO_MODE` for 177 of 192 `0x08` records and 808 of 835 `0x09` records. `LL_END_MASTER_CONNECTION_EVENT_MD_0` followed six records later for 173 and 803, respectively. `LM_LL_PREPARE_PKT` most often carried `0x88` and `0x89` in the same byte. These layouts associate the values with the same scheduler sequence. They do not establish the argument's meaning or per-link radio TX/RX.
+
+Both readbacks restored the case routes and released the temples to Rev 45 with zero flash writes. Cleanup removed only the two new bonds, verified the other bonded addresses, restored the original snoop mode, and reopened Faceclaw. Bluetooth remained on with Verbose enabled as requested. [Sanitized receipt](evidence/q25-mtk-isolated-link-map-mac-106.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.

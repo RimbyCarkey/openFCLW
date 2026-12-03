@@ -1,0 +1,81 @@
+{
+  "scope": "Mac Q25 isolated physical RAM links, pair 106",
+  "source_commit": "84380690ce89a1d66a3d3973d7d7dfb95e859e8a",
+  "bluetooth": {
+    "stack_logging": "verbose",
+    "hci_snoop": "full for capture; restored to original unset mode",
+    "controller_log_level": 2
+  },
+  "firmware_alignment": {
+    "stride_bytes": 8,
+    "event_id": "little-endian 16-bit word at offset 0",
+    "candidate_discriminator": "low nibble at offset 2",
+    "phone_read_timestamps": "chunk arrival bounds, not event timestamps"
+  },
+  "steady_window_ms_from_helper_start": [
+    5000,
+    10500
+  ],
+  "isolated": {
+    "left": {
+      "hci_handle": "0x0200",
+      "connection_after_helper_ms": 686,
+      "encryption_after_helper_ms": 3146,
+      "other_new_links": 0,
+      "controller_capture_bytes": 499672,
+      "steady_0x08_counts": {
+        "0x5052": 151,
+        "0x5059": 147,
+        "0x6c28": 151
+      },
+      "steady_0x09_count": 0
+    },
+    "right": {
+      "hci_handle": "0x0200",
+      "connection_after_helper_ms": 806,
+      "encryption_after_helper_ms": 2899,
+      "other_new_links": 0,
+      "controller_capture_bytes": 519272,
+      "steady_0x08_counts": {
+        "0x5052": 129,
+        "0x5059": 125,
+        "0x6c28": 129
+      },
+      "steady_0x09_count": 0
+    }
+  },
+  "left_preconnect_0x09": {
+    "counts_by_event_id": {
+      "0x5052": 9,
+      "0x5059": 9,
+      "0x6c28": 9
+    },
+    "same_chunk_ms_from_helper_start": -2188
+  },
+  "saved_sample_context": {
+    "0x08": {
+      "trx_assignment_count": 192,
+      "between_packet_length_and_radio_mode": 177,
+      "connection_end_six_records_later": 173,
+      "prepare_payload_low_byte_mode": "0x88"
+    },
+    "0x09": {
+      "trx_assignment_count": 835,
+      "between_packet_length_and_radio_mode": 808,
+      "connection_end_six_records_later": 803,
+      "prepare_payload_low_byte_mode": "0x89"
+    }
+  },
+  "finding": "0x08 recurs for either isolated temple in the same event field; 0x09 has the same surrounding event layout in the earlier sample and its identity and field semantics are unverified.",
+  "cleanup": {
+    "case_version": "1.2.57",
+    "both_seated": true,
+    "normal_rev45_release_both": true,
+    "route_restored_both": true,
+    "case_flash_writes": 0,
+    "test_bonds_removed": 2,
+    "other_bond_addresses_match": true,
+    "faceclaw_reopened": true,
+    "verbose_left_enabled": true
+  }
+}
