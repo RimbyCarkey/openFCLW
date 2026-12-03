@@ -1,0 +1,43 @@
+{
+  "date_local": "2026-12-02",
+  "scope": "Host preparation and Android API 37 with Blackwall/Renode fixture temples",
+  "faceclaw_base_commit": "6a3c3eab",
+  "faceclaw_version_code": 9018,
+  "emulator_apk_sha256": "9a3fcd56b4e5f22a175d4abb5fc46b3a52ff3757618ed2ef178a38113b41d4a7",
+  "q25_signed_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "q25_package_version_and_certificate_match": true,
+  "apk_payload_identical_after_resigning": true,
+  "virtual_firmware_sha256": "b195ce80a3bf8e9009d91d563273759ed10a997cc2b6122a6fcfc7a4de8977ea",
+  "canonical_crop_fnv1a32": ["d1b05c65", "aba40365"],
+  "canonical_crop_sha256": [
+    "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+    "022f20de1baf6e4ffb82682101401cb3c6a6669caf59fc97052c2f1052a543fa"
+  ],
+  "virtual": {
+    "idle_seconds": 20,
+    "idle_presentations": 0,
+    "bilateral_pixel_exact_updates_after_idle": 12,
+    "connections_through_updates": {"left": 1, "right": 1},
+    "independent_hci_pixel_captures": {"left": 14, "right": 14},
+    "regular_lab_att_negotiated": 64,
+    "emulator_write_mtu_cap": 23
+  },
+  "physical_preparation": {
+    "both_case_contacts_seated": true,
+    "ram_pair_index": 42,
+    "ram_source_commit": "ca0879a6fd1b88571ebe2e5fd457229639eee8c3",
+    "ram_image_sha256": {
+      "left": "9bcbdd9f9740d0bf72273ae66c23f8ace585a80cc15fc1f60c0b631027f5c83c",
+      "right": "7aa49f6c579156b4f5da913f7adcfa92379d4d8c9825066ff198b6bbceff2a06"
+    },
+    "pair_identities_unused_when_checked": true,
+    "test_apk_installed_on_q25": false,
+    "ram_images_loaded": false,
+    "flash_written": false
+  },
+  "remaining": [
+    "Exact-scene 210-second idle on the physical undocked pair in both firmware modes",
+    "Physical twelve updates and sleep/wake after that hold",
+    "Repeatable physical stock pairing and optical observations"
+  ]
+}

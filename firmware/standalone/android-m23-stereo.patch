@@ -1,0 +1,89 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -1902,6 +1902,30 @@
+         }
+     }
+
++    @Volatile private var m23StereoSequence: Int? = null
++    private val m23StereoFrames by lazy {
++        Array(2) { phase ->
++            ByteArray(640 * 480).apply {
++                for (y in 156 until 324) {
++                    for (level in 1..15) {
++                        val x = 64 + level * 32 + phase * 16
++                        fill((level * 17).toByte(), y * 640 + x, y * 640 + x + 28)
++                    }
++                }
++            }
++        }
++    }
++
++    /** Bench input at the shared compositor boundary, independent of display transport mode. */
++    fun setM23StereoSequence(sequence: Int) {
++        if (sequence !in 0..12 || m23StereoSequence == sequence) return
++        m23StereoSequence = sequence
++        val frameId = frameTimings.startFrame(
++                "m23:sequence=$sequence")
++        storeDesiredComposite(compositor.composite(), 0, frameId)
++        logLine("M23 stereo fixture sequence=$sequence")
++    }
++
+     /** Store a composite as the desired frame unless a newer one won the race. */
+     internal fun storeDesiredComposite(composite: SurfaceCompositor.Composite, paintMs: Int, frameId: Int) {
+         var supersededFrameId = 0
+@@ -1917,14 +1941,16 @@
+                 mergedFrameIds.clear()
+                 lastStoredCompositeSeq = composite.seq
+                 supersededFrameId = desiredFrameId
+-                desiredGray = composite.screenGray
+-                desiredWidth = composite.width
+-                desiredHeight = composite.height
+-                desiredFingerprint = composite.fingerprint
++                val sequence = m23StereoSequence
++                val phase = sequence?.rem(2)?.takeUnless { isBlankedFingerprint(composite.fingerprint) }
++                desiredGray = if (phase == null) composite.screenGray else m23StereoFrames[phase]
++                desiredWidth = if (phase == null) composite.width else 640
++                desiredHeight = if (phase == null) composite.height else 480
++                desiredFingerprint = if (phase == null) composite.fingerprint else "m23-stereo-$phase"
+                 desiredPaintMs = paintMs
+                 desiredFrameId = frameId
+-                desiredDraws = composite.draws
+-                desiredShellScene = composite.shellScene
++                desiredDraws = if (phase == null) composite.draws else null
++                desiredShellScene = if (phase == null) composite.shellScene else ShellScene.EMPTY
+             }
+         }
+         if (stale) {
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -170,6 +170,15 @@
+         allowStandaloneDisplay = FaceclawApplication.isLabMode(context),
+     )
+
++    private val m23StereoControl = java.io.File(appContext.filesDir, "m23-stereo.frame")
++    private val m23StereoPoll = object : Runnable {
++        override fun run() {
++            val sequence = runCatching { m23StereoControl.readText().trim().toIntOrNull() }.getOrNull()
++            if (sequence != null) core.setM23StereoSequence(sequence)
++            mainHandler.postDelayed(this, 200)
++        }
++    }
++
+     private val phoneLockReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+         override fun onReceive(context: Context?, intent: Intent?) {
+             core.onPhoneLockSignal()
+@@ -228,12 +237,14 @@
+     fun start() {
+         if (core.start()) {
+             activeInstance = this
++            if (m23StereoControl.isFile) m23StereoPoll.run()
+         }
+     }
+
+     fun disconnect() = core.disconnect()
+
+     fun close() {
++        mainHandler.removeCallbacks(m23StereoPoll)
+         if (activeInstance === this) {
+             activeInstance = null
+         }
