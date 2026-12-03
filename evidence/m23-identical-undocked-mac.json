@@ -1,0 +1,94 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Physical worn Mac bench. Q25 over wireless ADB and case over USB. Installed Rev 45 reference and openFCLW RAM comparison.",
+  "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "canonical_crop_sha256": [
+    "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+    "022f20de1baf6e4ffb82682101401cb3c6a6669caf59fc97052c2f1052a543fa"
+  ],
+  "rev45_daily": {
+    "initial_to_next_bilateral_ack_s": 209.479,
+    "between_idle_present_requests_s": 209.456,
+    "idle_presentations": 0,
+    "bilateral_updates": 12,
+    "mirror_shutdown_acknowledged": true,
+    "matched_wire_scenes": 15,
+    "same_encrypted_links_through_wake": true,
+    "bilateral_update_ack_gap_ms": {
+      "min": 5,
+      "median": 18.0,
+      "max": 36
+    },
+    "wearer_confirmed_initial_bilateral_image": true
+  },
+  "openfclw_lab": {
+    "pair_index": 66,
+    "source_commit": "ca0879a6fd1b88571ebe2e5fd457229639eee8c3",
+    "ram_image_sha256": {
+      "left": "8792dea60008b62b853a7827cdeabc2adeba9baaa59809238a62fa6767268dcc",
+      "right": "c081af4b851789c11318cd2b4fb06a63bfa8e5060cd5c44374eb594380201bc2"
+    },
+    "mac_control_rebuilt_pair_042_hashes_match": true,
+    "undocked_idle_ms": 210204,
+    "idle_presentations": 0,
+    "bilateral_updates": 12,
+    "matched_wire_scenes_by_side": {
+      "left": 15,
+      "right": 15
+    },
+    "same_encrypted_links_through_wake": true,
+    "bilateral_update_ack_gap_ms": {
+      "min": 181,
+      "median": 211.0,
+      "max": 285
+    },
+    "negotiated_att_mtu": {
+      "left": 64,
+      "right": 220
+    },
+    "wearer_confirmed_initial_bilateral_image_and_optical_blank_restore": true
+  },
+  "idle_ble_both_firmwares": {
+    "phy": "LE 2M",
+    "interval_ms": 15,
+    "peripheral_latency": 1,
+    "supervision_timeout_ms": 5000
+  },
+  "cleanup": {
+    "readback": {
+      "left": {
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "case_flash_writes": 0,
+        "present_acks": 15,
+        "firmware_disconnects": 2,
+        "transport_error": 0
+      },
+      "right": {
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "case_flash_writes": 0,
+        "present_acks": 15,
+        "firmware_disconnects": 2,
+        "transport_error": 0
+      }
+    },
+    "q25_original_app_and_five_preferences_restored": true,
+    "expired_experimental_bonds_removed": 95,
+    "completed_ram_bonds_removed": 2,
+    "historical_experimental_bonds_remaining": 0,
+    "test_records_removed_from_saved_bluetooth_store": 166,
+    "saved_test_records_after_adapter_restart": 0,
+    "non_test_saved_sections_preserved": true,
+    "backup_kept_on_phone": true,
+    "stock_temples_advertising_mac": true,
+    "stock_le_bonds_listed_after_restart": true,
+    "daily_stock_connection_verified_after_restore": false,
+    "owner_took_over_q25_reboot": true
+  },
+  "remaining": [
+    "Repeat seated paired timeout isolation",
+    "Matched installed-build power and runtime",
+    "Physical peak RAM and stack"
+  ]
+}
