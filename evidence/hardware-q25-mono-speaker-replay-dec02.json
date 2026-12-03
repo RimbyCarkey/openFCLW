@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 regular Faceclaw Lab Mode, right speaker and seated temples, standalone RAM only",
+  "firmware_source_commit": "3c3bc53ef05c9032612eac8631d93ef060ea9959",
+  "ram_images_sha256": {
+    "left": "d6ac5f5262f2656c9bc2b0921ba70b4448b9003241350bf14a37307a5689e87c",
+    "right": "8eab7502e7b8b0469ad2cda681668b3eb8426995502121b975d52f26b7915fb2"
+  },
+  "app_version_name": "0.9.1",
+  "app_version_code": 9018,
+  "installed_base_apk_sha256": "19c80226fe3f24bf266f9776d41a952941c63c56df5ca9cd0665d45dca062548",
+  "host_recognizer_reference": "host-m22-voice-reference-dec02.json",
+  "immediate_playback_control": [
+    {
+      "clip": "short",
+      "left_interval_ms": 40,
+      "first_audio_ms_after_enable_ack": 1757,
+      "first_audio_ms_after_speaker_start": 1658,
+      "groups_through_playback": 44,
+      "groups_through_disable_ack": 52,
+      "missing_through_disable_ack": 0,
+      "max_gap_ms": 77,
+      "direct_hci_lc3_decode_errors": 0,
+      "local_hci_transcript": "by the library.",
+      "mic_disable_ack": true
+    },
+    {
+      "clip": "long",
+      "left_interval_ms": 40,
+      "first_audio_ms_after_enable_ack": 1699,
+      "first_audio_ms_after_speaker_start": 1608,
+      "groups_through_playback": 46,
+      "missing_through_playback": 0,
+      "max_gap_through_playback_ms": 75,
+      "direct_hci_lc3_decode_errors": 0,
+      "local_hci_transcript": "is part by the library.",
+      "local_uploaded_transcript": "is part by the library.",
+      "mic_disable_ack": false,
+      "standalone_frame_ack_timeout": true
+    }
+  ],
+  "raw_audio_and_traces": "local only",
+  "aligned_host_controls": {
+    "short": {
+      "source_span_s": [
+        0.6,
+        2.85
+      ],
+      "transcript": "Blue Bicycle by the library."
+    },
+    "long": {
+      "source_span_s": [
+        0.18,
+        3.45
+      ],
+      "transcript": "The blue bicycle is part by the library."
+    }
+  },
+  "aligned_physical_replay": {
+    "status": "blocked before playback",
+    "reason": "The left temple failed fresh pairing verification on repeated setups. After the scoped trial bond clear, GATT authentication was followed by disconnect without the expected pairing confirmation.",
+    "full_phrase_capture_verified": false,
+    "stereo_recovery_verified": false
+  },
+  "final_state": {
+    "installed_faceclaw_rev_45_released_on_both_case_routes": true,
+    "persistent_flash_written": false,
+    "daily_profile_and_saved_pairing_verified": true,
+    "bluetooth_snoop_restored": true
+  }
+}
