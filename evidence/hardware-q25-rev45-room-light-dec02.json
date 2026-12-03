@@ -87,6 +87,11 @@
     }
   },
   "measurement": "Approximate lux through existing firmware reporting, app target/request and temple-reported brightness setting",
+  "wearer_comparison": {
+    "lighting": "same room lighting, as reported by the wearer",
+    "observation": "Installed Faceclaw-patched Rev 45 looked substantially brighter than the standalone RAM firmware",
+    "paired_standalone_telemetry_or_optical_measurement": false
+  },
   "raw_csv": "kept local",
   "wearer_reseated_after_sampling": true
 }
