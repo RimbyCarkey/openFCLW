@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical sequential wearer comparison. Installed Faceclaw Rev 45 and RAM-only standalone.",
+  "standalone_source_commit": "7d62012bd9cab7c24e0421d04c78dc749caaf1b0",
+  "ram_image_sha256": {
+    "left": "18ade5c69c634c7a4677a9367440c261aed855e7049219068d52e49ccc42638a",
+    "right": "5b5ff534e887354c52b8d283aa917bb4cd1de83042bbe131fc624a8adef9aefe"
+  },
+  "reference_target": "System menu, selected Return to Home label, on both lenses.",
+  "matched_layout": false,
+  "layout_note": "Daily and Lab previews used different menu positions and backgrounds.",
+  "rev45_worn_window": {
+    "rows": 4,
+    "visible_only": true,
+    "visible_rows": 4,
+    "auto_enabled_rows": 4,
+    "approx_lux": {
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "temple_brightness_setting": {
+      "min": 15.0,
+      "median": 15.0,
+      "max": 15.0
+    },
+    "requested_brightness": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "faceclaw_target": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "span_s": 9.765
+  },
+  "standalone_right_als_full_run": {
+    "samples": 753,
+    "raw_sensor_min_centilux": 0,
+    "raw_sensor_max_centilux": 16
+  },
+  "standalone_settled_auto_gain_percent": 35,
+  "verified_bilateral_commits": [
+    {
+      "gain_percent": 35,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "gain_percent": 50,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "gain_percent": 65,
+      "completion_skew_upper_bound_ms": 1.16
+    },
+    {
+      "gain_percent": 80,
+      "completion_skew_upper_bound_ms": 1.129
+    },
+    {
+      "gain_percent": 100,
+      "completion_skew_upper_bound_ms": 1.16
+    }
+  ],
+  "wearer_observation": "Settled standalone was much dimmer. Changes across the gain steps were subtle. Both lenses appeared equally bright. At verified 100% standalone pixel gain the text still appeared dimmer than Rev 45.",
+  "result": "No matching gain was found in this screen comparison. Exact raster matching and optical luminance remain unverified.",
+  "released_to_installed_rev45": true,
+  "case_flash_writes": false
+}
