@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 3, 2026 after RAM pair 108 on the Mac. Both temples returned to installed Rev 45 and are seated. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode.
+Snapshot updated December 3, 2026 after the longer mono comparison with Mac RAM pair 107. Both temples returned to installed Rev 45 and are seated. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode.
 
 ## Start here
 
@@ -27,7 +27,8 @@ Snapshot updated December 3, 2026 after RAM pair 108 on the Mac. Both temples re
 
 - **Rev 45 display cache.** The patch keeps uploaded images, fonts, display lists and the base screen in volatile RAM. The Q25 capture shows twelve warm menu moves and two Home wakes with zero resource uploads during those operations. OpenFCLW can replay small display lists, but regular Lab Mode still sends both full crops. The first candidate is a bounded Home cache comparison in RAM with a full refresh after invalidation. [Source, wire audit and candidate](RUNBOOK.md#identify-the-rev-45-display-cache)
 
-- **Daily-use battery and runtime.** Verify an opt-in Faceclaw capture before the owner wears the installed development build for a day. Record per-temple link changes, frame timing and failures, sleep and wake, battery and charging, and brightness and lux. Keep a timestamped wearer log for visible lag, false wakes, comfort and other bugs. Verify start, stop and export, record the build and starting charge, and keep raw logs local. Keep microphone recordings and transcript content outside this telemetry unless separately requested.
+- **Daily-use battery and runtime.** The Q25 Daily brightness journal passed start, stop and local CSV export with five new rows. It captures lux, brightness and display visibility. The day-long comparison still needs link changes, frame timing and failures, sleep and wake, and battery and charging in the same export. Record the build and starting charge and keep raw logs local. [Daily logger check](RUNBOOK.md#verify-the-daily-brightness-journal-on-the-q25)
+- **M23 one-minute mono comparison.** Rev 45 delivered 1,189 groups with no missing counters. Mac RAM pair 107 delivered 476 groups before disable, with 674 missing counters and a 120 ms median gap. The right temple recorded 1,160 submissions and a successful codec close. Both links stayed encrypted and both RAM lenses acknowledged a fresh frame afterward. The negotiated link intervals differed between builds. [Mac mono comparison](RUNBOOK.md#hold-the-standard-mono-stream-for-one-minute-on-the-mac)
 
 - **Milestone 22 connected wake fallback passed in integrated RAM.** [Pair 038](RUNBOOK.md#enable-connected-wake-fallback-in-standalone-application-images) showed the local rectangle on both lenses after the first double-tap on each temple with CLAIM withheld and with READY withheld. Normal wake restored Home on the original two BLE links. The default application images include fallback at build scope. The [Rev 45 source audit](RUNBOOK.md#verify-whether-rev-45-uses-on-glasses-wake-word-detection) confirms the reference uses a glasses-originated spoken wake event.
 

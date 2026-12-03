@@ -2839,3 +2839,33 @@ The physical build polls READY for IOM6. Both readbacks had zero GPIO ISR entrie
 The retained host histories spanned 21.891 seconds on the left and 20.824 seconds on the right. One right live record during the frame updates showed VBUS absent. All live samples during the actual idle hold showed VBUS present. Packet-count correlation places the last READY/SPI ring entries roughly 0.7 seconds or more before the Q25 left timeout and 2.1 seconds or more before the right timeout, using the most conservative matched advertisement on each side. These are approximate bounds from the nominal crystal rate and Mac-to-Q25 clock alignment. No fresh Mac advertisements arrived after the drop. The Q25 capture spans the loss. The temple rings show the lead-up, leaving the state of READY and the controller at the instant of timeout unverified.
 
 Both temple readbacks verified the normal release to Rev 45 and restored both case routes with zero flash writes. Case telemetry showed both contacts seated and no OTA session. The Q25's original APK, five profile files and snoop setting were restored, and Faceclaw authenticated both saved Rev 45 temples in Daily Mode after reopening. Only the two pair 108 bonds were removed. Building with the READY trace disabled reproduced the two pair 068 images byte for byte. [Mac RAM pair 108 receipt](evidence/m23-ready-seated-mac-108.json)
+
+### Verify the Daily brightness journal on the Q25
+
+On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.
+
+The successful window lasted 18.418 seconds and exported five new rows. Earlier checks without reopening did not produce a reliable continuous sample stream. The export includes phone and temple timestamps, approximate lux, raw ALS, Faceclaw target and requested brightness, the temple brightness setting, display visibility and the auto-mode flag. The journal works while Daily is active. It covers brightness and lux telemetry. Link transitions, frame timing, wake, battery and charging still need a combined Daily export for the day-long comparison.
+
+### Hold the standard mono stream for one minute on the Mac
+
+Use the same signed build 9018 benchmark APK and fixed grayscale fixture on both runs. Keep installed Rev 45 in Daily for the reference. For openFCLW, use the [pair 067 live LC3 and stack flags](#match-the-rev-45-hold-and-measure-openfclw-ram-use-during-mono-streaming) with a fresh RAM identity and the Q25 in Lab. Keep both temples undocked with both Faceclaw links connected and use room noise for the acoustic input. Start Q25 HCI snoop before connection so link identities and parameters can be replayed.
+
+The stock Faceclaw Voice Input dialog was a useful short control. It ended the stream after 5.767 seconds with 116 consecutive groups, and its loopback fixture received valid 16 kHz mono PCM. Use `HoldMono.java` for the long comparison. Build it against Android API 35 with JDK 17 and D8. Run it as the Q25 ADB shell through `app_process` with only the already bonded and connected right address from the current manifest. The helper attaches a second GATT client to the existing Faceclaw link. It sends the standard mixed-mic enable, waits for the acknowledgment, holds for 60 seconds and sends disable before closing its client. Stock takes the command on the right and sends its mixed stream on the left. The RAM build uses the right for both.
+
+Decode Q25 H4 with `q25-ack-snoop.py --audio-timing --audio-handle 0x0864` on Rev 45 and `--audio-timing` on openFCLW. Count complete 205-byte notifications between the matched enable and disable commands. Treat the last notification byte as a wrapping counter. Decode the five 40-byte frames per notification into 16 kHz mono PCM in memory with the pinned liblc3 and retain only counts and errors in the receipt.
+
+Both builds held both encrypted LE 2M links through the measured window. The GATT helper did not request a PHY or interval change. Rev 45 had 8.75 ms intervals, peripheral latency zero and 6 seconds of supervision timeout at enable. Mac RAM pair 107 used 15 ms intervals, peripheral latency one and 5 seconds of supervision timeout. These runs compare the two ordinary negotiated configurations. They do not isolate connection interval or peripheral latency.
+
+| Measurement | Installed Rev 45 | Mac RAM pair 107 |
+| --- | ---: | ---: |
+| Enable-to-disable request | 60.024 s | 60.089 s |
+| First-to-last received group before disable | 59.582 s | 58.173 s |
+| Complete groups received | 1,189 left | 476 right |
+| Missing counters between first and last | 0 | 674 |
+| Median / maximum arrival gap | 52 / 64 ms | 120 / 166 ms |
+| Receive groups in the two seconds after disable | 1 | 4 |
+| LC3 frame decode errors in received groups | 0 | 0 |
+
+The helper matched enable and disable responses on Rev 45. On RAM it matched enable, sent disable and timed out waiting for a response. The Q25 HCI trace also did not record the RAM disable response. Its last four groups arrived within 457 ms after the stop request, and a fresh marker produced exact grayscale crops and app frame acknowledgments on both temples on the same links. The short Voice Input control and long GATT hold measure different app paths. The 674 counter gaps were already visible at HCI ingress.
+
+The right RAM readback recorded 1,160 encoded groups and 1,160 successful submissions to the temple controller, with no short blocks or codec errors. The codec acknowledged close. The Q25 saw 480 groups including the tail after disable. The loss occurred between temple submission and Q25 HCI ingress. The trace leaves controller scheduling and over-the-air delivery unresolved. Both case readbacks released installed Rev 45 with zero flash writes. The case reported both contacts seated and no OTA session. After restoring the original app, five profile files and snoop setting, Faceclaw authenticated both saved Rev 45 temples in Daily. The brightness journal was off after the test. [Daily export and matched mono receipt](evidence/m23-daily-journal-mono-mac-107.json)
