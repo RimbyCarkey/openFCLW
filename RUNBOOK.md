@@ -2890,6 +2890,21 @@ In the older sample, each value occupied the same argument position in the same 
 
 Both readbacks restored the case routes and released the temples to Rev 45 with zero flash writes. Cleanup removed only the two new bonds, verified the other bonded addresses, restored the original snoop mode, and reopened Faceclaw. Bluetooth remained on with Verbose enabled as requested. [Sanitized receipt](evidence/q25-mtk-isolated-link-map-mac-106.json)
 
+### Reverse temple connection order in the MediaTek log
+
+Use fresh Mac RAM pair 109 built at `ad747f8d6f59338bd029c365133e725817e1e4f0` with the [pair 106 flags](#isolate-the-two-temples-in-the-mediatek-controller-log). Keep both case contacts present and load both temples in RAM using the Rev 45 verified route. Leave Faceclaw stopped. Set HCI snoop to full and record the controller buffer at level `0x02` with a Q25 wall-clock timestamp and file offset for every read. Start the recorder before connecting. Run the address-scoped GATT helpers separately so the first link is active before the second connects. Hold both briefly, close the first, keep the second connected for six seconds, then close the second. Require HCI to show the requested successful connection order, bilateral encryption, overlap and both disconnects before reversing the order. Reuse the two volatile bonds for the reversed round.
+
+| Start order | First link | Second link | Assignment records while both encrypted, 0x08 / 0x09 | Assignment records from one second after first disconnect to 350 ms before second disconnect, 0x08 / 0x09 |
+| --- | --- | --- | ---: | ---: |
+| Left first | Left, HCI `0x0200`, log `0x08` | Right, HCI `0x0201`, log `0x09` | 232 / 243 | 0 / 135 |
+| Right first | Right, HCI `0x0200`, log `0x08` | Left, HCI `0x0201`, log `0x09` | 250 / 264 | 0 / 137 |
+
+In both rounds, only `0x08` appeared in the first encrypted-only window for `HAL_TRX_LL_ASSMNT_INFO`, `LM_LL_PREPARE_PKT` and `LM_LL_STOP_NEXT_ACT`. Both values appeared when both links were up. The latest chunk containing a `0x08` assignment arrived 0.812 s after the first disconnect in left-first and 0.602 s after it in right-first. Chunk arrival time does not establish when those events occurred. The later second-only window contained `0x09` without `0x08`. Both values were absent in the checked pre-connection and post-disconnect windows for those IDs.
+
+This associates the low nibble with the first and second active link contexts in this fixture. The mapping reversed with the temples, and the surviving link kept `0x09`. The captures do not establish a mapping rule for additional concurrent links, exact RF TX/RX, MIC status, or what initiates the seated timeout. The seated timeout was outside this controlled connect/disconnect test.
+
+Read back and release both temples. Both routes returned to Rev 45 with zero flash writes. Remove the two test bonds, preserve the other bonded addresses and restore the original snoop mode. Both contacts were still seated when Faceclaw reopened, with Verbose left enabled. [Sanitized receipt](evidence/q25-mtk-connection-order-mac-109.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.
