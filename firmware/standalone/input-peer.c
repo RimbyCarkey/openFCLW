@@ -73,7 +73,7 @@ static void input_peer_read_pads(void)
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
 static void input_peer_mux_forward(bool right)
 {
-#if defined(PHYSICAL_TOUCH_LOCAL_WAKE) || defined(PHYSICAL_AMBIENT_DISPLAY)
+#if defined(PHYSICAL_TOUCH_LOCAL_WAKE) || defined(PHYSICAL_AMBIENT_DISPLAY) || defined(PHYSICAL_CONNECTED_WAKE_FALLBACK)
     // Both temples can send peer records.
     (void)right;
     MMIO(0x40010400) = 0x73;

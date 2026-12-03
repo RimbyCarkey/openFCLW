@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-02",
+  "scope": "Wearer, Q25 Faceclaw Lab Mode and physical G2 RAM pair",
+  "firmware_base": "415f64cdb0dce497f76ab3bc140705314296286c",
+  "phone_base": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "phone_fault_apk_sha256": "de2aa796d9d659aec82d96a67fde1cb931ef099a165e4d86c52c24fa1be3354a",
+  "pair_index": 37,
+  "ram_image_sha256": {
+    "left": "c2e5136410b38b8b24f69ea4f298dba3fef58b85589d9bdc26fdc759c27dfde5",
+    "right": "d88c44f3f0eb0a21a102a962d2ad56439eeac3f183416318fd31496e88655ead"
+  },
+  "previous_attempt": {
+    "pair_index": 36,
+    "ram_image_sha256": {
+      "left": "82ee28f81769bec1579a93f24fc6999edf861ffb7b93a17aa8fcd2329300d5e3",
+      "right": "465fb28ac614f0d069ef844a718094f7a184afff20323238fb99ff132a682709"
+    },
+    "right_touch_interrupts": 1,
+    "right_touch_decode_rejects": 1,
+    "shutdown_observed": false,
+    "discarded_build": "Adding both deep diagnostic traces to the retry exceeded the RAM budget with the reserved stack."
+  },
+  "phone_observations": {
+    "initial_live_links_disconnected_before_final_ready": 0,
+    "shutdown_acknowledged": true,
+    "both_wake_leases_acquired_before_both_framebuffer_releases": true,
+    "normal_recovery_first_bilateral_frame_ack_ms_after_offer": 971,
+    "normal_recovery_ready_write_ms_after_offer": {
+      "right": 1884,
+      "left": 1897
+    }
+  },
+  "wake_offers": [
+    {
+      "nonce": 1,
+      "mode": "no_claim",
+      "wearer_gesture": "left",
+      "wearer_reported_attempts": 1,
+      "claim_ms_after_offer": {},
+      "ready_ms_after_offer": {},
+      "visible_in_both_lenses": "local green rectangle"
+    },
+    {
+      "nonce": 2,
+      "mode": "no_claim",
+      "wearer_gesture": "right",
+      "wearer_reported_attempts": 1,
+      "claim_ms_after_offer": {},
+      "ready_ms_after_offer": {},
+      "visible_in_both_lenses": "local green rectangle"
+    },
+    {
+      "nonce": 3,
+      "mode": "no_ready",
+      "wearer_gesture": "left",
+      "wearer_reported_attempts": 2,
+      "claim_ms_after_offer": {
+        "right": 10,
+        "left": 15
+      },
+      "ready_ms_after_offer": {},
+      "visible_in_both_lenses": "local green rectangle"
+    },
+    {
+      "nonce": 4,
+      "mode": "no_ready",
+      "wearer_gesture": "right",
+      "wearer_reported_attempts": 3,
+      "claim_ms_after_offer": {
+        "right": 8,
+        "left": 11
+      },
+      "ready_ms_after_offer": {},
+      "visible_in_both_lenses": "local green rectangle"
+    },
+    {
+      "nonce": 5,
+      "mode": "control",
+      "wearer_gesture": "right",
+      "wearer_reported_attempts": 1,
+      "claim_ms_after_offer": {
+        "right": 14,
+        "left": 24
+      },
+      "ready_ms_after_offer": {
+        "right": 1884,
+        "left": 1897
+      },
+      "visible_in_both_lenses": "Faceclaw Home"
+    }
+  ],
+  "fallback_report_layout": [
+    "touch_offers",
+    "expired_touch_offers",
+    "peer_relays_sent_on_right_received_on_left",
+    "local_visible_commits",
+    "local_dark_commits",
+    "last_visible_signature"
+  ],
+  "fallback_reports": {
+    "left": [
+      0,
+      0,
+      4,
+      4,
+      4,
+      717575629
+    ],
+    "right": [
+      5,
+      4,
+      4,
+      4,
+      4,
+      717575629
+    ]
+  },
+  "touch_frames_read": {
+    "left": 14,
+    "right": 26
+  },
+  "touch_invalid_frames": {
+    "left": 0,
+    "right": 0
+  },
+  "default_persistent_bond_application_byte_identical": true,
+  "default_application_sha256": {
+    "left": "8e0e481dd649f21e075ee93470e770724c86753bd49c8457aa9a365944979bfb",
+    "right": "64a92aa79f9567efccaa2e0ba9dbe9a02acf4e1022b91c1635633ebc900a691f"
+  },
+  "case_flash_writes": false,
+  "both_temples_released_to_installed_firmware": true,
+  "only_ram_fallback_variant_tested": true,
+  "original_q25_apk_and_profiles_verified_restored": true,
+  "original_q25_hci_logging_restored": true
+}

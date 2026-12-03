@@ -516,6 +516,13 @@ void transport_ready_irq(void)
 /* Local gestures queued for delivery, failed peer writes, and accepted peer gestures. */
 volatile uint32_t physical_touch_report[3];
 
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+enum { CONNECTED_TOUCH_FALLBACK = 2, CONNECTED_FALLBACK_VISIBLE_MS = 3000 };
+static bool connected_touch_offer, connected_peer_fallback;
+/* Offers, expired offers, relays sent/received, visible and dark commits, signature. */
+volatile uint32_t physical_connected_wake_fallback_report[6];
+#endif
+
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
 // Local taps, peer requests, visible commits, black commits, and the last visible signature.
 volatile uint32_t physical_local_wake_report[5];
@@ -560,7 +567,15 @@ static bool physical_notify_touch(uint16_t connection, uint8_t source, uint8_t s
         return ble_notify_foreground_touch(connection, source, awake_gesture_event(subtype));
     }
     // Keep the outstanding offer intact while Faceclaw claims and presents it.
-    return control_state.wake_nonce || offer_wake(connection, true);
+    if (control_state.wake_nonce) return true;
+    const bool sent = offer_wake(connection, true);
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+    if (connection && control_state.wake_nonce) {
+        connected_touch_offer = true;
+        ++physical_connected_wake_fallback_report[0];
+    }
+#endif
+    return sent;
 }
 
 #ifdef PHYSICAL_PEER_UART_PROBE
@@ -597,7 +612,7 @@ static void awake_touch_poll(uint16_t connection)
 #if defined(PHYSICAL_IMU_PROBE) && PHYSICAL_ROLE == 82
     imu_poll(connection);
 #endif
-#ifndef PHYSICAL_TOUCH_LOCAL_WAKE
+#if !defined(PHYSICAL_TOUCH_LOCAL_WAKE) && !defined(PHYSICAL_CONNECTED_WAKE_FALLBACK)
     // Clear expired offers so the next connected double-tap can start a new one.
     (void)session_take_fallback(&control_state, wake_now_ms());
 #endif
@@ -666,6 +681,16 @@ static void awake_touch_poll(uint16_t connection)
             continue;
         }
 #endif
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+        if (source == 0 && record.kind == INPUT_PEER_WAKE
+            && record.data[0] == CONNECTED_TOUCH_FALLBACK) {
+            if (connection && control_state.wake_active && !control_state.framebuffer_active) {
+                connected_peer_fallback = true;
+                ++physical_connected_wake_fallback_report[2];
+            }
+            continue;
+        }
+#endif
         const bool accepted = source == 1 && record.kind == INPUT_PEER_TOUCH && record.data[1] == 1
             && (control_state.framebuffer_active ? is_awake_gesture(record.data[2])
                                                  : physical_idle_double_tap(record.data[2]));
@@ -684,7 +709,7 @@ static void awake_touch_poll(uint16_t connection)
 }
 #endif
 
-#if defined(PHYSICAL_TOUCH_LOCAL_DISPLAY) || defined(PHYSICAL_TOUCH_LOCAL_WAKE)
+#if defined(PHYSICAL_TOUCH_LOCAL_DISPLAY) || defined(PHYSICAL_TOUCH_LOCAL_WAKE) || defined(PHYSICAL_CONNECTED_WAKE_FALLBACK)
 extern struct SceneSurface display_scene_surface(bool right);
 extern void display_scene_seed(bool from_front);
 extern bool display_present_scene_gain(uint32_t id, uint16_t gain);
@@ -761,6 +786,50 @@ static bool poll_touch_local_wake(uint32_t *frame_id, bool connected)
 #ifdef PHYSICAL_TOUCH_LOCAL_DEEP_SLEEP
     poll_touch_deep_sleep(visible, connected, now);
 #endif
+    return true;
+}
+#endif
+
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+extern volatile uint32_t physical_visible_checksum;
+
+static bool poll_connected_touch_fallback(uint32_t *frame_id, bool connected)
+{
+    static bool visible;
+    static uint32_t shown_ms;
+    const uint32_t now = wake_now_ms();
+    const bool expired = session_take_fallback(&control_state, now);
+    const bool right_fallback = expired && connected_touch_offer;
+    if (!control_state.wake_nonce) connected_touch_offer = false;
+    if (control_state.framebuffer_active) {
+        // The phone owns the output now. Track the local frame until a phone
+        // presentation actually replaces it, in case the lease expires first.
+        if (transport_report.rendered) visible = false;
+        connected_peer_fallback = false;
+        return true;
+    }
+    const bool local_request = connected_peer_fallback || right_fallback;
+    connected_peer_fallback = false;
+    if (connected && local_request && !visible) {
+        if (right_fallback) {
+            ++physical_connected_wake_fallback_report[1];
+            const uint8_t request = CONNECTED_TOUCH_FALLBACK;
+            if (!input_peer_send(INPUT_PEER_WAKE, &request)) {
+                ++physical_touch_report[1];
+                return true;
+            }
+            ++physical_connected_wake_fallback_report[2];
+        }
+        if (!present_touch_pattern(true, ++*frame_id)) return false;
+        visible = true;
+        shown_ms = wake_now_ms();
+        ++physical_connected_wake_fallback_report[3];
+        physical_connected_wake_fallback_report[5] = physical_visible_checksum;
+    } else if (visible && (!connected || now - shown_ms >= CONNECTED_FALLBACK_VISIBLE_MS)) {
+        visible = false;
+        if (!display_submit(false, ++*frame_id)) return false;
+        ++physical_connected_wake_fallback_report[4];
+    }
     return true;
 }
 #endif
@@ -903,6 +972,12 @@ void transport_run(void)
             awake_peer_probe();
 #endif
             awake_touch_poll((uint16_t)transport_report.handle);
+#ifdef PHYSICAL_CONNECTED_WAKE_FALLBACK
+            if (!poll_connected_touch_fallback(&frame_id, transport_report.handle != 0)) {
+                transport_report.error = 9;
+                return;
+            }
+#endif
 #ifdef PHYSICAL_TOUCH_LOCAL_WAKE
             if (!poll_touch_local_wake(&frame_id, transport_report.handle != 0)) {
                 transport_report.error = 9;

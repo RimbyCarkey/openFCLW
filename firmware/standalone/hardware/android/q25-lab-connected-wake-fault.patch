@@ -1,0 +1,84 @@
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -306,6 +306,7 @@
+     internal var lastFaceclawFramebufferLeaseQueuedAtMs = 0L
+     internal var faceclawFramebufferControlGeneration = 0
+     internal var faceclawFramebufferControlSentCount = 0
++    var wakeFallbackBenchFault: (() -> String)? = null
+     internal var faceclawWakePendingNonce = -1
+     /**
+      * The last firmware-info read said the glasses run Faceclaw's custom
+@@ -2091,15 +2092,13 @@
+         // and the wake frame sends only what changed. Dropping queued display commands (the
+         // shutdown flushes the queue) does reset it; a lease that may have lapsed is caught
+         // on resume.
+-        if (sendShutdownInternal(0, false)) {
+-            return true
++        val suspended = sendShutdownInternal(0, false) || monitor.withLock {
++            running && sessionReady && shutdownRequested
+         }
+-        monitor.withLock {
+-            // A shutdown ACK can be lost even though the command took effect.
+-            // If the transport remains intentionally quiesced, callers still
+-            // need to remember to run the resume path on the next wake.
+-            return running && sessionReady && shutdownRequested
++        if (suspended && standaloneDisplayLab && wakeFallbackBenchFault != null) {
++            return setFaceclawWakeLeaseEnabled(true) && releaseFaceclawFramebufferLease()
+         }
++        return suspended
+     }
+
+     /**
+@@ -2159,6 +2158,9 @@
+             startupProbePending = false
+             audioCaptureActive = false
+             clearAllMessagesPreservingWakeLeaseLocked("EvenHub resume")
++            if (standaloneDisplayLab && wakeFallbackBenchFault != null) {
++                enqueueFaceclawFramebufferControlLocked(BleProtocol.FACECLAW_FB_OP_ACQUIRE, true)
++            }
+             displayedFingerprint = ""
+             imageRetryAfterMs = 0
+             lastHeartbeatSentAtMs = 0
+@@ -2302,7 +2304,15 @@
+                     && frame.sid == BleProtocol.SID_UI_SETTING
+                     && address.equals(rightAddress, ignoreCase = true)) {
+                 val wakeNonce = BleProtocol.parseFaceclawWakeEvent(frame.pb)
+-                if (wakeNonce >= 0) {
++                val benchFault = if (standaloneDisplayLab && wakeNonce > 0)
++                    wakeFallbackBenchFault?.invoke() else null
++                if (benchFault == "no-claim" || benchFault == "no-ready") {
++                    if (benchFault == "no-ready") {
++                        enqueueFaceclawWakeControlLocked(BleProtocol.FACECLAW_WAKE_OP_CLAIM, wakeNonce, true)
++                    }
++                    faceclawWakeNotification = true
++                    logLine("wake fallback bench fault=" + benchFault + " nonce=" + wakeNonce)
++                } else if (wakeNonce >= 0) {
+                     faceclawWakePendingNonce = wakeNonce
+                     enqueueFaceclawWakeControlLocked(
+                         BleProtocol.FACECLAW_WAKE_OP_CLAIM,
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -77,6 +77,7 @@
+                 return 250
+             }
+             if (sessionReady && isG2
++                    && !(standaloneDisplayLab && shutdownRequested && wakeFallbackBenchFault != null)
+                     && now - lastFaceclawFramebufferLeaseQueuedAtMs >= FACECLAW_WAKE_LEASE_RENEW_MS
+                     && !hasPendingOrInflightKindLocked("framebuffer-lease-control")) {
+                 enqueueFaceclawFramebufferControlLocked(
+diff --git a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -177,6 +177,10 @@
+     }
+
+     init {
++        val benchMode = java.io.File(appContext.filesDir, "wake-fallback-bench.mode")
++        if (benchMode.isFile) {
++            core.wakeFallbackBenchFault = { runCatching { benchMode.readText().trim() }.getOrDefault("") }
++        }
+         bleManager.setListener(core)
+         val phoneLockFilter = IntentFilter()
+         phoneLockFilter.addAction(Intent.ACTION_SCREEN_ON)

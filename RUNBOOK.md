@@ -1601,9 +1601,33 @@ The opt-in fallback reuses the fixture's wake state and relays across UART0 in b
 
 December 2, 2026 host and build checkpoint. Run the sanitizer command from [Milestone 8](#8-android-settings-and-display-lease-controls). The control test covers fallback at 400 ms when the phone never claims a wake. The new case sends a valid CLAIM, withholds READY and verifies one fallback at 5,000 ms from claim. A late READY is ignored and a subsequent offer can start with a new nonce.
 
-The connected physical touch poll currently consumes the expired fallback signal to rearm the next double-tap. The opt-in physical local pattern displays only when the phone link is absent. This explains the coverage gap between a working timeout and actual connected local display recovery. An offline control pair built with `--pair-index 36 --audio-mtu-check --awake-touch --panel-crystal-delays --touch-local-wake --no-forced-disconnect --run-ticks 12000` and the pinned dependencies. The connected default application also built with `--application-image --persistent-bonds --pair-index 130` and selected the previously verified 2,400-baseline panel-luminance policy without a test flag. No hardware or phone settings changed.
+At this host checkpoint, the connected physical touch poll consumed the expired signal only to rearm the next double-tap. The local pattern build displayed only when the phone link was absent. An offline control pair built with `--pair-index 36 --audio-mtu-check --awake-touch --panel-crystal-delays --touch-local-wake --no-forced-disconnect --run-ticks 12000` and the pinned dependencies. The connected default application also built with `--application-image --persistent-bonds --pair-index 130` and selected the previously verified 2,400-baseline panel-luminance policy without a test flag. No hardware or phone settings changed.
 
 For physical acceptance, keep both BLE links up and release the phone framebuffer leases while leaving the wake leases active. Suppress CLAIM for one double-tap, then allow CLAIM and suppress READY for a second. The failed takeover should display the local fallback once on both lenses without stealing the framebuffer if Faceclaw acquires it. Repeat with the other temple as the origin and run a normal CLAIM/READY control to check that it suppresses fallback. Require a fresh stereo acknowledgment on the same two links after the deliberate fault is cleared. [Host and build receipt](evidence/connected-wake-fallback-host-baseline.json)
+
+
+### Exercise connected wake fallback on both temples
+
+Build the opt-in physical RAM images from this checkpoint with pinned zlib and Cordio inputs. Use a fresh pair index even when repeating the same procedure. Keep the application image with its current features installed.
+
+```bash
+python3 firmware/standalone/hardware/stereo/build.py \
+  --output "$trial" --zlib-source "$zlib" --cordio-archive "$cordio" \
+  --pair-index "$pair_index" --audio-mtu-check --run-ticks 12000 --awake-touch \
+  --no-forced-disconnect --panel-crystal-delays --no-head-up \
+  --touch-wait-rx --touch-wait-cmdact --connected-wake-fallback
+```
+
+Use the [Q25 fault overlay](firmware/standalone/hardware/android/q25-lab-connected-wake-fault.patch) in a disposable checkout of the regular Faceclaw app at `6a3c3eab1f8b2a442ffb645fb1763216af05cf5c`. Rebuild the shared Kotlin AAR and the debuggable APK. Back up the original app and profiles, install the temporary APK, and put `no-claim` in the app-private `files/wake-fallback-bench.mode` before starting it. Select Lab Mode with `developer.suspendEvenHubWhenScreenOff` on, the Band disabled, and screen timeout off. Pair the left RAM identity first, then the right. Confirm that both acknowledge Home before undocking.
+
+Double-tap right to sleep. Confirm the shutdown acknowledgment, then verify wake-lease acquisition and framebuffer release on both links. Double-tap left and right separately in `no-claim`, taking care to let the rectangle expire and both lenses go dark between taps. Change the marker to `no-ready` without restarting the app or breaking either link. Repeat for each temple and allow up to seven seconds for the rectangle. The connected local path uses the same green rectangle on both lenses and displays it for three seconds. The host deadline is 400 ms with no CLAIM and 5,000 ms from CLAIM without READY. Change the marker to `control` for the ordinary wake path and verify fresh bilateral Home acknowledgments, CLAIM and READY on the same links. Reseat both temples, collect the six-word fallback reports, restore the installed boots, remove the marker, and restore the original app and settings.
+
+
+**Pair 037 reproduced both connected fallbacks.** Both touchpads triggered the rectangle on both lenses with no CLAIM. With bilateral CLAIM and no READY, the wearer confirmed the same rectangle after two left-side attempts and three right-side attempts. The HCI trace shows two offers in each fault phase. It does not identify why the extra physical attempts produced no additional offers. The right-temple control returned Home on both lenses, which stayed visible past ten seconds. The first fresh stereo frame was acknowledged by both temples 971 ms after the control offer. Both READY writes used its nonce and the original links, which stayed up across all five offers.
+
+The right RAM report counted five touch offers and four expirations. Both temples reported four UART0 relays, four local visible commits and four local dark commits with the same visible signature. Both reported zero invalid touch frames. The first pair, 036, stayed awake because the only right touch report failed decoding without the qualified IOM5 waits. A retry build with extra IOM5 and UART traces exceeded the reserved RAM stack budget. Pair 037 used the waits and omitted those traces. Both case readbacks confirmed normal boot release and no flash writes. The original Q25 APK, profiles and HCI setting were restored. The sanitizer test passed and rebuilding the default persistent-bond application produced byte-identical images on both sides. [Pairs 036–037 receipt](evidence/hardware-linux-connected-wake-fallback-036-037.json)
+
+**Follow-up after parity.** Count the physical double-tap decodes and first-attempt success by side for each fault window. Compare existing behavior with any change to touch gesture handling or fallback timing before enabling this path in the default application. This run establishes the fallback once a valid offer starts.
 
 ## 22.28. Wake both lenses locally from panel power-off
 

@@ -83,6 +83,8 @@ bus_diagnostics = parser.add_mutually_exclusive_group()
 bus_diagnostics.add_argument('--touch-bus-bits', action='store_true', help='Capture consecutive pin and flag samples around the first IOM5 pointer write')
 bus_diagnostics.add_argument('--touch-bus-trace', action='store_true', help='Sample IOM5 pin levels during the touch pointer write')
 parser.add_argument('--touch-local-display', action='store_true', help='Show a local pattern during a touch-only hardware check')
+parser.add_argument('--connected-wake-fallback', action='store_true',
+                    help='Enable bilateral local touch fallback after a connected wake offer expires')
 parser.add_argument('--touch-local-wake', action='store_true', help='Wake both lenses to a local pattern while disconnected')
 parser.add_argument('--touch-local-panel-off', action='store_true',
                     help='Cycle both panel rails around a disconnected local touch wake')
@@ -127,6 +129,9 @@ if args.audio_credit_limit and not args.audio_tx_trace:
     parser.error('--audio-credit-limit requires --audio-tx-trace')
 if args.audio_latency_zero and (not args.audio_live or args.audio_credit_limit):
     parser.error('--audio-latency-zero requires an uncapped live microphone build')
+if args.connected_wake_fallback and (args.application_image or not args.awake_touch
+                                     or args.touch_local_wake or args.touch_local_display):
+    parser.error('--connected-wake-fallback requires an awake-touch RAM build')
 if args.persistent_bonds and not args.application_image:
     parser.error('--persistent-bonds requires --application-image')
 if args.seed_ram_bonds and (args.application_image or args.pair_index != 130):
@@ -285,6 +290,8 @@ if args.no_forced_disconnect:
 if args.awake_touch:
     trial['awake_touch'] = True
     trial['awake_swipe_check'] = True
+if args.connected_wake_fallback:
+    trial['connected_wake_fallback'] = True
 if args.touch_local_wake:
     trial['touch_local_wake'] = True
 if args.touch_local_panel_off:
@@ -388,7 +395,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_uart_pads', 'physical_local_wake_report',
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
-                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows'):
+                    'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows',
+                    'physical_connected_wake_fallback_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -497,6 +505,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_TOUCH_BUS_TRACE')
     if args.touch_local_display:
         flags.append('-DPHYSICAL_TOUCH_LOCAL_DISPLAY')
+    if args.connected_wake_fallback:
+        flags.append('-DPHYSICAL_CONNECTED_WAKE_FALLBACK')
     if args.touch_local_wake:
         flags.append('-DPHYSICAL_TOUCH_LOCAL_WAKE')
     if args.touch_local_panel_off:
