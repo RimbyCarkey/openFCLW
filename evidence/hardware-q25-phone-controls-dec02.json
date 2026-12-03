@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25, regular Faceclaw Lab Mode, both standalone temples booted in RAM",
+  "app_version_code": 9018,
+  "app_apk_sha256": "19c80226fe3f24bf266f9776d41a952941c63c56df5ca9cd0665d45dca062548",
+  "firmware_source_commit": "8a44b05899dbd94af5b9e78a520bbc5dfc5ae673",
+  "navigation_ram_images_sha256": {
+    "left": "2565ff6d6c225bd2325ab7c3ed338875892af73e643acdfca12fac2550e49fb1",
+    "right": "429f8ebba5bf564388d5c9d63e46e7797846f7c4816e285864a5fb0bf52b0d05"
+  },
+  "calculator_ram_images_sha256": {
+    "left": "221c8d471b210807e7c0a89a1a571510649faa55bcc65b5c33f70776084d947d",
+    "right": "d886c18a82bb9fb6ea4bedd549f2d67469de67e264ec22fe932a8aea1159c759"
+  },
+  "directional_actions": [
+    {
+      "action": "swipe-left",
+      "phone_preview_focus_before": "All Apps",
+      "phone_preview_focus_after": "Transcribe",
+      "frame": 2,
+      "ack_age_ms": {
+        "right": 399,
+        "left": 730
+      }
+    },
+    {
+      "action": "swipe-right",
+      "phone_preview_focus_before": "Transcribe",
+      "phone_preview_focus_after": "All Apps",
+      "frame": 3,
+      "ack_age_ms": {
+        "right": 298,
+        "left": 419
+      }
+    },
+    {
+      "action": "swipe-down",
+      "phone_preview_focus_before": "AI Chat",
+      "phone_preview_focus_after": "Developer",
+      "frame": 5,
+      "ack_age_ms": {
+        "right": 466,
+        "left": 709
+      }
+    },
+    {
+      "action": "swipe-up",
+      "phone_preview_focus_before": "Developer",
+      "phone_preview_focus_after": "AI Chat",
+      "frame": 6,
+      "ack_age_ms": {
+        "right": 340,
+        "left": 507
+      }
+    }
+  ],
+  "calculator": {
+    "mode": "Solve",
+    "expression": "12 + 34",
+    "input": "Q25 Keyboard input panel, To App",
+    "result": "46",
+    "result_frame": 6,
+    "ack_age_ms": {
+      "right": 337,
+      "left": 518
+    },
+    "wearer_confirmed_clear_on_both_lenses": true,
+    "link_changes_after_result_submit": 0
+  },
+  "partial_runs": "First session reproduced the docked BLE timeout after the direction checks. A navigation tap on the retry opened Graph mode speech input. The app was stopped, reconnected on the RAM pair, and switched to Solve before the successful keyboard test.",
+  "keyboard_observation": {
+    "source": "user report",
+    "key": "0",
+    "effect": "cues speech recognition",
+    "key_used_in_test": false
+  },
+  "cleanup": {
+    "installed_rev_45_released_on_both": true,
+    "persistent_flash_written": false,
+    "daily_preferences_restored": true
+  }
+}
