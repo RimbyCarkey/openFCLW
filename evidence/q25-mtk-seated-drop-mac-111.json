@@ -1,0 +1,385 @@
+{
+  "scope": "Mac seated physical RAM pair 111, Q25 over wireless ADB",
+  "failed_setup_pair_110": {
+    "transport_failure": "create layout ack timeout on stock route before first display frame",
+    "host_initiated_close_events": 4,
+    "no_seated_hold": true
+  },
+  "retry_setup": "Force-stop Faceclaw after temporary APK install and immediately before launch, reload and verify Lab profile",
+  "capture": {
+    "source_commit": "f18763767cf9b016b163248434a28f2eb00587ca",
+    "app_launch": 0,
+    "session_ready_ms": [
+      5008.0
+    ],
+    "idle_ms": 28559,
+    "capture_end_ms": 191941,
+    "workload": {
+      "initial": 1,
+      "update": 12,
+      "blank": 1,
+      "wake": 1,
+      "idle_start": 1,
+      "paired_drop": 1
+    },
+    "hci_target_links": [
+      {
+        "side": "left",
+        "handle": "0x0200",
+        "connected_ms": 2992.263,
+        "other_active_at_connect": 0,
+        "host_disconnect_commands": 0,
+        "acl_completions": 163,
+        "encrypted_ms": 3112.898,
+        "last_acl_completion_ms": 140474.686,
+        "interval_ms": 15.0,
+        "peripheral_latency": 1,
+        "supervision_ms": 5000,
+        "phy": [
+          2,
+          2
+        ],
+        "disconnected_ms": 182930.108,
+        "reason": "0x08"
+      },
+      {
+        "side": "right",
+        "handle": "0x0201",
+        "connected_ms": 3309.212,
+        "other_active_at_connect": 0,
+        "host_disconnect_commands": 0,
+        "acl_completions": 164,
+        "encrypted_ms": 3428.366,
+        "last_acl_completion_ms": 140473.572,
+        "interval_ms": 15.0,
+        "peripheral_latency": 1,
+        "supervision_ms": 5000,
+        "phy": [
+          2,
+          2
+        ],
+        "disconnected_ms": 183047.162,
+        "reason": "0x08"
+      }
+    ],
+    "firmware": {
+      "size": 12916216,
+      "sha256": "53e8cb62c1f7903916b9ee2ff574d790cbe6e4daa241443c0fe9c27d980a0673",
+      "trailing_bytes": 0,
+      "read_count": 3514,
+      "first_read_ms": -4370,
+      "last_read_ms": 191969,
+      "last_chunk_by_event_and_nibble_ms": {
+        "0x08": {
+          "assignment": 182967,
+          "prepare": 182967,
+          "stop_next": 182967,
+          "receive_packet": null,
+          "receive_queue": null
+        },
+        "0x09": {
+          "assignment": 184406,
+          "prepare": 184406,
+          "stop_next": 184406,
+          "receive_packet": null,
+          "receive_queue": null
+        }
+      },
+      "windows": {
+        "pre_launch": {
+          "relative_ms": [
+            -2500,
+            -300
+          ],
+          "counts": {
+            "assignment": {
+              "0x08": 57
+            },
+            "prepare": {
+              "0x08": 57
+            },
+            "stop_next": {
+              "0x08": 55
+            },
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "first_link_only": {
+          "relative_ms": [
+            3092.263,
+            3209.212
+          ],
+          "counts": {
+            "assignment": {},
+            "prepare": {},
+            "stop_next": {},
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "first_2s_of_idle": {
+          "relative_ms": [
+            29059,
+            31059
+          ],
+          "counts": {
+            "assignment": {
+              "0x08": 131,
+              "0x09": 128
+            },
+            "prepare": {
+              "0x08": 131,
+              "0x09": 128
+            },
+            "stop_next": {
+              "0x08": 129,
+              "0x09": 128
+            },
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "supervision_window": {
+          "relative_ms": [
+            177930.108,
+            182930.108
+          ],
+          "counts": {
+            "assignment": {
+              "0x08": 322,
+              "0x09": 321
+            },
+            "prepare": {
+              "0x08": 322,
+              "0x09": 322
+            },
+            "stop_next": {
+              "0x08": 322,
+              "0x09": 322
+            },
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "final_second_before_first_timeout": {
+          "relative_ms": [
+            181930.108,
+            182930.108
+          ],
+          "counts": {
+            "assignment": {
+              "0x08": 32,
+              "0x09": 32
+            },
+            "prepare": {
+              "0x08": 32,
+              "0x09": 32
+            },
+            "stop_next": {
+              "0x08": 32,
+              "0x09": 32
+            },
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "one_second_after_last_timeout": {
+          "relative_ms": [
+            183047.162,
+            184047.162
+          ],
+          "counts": {
+            "assignment": {},
+            "prepare": {},
+            "stop_next": {},
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        },
+        "later_after_both_timeouts": {
+          "relative_ms": [
+            184047.162,
+            190047.162
+          ],
+          "counts": {
+            "assignment": {
+              "0x09": 5
+            },
+            "prepare": {
+              "0x09": 5
+            },
+            "stop_next": {
+              "0x09": 5
+            },
+            "receive_packet": {},
+            "receive_queue": {}
+          }
+        }
+      }
+    },
+    "coarse_assignment_tail": [
+      {
+        "side": "left",
+        "reason": "0x08",
+        "timeout_ms": 182930.108,
+        "last_acl_gap_ms": 42455.422,
+        "assignment_read_minus_timeout_ms": 36.892
+      },
+      {
+        "side": "right",
+        "reason": "0x08",
+        "timeout_ms": 183047.162,
+        "last_acl_gap_ms": 42573.59,
+        "assignment_read_minus_timeout_ms": 1358.838
+      }
+    ]
+  },
+  "scheduler_contexts": {
+    "left": "0x08",
+    "right": "0x09",
+    "mapping_reference": "Mac pair 109, same HCI connection order and handles"
+  },
+  "hci_timeout_ms_after_wake": {
+    "left": 154371.108,
+    "right": 154488.162
+  },
+  "field_comparison": {
+    "active_GATT": {
+      "relative_to_phone_app_launch_ms": [
+        6382,
+        23222
+      ],
+      "HCI_ACL_packet_counts": {
+        "right_tx": 120,
+        "right_rx": 120,
+        "left_tx": 120,
+        "left_rx": 120
+      },
+      "contexts": {
+        "0x8": {
+          "preparation_payload_byte_4_distinct": 9,
+          "preparation_low_nibble": "0x88",
+          "matched_connection_endings": 571,
+          "ending_offset_from_assignment_records": {
+            "6": 541,
+            "7": 30
+          },
+          "ending_word_4_to_7_modal_delta": "96",
+          "ending_word_modal_delta_count": 364,
+          "ending_full_byte_slot_ordinal_matches": {
+            "2": 0,
+            "3": 571,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 571
+          }
+        },
+        "0x9": {
+          "preparation_payload_byte_4_distinct": 9,
+          "preparation_low_nibble": "0x89",
+          "matched_connection_endings": 532,
+          "ending_offset_from_assignment_records": {
+            "6": 532
+          },
+          "ending_word_4_to_7_modal_delta": "96",
+          "ending_word_modal_delta_count": 396,
+          "ending_full_byte_slot_ordinal_matches": {
+            "2": 0,
+            "3": 0,
+            "4": 8,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          }
+        }
+      }
+    },
+    "idle_no_host_ACL": {
+      "relative_to_phone_app_launch_ms": [
+        31559,
+        48399
+      ],
+      "HCI_ACL_packet_counts": {},
+      "contexts": {
+        "0x8": {
+          "preparation_payload_byte_4_distinct": 2,
+          "preparation_low_nibble": "0xc8",
+          "matched_connection_endings": 555,
+          "ending_offset_from_assignment_records": {
+            "6": 530,
+            "7": 25
+          },
+          "ending_word_4_to_7_modal_delta": "96",
+          "ending_word_modal_delta_count": 423,
+          "ending_full_byte_slot_ordinal_matches": {
+            "2": 0,
+            "3": 555,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 555
+          }
+        },
+        "0x9": {
+          "preparation_payload_byte_4_distinct": 2,
+          "preparation_low_nibble": "0x89",
+          "matched_connection_endings": 555,
+          "ending_offset_from_assignment_records": {
+            "6": 555
+          },
+          "ending_word_4_to_7_modal_delta": "96",
+          "ending_word_modal_delta_count": 499,
+          "ending_full_byte_slot_ordinal_matches": {
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 3,
+            "6": 0,
+            "7": 0
+          }
+        }
+      }
+    }
+  },
+  "readback": {
+    "left": {
+      "phone_handle_retained": true,
+      "temple_disconnect_events": 1,
+      "spi_receive_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "forced_disconnects": 0
+    },
+    "right": {
+      "phone_handle_retained": true,
+      "temple_disconnect_events": 1,
+      "spi_receive_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "forced_disconnects": 0
+    }
+  },
+  "cleanup": {
+    "both_rev45_released": true,
+    "case_version": "1.2.57",
+    "both_seated": true,
+    "flash_writes": 0,
+    "test_bonds_removed": 2,
+    "original_snoop_restored": true,
+    "original_apk_and_profiles_verified": true,
+    "faceclaw_reopened": true
+  },
+  "limits": "MediaTek timestamps mark buffer reads on the same Q25 clock as HCI. Scheduler records do not prove RF transmission, reception, CRC, RSSI, ACK or MIC status."
+}

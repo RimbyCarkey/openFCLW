@@ -1,0 +1,140 @@
+{
+  "source": "87bc05e8edde1978738046cbb2d0d728aa7e7225",
+  "target_generations": [
+    {
+      "handle": "0x0200",
+      "connected_ms": 427.333,
+      "side": "left",
+      "host_disconnect_commands": [],
+      "parameter_updates": [
+        {
+          "at_ms": 706.72,
+          "interval_ms": 40.0,
+          "latency": 0,
+          "supervision_ms": 5000
+        },
+        {
+          "at_ms": 1074.542,
+          "interval_ms": 15.0,
+          "latency": 1,
+          "supervision_ms": 5000
+        }
+      ],
+      "phy_updates": [
+        {
+          "at_ms": 1312.254,
+          "phy": [
+            2,
+            2
+          ]
+        }
+      ],
+      "encrypted_ms": 546.172,
+      "disconnect_ms": 179597.335,
+      "reason": "0x08"
+    }
+  ],
+  "other_links": [],
+  "display_ack_count": 150,
+  "left_scene_count": 15,
+  "scene_sequence_matches_paired_left": true,
+  "wake_verified": true,
+  "wake_ms": 24462,
+  "finish_ms": 179597.335,
+  "hold_duration_ms": 155135.335,
+  "hold_hci_acl_packets": {
+    "tx": 3
+  },
+  "firmware_size": 8782776,
+  "firmware_sha256": "2adcbffab3bbbfa99da785dcb9907daaa9c79462546da7da42f5e8a62f28bc76",
+  "firmware_counts_since_launch": {
+    "prepare_0x08": 12113,
+    "assignment_0x08": 12106,
+    "stop_next_0x08": 11840
+  },
+  "firmware_counts_during_hold": {
+    "prepare_0x08": 10296,
+    "assignment_0x08": 10290,
+    "stop_next_0x08": 10167
+  },
+  "firmware_counts_past_paired_drop": {
+    "prepare_0x08": 48,
+    "assignment_0x08": 47,
+    "stop_next_0x08": 47
+  },
+  "last_firmware_chunk_ms": 183679,
+  "last_firmware_context_reads_ms": {
+    "prepare_0x08": 180073,
+    "assignment_0x08": 180073,
+    "stop_next_0x08": 180073
+  },
+  "lease_refresh_ms_after_wake": [
+    21658,
+    66781,
+    111905
+  ],
+  "scope": "Mac seated RAM pair 114, left only, Q25 over wireless ADB",
+  "prior_paired_left_timeout_ms_after_wake": 154371.108,
+  "difference_ms_from_prior_paired_left_timeout": 764.227,
+  "earlier_fixture_attempts": {
+    "pair112": "First display write not acknowledged without lease startup",
+    "pair113": "Lease startup acknowledged first write; waiting for each fragment ACK stalled at 114",
+    "classification": "Host closed both incomplete tests, no hold"
+  },
+  "scheduler_sequence": {
+    "early_idle": {
+      "range_from_launch_ms": [
+        27462,
+        32462
+      ],
+      "assignments": 356,
+      "normal_ending": 172,
+      "pta_request": 468
+    },
+    "final_5s": {
+      "range_from_launch_ms": [
+        174597.335,
+        179597.335
+      ],
+      "pta_request": 443,
+      "assignments": 330,
+      "normal_ending": 17
+    },
+    "final_4s": {
+      "range_from_launch_ms": [
+        175597.335,
+        179597.335
+      ],
+      "pta_request": 319,
+      "assignments": 237
+    },
+    "after_timeout": {
+      "range_from_launch_ms": [
+        179597.335,
+        182597.335
+      ],
+      "pta_request": 43,
+      "assignments": 38
+    },
+    "last_assignment_before_timeout_with_normal_ending_ms": -4853.334999999992
+  },
+  "readback": {
+    "left_phone_handle_retained": true,
+    "left_disconnect_count": 1,
+    "spi_faults": {
+      "bad_status": 0,
+      "empty_header": 0,
+      "buffer_overflow": 0,
+      "ready_low_after_header": 0,
+      "fifo_timeout": 0,
+      "invalid_h4": 0
+    },
+    "left_normal_rev45_release": true,
+    "case_routing_restored": true,
+    "right_ram_boots": 0,
+    "case_flash_writes": 0,
+    "left_test_bond_removed": true,
+    "other_bond_addresses_match": true,
+    "original_hci_snoop_mode_restored": true
+  }
+}

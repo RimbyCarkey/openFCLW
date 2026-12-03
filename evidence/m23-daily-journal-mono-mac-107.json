@@ -1,0 +1,183 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Mac and Q25 wireless ADB. Installed Rev 45 reference and undocked RAM-only openFCLW pair 107. Ambient room noise.",
+  "firmware_source_commit": "8db9a0252008c7f05d9e753bec3000db621cbb12",
+  "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "rev45_application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "lc3_source_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "daily_brightness_journal": {
+    "daily_profile_unchanged": true,
+    "enabled_window_approx_seconds": 18.418,
+    "export_rows": 5,
+    "stable_after_stop": true,
+    "fields": [
+      "utc_epoch_ms",
+      "temple_tick_ms",
+      "lux_approx",
+      "als_raw",
+      "faceclaw_target",
+      "brightness_requested",
+      "temple_brightness_setting",
+      "display_requested_visible",
+      "faceclaw_auto"
+    ],
+    "full_m23_telemetry_in_this_export": false
+  },
+  "rev45_short_faceclaw_voice_control": {
+    "received_groups": 116,
+    "duration_first_to_last_ms": 5767,
+    "left_missing_counters": 0,
+    "local_fixture_pcm": {
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "samples": 92000
+    }
+  },
+  "rev45_one_minute_hold": {
+    "requested_hold_ms": 60024,
+    "first_group_after_enable_ms": 407,
+    "last_group_before_disable_ms": 35,
+    "observed_stream_ms": 59582,
+    "notification_att_handle": "0x0864",
+    "groups_by_temple": {
+      "left": {
+        "complete_groups": 1189,
+        "first_counter": 116,
+        "last_counter": 24,
+        "counter_wraps": 5,
+        "missing_counter_estimate": 0,
+        "duplicates": 0,
+        "ambiguous_counter_jumps": 0,
+        "median_gap_ms": 52.0,
+        "max_gap_ms": 64,
+        "gaps_over_90_ms": 0
+      }
+    },
+    "local_lc3_decode": {
+      "left": {
+        "channels": 1,
+        "sample_rate_hz": 16000,
+        "decoded_samples": 951200,
+        "decode_errors": 0
+      }
+    },
+    "groups_in_two_seconds_after_disable": 1,
+    "disconnects_during_hold": 0,
+    "controller_connections_during_hold": 0,
+    "control_acknowledged": {
+      "enable": true,
+      "disable": true
+    },
+    "links_at_enable": {
+      "left": {
+        "interval_ms": 8.75,
+        "peripheral_latency": 0,
+        "supervision_ms": 6000,
+        "encrypted": true,
+        "phy_tx": 2,
+        "phy_rx": 2
+      },
+      "right": {
+        "interval_ms": 8.75,
+        "peripheral_latency": 0,
+        "supervision_ms": 6000,
+        "encrypted": true,
+        "phy_tx": 2,
+        "phy_rx": 2
+      }
+    }
+  },
+  "openfclw_one_minute_hold": {
+    "requested_hold_ms": 60089,
+    "first_group_after_enable_ms": 1879,
+    "last_group_before_disable_ms": 37,
+    "observed_stream_ms": 58173,
+    "notification_att_handle": "0x004a",
+    "groups_by_temple": {
+      "right": {
+        "complete_groups": 476,
+        "first_counter": 0,
+        "last_counter": 125,
+        "counter_wraps": 4,
+        "missing_counter_estimate": 674,
+        "duplicates": 0,
+        "ambiguous_counter_jumps": 0,
+        "median_gap_ms": 120,
+        "max_gap_ms": 166,
+        "gaps_over_90_ms": 475
+      }
+    },
+    "local_lc3_decode": {
+      "right": {
+        "channels": 1,
+        "sample_rate_hz": 16000,
+        "decoded_samples": 380800,
+        "decode_errors": 0
+      }
+    },
+    "groups_in_two_seconds_after_disable": 4,
+    "disconnects_during_hold": 0,
+    "controller_connections_during_hold": 0,
+    "control_acknowledged": {
+      "enable": true,
+      "disable": false
+    },
+    "links_at_enable": {
+      "left": {
+        "interval_ms": 15.0,
+        "peripheral_latency": 1,
+        "supervision_ms": 5000,
+        "encrypted": true,
+        "phy_tx": 2,
+        "phy_rx": 2
+      },
+      "right": {
+        "interval_ms": 15.0,
+        "peripheral_latency": 1,
+        "supervision_ms": 5000,
+        "encrypted": true,
+        "phy_tx": 2,
+        "phy_rx": 2
+      }
+    },
+    "last_group_after_disable_ms": 457,
+    "exact_stereo_recovered_on_original_links": true
+  },
+  "openfclw_case_readback": {
+    "left": {
+      "ram_image_sha256": "95d25ab35f86aff263dc7059b963d7cde27b5afa13bcee7f876fb5300e0a4c96",
+      "installed_identity_verified_before_load": true,
+      "rev45_normal_boot_and_route_verified": true,
+      "case_flash_writes": 0,
+      "stack_touched_lower_bound_bytes": 1528,
+      "static_ram_bytes": 557666,
+      "stereo_present_acknowledgments": 2
+    },
+    "right": {
+      "ram_image_sha256": "c78fa06e41284bcf290a77137ec8deeebba9a8085960d1309968111847146880",
+      "installed_identity_verified_before_load": true,
+      "rev45_normal_boot_and_route_verified": true,
+      "case_flash_writes": 0,
+      "stack_touched_lower_bound_bytes": 3296,
+      "static_ram_bytes": 569166,
+      "stereo_present_acknowledgments": 2,
+      "encoded_groups": 1160,
+      "groups_submitted_to_controller": 1160,
+      "short_dma_blocks": 0,
+      "codec_failures": 0,
+      "codec_close_acknowledged": true,
+      "average_block_interval_ms": 50.336
+    }
+  },
+  "cleanup": {
+    "case_version": "1.2.57",
+    "both_seated": true,
+    "ota_session": false,
+    "trial_bonds_removed": 2,
+    "trial_bonds_remaining": 0,
+    "original_q25_apk_five_profiles_and_snoop_setting_restored": true,
+    "daily_faceclaw_authenticated_both_rev45_temples": true,
+    "temporary_fixture_route_removed": true,
+    "brightness_journal_off": true
+  }
+}

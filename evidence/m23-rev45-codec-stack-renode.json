@@ -1,0 +1,17 @@
+{
+  "scope": "Rev 45 CPU-only Renode emulation with injected PCM",
+  "rev45_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "sample_rate_hz": 16000,
+  "emulated_stack_scan_window_bytes": 8192,
+  "renode_version": "1.17.0",
+  "host": "macOS arm64",
+  "mono_encoder_stack_touched_lower_bound_bytes": {
+    "channel_0_only": 4860,
+    "channel_1_only": 4860,
+    "channel_0_leads": 4860,
+    "channel_1_leads": 4860
+  },
+  "raw_callback_registration_and_dispatch_stack_touched_lower_bound_bytes": 80,
+  "all_mono_lc3_payload_hashes_match_prior_fixture": true,
+  "physical_rev45_stack_measured": false
+}

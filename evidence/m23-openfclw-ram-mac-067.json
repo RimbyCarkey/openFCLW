@@ -1,0 +1,97 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Physical RAM-only openFCLW pair 067 on the Mac with wireless Q25.",
+  "source_commit": "0a5111483e2f4b92e43b560cd55e95b192f9cb8f",
+  "ram_image_sha256": {
+    "left": "26bb94874d522353abce35a6c04c4b830a6ada172dfbb8b0a39463990cb7c13d",
+    "right": "c3c481359e82d7d3347908dbdea477380226030c390a30c2e34cb5cd7fa53807"
+  },
+  "mac_rebuild_byte_identical_both": true,
+  "lc3_source_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "newlib_library_sha256": {
+    "libm.a": "d3c7e6528eefb7868ffd988cf4aeed9d4bfea6f1e1741f163ee5acf91745b4b3",
+    "libc.a": "71109f9217ee342798d4c1cebb8607596de2a599a866454a48ad00d39eee33c6"
+  },
+  "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "display": {
+    "requested_brightness_setting": 20,
+    "hold_ms": 304709,
+    "extra_presentations_during_hold": 0,
+    "original_encrypted_links_through_hold_wake_and_mic": true,
+    "wearer_confirmed_initial_pattern_blank_and_restore": true,
+    "wire_replay_per_lens": [
+      "grayscale",
+      "black",
+      "black",
+      "restored_grayscale"
+    ],
+    "reported_headset_battery_percent_before_and_during": [
+      99,
+      99
+    ],
+    "battery_readout_basis": "OpenFCLW diagnostic voltage estimate, reported via right link"
+  },
+  "mono": {
+    "stimulus": "Ambient room noise",
+    "endpoint": "Mac localhost fixture through wireless ADB reverse",
+    "fixture_channels": 1,
+    "fixture_sample_rate_hz": 16000,
+    "fixture_pcm_samples": 95200,
+    "received_and_transmitted_groups": 121,
+    "first_counter": 0,
+    "last_counter": 120,
+    "counter_gaps": 0,
+    "duration_first_to_last_ms": 6839,
+    "gap_median_ms": 50.5,
+    "gap_max_ms": 140,
+    "left_interval_at_enable_ms": 40.0,
+    "left_interval_after_stop_ms": 15.0,
+    "mic_enable_and_disable_acknowledged": true,
+    "codec_close_acknowledged": true,
+    "fresh_bilateral_frame_after_stop": true
+  },
+  "ram": {
+    "right": {
+      "valid": true,
+      "stack_capacity_bytes": 6516,
+      "untouched_prefix_bytes": 3220,
+      "stack_touched_lower_bound_bytes": 3296,
+      "static_ram_bytes": 569166,
+      "combined_ram_lower_bound_bytes": 572462
+    },
+    "left": {
+      "valid": true,
+      "stack_capacity_bytes": 4572,
+      "untouched_prefix_bytes": 3080,
+      "stack_touched_lower_bound_bytes": 1492,
+      "static_ram_bytes": 557666,
+      "combined_ram_lower_bound_bytes": 559158
+    }
+  },
+  "cleanup": {
+    "readback": {
+      "right": {
+        "released_installed_firmware": true,
+        "route_restored": true,
+        "case_flash_writes": 0,
+        "present_acks": 6
+      },
+      "left": {
+        "released_installed_firmware": true,
+        "route_restored": true,
+        "case_flash_writes": 0,
+        "present_acks": 6
+      }
+    },
+    "original_app_and_five_profiles_restored": true,
+    "original_daily_app_authenticated_both": true,
+    "temporary_voice_route_removed": true,
+    "trial_bonds_live_after_cleanup": 0
+  },
+  "remaining": [
+    "Phase current draw",
+    "Full battery runtime in daily use",
+    "Stock Rev 45 physical stack watermark",
+    "Longer repeated mono capture timing"
+  ]
+}

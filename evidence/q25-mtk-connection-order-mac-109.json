@@ -1,0 +1,270 @@
+{
+  "scope": "Mac physical RAM-only pair 109, Q25 over wireless ADB",
+  "source_commit": "ad747f8d6f59338bd029c365133e725817e1e4f0",
+  "bluetooth": {
+    "stack_logging": "verbose",
+    "hci_snoop": "full during capture",
+    "controller_log_level": 2
+  },
+  "method": "Fresh trial pair. Start FIFO capture before Link A. Wait for A, start B, overlap, release A, leave B connected, then release B. Reverse temple order on the existing RAM bonds.",
+  "timing": "HCI event timestamps and firmware chunk-arrival timestamps both use the Q25 clock. Firmware bytes can arrive after the associated HCI event.",
+  "rounds": {
+    "left-first": {
+      "hci": {
+        "sequence": [
+          "left",
+          "right"
+        ],
+        "links": {
+          "left": {
+            "handle": "0x0200",
+            "connected_ms": 728.944,
+            "encrypted_ms": 2972.816,
+            "disconnected_ms": 21253.366,
+            "disconnect_reason": "0x16"
+          },
+          "right": {
+            "handle": "0x0201",
+            "connected_ms": 8032.635,
+            "encrypted_ms": 10775.792,
+            "disconnected_ms": 28335.612,
+            "disconnect_reason": "0x16"
+          }
+        }
+      },
+      "controller_bytes": 1109960,
+      "trailing_partial_bytes": 0,
+      "segments": {
+        "pre_connection": {
+          "window_ms": [
+            -1800,
+            378.944
+          ],
+          "counts": {
+            "0x6c28": {},
+            "0x5059": {},
+            "0x5052": {},
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "first_encrypted_alone": {
+          "window_ms": [
+            3472.816,
+            7682.635
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 104
+            },
+            "0x5059": {
+              "0x08": 98
+            },
+            "0x5052": {
+              "0x08": 104
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "both_encrypted": {
+          "window_ms": [
+            11275.792,
+            20903.366
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 232,
+              "0x09": 243
+            },
+            "0x5059": {
+              "0x08": 232,
+              "0x09": 234
+            },
+            "0x5052": {
+              "0x08": 232,
+              "0x09": 243
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "second_encrypted_alone": {
+          "window_ms": [
+            21753.366,
+            27985.612
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 2,
+              "0x09": 157
+            },
+            "0x5059": {
+              "0x08": 2,
+              "0x09": 152
+            },
+            "0x5052": {
+              "0x08": 2,
+              "0x09": 158
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "post_disconnect": {
+          "window_ms": [
+            28835.612,
+            29935.612
+          ],
+          "counts": {
+            "0x6c28": {},
+            "0x5059": {},
+            "0x5052": {},
+            "0x649b": {},
+            "0x649a": {}
+          }
+        }
+      },
+      "assignment_records_1s_after_first_disconnect": {
+        "0x08": 0,
+        "0x09": 135
+      },
+      "last_0x08_assignment_chunk_ms_after_first_disconnect": 811.634
+    },
+    "right-first": {
+      "hci": {
+        "sequence": [
+          "right",
+          "left"
+        ],
+        "links": {
+          "right": {
+            "handle": "0x0200",
+            "connected_ms": 657.292,
+            "encrypted_ms": 778.679,
+            "disconnected_ms": 16705.199,
+            "disconnect_reason": "0x16"
+          },
+          "left": {
+            "handle": "0x0201",
+            "connected_ms": 5907.335,
+            "encrypted_ms": 6029.769,
+            "disconnected_ms": 23744.326,
+            "disconnect_reason": "0x16"
+          }
+        }
+      },
+      "controller_bytes": 909016,
+      "trailing_partial_bytes": 0,
+      "segments": {
+        "pre_connection": {
+          "window_ms": [
+            -1800,
+            307.292
+          ],
+          "counts": {
+            "0x6c28": {},
+            "0x5059": {},
+            "0x5052": {},
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "first_encrypted_alone": {
+          "window_ms": [
+            1278.679,
+            5557.335
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 107
+            },
+            "0x5059": {
+              "0x08": 101
+            },
+            "0x5052": {
+              "0x08": 107
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "both_encrypted": {
+          "window_ms": [
+            6529.769,
+            16355.199
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 250,
+              "0x09": 264
+            },
+            "0x5059": {
+              "0x08": 250,
+              "0x09": 255
+            },
+            "0x5052": {
+              "0x08": 250,
+              "0x09": 264
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "second_encrypted_alone": {
+          "window_ms": [
+            17205.199,
+            23394.326
+          ],
+          "counts": {
+            "0x6c28": {
+              "0x08": 10,
+              "0x09": 162
+            },
+            "0x5059": {
+              "0x08": 10,
+              "0x09": 158
+            },
+            "0x5052": {
+              "0x08": 10,
+              "0x09": 162
+            },
+            "0x649b": {},
+            "0x649a": {}
+          }
+        },
+        "post_disconnect": {
+          "window_ms": [
+            24244.326,
+            25344.326
+          ],
+          "counts": {
+            "0x6c28": {},
+            "0x5059": {},
+            "0x5052": {},
+            "0x649b": {},
+            "0x649a": {}
+          }
+        }
+      },
+      "assignment_records_1s_after_first_disconnect": {
+        "0x08": 0,
+        "0x09": 137
+      },
+      "last_0x08_assignment_chunk_ms_after_first_disconnect": 601.801
+    }
+  },
+  "finding": "In either connection order, the first active link used discriminator 0x08 and HCI handle 0x0200, and the later link used 0x09 and HCI handle 0x0201. The second retained 0x09 after the first disconnected.",
+  "limitations": "The mapping is for scheduler and connection-event records. Actual RF packet TX/RX, MIC status, and the cause of the seated failure remain unresolved.",
+  "cleanup": {
+    "case_version": "1.2.57",
+    "both_temples_seated": true,
+    "normal_rev45_release_both": true,
+    "case_flash_writes": 0,
+    "test_bonds_removed": 2,
+    "other_bond_addresses_match": true,
+    "faceclaw_reopened": true,
+    "hci_snoop_original_mode_restored": true,
+    "verbose_left_enabled": true
+  }
+}

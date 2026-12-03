@@ -6,6 +6,11 @@ static size_t read_radio_header(size_t capacity)
         MMIO(0x40010468) = RADIO_PIN;
         const uint32_t header = exchange_header(0x81);
         const size_t count = header >> 8;
+#ifdef PHYSICAL_READY_TRACE
+        const uint8_t status = (uint8_t)header;
+        ready_trace_host(status == 0xc0 ? READY_SPI_HEADER : READY_SPI_BAD_HEADER,
+                         status == 0xc0 ? (uint8_t)count : status, ready_trace_state());
+#endif
 #ifdef PHYSICAL_HCI_READ_TRACE
         hci_read_header(header, count);
 #endif
