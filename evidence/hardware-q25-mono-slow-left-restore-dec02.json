@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical seated Q25, regular Faceclaw Lab Mode, live right 16 kHz mono, RAM only",
+  "firmware_source": "a10f0ce89358cd2fefb138cb2ae183d57a4b2993",
+  "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "ram_build": {
+    "pair_index": 110,
+    "sha256": {
+      "left": "d2d70a6f6b9754117d800ce44edcf0a798f54bacc4702508faac53195db24d7e",
+      "right": "559b9dc63368fef2d365a83078af12d5d358b8c69414f67d4aeb069492d760cc"
+    }
+  },
+  "previous_a_b": "hardware-q25-right-mic-link-ab-dec02.json",
+  "left_profiles": {
+    "before": {
+      "interval_units": 12,
+      "peripheral_latency": 1,
+      "supervision_units": 500
+    },
+    "during": {
+      "interval_units": 32,
+      "peripheral_latency": 5,
+      "supervision_units": 500
+    },
+    "restored": {
+      "interval_units": 12,
+      "peripheral_latency": 1,
+      "supervision_units": 500
+    }
+  },
+  "same_two_links_through_fresh_frame": true,
+  "right_profile_during_and_after": {
+    "interval_units": 12,
+    "peripheral_latency": 0,
+    "supervision_units": 500
+  },
+  "negotiated_att_mtu": {
+    "left": 64,
+    "right": 220
+  },
+  "both_phys": "LE 2M",
+  "tone": {
+    "frequency_hz": 1000,
+    "duration_s": 3,
+    "score_window_ms": [
+      400,
+      2700
+    ],
+    "sha256": "8dfd4bf4ecc5425422d0300b33e1203dba0a783e217d79fe4b3be3d5cefcbb98"
+  },
+  "settled_tone": {
+    "received": 46,
+    "counter_span": [
+      94,
+      139
+    ],
+    "missing": 0,
+    "median_gap_ms": 46,
+    "max_gap_ms": 75,
+    "decode_errors": 0,
+    "display_writes": 0
+  },
+  "full_voice_session": {
+    "app_decoded": 165,
+    "app_reported_missing": 3,
+    "app_decode_errors": 0,
+    "post_update_hci_received": 159,
+    "post_update_hci_missing": 0,
+    "post_update_hci_max_gap_ms": 76,
+    "app_wav": {
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "sample_bits": 16,
+      "duration_s": 4.4
+    },
+    "dma_groups": 169
+  },
+  "post_restore_display": {
+    "app_frames": {
+      "6": {
+        "right": {
+          "expected_checksum": "bdbe0725",
+          "ack_age_ms": 353
+        },
+        "left": {
+          "expected_checksum": "2db7c963",
+          "ack_age_ms": 849
+        }
+      },
+      "7": {
+        "right": {
+          "expected_checksum": "bdbe0725",
+          "ack_age_ms": 266
+        },
+        "left": {
+          "expected_checksum": "2db7c963",
+          "ack_age_ms": 475
+        }
+      }
+    },
+    "controller_present_acks": [
+      {
+        "side": "right",
+        "message": 219,
+        "checksum": 12877
+      },
+      {
+        "side": "left",
+        "message": 229,
+        "checksum": 12877
+      }
+    ],
+    "temple_retained_present_count": {
+      "left": 8,
+      "right": 8
+    },
+    "wearer_optical_check": false
+  },
+  "limitations": "Priority changes were triggered by the bench helper. The transcription endpoint was a local WAV fixture. Repeat starts, speech recognition and active display traffic during capture were outside this run.",
+  "cleanup": {
+    "flash_written": false,
+    "both_routes_released": true,
+    "phone_preferences_and_bluetooth_logging_restored": true
+  },
+  "phone_app_version": "0.9.1"
+}
