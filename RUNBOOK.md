@@ -2469,6 +2469,12 @@ Both cycles started at counter zero. Android HCI captured 86 and 92 consecutive 
 
 The first ready cue expired when both seated links timed out. On a fresh pair, the first live capture supplied 65 consecutive audio groups to the app, but a display ACK timeout ended it before upload. The subsequent longer phrase produced an incorrect result, which the wearer saw. The shorter phrase reached the recognizer and matched once. Another segment returned a different result, and the wearer reported a slow lens update. HCI showed the app returned the left link to 15 ms before the later capture starts despite the earlier bench request for 40 ms. The app reported 30 missing groups on the first reconnect retry and 58 on the shorter-phrase attempt. The four codec cycles completed in temple readback. Automatic profile control, display stability during live speech and repeatable recognition remain open. [Physical speech receipt](evidence/hardware-q25-mono-wearer-speech-dec02.json)
 
+### Set the host speech references from the wearer recordings
+
+Convert the two local source WAVs to signed 16-bit mono PCM at 16 kHz with FFmpeg. Run the same whisper.cpp commit and English base Q5 model used for the wearer attempt, with English selected, CPU inference and four threads. Use the result from each source as its recognizer reference in the next speaker replay. Keep the WAV files local.
+
+The short phrase matched exactly after ignoring case and punctuation. The longer reference returned “The blue bicycle is part by the library.” The recognizer made this error on the supplied recording before any BLE transport. A matched replay can score packet continuity and compare its transcript with the corresponding direct result. [Host reference receipt](evidence/host-m22-voice-reference-dec02.json)
+
 ## 23.1. Establish the offline resource and recovery baseline
 
 December 2, 2026. The compressed transport and GPIO27 fixture rendered its reference frame with four injected touch reports under Renode. The image occupied 16,688 bytes and the ELF recorded 216,480 bytes of static RAM. The host session-control test passed with address and undefined-behavior sanitizers. The host bond journal test passed all three simulated write-failure phases, fallback and corruption checks. These measurements apply to the pinned virtual image. [Offline receipt](evidence/offline-m22-m23-baseline.json)

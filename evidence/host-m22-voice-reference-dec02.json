@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "scope": "Host-only speech reference using the two wearer-provided recordings",
+  "wearer_speech_reference": "hardware-q25-mono-wearer-speech-dec02.json",
+  "recognizer": {
+    "source_commit": "4979e04f5dcaccb36057e059bbaed8a2f5288315",
+    "model": "ggml-base.en-q5_1",
+    "model_sha256": "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f",
+    "settings": [
+      "English",
+      "CPU",
+      "four threads"
+    ]
+  },
+  "input_format": "16 kHz mono signed 16-bit PCM resampled from the source WAV files",
+  "short_phrase": {
+    "duration_s": 3.67,
+    "expected": "Blue bicycle by the library.",
+    "transcript": "Blue Bicycle by the library.",
+    "exact_except_case_and_punctuation": true
+  },
+  "long_phrase": {
+    "duration_s": 3.82,
+    "expected": "The blue bicycle is parked beside the library.",
+    "transcript": "The blue bicycle is part by the library.",
+    "exact_except_case_and_punctuation": false
+  },
+  "conclusion": "The same model matches the short phrase and makes a recognition error on the long reference before any BLE transport. This is a reference for each clip, not a BLE or wearable acceptance test."
+}
