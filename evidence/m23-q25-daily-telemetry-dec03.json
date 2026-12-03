@@ -1,0 +1,40 @@
+{
+  "scope": "Read-only export of one active Q25 Daily journal and the separate rolling brightness CSV",
+  "date_local": "2026-12-03",
+  "faceclaw_version": "0.9.1",
+  "faceclaw_version_code": 9018,
+  "profile": "daily",
+  "elapsed_seconds": 5373.148,
+  "journal_rows": 17141,
+  "frame_ack": {
+    "unique_frame_ids": 1732,
+    "transmit_ms": {"min": 35, "median": 54, "p95": 84, "max": 610}
+  },
+  "frame_finished": {"acknowledged": 1731, "discarded": 11998},
+  "display": {
+    "wake_event_records": 21,
+    "resume_request_records": 5,
+    "shutdown_ack_with_exit_event": 6
+  },
+  "ambient_brightness": {
+    "journal_samples": 1603,
+    "visible_requested_samples": 1520,
+    "approx_lux": {"min": 0, "median": 3.5, "p95": 5.7, "max": 61.3},
+    "separate_rolling_csv_rows": 5309
+  },
+  "headset_battery": {
+    "samples": 20,
+    "first_percent": 100,
+    "minimum_percent": 93,
+    "last_percent": 99,
+    "charging_samples": 6
+  },
+  "case_battery_and_dock_samples": 4,
+  "link_coverage": {"startup_snapshot_both_connected_and_ready": true, "transition_records_in_export": 0},
+  "limits": [
+    "The exported journal was active at the time of the read.",
+    "Frame-finished discarded and frame-ACK are app counters and do not establish packet loss or per-eye display latency.",
+    "The exported journal contains one connection snapshot and no transition records, so link continuity is unverified.",
+    "The mixed-use window includes charging and does not establish battery runtime."
+  ]
+}
