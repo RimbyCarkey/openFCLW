@@ -45,6 +45,8 @@ parser.add_argument('--audio-latency-zero', action='store_true',
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
+parser.add_argument('--stack-watermark', action='store_true',
+                    help='Paint unused stack at RAM boot and measure the touched span during case readback')
 parser.add_argument('--ambient-display', action='store_true',
                     help='Run a docked two-eye auto-brightness probe without BLE')
 parser.add_argument('--ambient-sync', action='store_true',
@@ -102,6 +104,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.stack_watermark and args.application_image:
+    parser.error('--stack-watermark is for RAM trials')
 if args.audio_replay:
     replay = args.audio_replay.read_bytes()
     if not args.audio_mtu_check or not args.awake_touch or len(replay) != 200:
@@ -341,6 +345,8 @@ if wake_libs:
     trial['wake_runtime_sha256'] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                     for path in wake_libs}
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
+if args.stack_watermark:
+    trial['stack_watermark'] = True
 
 
 def build(out, sources, flags, link_flags, source_flags):
@@ -410,6 +416,8 @@ def build(out, sources, flags, link_flags, source_flags):
     symbols = {}
     for item in subprocess.check_output(['llvm-nm', elf], text=True).splitlines():
         address, _, name = item.split()
+        if args.stack_watermark and name in ('bss_end', 'stack_top', 'static_ram_bytes'):
+            symbols[name] = int(address, 16)
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
@@ -455,6 +463,8 @@ for side, role in [('left', 76), ('right', 82)]:
         f'-DPHYSICAL_ADDRESS_LOW={address}',
         f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
     ]
+    if args.stack_watermark:
+        flags.append('-DFACECLAW_STACK_WATERMARK')
     if not args.persistent_bonds:
         flags.append('-DFACECLAW_VOLATILE_BOND_STORE')
     if args.seed_ram_bonds:

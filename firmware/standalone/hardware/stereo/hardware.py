@@ -131,6 +131,23 @@ with session:
                 fields['physical_peer_touch_overflows'] = 1
             results = {key: list(struct.unpack(f'<{count}I', helper.read(symbols[key], count * 4)))
                        for key, count in fields.items()}
+            if trial.get('stack_watermark'):
+                bottom, top = symbols['bss_end'], symbols['stack_top']
+                if not (0x20078000 <= bottom < top == 0x2007cc00 and bottom % 4 == 0):
+                    raise RuntimeError('Invalid RAM trial stack bounds')
+                marker = struct.pack('<I', 0xa55aa55a)
+                stack = b''.join(helper.read(address, min(240, top - address))
+                                 for address in range(bottom, top, 240))
+                intact = next((offset for offset in range(0, len(stack), 4)
+                               if stack[offset:offset + 4] != marker), len(stack))
+                valid = results['report'][0] == 0x46434c57 and 0 < intact < len(stack)
+                results['stack_watermark'] = {
+                    'valid': valid,
+                    'stack_capacity_bytes': len(stack),
+                    'untouched_prefix_bytes': intact if valid else None,
+                    'stack_touched_lower_bound_bytes': len(stack) - intact if valid else None,
+                    'static_ram_bytes': symbols['static_ram_bytes'],
+                }
             if 'physical_audio_tx_trace' in symbols:
                 trace = symbols['physical_audio_tx_trace']
                 names = ('count', 'omitted', 'outstanding', 'max_outstanding', 'unmatched_credits',
