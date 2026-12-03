@@ -1,0 +1,114 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Mac seated openFCLW RAM pair 068 using Q25 wireless ADB and continuous HCI snoop.",
+  "firmware_source_commit": "ca0879a6fd1b88571ebe2e5fd457229639eee8c3",
+  "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "installed_rev45_application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "display": {
+    "bilateral_updates_before_idle": 12,
+    "wire_crops_per_lens": [
+      "initial grayscale",
+      "alternating shifted/original grayscale x12",
+      "black",
+      "restored grayscale"
+    ],
+    "app_ack_pairs_before_idle": 15,
+    "idle_presents": 0
+  },
+  "link_parameters_at_idle": {
+    "phy": "LE 2M",
+    "interval_ms": 15,
+    "peripheral_latency": 1,
+    "supervision_timeout_ms": 5000
+  },
+  "drop": {
+    "left": {
+      "idle_ms": 128404,
+      "after_session_ready_ms": 152403,
+      "reason": "0x08",
+      "host_disconnect_commands_on_link": 0,
+      "last_mac_sample_before_drop_ms_approx": 7435,
+      "last_mac_sample_vbus_present": true,
+      "last_mac_sample_transport_ready": true,
+      "last_mac_sample_vbus_event_mask": 63
+    },
+    "right": {
+      "idle_ms": 128522,
+      "after_session_ready_ms": 152521,
+      "reason": "0x08",
+      "host_disconnect_commands_on_link": 0,
+      "last_mac_sample_before_drop_ms_approx": 6302,
+      "last_mac_sample_vbus_present": true,
+      "last_mac_sample_transport_ready": true,
+      "last_mac_sample_vbus_event_mask": 63
+    },
+    "right_after_left_ms": 118
+  },
+  "case_readback": {
+    "left": {
+      "ram_image_sha256": "d1a5937badb6016719bfb94ebe7ccb6fd44808ed5099aaaa067db43702a5b42c",
+      "installed_identity_verified_before_load": true,
+      "normal_boot_and_route_restored": true,
+      "case_flash_writes": 0,
+      "retained_phone_handle": true,
+      "disconnects_last_live_and_readback": [
+        3,
+        3
+      ],
+      "hci_header_reads": 1079,
+      "hci_packets": 579,
+      "hci_ingress_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "vbus_register_at_readback": "0x0c",
+      "vbus_event_mask_at_readback": 63
+    },
+    "right": {
+      "ram_image_sha256": "ff6b3ba45b8fd641475d9321561ff11e906422442dfe132fc375a701aa91a42f",
+      "installed_identity_verified_before_load": true,
+      "normal_boot_and_route_restored": true,
+      "case_flash_writes": 0,
+      "retained_phone_handle": true,
+      "disconnects_last_live_and_readback": [
+        2,
+        2
+      ],
+      "hci_header_reads": 1087,
+      "hci_packets": 584,
+      "hci_ingress_faults": {
+        "bad_status": 0,
+        "empty_header": 0,
+        "buffer_overflow": 0,
+        "ready_low_after_header": 0,
+        "fifo_timeout": 0,
+        "invalid_h4": 0
+      },
+      "vbus_register_at_readback": "0x21",
+      "vbus_event_mask_at_readback": 63
+    }
+  },
+  "capture_limits": {
+    "workload_script_expected_extra_wake_frame": true,
+    "q25_hci_continuous": true,
+    "fresh_mac_telemetry_after_drop": false,
+    "mac_sample_gap_ms_by_side": {
+      "left": 102972,
+      "right": 98499
+    },
+    "note": "The scanner resumed before the drop. The final left VBUS reading was collected during case readback."
+  },
+  "cleanup": {
+    "case_version": "1.2.57",
+    "both_seated": true,
+    "ota_session": false,
+    "trial_bonds_removed": 2,
+    "trial_bonds_remaining": 0,
+    "original_q25_apk_profiles_and_snoop_mode_restored": true,
+    "daily_faceclaw_authenticated_both_rev45_temples_after_reopen": true
+  }
+}
