@@ -1627,7 +1627,7 @@ Double-tap right to sleep. Confirm the shutdown acknowledgment, then verify wake
 
 The right RAM report counted five touch offers and four expirations. Both temples reported four UART0 relays, four local visible commits and four local dark commits with the same visible signature. Both reported zero invalid touch frames. The first pair, 036, stayed awake because the only right touch report failed decoding without the qualified IOM5 waits. A retry build with extra IOM5 and UART traces exceeded the reserved RAM stack budget. Pair 037 used the waits and omitted those traces. Both case readbacks confirmed normal boot release and no flash writes. The original Q25 APK, profiles and HCI setting were restored. The sanitizer test passed and rebuilding the default persistent-bond application produced byte-identical images on both sides. [Pairs 036–037 receipt](evidence/hardware-linux-connected-wake-fallback-036-037.json)
 
-**Follow-up after parity.** Count the physical double-tap decodes and first-attempt success by side for each fault window. Compare existing behavior with any change to touch gesture handling or fallback timing before enabling this path in the default application. This run establishes the fallback once a valid offer starts.
+**Follow-up after parity.** Count the physical double-tap decodes and first-attempt success by side for each fault window. Compare existing behavior with any change to touch gesture handling or fallback timing. Pair 038 recorded first-attempt success for all four fault cues.
 
 
 ### Enable connected wake fallback in standalone application images
@@ -1636,7 +1636,11 @@ Build both roles with the pinned dependencies and `--application-image --persist
 
 Both default application images compiled with the fallback report present. The equivalent connected RAM recipe above also compiled with head-up enabled by omitting `--no-head-up`. The disconnected local wake control compiled byte for byte against the preceding offline fallback build. The session-control host test passed with address and undefined behavior sanitizers. [Build receipt](evidence/connected-wake-fallback-default-build.json)
 
-Pair 037 is the physical baseline. For integrated sign-off, run the same fault and normal-resume checks with head-up and synchronized luminance enabled. Verify first-attempt wake offers separately from successful fallback after an offer. The default application image has build coverage at this checkpoint.
+**Pair 038 passed the integrated RAM check.** Build commit `3a0194cb78eaeb3c4b1dcd205c769fe5bd5a031a` with the connected RAM command above, omitting `--no-head-up` and using a fresh pair index. Use one double-tap per cue and observe for ten seconds without retrying. With CLAIM withheld and then with READY withheld, the first left and right double-taps each produced a rectangle on both lenses and both went dark again. The BLE capture contains two offers without CLAIM, two offers with bilateral CLAIM and no READY, and one normal offer with matching bilateral CLAIM and READY. All five offers used the original app links.
+
+The last right double-tap restored Home. The right and left frame acknowledgments arrived 847 ms and 1,163 ms after the offer, a 316 ms gap. The wearer saw right first and confirmed Home stayed visible on both. Both temples counted four local visible and four dark commits with matching rectangle signatures. Both had zero invalid touch frames or UART touch overflows. The right IMU and light sensor sampled during the run, and no ambient brightness transition occurred. Both temples returned to installed Rev 45 and the original Q25 app, settings and logging were restored. No firmware was flashed. [Pair 038 receipt](evidence/hardware-linux-integrated-wake-fallback-038.json)
+
+**Follow-up after parity.** Compare the same phone-rendered screen against a local scene on both temples, using a shared scheduled presentation time. Measure wake-to-visible latency and the actual optical gap between lenses. Pair 038 gives the initial phone-frame acknowledgment timing for comparison.
 
 ## 22.28. Wake both lenses locally from panel power-off
 

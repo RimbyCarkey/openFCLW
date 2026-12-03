@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-02",
+  "scope": "Worn physical G2 RAM pair with Q25 Faceclaw Lab Mode fault overlay",
+  "firmware_commit": "3a0194cb78eaeb3c4b1dcd205c769fe5bd5a031a",
+  "pair_index": 38,
+  "ram_image_sha256": {
+    "left": "8a19523657797f215cbb2664b0c4356f7800b562ffd9181b785bd310344cb84d",
+    "right": "89ed914efb9c16b0906d8237b953d22227c10da4ec4c0a11d95a59b5ab37b956"
+  },
+  "phone_source_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "phone_fault_apk_sha256": "de2aa796d9d659aec82d96a67fde1cb931ef099a165e4d86c52c24fa1be3354a",
+  "head_up_enabled": true,
+  "synchronized_panel_luminance_enabled": true,
+  "shutdown_acknowledged": true,
+  "both_wake_leases_armed_before_framebuffer_release": true,
+  "disconnects_on_test_links": 0,
+  "first_attempts": [
+    {
+      "nonce": 1,
+      "mode": "no_claim",
+      "temple": "left",
+      "claim_ms_after_offer": {},
+      "ready_ms_after_offer": {},
+      "wearer_saw": "Green rectangle on both lenses, then dark"
+    },
+    {
+      "nonce": 2,
+      "mode": "no_claim",
+      "temple": "right",
+      "claim_ms_after_offer": {},
+      "ready_ms_after_offer": {},
+      "wearer_saw": "Green rectangle on both lenses, then dark"
+    },
+    {
+      "nonce": 3,
+      "mode": "no_ready",
+      "temple": "left",
+      "claim_ms_after_offer": {
+        "right": 20,
+        "left": 30
+      },
+      "ready_ms_after_offer": {},
+      "wearer_saw": "Green rectangle on both lenses, then dark"
+    },
+    {
+      "nonce": 4,
+      "mode": "no_ready",
+      "temple": "right",
+      "claim_ms_after_offer": {
+        "right": 20,
+        "left": 31
+      },
+      "ready_ms_after_offer": {},
+      "wearer_saw": "Green rectangle on both lenses, then dark"
+    },
+    {
+      "nonce": 5,
+      "mode": "control",
+      "temple": "right",
+      "claim_ms_after_offer": {
+        "right": 20,
+        "left": 29
+      },
+      "ready_ms_after_offer": {
+        "right": 1929,
+        "left": 1939
+      },
+      "wearer_saw": "Home stayed visible through the 10-second hold"
+    }
+  ],
+  "fallback_report_layout": [
+    "touch_offers",
+    "expired_touch_offers",
+    "peer_relays_sent_on_right_received_on_left",
+    "local_visible_commits",
+    "local_dark_commits",
+    "last_visible_signature"
+  ],
+  "fallback_reports": {
+    "left": [
+      0,
+      0,
+      4,
+      4,
+      4,
+      717575629
+    ],
+    "right": [
+      5,
+      4,
+      4,
+      4,
+      4,
+      717575629
+    ]
+  },
+  "invalid_touch_frames": {
+    "left": 0,
+    "right": 0
+  },
+  "uart_touch_overflows": {
+    "left": 0,
+    "right": 0
+  },
+  "ambient_sensor": {
+    "samples": 339,
+    "min_centilux": 0,
+    "max_centilux": 24,
+    "fault": 0,
+    "commits": 0
+  },
+  "right_imu_reads": 681,
+  "case_flash_writes": false,
+  "both_temples_released_to_installed_firmware": true,
+  "original_q25_apk_profiles_and_hci_setting_restored": true,
+  "normal_recovery_first_frame_ack_ms_after_offer": {
+    "right": 847,
+    "left": 1163
+  },
+  "normal_recovery_inter_lens_ack_gap_ms": 316
+}
