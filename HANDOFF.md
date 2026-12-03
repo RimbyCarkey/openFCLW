@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 1, 2026 after physical verification of persistent BLE bond replacement. The MRAM-backed development application is installed on both temples.
+Snapshot updated December 3, 2026 after the seated M23 comparison. Both temples are on installed Faceclaw Rev 45. The Q25 has its original APK and profile settings, and the case last reported both temples seated.
 
 ## Start here
 
@@ -10,6 +10,8 @@ Snapshot updated December 1, 2026 after physical verification of persistent BLE 
 - Use Blackwall as the primary emulator. g2emu is useful for live stock UI experiments. Its `2.3.2.14` recipe uses stock-specific hooks, and standalone and Faceclaw/44 need their own compatibility work. Do not count g2emu's failure to render /44 as evidence that the firmware cannot boot on the device.
 
 ## Next checkpoint
+
+- **Resume M23 at the work bench.** Run the identical-frame test with both temples physically out of the case, first on installed Rev 45 in Daily Mode and then on a fresh openFCLW RAM pair in Lab Mode. After the first bilateral frame, hold 210 seconds with zero presentations, send the 12 alternating updates, and verify sleep and bilateral wake on the original links. Keep openFCLW RAM-only. [Work-bench sequence](RUNBOOK.md#resume-the-matched-undocked-comparison)
 
 - **Milestone 23 Rev 45 startup.** The worn right-link failures followed an Android SMP failure. The same sequence later appeared on the left during seated retries. After removing four expired RAM fixture bonds, a later seated startup encrypted both links. Lab Mode then rejected the stock display route. The seated Daily control passed on both original links. Rev 45 startup reliability while undocked remains open. [Stock startup diagnosis](RUNBOOK.md#compare-rev-45-startup-security-on-the-q25) · [Seated Rev 45 reference](RUNBOOK.md#run-the-seated-rev-45-reference-in-daily-mode)
 
