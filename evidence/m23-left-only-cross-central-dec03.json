@@ -1,0 +1,133 @@
+{
+  "scope": "Both temples seated on powered USB; only left RAM-booted; unchanged Mac Trial 114 image",
+  "reference_commit": "87bc05e8edde1978738046cbb2d0d728aa7e7225",
+  "left_ram_image_sha256": "99607d10946185cb884580bd5e3c569ae800fa88871b519e380040d6a94301c0",
+  "accepted_profile": {
+    "phy": "LE 2M both directions",
+    "interval_ms": 15,
+    "latency": 1,
+    "supervision_timeout_s": 5,
+    "att_mtu": 64
+  },
+  "legs": [
+    {
+      "leg": "q25-matched-first",
+      "identical_display_writes": 151,
+      "cfw_ack_notifications": 150,
+      "phy_tx_rx": [
+        2,
+        2
+      ],
+      "interval_ms": 15.0,
+      "latency": 1,
+      "supervision_timeout_s": 5.0,
+      "encrypted_before_first_display": true,
+      "wake_ack_seconds_from_connection": 28.052,
+      "renewals_after_wake_ms": [
+        21678.883,
+        66801.953,
+        111924.945
+      ],
+      "host_disconnects": 0,
+      "disconnect_reason": "0x08",
+      "disconnect_seconds_from_connection": 188.002,
+      "disconnect_seconds_from_wake": 159.95,
+      "reference_crops_matched": 15,
+      "normal_rev45_release_verified": true,
+      "case_flash_writes": 0
+    },
+    {
+      "leg": "pc-single-link",
+      "identical_display_writes": 151,
+      "cfw_ack_notifications": 150,
+      "phy_tx_rx": [
+        2,
+        2
+      ],
+      "interval_ms": 15.0,
+      "latency": 1,
+      "supervision_timeout_s": 5.0,
+      "encrypted_before_first_display": true,
+      "wake_ack_seconds_from_connection": 29.037,
+      "renewals_after_wake_ms": [
+        21665.375,
+        66788.633,
+        111912.062
+      ],
+      "host_disconnects": 0,
+      "disconnect_reason": "0x08",
+      "disconnect_seconds_from_connection": 171.85,
+      "disconnect_seconds_from_wake": 142.813,
+      "reference_crops_matched": 15,
+      "normal_rev45_release_verified": true,
+      "case_flash_writes": 0
+    },
+    {
+      "leg": "q25-matched-last",
+      "identical_display_writes": 151,
+      "cfw_ack_notifications": 150,
+      "phy_tx_rx": [
+        2,
+        2
+      ],
+      "interval_ms": 15.0,
+      "latency": 1,
+      "supervision_timeout_s": 5.0,
+      "encrypted_before_first_display": true,
+      "wake_ack_seconds_from_connection": 27.991,
+      "renewals_after_wake_ms": [
+        21678.586,
+        66800.195,
+        111925.906
+      ],
+      "host_disconnects": 0,
+      "disconnect_reason": "0x08",
+      "disconnect_seconds_from_connection": 188.093,
+      "disconnect_seconds_from_wake": 160.102,
+      "reference_crops_matched": 15,
+      "normal_rev45_release_verified": true,
+      "case_flash_writes": 0
+    }
+  ],
+  "auxiliary_q25_different_profile": {
+    "identical_display_writes": 151,
+    "cfw_ack_notifications": 138,
+    "phy_tx_rx": [
+      2,
+      2
+    ],
+    "interval_ms": 40.0,
+    "latency": 5,
+    "supervision_timeout_s": 5.0,
+    "encrypted_before_first_display": true,
+    "wake_ack_seconds_from_connection": 27.951,
+    "renewals_after_wake_ms": [
+      21676.75,
+      66800.477,
+      111922.859
+    ],
+    "host_disconnects": 0,
+    "disconnect_reason": "0x08",
+    "disconnect_seconds_from_connection": 193.038,
+    "disconnect_seconds_from_wake": 165.088
+  },
+  "pc_setup": {
+    "adapter": "Realtek on Linux BlueZ",
+    "fresh_encrypted_reconnect_hci_status": "0x06",
+    "measured_on_initial_encrypted_pairing_connection": true,
+    "pc_discovery_recovered_after_adapter_restart": true
+  },
+  "cleanup": {
+    "q25_daily_mode_reopened": true,
+    "q25_original_snoop_mode_verified": true,
+    "both_case_contacts_seated": true,
+    "right_ram_boot_count": 0,
+    "flash_writes": 0,
+    "daily_journal_continued_appending": true
+  },
+  "limits": [
+    "Same workload, settings and failure class on two different centrals.",
+    "PC paired fresh on its measured connection; Q25 runs opened an encrypted reconnect after pairing.",
+    "The cross-central result does not identify which radio first missed an exchange."
+  ]
+}
