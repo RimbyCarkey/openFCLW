@@ -11,6 +11,8 @@ Snapshot updated December 1, 2026 after physical verification of persistent BLE 
 
 ## Next checkpoint
 
+- **Milestone 22 connected wake fallback.** The host test passed the no-CLAIM and claimed-without-READY timeouts. The normal physical touch poll currently discards that fallback signal, and the separate local pattern build only displays while disconnected. The next physical gate is to route and verify one bilateral fallback while both BLE links stay up, then verify ordinary Faceclaw recovery on the same links. The default application build includes the verified panel-luminance policy. [Connected fallback checkpoint](RUNBOOK.md#prepare-the-connected-takeover-fallback-check)
+
 - **Current bench firmware.** [Trial 160](evidence/hardware-linux-rev45-rollback-160.json) restored the pinned Faceclaw Rev 45 application on both temples. Both full checksums and normal boot releases passed. The Q25 profile and bonds were untouched. The live microphone results below describe the RAM bench runs before rollback.
 
 - **Milestone 22 paired Wear OS.** The Watch launched Calculator through the paired Android emulator. Native typing and native voice input each produced `46` on both Renode lenses. After a phone-app restart in the earlier check, stereo recovered and a fresh Watch state request, both crown directions and the first side button were acknowledged. [Paired Wear runbook](RUNBOOK.md#run-the-paired-wear-os-calculator-and-control-check) · [Native dictation check](RUNBOOK.md#verify-native-wear-os-dictation-on-both-virtual-lenses)

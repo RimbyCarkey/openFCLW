@@ -80,8 +80,20 @@ int main(void)
     assert(!session_take_fallback(&state, 6200));
 
     nonce = session_offer_wake(&state, 7000, true);
-    assert(nonce == 3 && !session_offer_wake(&state, 7001, true));
-    assert(session_take_fallback(&state, 7001));
+    assert(nonce == 3);
+    lease[10] = 3;
+    lease[11] = (uint8_t)nonce;
+    assert(command(&state, lease, sizeof(lease), 7100, &magic, false) == SETTINGS_LEASE);
+    assert(!state.framebuffer_active && !session_take_fallback(&state, 12099));
+    assert(session_take_fallback(&state, 12100));
+    assert(state.wake_active && !state.framebuffer_active);
+    lease[10] = 4;
+    assert(command(&state, lease, sizeof(lease), 12101, &magic, false) == SETTINGS_IGNORED);
+    assert(!session_take_fallback(&state, 12101));
+
+    nonce = session_offer_wake(&state, 13000, true);
+    assert(nonce == 4 && !session_offer_wake(&state, 13001, true));
+    assert(session_take_fallback(&state, 13001));
     session_disconnect(&state);
-    assert(!session_offer_wake(&state, 8000, true) && session_take_fallback(&state, 8000));
+    assert(!session_offer_wake(&state, 14000, true) && session_take_fallback(&state, 14000));
 }

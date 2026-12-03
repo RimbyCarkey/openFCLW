@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "source_commit": "83c3d01fed72a66203da844269f002881715f710",
+  "scope": "Host session-control checks, source inspection, and compile-only firmware verification.",
+  "production_brightness": {
+    "application_pair_built": true,
+    "ambient_panel_luminance_default": true,
+    "rev45_luminance_ceiling": 7100,
+    "rev45_current_code_cap": 36
+  },
+  "host_tests": {
+    "asan_ubsan_passed": true,
+    "unclaimed_timeout_ms": 400,
+    "claimed_without_ready_timeout_ms": 5000,
+    "fallback_one_shot": true,
+    "late_ready_ignored": true,
+    "a_fresh_offer_after_expiry": true
+  },
+  "physical_route": {
+    "connected_default_discards_expired_fallback": true,
+    "offline_only_control_pair_built": true,
+    "failed_connected_takeover_tested_on_hardware": false
+  },
+  "next_acceptance": "Keep both phone BLE links connected and relinquish framebuffer ownership. Withhold CLAIM, then separately withhold READY after CLAIM. Require one visible local fallback on both lenses, correct timeout, a right and left tap check, and recovery on both original links. Include a successful takeover as a negative control.",
+  "hardware_modified": false
+}
