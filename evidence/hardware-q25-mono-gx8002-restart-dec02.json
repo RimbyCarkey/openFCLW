@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical Q25 direct GATT, two links held, fixed right-speaker tone, RAM only",
+  "reference_shutdown_order": "https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/apollo-main/drivers/codec-host/audio-thread-codec/thread_audio.c",
+  "left_profile": {
+    "interval_ms": 40,
+    "peripheral_latency": 0
+  },
+  "right_profile": {
+    "interval_ms": 15,
+    "peripheral_latency": 0,
+    "att_mtu": 220
+  },
+  "output_off_then_dmic_close": {
+    "pair_index": 104,
+    "image_sha256": {
+      "left": "52ca6d990155237caae8ebce94f9567f78915d876caf3fc8fd41e0518116fc9d",
+      "right": "ab5a2b565797159a3a17123619380dcf22f7bf8053f35f63f2b95efb86982511"
+    },
+    "source_base": "67df093764497ffa3ba1f5a55d0898fd93d53624",
+    "controller_audio_samples_counted_before_each_stop_request": [
+      {
+        "received": 84,
+        "counter_endpoints": [
+          0,
+          83
+        ],
+        "invalid_counter_steps": 0,
+        "median_gap_ms": 47,
+        "max_gap_ms": 76
+      },
+      {
+        "received": 0,
+        "counter_endpoints": [],
+        "invalid_counter_steps": 0,
+        "median_gap_ms": null,
+        "max_gap_ms": null
+      }
+    ],
+    "first_tone": {
+      "packets": 46,
+      "first_counter": 5,
+      "last_counter": 50,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 76,
+      "gap_ms_median": 47,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 1198.54,
+      "tone_peak_pcm": 1226.79,
+      "tone_median_fraction": 0.6426499999999999,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 46
+    },
+    "temple": {
+      "capture_requests": 2,
+      "output_starts": 1,
+      "output_stops": 1,
+      "dma_groups": 85,
+      "last_failure": "DMIC_OPEN",
+      "dmic_close_acknowledged": 0,
+      "dmic_close_errors": 1,
+      "dmic_close_response_received_bytes": 0,
+      "dmic_close_response_command": "0x0000",
+      "dmic_close_response_status": 0
+    },
+    "both_case_routes_released": true
+  },
+  "dmic_close_then_output_off": {
+    "pair_index": 103,
+    "image_sha256": {
+      "left": "b4f6fd3ee810d6c6fb3a7c233c76053a08e641c44646e56f3d0bf57aa6ad10f2",
+      "right": "82327e51acdfb22107355797bd606cb0102a65497e6ebc382d28578f321200fc"
+    },
+    "source_base": "67df093764497ffa3ba1f5a55d0898fd93d53624",
+    "controller_audio_samples_counted_before_each_stop_request": [
+      {
+        "received": 86,
+        "counter_endpoints": [
+          0,
+          85
+        ],
+        "invalid_counter_steps": 0,
+        "median_gap_ms": 46,
+        "max_gap_ms": 76
+      },
+      {
+        "received": 0,
+        "counter_endpoints": [],
+        "invalid_counter_steps": 0,
+        "median_gap_ms": null,
+        "max_gap_ms": null
+      }
+    ],
+    "first_tone": {
+      "packets": 46,
+      "first_counter": 5,
+      "last_counter": 50,
+      "missing": 0,
+      "duplicates": 0,
+      "counter_jumps_ge_128": 0,
+      "gap_ms_max": 76,
+      "gap_ms_median": 46,
+      "gaps_over_90_ms": 0,
+      "decode_errors": 0,
+      "tone_median_pcm": 1194.74,
+      "tone_peak_pcm": 1226.4,
+      "tone_median_fraction": 0.64345,
+      "pre_tone_median_pcm": null,
+      "tone_groups": 46
+    },
+    "temple": {
+      "capture_requests": 2,
+      "output_starts": 1,
+      "output_stops": 1,
+      "dma_groups": 87,
+      "last_failure": "DMIC_OPEN",
+      "dmic_close_acknowledged": 1,
+      "dmic_close_errors": 0,
+      "dmic_close_response_received_bytes": 20,
+      "dmic_close_response_command": "0x020d",
+      "dmic_close_response_status": 1
+    },
+    "both_case_routes_released": true
+  },
+  "conclusion": "Explicit DMIC close before output-off was acknowledged. The second DMIC open still failed, before new audio reached the Q25.",
+  "cleanup": {
+    "q25_daily_reopened": true,
+    "bluetooth_logging_restored": true,
+    "both_routes_released": true,
+    "flash_written": false
+  }
+}

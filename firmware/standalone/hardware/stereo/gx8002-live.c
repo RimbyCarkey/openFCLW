@@ -30,7 +30,7 @@ _Static_assert(DMA_WORDS / FRAME_WORDS * FRAME_BYTES == MIC_LC3_BYTES, "Mixed mi
 
 enum Stage {
     IDLE, POWER_RAILS, I2S_POWERING, DMIC_OPEN, OUTPUT_DELAY, OUTPUT_START,
-    CAPTURE, OUTPUT_STOP, FAILED,
+    CAPTURE, OUTPUT_STOP, FAILED, DMIC_CLOSE,
 };
 
 static const uint8_t supply_pins[] = {134, 143, 146};
@@ -53,12 +53,14 @@ static struct {
     uint32_t deadline, last_block;
     uint32_t device, audio, clock, gpio;
     uint32_t supply_pad[3], bus_pad[5], uart[5], i2s[12];
-    bool configured, controls_started;
+    bool configured, dmic_open, controls_started;
 } mic;
 
 /* start requests, output starts/stops, blocks, short blocks, fault, DMA tick spans,
  * encoder max ticks, peaks, power-stage check, output off timeouts. */
 volatile uint32_t physical_live_mic_report[13];
+/* Acknowledged closes, close errors, last received length, response command and payload. */
+volatile uint32_t physical_live_mic_close_report[5];
 
 static bool due(uint32_t now, uint32_t deadline)
 {
@@ -158,7 +160,7 @@ static void restore(void)
     AUDIO_POWER = (AUDIO_POWER & ~I2S_POWER) | (mic.audio & I2S_POWER);
     FORCE_CLOCK = (FORCE_CLOCK & ~1u) | (mic.clock & 1u);
     DEVICE_POWER = (DEVICE_POWER & ~UART_POWER) | (mic.device & UART_POWER);
-    mic.configured = mic.controls_started = false;
+    mic.configured = mic.dmic_open = mic.controls_started = false;
 }
 
 static void configure_buses(void)
@@ -223,20 +225,37 @@ static bool start_dma(uint32_t now)
     return true;
 }
 
-static bool stop_codec(uint32_t now)
+static bool finish_codec(bool enabled)
+{
+    restore();
+    mic.stage = physical_live_mic_report[5] && enabled ? FAILED : IDLE;
+    return false;
+}
+
+static bool stop_output(uint32_t now, bool enabled)
 {
     if (mic.controls_started) {
-        I2S(0x48) = 0;
-        I2S(0x200) = 0;
         if (send_command(now, 15, 1, 0)) {
             mic.stage = OUTPUT_STOP;
             return false;
         }
         ++physical_live_mic_report[12];
     }
-    restore();
-    mic.stage = physical_live_mic_report[5] ? FAILED : IDLE;
-    return false;
+    return finish_codec(enabled);
+}
+
+static bool stop_codec(uint32_t now)
+{
+    /* Keep the codec output available until the DMIC close reply. */
+    if (mic.dmic_open) {
+        if (send_command(now, 0x0d, 0, 0)) {
+            mic.stage = DMIC_CLOSE;
+            return false;
+        }
+        ++physical_live_mic_close_report[1];
+        physical_live_mic_close_report[2] = UINT32_MAX;
+    }
+    return stop_output(now, true);
 }
 
 static bool fail(uint32_t now, enum Stage stage)
@@ -301,15 +320,24 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         int result = poll_command(now);
         if (result == 0) return false;
         ++physical_live_mic_report[result > 0 ? 2 : 12];
-        restore();
-        mic.stage = physical_live_mic_report[5] && enabled ? FAILED : IDLE;
-        return false;
+        return finish_codec(enabled);
+    }
+    if (mic.stage == DMIC_CLOSE) {
+        int result = poll_command(now);
+        if (result == 0) return false;
+        ++physical_live_mic_close_report[result < 0];
+        physical_live_mic_close_report[2] = mic.received;
+        physical_live_mic_close_report[3] = mic.received >= 8 ? little_word(mic.response + 4) : 0;
+        physical_live_mic_close_report[4] = mic.received >= 16 ? little_word(mic.response + 12) >> 16 : 0;
+        return stop_output(now, enabled);
     }
     if (mic.stage == FAILED) {
         if (!enabled) mic.stage = IDLE;
         return false;
     }
-    if (!enabled) return mic.stage == IDLE ? false : stop_codec(now);
+    /* Drain the in-flight UART response before issuing an output stop or DMIC close. */
+    if (!enabled && mic.stage != DMIC_OPEN && mic.stage != OUTPUT_START)
+        return mic.stage == IDLE ? false : stop_codec(now);
 
     switch (mic.stage) {
     case IDLE:
@@ -355,6 +383,8 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         int result = poll_command(now);
         if (result < 0) return fail(now, DMIC_OPEN);
         if (result > 0) {
+            mic.dmic_open = true;
+            if (!enabled) return stop_codec(now);
             mic.deadline = now + 1639;
             mic.stage = OUTPUT_DELAY;
         }
@@ -371,6 +401,7 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         if (result < 0) return fail(now, OUTPUT_START);
         if (result > 0) {
             ++physical_live_mic_report[1];
+            if (!enabled) return stop_codec(now);
             if (!start_dma(now)) return fail(now, CAPTURE);
             mic.stage = CAPTURE;
         }
