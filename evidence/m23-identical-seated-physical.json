@@ -1,0 +1,139 @@
+{
+  "date_utc": "2026-12-03",
+  "scope": "Physical Q25, both temples seated throughout. App and HCI observations without a wearer.",
+  "faceclaw_base_commit": "6a3c3eab",
+  "faceclaw_version_code": 9018,
+  "q25_signed_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "canonical_crop_fnv1a32": [
+    "d1b05c65",
+    "aba40365"
+  ],
+  "canonical_crop_sha256": [
+    "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+    "022f20de1baf6e4ffb82682101401cb3c6a6669caf59fc97052c2f1052a543fa"
+  ],
+  "rev45": {
+    "profile": "Daily",
+    "initial_attempt": "Both BLE links encrypted. Faceclaw paused the display path on a charging report.",
+    "retry_action": "Normal non-flashing case reboot",
+    "idle_seconds": 210.121,
+    "idle_presentations_hci": 0,
+    "original_links_through_wake": true,
+    "idle_ble": {
+      "phy": "LE 2M",
+      "interval_ms": 15,
+      "peripheral_latency": 1,
+      "supervision_timeout_ms": 5000
+    },
+    "bilateral_updates_after_idle": 12,
+    "app_observed_update_ack_gap_ms": {
+      "min": 11,
+      "median": 17.5,
+      "max": 21
+    },
+    "sleep_acknowledged": true,
+    "bilateral_wake": true,
+    "wire_reconstructed_matching_scenes": {
+      "initial": 1,
+      "post_idle": 12,
+      "wake": 1
+    }
+  },
+  "openfclw": {
+    "profile": "Lab",
+    "pair_index": 42,
+    "source_commit": "ca0879a6fd1b88571ebe2e5fd457229639eee8c3",
+    "ram_image_sha256": {
+      "left": "9bcbdd9f9740d0bf72273ae66c23f8ace585a80cc15fc1f60c0b631027f5c83c",
+      "right": "7aa49f6c579156b4f5da913f7adcfa92379d4d8c9825066ff198b6bbceff2a06"
+    },
+    "pre_idle_bilateral_updates": 12,
+    "pre_idle_app_observed_update_ack_gap_ms": {
+      "min": 184,
+      "median": 212.0,
+      "max": 227
+    },
+    "pre_idle_sleep_acknowledged": true,
+    "pre_idle_bilateral_wake": true,
+    "idle_observation_seconds": 210.114,
+    "idle_hci_present_ack_count": 0,
+    "first_link_loss_seconds_into_hold": 159.065,
+    "first_link_loss_seconds_from_app_session_ready": 182.345,
+    "no_host_disconnect_request_in_idle": true,
+    "idle_ble": {
+      "phy": "LE 2M",
+      "interval_ms": 15,
+      "peripheral_latency": 1,
+      "supervision_timeout_ms": 5000,
+      "att_mtu": {
+        "left": 64,
+        "right": 220
+      }
+    },
+    "idle_disconnects": [
+      {
+        "side": "left",
+        "reason": "0x08",
+        "milliseconds_since_first": 0
+      },
+      {
+        "side": "right",
+        "reason": "0x08",
+        "milliseconds_since_first": 102
+      }
+    ],
+    "post_idle_bilateral_updates": 0,
+    "post_idle_bilateral_wake": false,
+    "wire_reconstructed": {
+      "left": {
+        "initial_plus_updates_matching": 13,
+        "all_zero_crops": 2,
+        "wake_matches": true
+      },
+      "right": {
+        "initial_plus_updates_matching": 13,
+        "all_zero_crops": 2,
+        "wake_matches": true
+      }
+    },
+    "temple_readback": {
+      "left": {
+        "phone_handle_retained": true,
+        "transport_error": 0,
+        "physical_present_acks": 16,
+        "firmware_disconnect_count": 1
+      },
+      "right": {
+        "phone_handle_retained": true,
+        "transport_error": 0,
+        "physical_present_acks": 16,
+        "firmware_disconnect_count": 0
+      }
+    }
+  },
+  "cleanup": {
+    "ram_readback_and_rev45_return": {
+      "left": {
+        "success": true,
+        "route_restored": true,
+        "continued": true,
+        "case_flash_writes": false
+      },
+      "right": {
+        "success": true,
+        "route_restored": true,
+        "continued": true,
+        "case_flash_writes": false
+      }
+    },
+    "flash_writes": 0,
+    "both_case_contacts_seated_after_cleanup": true,
+    "original_q25_apk_and_five_preferences_verified": true,
+    "original_q25_snoop_setting_verified": true
+  },
+  "remaining": [
+    "Matched 210-second idle, 12 updates, and sleep/wake with both case contacts absent",
+    "Optical confirmation during that matched workload",
+    "Matched installed-build power, battery runtime, and physical RAM/stack high-water"
+  ]
+}
