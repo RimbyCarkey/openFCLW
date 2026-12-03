@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 3, 2026 after the worn M23 comparison on the Mac. Both temples returned to installed Faceclaw Rev 45, and the case last reported both seated. The Q25 has its original APK and profile settings. The Mac saw both stock advertisements, and the wearer took over the Q25 reboot and Daily Mode reconnection after the phone continued to time out.
+Snapshot updated December 3, 2026 after the first Rev 45 battery telemetry checkpoint on the Mac. Both temples are on installed Rev 45. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode after the test.
 
 ## Start here
 
@@ -12,6 +12,8 @@ Snapshot updated December 3, 2026 after the worn M23 comparison on the Mac. Both
 ## Next checkpoint
 
 - **M23 worn comparison passed at RAM scope.** On the Mac and wireless Q25, installed Rev 45 and openFCLW RAM pair 066 held both original encrypted links through about 210 seconds of fixed-scene idle, twelve alternating stereo updates, and black-to-restored grayscale. The independent HCI replay matched all fifteen scenes on each lens. The wearer saw both RAM lenses go dark and return. The paired seated timeout did not recur in this worn run. Repeat the seated timeout with matched link traces and measure installed-build power, runtime and physical peak RAM for the remaining M23 checks. Keep further openFCLW bench runs RAM-only until a separate installation is authorized. [Mac worn comparison](RUNBOOK.md#run-the-matched-grayscale-workload-while-worn-on-the-mac-bench)
+
+- **M23 Rev 45 battery telemetry started.** Correcting the two saved stock BLE address types restored reconnection with the existing bonds. The first fixed display segment lasted 304.096 seconds with both encrypted links held. The single headset battery field reported 100% before the hold and on the next poll during it. Rev 45 then blanked and restored the exact scene on the same links. Use a longer mixed-use interval with a defined discharge endpoint for runtime, and a temple current meter for phase draw. [Repair and battery baseline](RUNBOOK.md#restore-the-rev-45-address-types-and-start-a-battery-baseline)
 
 - **Milestone 23 Rev 45 startup.** The worn right-link failures followed an Android SMP failure. The same sequence later appeared on the left during seated retries. After removing four expired RAM fixture bonds, a later seated startup encrypted both links. Lab Mode then rejected the stock display route. The seated Daily control passed on both original links. Rev 45 startup reliability while undocked remains open. [Stock startup diagnosis](RUNBOOK.md#compare-rev-45-startup-security-on-the-q25) · [Seated Rev 45 reference](RUNBOOK.md#run-the-seated-rev-45-reference-in-daily-mode)
 

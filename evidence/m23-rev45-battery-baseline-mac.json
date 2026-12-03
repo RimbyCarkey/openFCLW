@@ -1,0 +1,49 @@
+{
+  "date_local": "2026-12-03",
+  "scope": "Physical Rev 45, wireless Q25 and Mac. Short worn display-on and wake checkpoint.",
+  "bench_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+  "stock_reconnect": {
+    "failed_filter_address_type": 0,
+    "working_filter_address_type": 1,
+    "explicit_random_service_discovery_both": true,
+    "saved_bond_keys_reused": true,
+    "saved_address_type_fields_corrected": 2,
+    "both_encrypted_and_authenticated_after_original_app_restore": true
+  },
+  "wearer_confirmed_initial_stereo": true,
+  "requested_brightness_setting": 20,
+  "hold_ms": 304096,
+  "extra_presentations_during_hold": 0,
+  "original_links_held_through_wake": true,
+  "reported_headset_battery_samples": [
+    {
+      "relative_to_hold_start_ms": -81384,
+      "reporting_link": "right",
+      "percent": 100
+    },
+    {
+      "relative_to_hold_start_ms": -81290,
+      "reporting_link": "right",
+      "percent": 100
+    },
+    {
+      "relative_to_hold_start_ms": 218751,
+      "reporting_link": "right",
+      "percent": 100
+    }
+  ],
+  "independent_temple_battery_levels_verified": false,
+  "shutdown_acknowledged": true,
+  "blank_and_wake_crop_hashes": [
+    "89d111e13da934fd2c233e48ca07bcae7c41da0d26b6423c0c47d40dca38bede",
+    "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd"
+  ],
+  "original_apk_and_five_profile_files_restored": true,
+  "current_meter_available": false,
+  "remaining": [
+    "Phase current draw",
+    "Mixed-use discharge endpoint and runtime",
+    "Continuous microphone phase",
+    "Physical peak RAM and stack"
+  ]
+}
