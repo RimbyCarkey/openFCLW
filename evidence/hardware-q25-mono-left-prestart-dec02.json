@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical seated Q25, regular Faceclaw Lab Mode, live right 16 kHz mono, RAM only",
+  "firmware_source": "1b57e03b9d968e72d8d02690f2fc5473bc5f9882",
+  "lc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "ram_build": {
+    "pair_index": 109,
+    "sha256": {
+      "left": "770315936f9986b7fc5b09a367206062d1bf039d15c32040381989895f4262fa",
+      "right": "a47385f15baf02673d3b6cc3f268f357ce105c0e28413998284bdffcb05ca524"
+    }
+  },
+  "mid_recording_switch_reference": "hardware-q25-mono-slow-left-restore-dec02.json",
+  "left_profiles": {
+    "before": {
+      "interval_units": 12,
+      "peripheral_latency": 1,
+      "supervision_units": 500
+    },
+    "prestart": {
+      "interval_units": 32,
+      "peripheral_latency": 5,
+      "supervision_units": 500
+    },
+    "restored": {
+      "interval_units": 12,
+      "peripheral_latency": 1,
+      "supervision_units": 500
+    }
+  },
+  "right_profile_during_capture": {
+    "interval_units": 12,
+    "peripheral_latency": 0,
+    "supervision_units": 500
+  },
+  "both_links_held": true,
+  "negotiated_att_mtu": {
+    "left": 64,
+    "right": 220
+  },
+  "phy_during_capture": {
+    "right": {
+      "tx_phy": 2,
+      "rx_phy": 2
+    },
+    "left": {
+      "tx_phy": 2,
+      "rx_phy": 2
+    }
+  },
+  "verified_left_slow_before_mic_enable_ms": 4166,
+  "first_audio_after_mic_enable_ms": 1690,
+  "first_audio_hci_counter": 0,
+  "last_audio_hci_counter": 87,
+  "hci_packets": 88,
+  "hci_missing_including_start": 0,
+  "hci_duplicate": 0,
+  "hci_unexpected_counter_jumps": 0,
+  "hci_median_gap_ms": 47,
+  "hci_max_gap_ms": 89,
+  "hci_gaps_over_90_ms": 0,
+  "app_audio": {
+    "packets": 87,
+    "decoded": 87,
+    "missing": 0,
+    "duplicate": 0,
+    "late": 0,
+    "max_gap_ms": 79,
+    "queue_drops": 0,
+    "decode_errors": 0
+  },
+  "app_wav": {
+    "channels": 1,
+    "sample_rate_hz": 16000,
+    "sample_bits": 16,
+    "duration_s": 1.5
+  },
+  "post_restore_frame_acks": {
+    "5": {
+      "right": {
+        "expected_checksum": "f908ba64",
+        "ack_age_ms": 300
+      },
+      "left": {
+        "expected_checksum": "f3d1e17e",
+        "ack_age_ms": 613
+      }
+    }
+  },
+  "post_restore_present_acks": [
+    {
+      "side": "right",
+      "message": 198,
+      "checksum": 12877
+    },
+    {
+      "side": "left",
+      "message": 209,
+      "checksum": 12877
+    }
+  ],
+  "tone_window": {
+    "packets": 45,
+    "first_counter": 0,
+    "last_counter": 44,
+    "missing": 0,
+    "duplicates": 0,
+    "counter_jumps_ge_128": 0,
+    "gap_ms_max": 77,
+    "gap_ms_median": 46.0,
+    "gaps_over_90_ms": 0,
+    "decode_errors": 0,
+    "tone_median_pcm": 1170.91,
+    "tone_peak_pcm": 1210.75,
+    "tone_median_fraction": 0.6375,
+    "pre_tone_median_pcm": null,
+    "tone_groups": 45
+  },
+  "tone_hci_events": {
+    "right ack_trace_write_start": 10,
+    "left ack_trace_write_start": 10
+  },
+  "right_readback": {
+    "capture_starts": 1,
+    "output_starts": 1,
+    "output_stops": 1,
+    "dma_groups": 88,
+    "short_blocks": 0,
+    "failure": 0
+  },
+  "post_restore_frame_source": "Regular Faceclaw frame 5 from the voice flow, staged and acknowledged on both temples after the restored HCI update.",
+  "limitations": "The bench helper requested both priorities. The endpoint was a local WAV fixture. One recording cycle was tested. There was no wearer optical or speech recognition check.",
+  "cleanup": {
+    "flash_written": false,
+    "both_routes_released": true,
+    "daily_and_lab_preferences_verified": true,
+    "bluetooth_logging_and_adb_reverse_restored": true
+  }
+}
