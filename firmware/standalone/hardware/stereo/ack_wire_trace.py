@@ -20,6 +20,8 @@ class AckWireTrace:
     def observe(self, raw, toward_android):
         if raw[:1] == b'\x04' and toward_android and len(raw) >= 3 and len(raw) == raw[2] + 3:
             self.event(raw)
+        elif not toward_android and len(raw) == 7 and raw[:4] == b'\x01\x06\x04\x03':
+            self.link_event(word(raw, 4), 'ack_trace_disconnect_requested', reason=raw[6])
         elif raw[:1] == b'\x02' and len(raw) >= 5 and len(raw) == word(raw, 3) + 5:
             self.acl(raw, toward_android)
 
@@ -36,6 +38,8 @@ class AckWireTrace:
             self.writes.pop(handle, None)
             for direction in (False, True):
                 self.fragments.pop((handle, direction), None)
+        elif (raw[1], len(raw)) in ((0x08, 7), (0x59, 8)):
+            self.link_event(word(raw, 4), 'ack_trace_encryption', status=raw[3], enabled=raw[6] != 0)
         elif raw[1] == 0x13 and len(raw) >= 4 and len(raw) == 4 + 4 * raw[3]:
             for offset in range(4, len(raw), 4):
                 self.link_event(word(raw, offset), 'ack_trace_acl_completed', count=word(raw, offset + 2))
@@ -77,7 +81,12 @@ class AckWireTrace:
             payload += raw[5:]
         else:
             self.fragments.pop(key, None)
-            if len(raw) < 9 or word(raw, 7) != 4:
+            if len(raw) < 9:
+                return
+            channel = word(raw, 7)
+            if channel == 6 and len(raw) == 11 and word(raw, 5) == 2 and raw[9] == 5:
+                self.link_event(handle, 'ack_trace_pairing_failed', reason=raw[10], toward_android=toward_android)
+            if channel != 4:
                 return
             length, payload = word(raw, 5), raw[9:]
         if len(payload) < length <= 517:

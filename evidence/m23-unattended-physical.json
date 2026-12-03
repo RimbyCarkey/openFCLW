@@ -1,0 +1,66 @@
+{
+  "date_local": "2026-12-02",
+  "scope": "Physical Q25 bench with both temples seated and no wearer",
+  "faceclaw_build": 9018,
+  "faceclaw_apk_sha256": "19c80226fe3f24bf266f9776d41a952941c63c56df5ca9cd0665d45dca062548",
+  "rev45": {
+    "application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+    "worn_failures_right": 3,
+    "seated_post_reboot_failures_left": 3,
+    "android_outbound_smp_failure_reason": 16,
+    "hci_disconnection_reason_after_smp_failure": 19,
+    "host_hci_disconnect_requests_on_failed_links": 0,
+    "encryption_enable_events_on_failed_links": 0,
+    "successful_earlier_reference_encryption_enabled": {"left": true, "right": true},
+    "both_stock_bonds_absent_at_start": true,
+    "each_side_bonded_in_separate_attempts": true,
+    "both_stock_bonds_absent_after_adapter_restart": true,
+    "q25_bond_count_before_cleanup": 100,
+    "fixture_namespace_count_before_cleanup": 90,
+    "only_retired_ram_pairs_removed": [123, 124],
+    "q25_bond_count_after_cleanup": 96,
+    "seated_retry_with_headroom": {"gatt_discovery": "both", "application_auth_write": "both", "gatt_disconnect_status": 8, "both_stock_bonds_present": false},
+    "stereo_baseline_started": false
+  },
+  "openfclw": {
+    "source_commit": "ef499f74d330d6c17fbd2fdac08f33ebb8172945",
+    "pair_index": 41,
+    "image_sha256": {
+      "left": "b5765c3b8358f34707042013576b3ca408c03520623608a9f78753463fb5b977",
+      "right": "345f06f3629601161ed76c0e0b925f24c97f9c6565c62ac15210a476ebf43643"
+    },
+    "workload_order": ["12 mirror swipes in the clock-free All Apps grid", "mirror double-tap sleep and wake", "210-second untouched seated Home observation"],
+    "stereo_updates_acknowledged": 12,
+    "alternating_expected_pixel_checksums": [
+      {"left": "29dc496b", "right": "27289ce2"},
+      {"left": "7121a8fe", "right": "2a785c57"}
+    ],
+    "app_ack_age_ms": {"left": {"min": 409, "max": 712}, "right": {"min": 242, "max": 380}},
+    "app_inter_lens_ack_gap_ms": {"min": 149, "median": 160, "max": 332},
+    "sleep_mirror_blank": true,
+    "shutdown_hci_ack_ms": 66,
+    "fresh_bilateral_wake_on_original_links": true,
+    "seated_idle_observation_s": 210,
+    "seated_idle_link_hold_passed": false,
+    "first_timeout_ms_after_app_session_ready": 182580,
+    "timeout_order": ["left", "right"],
+    "second_timeout_after_first_ms": 105,
+    "hci_timeout_reason": 8,
+    "no_host_hci_disconnect_request_for_timeout": true,
+    "temple_phone_handles_retained_at_readback": true,
+    "temple_presentations": {"left": 18, "right": 18},
+    "temple_transport_errors": {"left": 0, "right": 0}
+  },
+  "cleanup": {
+    "both_contact_states_seated_at_readback": true,
+    "normal_rev45_boot_released_both_temples": true,
+    "case_flash_writes": false,
+    "previous_q25_profiles_and_snoop_setting_restored": true
+  },
+  "remaining": [
+    "Stable stock encrypted stereo and the matched physical comparison",
+    "Both temples physically undocked during the prescribed 210-second interval",
+    "Physical wearer observation following the unattended workload",
+    "Matched installed power and runtime measurements"
+  ]
+}
