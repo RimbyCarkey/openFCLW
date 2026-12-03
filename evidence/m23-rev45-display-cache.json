@@ -1,0 +1,81 @@
+{
+  "audit_date": "2026-12-03",
+  "scope": "Pinned source review and offline H4 replay of three existing seated physical Q25 captures",
+  "rev45_patch_commit": "c8fd8e85c77e8f378cce52029dd1225e4ab11caa",
+  "faceclaw_bench_base_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
+  "rev45_source_limits_per_temple": {
+    "residency": "volatile RAM",
+    "resource_ids": 512,
+    "resource_id_table_bytes": 2048,
+    "resource_data_region_bytes_including_block_headers": 327680,
+    "resource_block_header_bytes": 16,
+    "maximum_bytes_per_resource": 65536,
+    "resource_types": [
+      "image",
+      "font",
+      "display_list",
+      "mask"
+    ],
+    "packed_screen_buffer_bytes": 153600
+  },
+  "rev45_daily_home_and_all_apps": {
+    "parent_receipt": "evidence/m23-unattended-physical.json",
+    "upload_records": 7,
+    "uploaded_resource_payload_bytes": 77468,
+    "resource_uploads_by_type": {
+      "image": {
+        "count": 12,
+        "payload_bytes": 75528
+      },
+      "font": {
+        "count": 1,
+        "payload_bytes": 444
+      },
+      "display_list": {
+        "count": 4,
+        "payload_bytes": 1496
+      }
+    },
+    "post_idle_warm_navigation": {
+      "updates": 12,
+      "resource_uploads": 0,
+      "draw_records": 0,
+      "root_selections": 12,
+      "present_records": 12,
+      "encoded_cfw_record_bytes_per_update": {
+        "min": 25,
+        "max": 26
+      }
+    },
+    "same_link_wake_windows": [
+      {
+        "resource_uploads": 0,
+        "draw_records": 0,
+        "encoded_cfw_record_bytes": 59
+      },
+      {
+        "resource_uploads": 0,
+        "draw_records": 0,
+        "encoded_cfw_record_bytes": 53
+      }
+    ]
+  },
+  "matched_grayscale_controls": {
+    "parent_receipt": "evidence/m23-identical-seated-physical.json",
+    "rev45": {
+      "uploaded_display_lists": 1,
+      "resource_payload_bytes": 17
+    },
+    "openfclw": {
+      "stereo_presentations_including_blank_and_wake": 16,
+      "draw_bands": 288,
+      "present_records": 32,
+      "resource_uploads": 0,
+      "root_selections": 0
+    }
+  },
+  "limits": [
+    "Encoded CFW record lengths exclude TPL fragments, ATT/HCI framing, other messages and retries",
+    "This audit does not establish power, optical timing or the cause of the seated link timeout"
+  ]
+}
