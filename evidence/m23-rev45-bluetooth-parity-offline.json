@@ -1,0 +1,74 @@
+{
+  "scope": "Offline HCI replay and Blackwall/Renode fixture, plus local compilation for the physical RAM target",
+  "unchanged_local_source_baseline": "c2014ce7c6ea9d4ec6c5d75b9744ee9acef43b4b",
+  "physical_trial_114_reference_commit": "3558e29",
+  "hci_replay": {
+    "initial_profile_all_legs": {
+      "phy": "LE 2M",
+      "interval_ms": 15,
+      "latency": 1,
+      "supervision_ms": 5000
+    },
+    "rev45_peripheral_request": {
+      "interval_min_ms": 7.5,
+      "interval_max_ms": 7.5,
+      "latency": 0,
+      "supervision_ms": 6000
+    },
+    "rev45_pre_idle_after_acceptance": {
+      "interval_ms": 8.75,
+      "latency": 0,
+      "supervision_ms": 6000
+    },
+    "rev45_captures_agree": 2,
+    "openfclw_pre_idle": {
+      "interval_ms": 15,
+      "latency": 1,
+      "supervision_ms": 5000
+    }
+  },
+  "blackwall": {
+    "commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+    "renode": "1.17.0",
+    "zlib_commit": "99623ef7097352da7993ba614161fd6a311e046e",
+    "combined_image_sha256": "b73fb048f15e36cae5f686306173ab2f4b7178756f2e402706f48522a15808b0",
+    "frame_sha256_equal_to_fixture_baseline": "95b49968d2cb630cbf3f59441f40a1fae562c4e58489754cf21b2d16837a2f70",
+    "fast_requests_on_fixture_link": 1,
+    "ack_history_by_att_mtu": {
+      "64": {
+        "historical_acks": 3,
+        "att_bytes": 43
+      },
+      "29": {
+        "historical_acks": 1,
+        "att_bytes": 29
+      },
+      "23": {
+        "historical_acks": 0,
+        "att_bytes": 22
+      }
+    },
+    "post_header_ready_low_payloads_read": 0,
+    "bad_and_empty_headers_before_recovered_connection": 2,
+    "successful_presentations": 1
+  },
+  "ram_builds": {
+    "unmodified_binary_sha256": {
+      "left": "9bc1441a093aa0500ecc5e7628046427a777c62ce2e2b7ecb84d03d15c637dfa",
+      "right": "93f2fb1499aa6000363f16476f797d9d33eb27d32afe2b65a754019d856db846"
+    },
+    "three_options_compiled_independently": true,
+    "all_options_binary_sha256": {
+      "left": "452d56a04a9f6246809bce9aa97bb6d9773053858ca5c9b965b4193f8e21d10c",
+      "right": "e2aeda28af7029b3f2ef58857626f388bc18c97319d8eda5cf8ac107850da5be"
+    },
+    "persistent_image_rejected": true
+  },
+  "deferred": [
+    "General ACL credit-paced transmit queue and hardware replay behavior",
+    "Physical SPI FIFO and READY timing",
+    "Physical central acceptance of the timing candidate",
+    "Seated BLE stability and the second-central comparison"
+  ],
+  "physical_actions": 0
+}

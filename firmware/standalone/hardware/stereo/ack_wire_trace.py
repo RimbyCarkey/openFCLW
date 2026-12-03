@@ -1,4 +1,5 @@
 """Emit standalone display and link metadata from the physical H4 bridge."""
+from binascii import crc_hqx
 import struct
 
 
@@ -86,6 +87,15 @@ class AckWireTrace:
             channel = word(raw, 7)
             if channel == 6 and len(raw) == 11 and word(raw, 5) == 2 and raw[9] == 5:
                 self.link_event(handle, 'ack_trace_pairing_failed', reason=raw[10], toward_android=toward_android)
+            if channel == 5:
+                if len(raw) == 21 and word(raw, 5) == 12 and raw[9] == 0x12 and word(raw, 11) == 8:
+                    low, high, latency, timeout = struct.unpack_from('<HHHH', raw, 13)
+                    self.link_event(handle, 'ack_trace_link_parameter_request', toward_android=toward_android,
+                                    identifier=raw[10], min_interval_units=low, max_interval_units=high,
+                                    peripheral_latency=latency, supervision_units=timeout)
+                if len(raw) == 15 and word(raw, 5) == 6 and raw[9] == 0x13 and word(raw, 11) == 2:
+                    self.link_event(handle, 'ack_trace_link_parameter_response', toward_android=toward_android,
+                                    identifier=raw[10], result=word(raw, 13))
             if channel != 4:
                 return
             length, payload = word(raw, 5), raw[9:]
@@ -102,9 +112,13 @@ class AckWireTrace:
         op, tpl = att[0], att[3:]
         if len(tpl) != tpl[3] + 8 or tpl[4:8] != b'\x01\x01\xf0\x00':
             return
-        if toward_android and op == 0x1b and tpl[:2] == b'\xaa\x12' and len(tpl) == 19 and tpl[8] == 1:
+        if (toward_android and op == 0x1b and tpl[:2] == b'\xaa\x12' and tpl[8] == 1
+                and len(tpl) in (19, 26, 33, 40) and crc_hqx(tpl[8:-2], 0xffff) == word(tpl, len(tpl) - 2)):
             self.link_event(handle, 'ack_trace_notification', message=tpl[9], ordinal=word(tpl, 10),
                             lens=tpl[12], size=word(tpl, 13), checksum=word(tpl, 15))
+            for offset in range(17, len(tpl) - 2, 7):
+                self.link_event(handle, 'ack_trace_history', message=tpl[offset], ordinal=word(tpl, offset + 1),
+                                lens=tpl[12], size=word(tpl, offset + 3), checksum=word(tpl, offset + 5))
         elif not toward_android and op == 0x52 and tpl[:2] == b'\xaa\x21':
             self.write(handle, tpl)
 

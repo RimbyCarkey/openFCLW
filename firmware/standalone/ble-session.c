@@ -48,6 +48,9 @@ volatile uint32_t physical_live_mic_sent;
 #if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
+#ifdef FACECLAW_ACK_HISTORY
+uint16_t ble_peer_att_mtu(void) { return peer_mtu; }
+#endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_MTU
 volatile uint32_t physical_audio_mtu_report[2]; /* central request, effective MTU */
 #endif

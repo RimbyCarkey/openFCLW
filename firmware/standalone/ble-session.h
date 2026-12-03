@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef FACECLAW_ACK_HISTORY
+uint16_t ble_peer_att_mtu(void);
+#endif
+
 #define BLE_WRITE_HANDLE 0x0042u
 #define BLE_NOTIFY_HANDLE 0x0045u
 

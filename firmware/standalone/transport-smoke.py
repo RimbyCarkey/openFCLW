@@ -186,7 +186,15 @@ def main():
     parser.add_argument("--accessory-link-fixture", action="store_true", help="exercise an independent central link")
     parser.add_argument("--accessory-pairing-fixture", action="store_true", help="encrypt the accessory link with Cordio")
     parser.add_argument("--zlib-source", type=Path, help="run the compressed-record fixture with pinned zlib")
+    parser.add_argument("--ack-history-mtu", type=int, choices=(23, 29, 64),
+                        help="verify bounded ACK history at the supplied fixture ATT MTU")
+    parser.add_argument("--hci-read-retry", action="store_true",
+                        help="inject read-header errors and post-header READY loss")
+    parser.add_argument("--fast-link-request", action="store_true",
+                        help="verify one Rev 45 L2CAP timing request in the HCI fixture")
     args = parser.parse_args()
+    if (args.ack_history_mtu or args.hci_read_retry or args.fast_link_request) and (not args.zlib_source or args.cold_start):
+        parser.error("Bluetooth parity checks use the already-ready compressed fixture")
     if args.cordio_archive and not (args.pairing_probe or args.accessory_pairing_fixture):
         parser.error("--cordio-archive requires a phone or accessory pairing fixture")
     if args.cordio_crypto_probe and not args.cordio_archive:
@@ -240,6 +248,12 @@ def main():
     (destination / "nema-prologue.h").write_text(display.model_prologue(strict_source))
     sources = [HERE / "display.c", HERE / "transport.c"]
     flags = ["-DFACECLAW_TRANSPORT_SMOKE", "-I", str(destination)]
+    if args.ack_history_mtu:
+        flags.extend(("-DFACECLAW_ACK_HISTORY", f"-DFACECLAW_ACK_HISTORY_TEST_MTU={args.ack_history_mtu}"))
+    if args.hci_read_retry:
+        flags.append("-DFACECLAW_HCI_READ_RETRY")
+    if args.fast_link_request:
+        flags.append("-DFACECLAW_FAST_LINK_REQUEST")
     if args.measure_stack:
         flags.append("-DFACECLAW_STACK_WATERMARK")
     if args.touch_gpio:
@@ -296,7 +310,7 @@ def main():
     if args.cold_start:
         inputs, expected = cold.scenario(acl, present(), expected_ack(), CONNECTION, args.fail_advertising)
     if args.zlib_source and not args.live_hci_port:
-        inputs, expected = compressed.scenario(acl, CONNECTION)
+        inputs, expected = compressed.scenario(acl, CONNECTION, args.ack_history_mtu, args.hci_read_retry)
     wire_inputs = [(name, packet.hex()) for name, packet in inputs]
     log = destination / "transport.log"
     with tempfile.TemporaryDirectory(prefix="faceclaw-transport-", dir="/tmp") as temporary:
@@ -313,6 +327,8 @@ def main():
         board = board.replace("em9305Reset: em9305_reset", "em9305Reset: transport_peer")
         board = board.replace("spiWordPeer: spi_header", "spiWordPeer: transport_peer")
         board += "\ntransport_peer: Miscellaneous.FaceclawTransportPeer @ none\n"
+        if args.ack_history_mtu:
+            board += "    assembleFixtureAcl: true\n"
         if args.cold_start:
             board += "    coldStart: true\n"
             if args.live_hci_port:
@@ -379,6 +395,8 @@ def main():
             f"REPORT = {display.symbol(elf, 'transport_report')}\n"
             f"BOOT_REPORT = {display.symbol(elf, 'report')}\n"
             f"COLD_START = {args.cold_start}\n" + cold_symbols + control_symbol +
+            f"HCI_READ_RETRY = {args.hci_read_retry}\n"
+            f"FAST_LINK_REQUEST = {args.fast_link_request}\n"
             f"INPUTS = {wire_inputs!r}\n"
             f"SCENE_ROWS = {scene_symbol}\n"
             f"LIVE_HCI_PORT = {args.live_hci_port!r}\n"
@@ -453,7 +471,8 @@ quit
         cold.validate(records, inputs, expected, args.fail_advertising)
         frame_hash = None if args.fail_advertising else validate_frame(records, destination)
     elif args.zlib_source:
-        compressed.validate(records, inputs, expected, acl)
+        compressed.validate(records, inputs, expected, acl, args.ack_history_mtu,
+                            args.hci_read_retry, args.fast_link_request)
         frame_hash = validate_frame(records, destination)
     else:
         frame_hash = validate(records, destination, inputs)
@@ -480,6 +499,12 @@ quit
     if args.zlib_source:
         receipt["zlib_commit"] = compressed.REVISION
         receipt["fixture_zlib_version"] = compressed.zlib.ZLIB_RUNTIME_VERSION
+    if args.ack_history_mtu:
+        receipt["ack_history_fixture_att_mtu"] = args.ack_history_mtu
+    if args.hci_read_retry:
+        receipt["hci_read_retry_fixture"] = True
+    if args.fast_link_request:
+        receipt["fast_link_request_fixture"] = True
     evidence.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     print(evidence)
 

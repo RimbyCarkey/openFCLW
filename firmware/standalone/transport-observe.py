@@ -47,6 +47,8 @@ class Observation(object):
                 startup_step=int(self.bus.ReadDoubleWord(STARTUP_STEP)),
                 subscribed=bool(self.bus.ReadByte(SUBSCRIBED)),
             )
+        if FAST_LINK_REQUEST:
+            result.update(fast_requests=int(self.peer.FastRequests), fast_request=str(self.peer.LastFastRequest))
         if LIVE_HCI_PORT:
             names = ("settings_reads", "framebuffer_acquires", "framebuffer_releases",
                      "wake_acquires", "wake_releases", "framebuffer_active", "wake_active")
@@ -71,7 +73,12 @@ def run():
     for name, wire in INPUTS:
         if records["initial"]["guest"][0] != 1 or observation.cpu.IsHalted:
             break
-        observation.peer.Queue(wire)
+        if HCI_READ_RETRY and name == "ready_lost":
+            observation.peer.QueueWithReadFaults(wire, 0, 0, True)
+        elif HCI_READ_RETRY and name == "connected":
+            observation.peer.QueueWithReadFaults(wire, 1, 1, False)
+        else:
+            observation.peer.Queue(wire)
         emulation.RunFor(TimeInterval.FromMilliseconds(10))
         records[name] = observation.capture()
     if observation.gpu.ScreenCaptures:

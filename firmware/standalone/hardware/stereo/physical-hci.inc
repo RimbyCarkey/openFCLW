@@ -180,6 +180,10 @@ static uint32_t exchange_header(uint8_t opcode)
     return wait_fifo(2) ? IOM(0x108) & 65535u : 0;
 }
 
+#ifdef FACECLAW_HCI_READ_RETRY
+#include "hci-read-header.inc"
+#endif
+
 static size_t packet_size(const uint8_t *bytes, size_t count)
 {
     if (!count) return 0;
@@ -192,6 +196,10 @@ static size_t read_packet(uint8_t *bytes)
 {
     size_t length = packet_size(h4_rx, h4_used);
     if ((!length || length > h4_used) && (READY & RADIO_PIN)) {
+#ifdef FACECLAW_HCI_READ_RETRY
+        size_t count = read_radio_header(sizeof(h4_rx) - h4_used);
+        if (!count) return 0;
+#else
         MMIO(0x40010468) = RADIO_PIN;
         uint32_t header = exchange_header(0x81);
         size_t count = header >> 8;
@@ -202,6 +210,7 @@ static size_t read_packet(uint8_t *bytes)
             MMIO(0x4001044c) = RADIO_PIN;
             return 0;
         }
+#endif
         IOM(0x280) = 0;
         IOM(0x120) = (uint32_t)(count << 8) | 2;
         for (size_t offset = 0; offset < count;) {

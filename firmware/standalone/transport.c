@@ -39,6 +39,17 @@
 #include "cfw-record.h"
 #endif
 
+#ifdef FACECLAW_ACK_HISTORY
+enum { ACK_HISTORY_LIMIT = 3, ACK_HISTORY_ENTRY = 7, ACK_BASE_ATT_MTU = 22 };
+static uint8_t ack_history[ACK_HISTORY_LIMIT][ACK_HISTORY_ENTRY];
+static unsigned ack_history_count;
+static uint8_t ack_history_lens;
+#endif
+#ifdef FACECLAW_FAST_LINK_REQUEST
+static bool fast_link_requested;
+enum { FAST_LINK_IDENTIFIER = 0x45 };
+#endif
+
 /* Standalone host for the bounded Blackwall transport fixtures. */
 #define MMIO(address) (*(volatile uint32_t *)(address))
 #define IOM(offset) MMIO(0x40056000u + (offset))
@@ -119,8 +130,16 @@ static uint32_t exchange_header(uint8_t opcode)
     return IOM(0x108);
 }
 
+#ifdef FACECLAW_HCI_READ_RETRY
+#include "hci-read-header.inc"
+#endif
+
 static size_t read_packet(uint8_t *bytes)
 {
+#ifdef FACECLAW_HCI_READ_RETRY
+    size_t length = read_radio_header(MAX_PACKET);
+    if (!length) return 0;
+#else
     MMIO(0x40010468) = RADIO_PIN; /* GPIO149 asserts logical CS. */
     uint32_t header = exchange_header(0x81);
     size_t length = header >> 8;
@@ -128,6 +147,7 @@ static size_t read_packet(uint8_t *bytes)
         MMIO(0x4001044c) = RADIO_PIN;
         return 0;
     }
+#endif
     IOM(0x280) = 0; /* RX only. */
     IOM(0x120) = (uint32_t)(length << 8) | 2;
     for (size_t offset = 0; offset < length;) {
@@ -274,6 +294,9 @@ int transport_tick_irq(void)
 static bool blank_released_frame(uint32_t *frame_id)
 {
     if (control_state.framebuffer_active) return true;
+#ifdef FACECLAW_ACK_HISTORY
+    ack_history_count = 0;
+#endif
 #ifdef FACECLAW_APP_DISPLAY
     scene_session_reset();
 #endif
@@ -302,6 +325,9 @@ static bool close_phone_link(uint8_t reason, uint32_t *frame_id)
     keyboard_phone_disconnected();
 #endif
     transport_report.handle = 0;
+#ifdef FACECLAW_FAST_LINK_REQUEST
+    fast_link_requested = false;
+#endif
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
     ++physical_disconnects;
 #endif
@@ -316,6 +342,9 @@ static bool close_phone_link(uint8_t reason, uint32_t *frame_id)
 #ifdef FACECLAW_APP_DISPLAY
     scene_session_reset();
     cfw_record_reset();
+#endif
+#ifdef FACECLAW_ACK_HISTORY
+    ack_history_count = 0;
 #endif
     if (!blank_released_frame(frame_id)) return false;
     transport_report.ready = 0;
@@ -498,9 +527,31 @@ static bool parse_present(const uint8_t *packet, size_t length)
         && u16(tpl + 12) == faceclaw_crc(tpl + 14, 1) && u16(tpl + 15) == faceclaw_crc(tpl + 8, 7);
 }
 
-static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_t lens)
+#ifdef FACECLAW_FAST_LINK_REQUEST
+static void request_fast_link(void)
 {
-    uint8_t packet[31] = {
+    if (fast_link_requested) return;
+    fast_link_requested = true;
+    uint8_t packet[] = {2, 0, 0, 16, 0, 12, 0, 5, 0, 0x12, FAST_LINK_IDENTIFIER, 8, 0,
+                        6, 0, 6, 0, 0, 0, 0x58, 2};
+    set_u16(packet + 1, (uint16_t)transport_report.handle);
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    (void)transport_send(packet, sizeof(packet));
+#else
+    (void)write_packet(packet, sizeof(packet));
+#endif
+}
+#endif
+
+static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_t lens, bool remember)
+{
+    uint8_t packet[
+#ifdef FACECLAW_ACK_HISTORY
+        31 + ACK_HISTORY_LIMIT * ACK_HISTORY_ENTRY
+#else
+        31
+#endif
+    ] = {
         2, 0, 0, 26, 0, 22, 0, ATT_CID, 0, 0x1b, BLE_NOTIFY_HANDLE, 0,
         0xaa, 0x12, 0, 11, 1, 1, SID, 0, 1, stream, 0, 0, LENS, 1, 0, 0, 0, 0, 0,
     };
@@ -508,11 +559,47 @@ static bool acknowledge(uint8_t stream, uint16_t checksum, uint16_t size, uint8_
     packet[24] = lens;
     set_u16(packet + 25, size);
     set_u16(packet + 27, checksum);
-    set_u16(packet + 29, faceclaw_crc(packet + 20, 9));
-#ifdef FACECLAW_PHYSICAL_TRANSPORT
-    return transport_send(packet, sizeof(packet));
+    size_t history_size = 0;
+#ifdef FACECLAW_ACK_HISTORY
+    if (remember) {
+#ifdef FACECLAW_COLD_START
+        unsigned mtu = ble_peer_att_mtu();
 #else
-    return write_packet(packet, sizeof(packet));
+        unsigned mtu = FACECLAW_ACK_HISTORY_TEST_MTU;
+#endif
+        if (ack_history_lens != lens) ack_history_count = 0;
+        ack_history_lens = lens;
+        unsigned included = mtu >= ACK_BASE_ATT_MTU ? (mtu - ACK_BASE_ATT_MTU) / ACK_HISTORY_ENTRY : 0;
+        if (included > ack_history_count) included = ack_history_count;
+        history_size = included * ACK_HISTORY_ENTRY;
+        for (unsigned i = 0; i < included; ++i)
+            for (unsigned j = 0; j < ACK_HISTORY_ENTRY; ++j)
+                packet[29 + i * ACK_HISTORY_ENTRY + j] = ack_history[i][j];
+        if (ack_history_count < ACK_HISTORY_LIMIT) ++ack_history_count;
+        for (unsigned i = ack_history_count - 1; i; --i)
+            for (unsigned j = 0; j < ACK_HISTORY_ENTRY; ++j)
+                ack_history[i][j] = ack_history[i - 1][j];
+        for (unsigned j = 0; j < ACK_HISTORY_ENTRY; ++j)
+            ack_history[0][j] = packet[21 + j + (j >= 3)];
+        packet[3] += history_size;
+        packet[5] += history_size;
+        packet[15] += history_size;
+    }
+#else
+    (void)remember;
+#endif
+    set_u16(packet + 29 + history_size, faceclaw_crc(packet + 20, 9 + history_size));
+#ifdef FACECLAW_PHYSICAL_TRANSPORT
+    return transport_send(packet, 31 + history_size);
+#elif defined(FACECLAW_ACK_HISTORY)
+    size_t length = 31 + history_size;
+    for (size_t offset = 0; offset < length; offset += TX_CHUNK) {
+        size_t chunk = length - offset;
+        if (!write_packet(packet + offset, chunk > TX_CHUNK ? TX_CHUNK : chunk)) return false;
+    }
+    return true;
+#else
+    return write_packet(packet, 31 + history_size);
 #endif
 }
 
@@ -1140,6 +1227,9 @@ void transport_run(void)
         uint8_t incoming[MAX_PACKET];
         const uint8_t *packet = incoming;
         size_t length = read_packet(incoming);
+#if defined(FACECLAW_HCI_READ_RETRY) && !defined(FACECLAW_PHYSICAL_TRANSPORT)
+        if (!length) continue;
+#endif
         if (!length) {
             transport_report.error = 3;
             return;
@@ -1205,6 +1295,11 @@ void transport_run(void)
             if (!length) continue;
             packet = phone_acl.bytes;
         }
+#ifdef FACECLAW_FAST_LINK_REQUEST
+        /* A central may decline; either response leaves the established link usable. */
+        if (fast_link_requested && length == 15 && packet[0] == 2 && u16(packet + 7) == 5
+            && packet[9] == 0x13 && packet[10] == FAST_LINK_IDENTIFIER && u16(packet + 11) == 2) continue;
+#endif
 #ifdef FACECLAW_PAIRING_PROBE
         if (length > 9 && packet[0] == 2 && u16(packet + 7) == BLE_SMP_CID) {
 #ifdef FACECLAW_CORDIO_SESSION
@@ -1322,6 +1417,9 @@ void transport_run(void)
             struct CfwRecord message;
             enum RecordResult result = cfw_record_receive(packet + 12, length - 12, &message);
             if (result == RECORD_PARTIAL) continue;
+#ifdef FACECLAW_ACK_HISTORY
+            if (result != RECORD_COMPLETE || message.reset_context) ack_history_count = 0;
+#endif
             if (result == RECORD_REJECTED) {
                 ++transport_report.rejected;
                 continue;
@@ -1362,7 +1460,10 @@ void transport_run(void)
                 continue;
             }
 #endif
-            if (!acknowledge(message.stream, message.checksum, message.length, message.lens)) {
+#ifdef FACECLAW_FAST_LINK_REQUEST
+            request_fast_link();
+#endif
+            if (!acknowledge(message.stream, message.checksum, message.length, message.lens, true)) {
                 transport_report.error = 4;
                 return;
             }
@@ -1383,7 +1484,7 @@ void transport_run(void)
             return;
         }
         transport_report.rendered = 1;
-        if (!acknowledge(packet[14], u16(packet + 24), 1, LENS)) {
+        if (!acknowledge(packet[14], u16(packet + 24), 1, LENS, false)) {
             transport_report.error = 4;
             return;
         }

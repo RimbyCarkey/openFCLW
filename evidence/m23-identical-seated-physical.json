@@ -21,10 +21,11 @@
     "original_links_through_wake": true,
     "idle_ble": {
       "phy": "LE 2M",
-      "interval_ms": 15,
-      "peripheral_latency": 1,
-      "supervision_timeout_ms": 5000
+      "interval_ms": 8.75,
+      "peripheral_latency": 0,
+      "supervision_timeout_ms": 6000
     },
+    "idle_ble_correction": "Full HCI replay found a later successful update on both links before idle. The earlier 15 ms, latency 1, 5 s values applied before the Rev 45 fast request.",
     "bilateral_updates_after_idle": 12,
     "app_observed_update_ack_gap_ms": {
       "min": 11,

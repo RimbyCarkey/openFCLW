@@ -141,5 +141,8 @@ enum RecordResult cfw_record_receive(const uint8_t *tpl, size_t length, struct C
     message->length = decoded_length;
     message->checksum = checksum;
     message->body = decoded;
+#ifdef FACECLAW_ACK_HISTORY
+    message->reset_context = record[0] & RESET_CONTEXT;
+#endif
     return RECORD_COMPLETE;
 }

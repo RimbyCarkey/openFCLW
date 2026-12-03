@@ -16,6 +16,9 @@ struct CfwRecord {
     uint16_t length;
     uint16_t checksum;
     const uint8_t *body;
+#ifdef FACECLAW_ACK_HISTORY
+    uint8_t reset_context;
+#endif
 };
 
 void cfw_record_reset(void);

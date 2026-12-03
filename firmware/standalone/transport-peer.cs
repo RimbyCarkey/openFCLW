@@ -14,12 +14,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const uint ReadyPin = 1u << 21;
         private enum Phase { Idle, Header, Payload, Transferring, AwaitRelease }
 
-        public FaceclawTransportPeer(IMachine machine, bool coldStart = false, int failedOpcode = 0, bool externalController = false)
+        public FaceclawTransportPeer(IMachine machine, bool coldStart = false, int failedOpcode = 0,
+            bool externalController = false, bool assembleFixtureAcl = false)
         {
             this.machine = machine;
             this.coldStart = coldStart;
             this.failedOpcode = failedOpcode;
             this.externalController = externalController;
+            this.assembleFixtureAcl = assembleFixtureAcl;
         }
 
         public void Attach(BlackwallGpioOutputLatch output)
@@ -53,6 +55,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         public bool CanQueueExternal => externalController && phase == Phase.Idle && csHigh && incoming == null;
+
+        public void QueueWithReadFaults(string hex, int badHeaders, int emptyHeaders, bool readyLost)
+        {
+            Queue(hex);
+            this.badHeaders = badHeaders;
+            this.emptyHeaders = emptyHeaders;
+            this.readyLost = readyLost;
+        }
 
         public void QueueExternal(string hex)
         {
@@ -110,6 +120,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             csHigh = high;
             if (!high || phase == Phase.Idle) return;
+            if (phase == Phase.Payload && incoming != null && (badHeaders > 0 || emptyHeaders > 0 || readyLost))
+            {
+                phase = Phase.Idle;
+                if (badHeaders > 0) badHeaders--;
+                else if (emptyHeaders > 0) emptyHeaders--;
+                else
+                {
+                    incoming = null;
+                    readyLost = false;
+                    SetReady(false);
+                }
+                return;
+            }
             if (phase != Phase.AwaitRelease)
                 throw new InvalidOperationException("CS released before payload completion");
             phase = Phase.Idle;
@@ -125,7 +148,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 AcceptCommandChunk();
                 return;
             }
-            if (externalController)
+            if (externalController || assembleFixtureAcl)
             {
                 acl.AddRange(written);
                 if (acl.Count < 5 || acl[0] != 2)
@@ -135,13 +158,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     throw new InvalidOperationException("Outbound HCI ACL length mismatch");
                 if (acl.Count < length) return;
                 Outgoing = Hex(acl);
-                outbound.Enqueue(Outgoing);
+                if (externalController) outbound.Enqueue(Outgoing);
                 acl.Clear();
             }
             else if (coldStart && !Connected)
                 throw new InvalidOperationException("Host ACL sent without virtual connection");
             else
                 Outgoing = Hex(written);
+            if (Outgoing.Length == 42 && Outgoing.Substring(14, 6) == "050012")
+            {
+                LastFastRequest = Outgoing;
+                FastRequests++;
+            }
             GpuCompletionAtWrite = board.GpuCommandDevice.CompletedId;
             Sent++;
         }
@@ -172,7 +200,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public bool TryRead(ulong address, uint configuration, out uint value)
         {
-            value = (incoming != null || !csHigh && phase == Phase.Payload) ? ReadyPin : 0;
+            bool postHeaderLost = !csHigh && phase == Phase.Payload && readyLost && badHeaders == 0 && emptyHeaders == 0;
+            value = !postHeaderLost && (incoming != null || !csHigh && phase == Phase.Payload) ? ReadyPin : 0;
             return address == 0x40010410 && configuration == 0x93;
         }
 
@@ -216,7 +245,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if (!externalController) transmitted.Add(value);
             int index = position++;
             if (phase == Phase.Header)
-                return index == 0 ? (byte)0xc0 : (byte)(incoming == null ? Capacity : incoming.Length);
+                return index == 0 ? (badHeaders > 0 ? (byte)0x80 : (byte)0xc0)
+                    : (byte)(incoming == null ? Capacity : emptyHeaders > 0 ? 0 : incoming.Length);
             if (incoming != null) return incoming[index];
             written.Add(value);
             return 0;
@@ -243,12 +273,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             command.Clear();
             csHigh = false;
             incoming = null;
+            badHeaders = emptyHeaders = 0;
+            readyLost = false;
             count = position = Finished = Received = Sent = 0;
             GpuCompletionAtWrite = 0;
             Outgoing = "";
+            LastFastRequest = "";
+            FastRequests = 0;
             written.Clear();
             transmitted.Clear();
         }
+
+        private readonly bool assembleFixtureAcl;
+        private int badHeaders, emptyHeaders;
+        private bool readyLost;
 
         private static string Hex(IEnumerable<byte> data) => string.Concat(data.Select(b => b.ToString("x2")));
 
@@ -259,6 +297,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public bool Connected { get; private set; }
         public string Transmitted => Hex(transmitted);
         public string Outgoing { get; private set; } = "";
+        public string LastFastRequest { get; private set; } = "";
+        public int FastRequests { get; private set; }
         public int Finished { get; private set; }
         public int Received { get; private set; }
         public int Sent { get; private set; }
