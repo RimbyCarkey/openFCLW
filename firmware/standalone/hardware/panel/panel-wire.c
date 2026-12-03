@@ -65,17 +65,38 @@ static bool pio_write(unsigned instruction, unsigned count, uint32_t bytes)
     return pio_complete();
 }
 
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+static bool pio_read_control(unsigned command, bool address, unsigned count, bool turnaround, uint32_t *value)
+#else
 static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *value)
+#endif
 {
     MSPI(0x208) = 1u;
     (void)MSPI(0x204);
     MSPI(address ? 0x08 : 0x0c) = command;
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+    const uint32_t ctrl_turnaround = turnaround ? (1u << 10) : 0;
+    MSPI(0x00) = (count << 16) | (address ? 0x21u : 0x41u) | ctrl_turnaround;
+#else
     MSPI(0x00) = (count << 16) | (address ? 0x421u : 0x441u);
+#endif
     if (!pio_complete() || !MSPI(0x1c)) return false;
     *value = MSPI(0x14);
     panel_wire_status[2] = *value;
     return true;
 }
+
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+static bool pio_read(unsigned command, bool address, unsigned count, uint32_t *value)
+{
+    return pio_read_control(command, address, count, true, value);
+}
+
+static const unsigned trial_luminance = 2400u;
+volatile uint32_t panel_drive_probe[6];
+#else
+static const unsigned trial_luminance = 333u;
+#endif
 
 static bool init_jbd4010(void)
 {
@@ -117,11 +138,28 @@ static bool init_jbd4010(void)
         if (!panel_wait(1)) return false;
     }
 #endif
-    if (!pio_write(0xc0, 2, 0x0a0c) || !pio_write(0x36, 2, 0x4d01) || !pio_write(0x46, 1, 0)
+    if (!pio_write(0xc0, 2, 0x0a0c) || !pio_write(0x36, 2, ((trial_luminance & 0xffu) << 8) | (trial_luminance >> 8)) || !pio_write(0x46, 1, 0)
         || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
         || !pio_write(0x97, 0, 0)) return false;
     if (!panel_wait(1)) return false;
     bool applied = pio_write(0x73, 0, 0) && pio_write(0x97, 0, 0);
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+    if (applied) {
+        const uint32_t prior_reply = panel_wire_status[2];
+        panel_drive_probe[0] = trial_luminance;
+        uint32_t luminance, current, delayed_luminance;
+        /* These register replies start immediately after the instruction. */
+        const bool delayed_read = pio_read(0x37, false, 2, &delayed_luminance);
+        const bool luminance_read = pio_read_control(0x37, false, 2, false, &luminance);
+        const bool current_read = pio_read_control(0x47, false, 1, false, &current);
+        panel_drive_probe[1] = luminance_read ? ((luminance & 0xffu) << 8) | ((luminance >> 8) & 0xffu) : 0;
+        panel_drive_probe[2] = current_read ? current & 0xffu : 0;
+        panel_drive_probe[3] = (luminance_read ? 1u : 0u) | (current_read ? 2u : 0u) | (delayed_read ? 4u : 0u);
+        panel_drive_probe[4] = delayed_read ? ((delayed_luminance & 0xffu) << 8) | ((delayed_luminance >> 8) & 0xffu) : 0;
+        panel_drive_probe[5] = MSPI(0x84);
+        panel_wire_status[2] = prior_reply;
+    }
+#endif
 #ifdef PHYSICAL_PANEL_TIMING
     if (applied) panel_timing_record(PANEL_OFFSET_SWEEP, sweep_started);
 #endif

@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-02",
+  "scope": "Physical worn comparison against installed Rev 45 using the same grayscale frame on both RAM temples.",
+  "standalone_base_commit": "d132daa",
+  "previous_asymmetric_control": "hardware-q25-jbd-luminance-ab-dec02.json",
+  "ram_pair_index": 32,
+  "ram_image_sha256": {
+    "left": "4dc9a8b25a900db6b97c2307696035d707721ed90f37be604a5cccd11e73803e",
+    "right": "332d80b9a7b0cc689d132773d2d463971531c8f9b6ac2afad40d6718241e8691"
+  },
+  "rev45_worn_reference": {
+    "rows": 4,
+    "visible_only": true,
+    "visible_rows": 4,
+    "auto_enabled_rows": 4,
+    "approx_lux": {
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    "temple_brightness_setting": {
+      "min": 15.0,
+      "median": 15.0,
+      "max": 15.0
+    },
+    "requested_brightness": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "faceclaw_target": {
+      "min": 20.0,
+      "median": 20.0,
+      "max": 20.0
+    },
+    "span_s": 7.323
+  },
+  "rev45_reference_present_ack_both": true,
+  "standalone_eyes": {
+    "left": {
+      "commanded_luminance": 2400,
+      "readback_without_turnaround": 2400,
+      "readback_with_one_turnaround_clock": 4800,
+      "current_without_turnaround": 0,
+      "read_flags": 7,
+      "mspi_dev0cfg": "02100101",
+      "pixel_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    },
+    "right": {
+      "commanded_luminance": 2400,
+      "readback_without_turnaround": 2400,
+      "readback_with_one_turnaround_clock": 4800,
+      "current_without_turnaround": 0,
+      "read_flags": 7,
+      "mspi_dev0cfg": "02100101",
+      "pixel_gain_percent": 100,
+      "panel_payload_fnv1a32": "42ba005d"
+    }
+  },
+  "wearer_observation": "Both lenses looked equally bright and all the dim bars remained visible. Both were slightly dimmer than Rev 45. The wearer described the difference as unlikely to be noticed in normal use.",
+  "read_alignment": "Clearing Apollo510 MSPI CTRL.ENTURN for the JBD4010 luminance and current register reads returned 2400 and zero without a software bit shift. The delayed luminance control returned 4800 on both temples.",
+  "replay_probe_binaries_match": true,
+  "default_binaries_unchanged": true,
+  "persistent_probe_build_rejected": true,
+  "released_to_installed_rev45": true,
+  "case_flash_writes": false,
+  "original_q25_apk_and_profiles_verified": true
+}

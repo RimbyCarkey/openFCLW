@@ -135,7 +135,11 @@ void physical_ambient_live_poll(bool eligible)
             live_restore_sensor();
             return;
         }
-        if (!ambient_sample(&target) || target == live_level) return;
+        if (!ambient_sample(&target)) return;
+#ifdef PHYSICAL_PANEL_LUMINANCE_PROBE
+        target = 100;
+#endif
+        if (target == live_level) return;
 #ifdef PHYSICAL_AMBIENT_INDOOR_CURVE
         const int delta = (int)target - (int)live_level;
         const bool intermediate = (target > 50 && target < 70) || (target > 70 && target < 100);

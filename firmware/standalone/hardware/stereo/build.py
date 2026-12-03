@@ -60,6 +60,8 @@ parser.add_argument('--battery-report', action='store_true', help='Reply with li
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
+parser.add_argument('--panel-luminance-probe', action='store_true',
+                    help='Measure JBD4010 read timing at luminance 2400 and unity gain in a connected RAM pair')
 parser.add_argument('--panel-crystal-delays', action='store_true', help='Use the resident 32,768 Hz crystal for panel waits')
 parser.add_argument('--panel-timing', action='store_true', help='Broadcast first cold panel timings from the resident crystal timer')
 parser.add_argument('--awake-touch', action='store_true', help='Read physical taps while the display lease is active')
@@ -161,6 +163,10 @@ if args.ambient_live:
     if args.touch_local_display or args.touch_local_wake:
         parser.error('--ambient-live requires a connected display build')
     args.ambient_display = args.ambient_sync = True
+if args.panel_luminance_probe and (args.application_image or not (args.ambient_live
+        and args.ambient_indoor_curve and args.awake_touch and args.panel_crystal_delays)):
+    parser.error('--panel-luminance-probe requires a connected RAM build with --ambient-live '
+                 '--ambient-indoor-curve --awake-touch --panel-crystal-delays')
 if args.ambient_sync and not args.ambient_display:
     parser.error('--ambient-sync requires --ambient-display')
 if args.ambient_display and (not args.panel_crystal_delays or (args.awake_touch and not args.ambient_live)):
@@ -235,6 +241,8 @@ if args.application_image:
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
     if args.persistent_bonds:
         trial['bond_mram'] = {'start': BOND_START, 'length': BOND_SIZE}
+if args.panel_luminance_probe:
+    trial['panel_luminance_probe'] = True
 if args.ambient_display:
     trial['ambient_display'] = True
 if args.ambient_sync:
@@ -366,7 +374,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
-                    'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status',
+                    'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
@@ -437,6 +445,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_SYNC')
     if args.ambient_live:
         flags.append('-DPHYSICAL_AMBIENT_LIVE')
+    if args.panel_luminance_probe:
+        flags.append('-DPHYSICAL_PANEL_LUMINANCE_PROBE')
     if args.ambient_reference_curve:
         flags.append('-DPHYSICAL_AMBIENT_REFERENCE_CURVE')
     if args.ambient_indoor_curve:
