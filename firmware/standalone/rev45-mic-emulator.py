@@ -16,6 +16,9 @@ REV45_SHA256 = "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c
 FRAMES = 800
 SAMPLE_RATE = 16000
 TONE_HZ = 550
+STACK_TOP = 0x2001f000
+STACK_WINDOW = 8192
+STACK_CANARY = 0xa5
 PLATFORM = '''cpu: CPU.CortexM @ sysbus
     cpuType: "cortex-m55"
     nvic: nvic
@@ -98,6 +101,8 @@ quit
 
 def run_case(renode, folder, pcm, raw=False):
     (folder / "input.bin").write_bytes(pcm)
+    (folder / "stack-init.bin").write_bytes(bytes([STACK_CANARY]) * STACK_WINDOW)
+    stack_start = STACK_TOP - STACK_WINDOW
     # Return from IAR data initialization to a monitor hook. The subsequent call
     # keeps the stock DSP and encoder, with the RTOS clock and BLE facade stubbed.
     return_pc = "cpu.PC=RegisterValue.Create(0x7ff000,32)"
@@ -109,7 +114,10 @@ def run_case(renode, folder, pcm, raw=False):
     )
     setup = (f"{import_register}; from System.IO import File; bus=cpu.Bus; "
              f"bus.WriteBytes(File.ReadAllBytes({str(folder / 'input.bin')!r}),0x20010000,True); "
-             "cpu.SetRegisterUlong(13,0x2001f000); ")
+             f"bus.WriteBytes(File.ReadAllBytes({str(folder / 'stack-init.bin')!r}),{stack_start},True); "
+             f"cpu.SetRegisterUlong(13,{STACK_TOP}); ")
+    save_stack = (f"File.WriteAllBytes({str(folder / 'stack-end.bin')!r},"
+                  f"cpu.Bus.ReadBytes({stack_start},{STACK_WINDOW},True)); ")
     if raw:
         # Register callback for the codec's slot, then enter the same dispatcher.
         setup += ("cpu.SetRegisterUlong(0,42); cpu.SetRegisterUlong(1,0); "
@@ -129,8 +137,8 @@ sysbus WriteDoubleWord 0x7ff000 0xe7fee7fe
 cpu AddHook 0x7ff004 "{setup}"
 cpu AddHook 0x442880 "{import_register}; cpu.SetRegisterUlong(0,0); cpu.PC=RegisterValue.Create(cpu.GetRegisterUlong(14) & ~1,32)"
 cpu AddHook 0x59982c "from System.IO import File; File.WriteAllBytes({str(folder / 'mix.bin')!r},cpu.Bus.ReadBytes(cpu.GetRegisterUlong(0),1600,True)); print 'ENCODER_INPUT %d' % cpu.GetRegisterUlong(1)"
-cpu AddHook 0x47f17c "{import_register}; from System.IO import File; File.WriteAllBytes({str(folder / 'packet.bin')!r},cpu.Bus.ReadBytes(cpu.GetRegisterUlong(0),205,True)); print 'NOTIFY %d' % cpu.GetRegisterUlong(1); {return_pc}"
-cpu AddHook 0x7ff008 "{import_register}; from System.IO import File; File.WriteAllBytes({str(folder / 'raw.bin')!r},cpu.Bus.ReadBytes(cpu.GetRegisterUlong(1),3200,True)); print 'RAW %d %d' % (cpu.GetRegisterUlong(0),cpu.GetRegisterUlong(2)); {return_pc}"
+cpu AddHook 0x47f17c "{import_register}; from System.IO import File; File.WriteAllBytes({str(folder / 'packet.bin')!r},cpu.Bus.ReadBytes(cpu.GetRegisterUlong(0),205,True)); {save_stack}print 'NOTIFY %d' % cpu.GetRegisterUlong(1); {return_pc}"
+cpu AddHook 0x7ff008 "{import_register}; from System.IO import File; File.WriteAllBytes({str(folder / 'raw.bin')!r},cpu.Bus.ReadBytes(cpu.GetRegisterUlong(1),3200,True)); {save_stack}print 'RAW %d %d' % (cpu.GetRegisterUlong(0),cpu.GetRegisterUlong(2)); {return_pc}"
 cpu AddHook 0x7ff00c "{import_register}; print 'REGISTER %d' % cpu.GetRegisterUlong(0); {enter_dispatch}"
 cpu SetRegisterUlong 13 0x2007fb00
 cpu SetRegisterUlong 14 0x7ff005
@@ -140,11 +148,17 @@ cpu PC
 quit
 '''
     log = run_renode(renode, folder, script)
+    stack = (folder / "stack-end.bin").read_bytes()
+    first_touched = next((i for i, byte in enumerate(stack) if byte != STACK_CANARY), STACK_WINDOW)
+    if len(stack) != STACK_WINDOW or first_touched in (0, STACK_WINDOW):
+        raise ValueError("Rev 45 stack watermark was empty or reached the end of its scan window")
+    stack_touched = STACK_WINDOW - first_touched
     if raw:
         if ("REGISTER 0" not in log or "RAW 0 3200" not in log
                 or (folder / "raw.bin").read_bytes() != pcm or (folder / "mix.bin").exists()):
             raise ValueError("Registered PCM callback did not preserve the codec stereo buffer")
-        return {"codec_slot": 0, "interleaved_s16_frames": FRAMES, "byte_exact": True, "encoder_called": False}
+        return {"codec_slot": 0, "interleaved_s16_frames": FRAMES, "byte_exact": True, "encoder_called": False,
+                "stack_touched_lower_bound_bytes": stack_touched}
     if not all(marker in log for marker in ("CONFIG 10000 16000 1 32000", "ENCODER_INPUT 1600", "NOTIFY 205")):
         raise ValueError(f"Rev 45 did not produce the expected mono LC3 packet\n{log}")
     mono = (folder / "mix.bin").read_bytes()
@@ -159,7 +173,7 @@ quit
     return dict(mono_samples_matching=FRAMES, lc3_bytes=200, notification_bytes=len(packet),
                 lc3_payload_sha256=hashlib.sha256(packet[:200]).hexdigest(),
                 decoded_samples=count, decoded_peak=peak, tone_energy_fraction=round(fraction, 6),
-                ssr=ssr, angle_degrees=angle)
+                ssr=ssr, angle_degrees=angle, stack_touched_lower_bound_bytes=stack_touched)
 
 
 def main():
@@ -211,6 +225,7 @@ def main():
                        rev45_sha256=REV45_SHA256, sample_rate_hz=SAMPLE_RATE,
                        codec_frame_us=10000, codec_target_bitrate_bps=32000,
                        channels_in=2, channels_out=1, tone_hz=TONE_HZ, injected_delay_samples=2,
+                       emulated_stack_scan_window_bytes=STACK_WINDOW,
                        stock_codec_dispatch=results, registered_raw_callback=raw,
                        stock_peer_record_010c=peer), out, indent=2)
         out.write("\n")
