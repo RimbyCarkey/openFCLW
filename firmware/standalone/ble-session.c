@@ -15,6 +15,9 @@ static uint32_t audio_replay_next_ms;
 #endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
 #include "gx8002-live.h"
+#ifdef PHYSICAL_WAKE_WORD
+#include "wake-word.h"
+#endif
 volatile uint32_t physical_live_mic_sent;
 #endif
 #ifdef FACECLAW_CORDIO_SESSION
@@ -543,11 +546,36 @@ bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms)
 #endif
 
 #ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+#ifdef PHYSICAL_WAKE_WORD
+bool ble_audio_live_poll(uint16_t connection, bool suspended, uint32_t now_ms)
+#else
 bool ble_audio_live_poll(uint16_t connection)
+#endif
 {
     uint8_t frames[MIC_LC3_BYTES];
     bool enabled = connection && render_subscribed && mixed_mic_active && peer_mtu >= 3 + MIC_LC3_PACKET_BYTES;
+#ifdef PHYSICAL_WAKE_WORD
+    static bool was_suspended, listening, pending;
+    static uint32_t detected_at;
+    const bool standby = suspended && !enabled && input_link_ready(connection, 6);
+    if (standby && !was_suspended) listening = wake_word_arm();
+    was_suspended = standby;
+    if (!standby) listening = false;
+    if (!connection || enabled || now_ms - detected_at >= 3000) pending = false;
+
+    bool detected = false;
+    const bool group = gx8002_poll(enabled || listening || pending, enabled ? frames : NULL,
+                                   listening, &detected);
+    if (detected) {
+        listening = false;
+        pending = true;
+        detected_at = now_ms;
+        if (!ble_notify_wake_word(connection)) return false;
+    }
+    if (!enabled || !group) return true;
+#else
     if (!gx8002_poll(enabled, frames)) return true;
+#endif
 #ifdef PHYSICAL_AUDIO_CREDIT_LIMIT
     if (!physical_audio_credit_available(mixed_mic_counter)) {
         /* Preserve the capture sequence when a live group misses its send slot. */
@@ -618,7 +646,7 @@ bool ble_notify_head_motion(uint16_t connection, uint8_t subtype)
 
 #endif
 
-#ifdef FACECLAW_INPUT_FIXTURE
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_WAKE_WORD)
 bool ble_notify_wake_word(uint16_t connection)
 {
     /* Even AI control notification, status WAKE_UP. */
@@ -627,6 +655,9 @@ bool ble_notify_wake_word(uint16_t connection)
         || send_tpl(connection, 0, 7, 1, body, sizeof(body));
 }
 
+#endif
+
+#ifdef FACECLAW_INPUT_FIXTURE
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11])
 {
     /* Faceclaw/44's EvenHub SysEvent carries the raw report as field 100. */

@@ -38,7 +38,11 @@ bool ble_mic_command(uint16_t connection, const uint8_t *tpl, size_t length, uin
 bool ble_mixed_mic_sample(uint16_t connection, const uint8_t lc3[MIC_LC3_BYTES]);
 #endif
 #ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+#ifdef PHYSICAL_WAKE_WORD
+bool ble_audio_live_poll(uint16_t connection, bool suspended, uint32_t now_ms);
+#else
 bool ble_audio_live_poll(uint16_t connection);
+#endif
 #ifdef PHYSICAL_AUDIO_CREDIT_LIMIT
 bool physical_audio_credit_available(uint8_t counter);
 #endif
@@ -48,7 +52,6 @@ bool ble_audio_replay_poll(uint16_t connection, uint32_t now_ms);
 #endif
 #ifdef FACECLAW_INPUT_FIXTURE
 bool ble_mic_sample(uint16_t connection, const uint8_t *pcm, size_t length, uint32_t now_ms);
-bool ble_notify_wake_word(uint16_t connection);
 bool ble_notify_idle_input(uint16_t connection, uint8_t source, uint8_t subtype);
 bool ble_notify_keyboard(uint16_t connection, const uint8_t *record, uint8_t size);
 bool ble_notify_ring_report(uint16_t connection, const uint8_t report[11]);
@@ -65,5 +68,9 @@ bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic);
 #endif
 #endif
 bool transport_send(const uint8_t *packet, size_t length);
+
+#if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_WAKE_WORD)
+bool ble_notify_wake_word(uint16_t connection);
+#endif
 
 #endif

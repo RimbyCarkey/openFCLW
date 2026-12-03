@@ -1653,6 +1653,27 @@ For the next physical check, keep Rev 45 installed and capture one spoken “Hey
 
 If reuse fails, [ESPHome microWakeWord](https://github.com/esphome/micro-wake-word-models#license) offers Apache-2.0 model weights for a standalone prototype. Its [pretrained Okay Nabu manifest](https://raw.githubusercontent.com/esphome/micro-wake-word-models/main/models/v2/okay_nabu.json) lists a 26,080-byte tensor arena. A different phrase can validate the runtime and audio path. Preserving “Hey Even” requires a model for that phrase. Establish total RAM, standby draw and wake behavior on the physical pair before default integration.
 
+
+### Run pretrained Okay Nabu on the standalone RAM pair
+
+Use the Apache-2.0 pretrained v2 Okay Nabu model, the pinned TensorFlow Lite Micro runtime and the TensorFlow audio frontend. `build-wake-runtime.sh` checks the source revisions and model hash. The right temple feeds 16 kHz mono PCM from the existing GX8002 path into the local detector only during the acknowledged display-suspend interval. A match sends the existing Even AI SID 7 wake event. The codec stays open briefly while Faceclaw resumes and starts ordinary LC3 audio capture. The standalone test only arms the new phrase.
+
+```bash
+bash firmware/standalone/hardware/stereo/build-wake-runtime.sh "$runtime" "$tflm" "$tf_frontend" "$models"
+python3 firmware/standalone/hardware/stereo/build.py \
+  --output "$trial" --zlib-source "$zlib" --cordio-archive "$cordio" \
+  --pair-index "$pair_index" --audio-mtu-check --run-ticks 12000 --awake-touch \
+  --no-forced-disconnect --panel-crystal-delays --no-head-up --no-ambient-live \
+  --touch-wait-rx --touch-wait-cmdact --audio-live "$lc3" --audio-newlib "$newlib" \
+  --wake-word-runtime "$runtime"
+```
+
+Use regular Q25 Lab Mode with wake-word action set to Voice Input and display suspension enabled. Keep the local transcription endpoint and disable auto-submit for the trial. After the first bilateral Home frame, put the glasses to sleep with a right double-tap. Require the shutdown acknowledgment, wait for codec startup and model warm-up, then say “Okay Nabu” once with the pads and phone untouched. Require the right-temple wake event before the mic-enable command, a fresh frame on each lens, and wearer confirmation of Listening. Reseat for RAM readback.
+
+**Pair 039 passed spoken wake and voice-input start.** The wearer said “Okay Nabu,” saw both lenses wake and reported Listening in the phone preview, followed by a delayed update on the lenses. One SID 7 notification arrived from the right temple. The first right and left frame acknowledgments arrived 426 and 549 ms after it. Faceclaw received the mic enable acknowledgment at 1,458 ms without reconnecting. Right-temple readback counted 1,104 feature slices, 368 inferences and one detection without a model error. On the host, both synthesized pronunciation variants triggered and the unrelated phrase did not.
+
+After voice input started, Faceclaw reported 33 decoded groups and 39 missing groups. A display-frame ACK timeout then caused an app reconnect. The capture therefore qualifies the acoustic trigger and voice entry, with stable recording and presentation during spoken wake still open. Compare the spoken-wake route against the signed-off manual voice path and capture the left interval and display writes around mic enable before choosing a fix. Both temples returned to Rev 45 after readback. The Q25 profile and logging setting were restored and the temporary audio route was removed. No firmware was flashed. The right image took 243,564 bytes of the 258,048-byte ITCM load window. The default standalone application images rebuilt byte for byte. [Pair 039 receipt](evidence/hardware-linux-okay-nabu-wake-039.json)
+
 ## 22.28. Wake both lenses locally from panel power-off
 
 Repeat the offline, worn procedure in 22.27 with firmware `377f47281d41c65cea13251d25d548a7eab48067`. Use a fresh output directory, `--pair-index 85`, and add `--touch-local-panel-off` to the 22.27 build flags. The temple MCUs stay awake. The build checks the JBD4010 buck and load-switch status at startup and before each wake. It runs the existing full panel startup, including the 480-row black commit before the offset sweep, and checks both rail statuses after the rectangle is committed. When the pattern expires, the build uses the normal panel stop path and checks the rails again after a 30 ms settle.

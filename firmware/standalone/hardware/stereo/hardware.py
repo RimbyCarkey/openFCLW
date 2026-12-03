@@ -110,6 +110,8 @@ with session:
                 fields['physical_battery_report'] = 7
             if 'physical_connected_wake_fallback_report' in symbols:
                 fields['physical_connected_wake_fallback_report'] = 6
+            if 'physical_wake_word_report' in symbols:
+                fields['physical_wake_word_report'] = 8
             if 'physical_touch_report' in symbols:
                 fields.update(physical_touch_report=3, touch_frames_read=1,
                               touch_invalid_frames=1, touch_last_result=1)

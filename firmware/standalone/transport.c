@@ -950,7 +950,7 @@ void transport_run(void)
     ++physical_local_wake_report[3];
 #endif
     for (uint32_t received = 0;;) {
-#ifdef FACECLAW_PHYSICAL_AUDIO_LIVE
+#if defined(FACECLAW_PHYSICAL_AUDIO_LIVE) && !defined(PHYSICAL_WAKE_WORD)
         if (!ble_audio_live_poll((uint16_t)transport_report.handle)) {
             transport_report.error = 18;
             return;
@@ -960,6 +960,12 @@ void transport_run(void)
         transport_accepting_ingress = 1;
 #endif
         while (received == transport_report.interrupts) {
+#ifdef PHYSICAL_WAKE_WORD
+            if (!ble_audio_live_poll((uint16_t)transport_report.handle, app_suspended, wake_now_ms())) {
+                transport_report.error = 18;
+                return;
+            }
+#endif
 #ifdef FACECLAW_INPUT_FIXTURE
             // One input may send multiple HCI packets. Do not advertise an
             // ingress window between writes of the same input transaction.

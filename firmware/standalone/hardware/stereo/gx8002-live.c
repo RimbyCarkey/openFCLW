@@ -3,6 +3,10 @@
 
 #include "gx8002-live.h"
 
+#ifdef PHYSICAL_WAKE_WORD
+#include "wake-word.h"
+#endif
+
 #define REG(address) (*(volatile uint32_t *)(address))
 #define PAD(pin) REG(0x40010000u + 4u * (pin))
 #define PAD_KEY REG(0x40010400u)
@@ -299,7 +303,11 @@ static bool fail(uint32_t now, enum Stage stage)
     return stop_codec(now);
 }
 
-static bool capture(uint32_t now, uint8_t encoded[MIC_LC3_BYTES])
+static bool capture(uint32_t now, uint8_t encoded[MIC_LC3_BYTES]
+#ifdef PHYSICAL_WAKE_WORD
+                     , bool detecting, bool *detected
+#endif
+                     )
 {
     uint32_t pending = I2S(0x304);
     if ((I2S(0x20c) & RX_DMA_ERROR) || due(now, mic.deadline)) return fail(now, CAPTURE);
@@ -327,7 +335,11 @@ static bool capture(uint32_t now, uint8_t encoded[MIC_LC3_BYTES])
             uint32_t peak = pcm[sample] < 0 ? -pcm[sample] : pcm[sample];
             if (peak > physical_live_mic_report[10]) physical_live_mic_report[10] = peak;
         }
-        if (lc3_encode(encoder, LC3_PCM_FORMAT_S16, pcm, 1, FRAME_BYTES, encoded + frame * FRAME_BYTES))
+#ifdef PHYSICAL_WAKE_WORD
+        if (detecting && !*detected) *detected = wake_word_feed(pcm, FRAME_WORDS);
+#endif
+        if (encoded && lc3_encode(encoder, LC3_PCM_FORMAT_S16, pcm, 1, FRAME_BYTES,
+                                 encoded + frame * FRAME_BYTES))
             return fail(now, CAPTURE);
     }
     clean_bank(bank);
@@ -348,7 +360,11 @@ static bool capture(uint32_t now, uint8_t encoded[MIC_LC3_BYTES])
     return true;
 }
 
-bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
+bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES]
+#ifdef PHYSICAL_WAKE_WORD
+                     , bool detecting, bool *detected
+#endif
+                     )
 {
     uint32_t now = TIMER_COUNTER;
     if (mic.stage == OUTPUT_STOP) {
@@ -466,7 +482,11 @@ bool gx8002_poll(bool enabled, uint8_t encoded[MIC_LC3_BYTES])
         break;
     }
     case CAPTURE:
-        return capture(now, encoded);
+        return capture(now, encoded
+#ifdef PHYSICAL_WAKE_WORD
+                       , detecting, detected
+#endif
+                       );
     default:
         break;
     }

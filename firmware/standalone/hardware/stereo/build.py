@@ -29,6 +29,8 @@ parser.add_argument('--seed-ram-bonds', action='store_true',
 audio = parser.add_mutually_exclusive_group()
 audio.add_argument('--audio-replay', type=Path, help='Replay a five-frame LC3 group after a Q25 mic start')
 audio.add_argument('--audio-live', type=Path, metavar='LIBLC3', help='Capture live GX8002 audio with pinned liblc3')
+parser.add_argument('--wake-word-runtime', type=Path,
+                    help='Enable the pretrained Okay Nabu detector in a live-audio RAM build')
 parser.add_argument('--audio-newlib', type=Path, help='ARM newlib sysroot for --audio-live')
 parser.add_argument('--audio-mtu-check', action='store_true',
                     help='Qualify the 220-byte right-link audio MTU in RAM')
@@ -119,6 +121,15 @@ if args.audio_live:
     audio_libs = tuple(newlib / 'lib/thumb/v8-m.main+fp/softfp' / name for name in ('libm.a', 'libc.a'))
     if not (newlib / 'include/math.h').is_file() or not all(path.is_file() for path in audio_libs):
         parser.error('Expected the ARM newlib softfp headers and libraries')
+wake_libs = ()
+if args.wake_word_runtime:
+    if not args.audio_live or args.application_image:
+        parser.error('--wake-word-runtime requires a live-audio RAM build')
+    runtime = args.wake_word_runtime.resolve()
+    wake_libs = tuple(runtime / name for name in
+                      ('libfaceclaw-wake.a', 'libtensorflow-microlite.a', 'libwake-gcc.a'))
+    if not all(path.is_file() for path in wake_libs):
+        parser.error('Build the wake runtime first with build-wake-runtime.sh')
 if args.audio_mtu_check and args.application_image:
     parser.error('--audio-mtu-check requires a verified RAM build')
 if args.audio_tx_trace and not args.audio_live:
@@ -325,6 +336,10 @@ if args.touch_bus_bits:
     trial['touch_bus_bits'] = True
 if args.audio_live:
     trial['audio_live_lc3_commit'] = lc3_pin
+if wake_libs:
+    trial['wake_word'] = 'Okay Nabu'
+    trial['wake_runtime_sha256'] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                                    for path in wake_libs}
 trial['source_commit'] = subprocess.check_output(['git', '-C', fw, 'rev-parse', 'HEAD'], text=True).strip()
 
 
@@ -344,7 +359,8 @@ def build(out, sources, flags, link_flags, source_flags):
                        '-DLC3_PLUS=0', '-DLC3_PLUS_HR=0')
         source_flags = {**source_flags, root / 'gx8002-live.c': audio_flags}
         # Cordio's minimal string shim precedes system include directories.
-        source_flags.update({src: (*audio_flags, '-include', str(newlib / 'include/string.h'),
+        lc3_flags = audio_flags + (('-Oz', '-flto') if wake_libs else ())
+        source_flags.update({src: (*lc3_flags, '-include', str(newlib / 'include/string.h'),
                                    '-Wno-unused-parameter') for src in lc3_sources})
     for src in [fw / 'startup.c', *sources]:
         build_src = generated / src.name if src.parent == fw and (generated / src.name).exists() else src
@@ -365,6 +381,18 @@ def build(out, sources, flags, link_flags, source_flags):
         # Keep the existing stack top. LC3's MDCT alone uses about 2 KiB.
         layout.write_text(ram_layout.replace(start, 'ORIGIN = 0x20079000, LENGTH = 15K')
                           .replace(stack, 'stack_top - 5120'))
+    if audio_build and wake_libs:
+        ram_layout = layout.read_text()
+        layout = generated / 'wake-itcm.ld'
+        layout.write_text(ram_layout
+                          .replace('ORIGIN = 0x20079000, LENGTH = 15K',
+                                   'ORIGIN = 0x20078000, LENGTH = 19K')
+                          .replace('stack_top - 5120', 'stack_top - 9216')
+                          .replace('    PANEL (rw)', '    WAKE (rw) : ORIGIN = 0x20120000, LENGTH = 48K\n'
+                                   '    PANEL (rw)')
+                          .replace('    .panel (NOLOAD)', '    .wake (NOLOAD) : { *(.wake) } > WAKE\n\n'
+                                   '    .panel (NOLOAD)')
+                          .replace('+ SIZEOF(.staging)', '+ SIZEOF(.wake) + SIZEOF(.staging)'))
     if args.application_image:
         ram_layout = layout.read_text()
         layout = generated / 'application.ld'
@@ -373,6 +401,8 @@ def build(out, sources, flags, link_flags, source_flags):
             raise RuntimeError('Unexpected physical image layout')
         layout.write_text(ram_layout.replace(start, 'ORIGIN = 0x438000, LENGTH = 0x3c6000'))
     runtime_libs = audio_libs if audio_build else ()
+    if audio_build and wake_libs:
+        runtime_libs = ('--icf=all', '--start-group', *wake_libs, *runtime_libs, '--end-group')
     subprocess.run(['ld.lld', '-T', layout, '-Map', out / 'faceclaw.map',
                     *link_flags, '-o', elf, *objects, *runtime_libs], check=True)
     flat = out / 'faceclaw.bin'
@@ -397,7 +427,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
                     'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows',
-                    'physical_connected_wake_fallback_report'):
+                    'physical_connected_wake_fallback_report', 'physical_wake_word_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -441,6 +471,8 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.audio_live and side == 'right':
         sources.extend([root / 'gx8002-live.c', *lc3_sources])
         flags.append('-DFACECLAW_PHYSICAL_AUDIO_LIVE')
+        if wake_libs:
+            flags.append('-DPHYSICAL_WAKE_WORD')
         if args.audio_tx_trace:
             flags.append('-DPHYSICAL_AUDIO_TX_TRACE')
         if args.audio_open_trace:

@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-02",
+  "scope": "Worn physical right-temple Okay Nabu inference, paired physical RAM displays, Q25 regular Faceclaw Lab Mode",
+  "firmware_base": "1534c4e4b6cf6ef49d45fb4181a0567c03ba202e",
+  "pair_index": 39,
+  "model_sha256": "0689abe1912a95a3318a0d8cb2e67bad0cbcfe3e24dd6e050c75debddfb6f891",
+  "runtime_archives_sha256": {
+    "libfaceclaw-wake.a": "a17c4eed770a5a7b314b248dc87eb76630607a2a1cec14279a8987f10572a046",
+    "libtensorflow-microlite.a": "229535ef615dbef99403124e061bc03abc56bbe1f8bafed8e99b7e9f99685870",
+    "libwake-gcc.a": "5251c39a6e4e710351c63153b3c92cfe715180692b744c9bad2f4f4fa3387003"
+  },
+  "images": {
+    "left": {
+      "bytes": 47964,
+      "sha256": "6fb1d63210d57bbcb90b88d9e2d1458e2cd3f35087b4528c0bcb1e6ed92403ad"
+    },
+    "right": {
+      "bytes": 243564,
+      "sha256": "ccd015317b87886efbbd816e67cca4dc2d01fe4e6fdb368c2e50b8e1fb1a4741"
+    }
+  },
+  "verified_ram_loader_max_bytes": 258048,
+  "default_application_images_byte_identical_to_previous": true,
+  "exact_ram_rebuild_matches_physical_trial": true,
+  "front_end": {
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "window_ms": 30,
+    "step_ms": 10
+  },
+  "host_synthetic_controls": {
+    "Okay Nabu": {
+      "detections": 1,
+      "max_score": 255
+    },
+    "Okay Nah-boo": {
+      "detections": 1,
+      "max_score": 255
+    },
+    "The bicycle is by the library": {
+      "detections": 0,
+      "max_score": 11
+    }
+  },
+  "right_temple": {
+    "arm_sessions": 1,
+    "pcm_slices": 1104,
+    "inferences": 368,
+    "peak_uint8_score": 255,
+    "detections": 1,
+    "runtime_error_stage": 0,
+    "frontend_bytes": 11498,
+    "interpreter_arena_bytes_used": 18388
+  },
+  "phone": {
+    "right_temple_spoken_wake_notifications": 1,
+    "first_frame_ack_ms_after_event": {
+      "right": 426,
+      "left": 549
+    },
+    "g2_mic_enable_ack_ms_after_event": 1458,
+    "transport_timeout_ms_after_event": 5545,
+    "capture_at_timeout": {
+      "decoded_groups": 33,
+      "missing_groups_reported": 39,
+      "max_gap_ms": 341
+    },
+    "initial_ble_links_preserved_through_wake_and_mic_enable": true,
+    "reconnected_after_display_frame_ack_timeout": true
+  },
+  "wearer": {
+    "both_lenses_woke": true,
+    "phone_preview_showed_listening": true,
+    "voice_ui_on_glasses": "visible with a delay"
+  },
+  "case_flash_writes": false,
+  "normal_installed_rev45_boot_on_both": true,
+  "original_app_and_phone_settings_restored": true
+}
