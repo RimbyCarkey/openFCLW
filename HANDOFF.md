@@ -125,6 +125,7 @@ To reproduce the patched bootloader and recovery writer, follow runbook mileston
 
 ## Post-parity follow-ups
 
+- **Faceclaw wearer voice.** Improve first-take transcription accuracy and reduce the time from Stop to final text on both lenses. Compare matched wearer repeats against the signed-off RAM baseline. [Wearer sign-off and follow-up](RUNBOOK.md#sign-off-wearer-speech-on-both-g2-lenses)
 - **Firmware structure and resources.** [Trial 134](RUNBOOK.md#2176-replace-the-hci-and-panel-source-rewrites) preserved the physical HCI and panel binaries through the first cleanup. Revisit identity and startup source rewrites, transport dispatch boundaries, and named build profiles. Measure peak stack on the physical pair under matched workloads before changing the reserve. [Cleanup priorities](RUNBOOK.md#application-cleanup-priorities)
 - **Direct Neural Band connection.** Compare Band-to-G2 for local gestures against the verified Band-to-Android path. Treat battery savings, faster wake and phone-independent operation as separate outcomes. [Deferred experiment](RUNBOOK.md#direct-neural-band-connection)
 

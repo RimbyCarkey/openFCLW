@@ -1,6 +1,7 @@
 {
   "date": "2026-12-02",
   "scope": "Physical wearer, Q25 regular Faceclaw Lab Mode and both standalone RAM temples",
+  "wearer_signoff_confirmed": true,
   "private_app_commit": "6a3c3eab1f8b2a442ffb645fb1763216af05cf5c",
   "app_version_code": 9018,
   "test_apk_sha256": "ba06fcae781fa7e8eb571d5e3132206dfe75b63c6351ee8f1e015a57a5239855",
