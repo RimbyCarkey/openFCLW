@@ -1,0 +1,82 @@
+{
+  "scope": "Physical Q25, both temples seated on powered USB, only left RAM-booted",
+  "trial114_image_sha256": "99607d10946185cb884580bd5e3c569ae800fa88871b519e380040d6a94301c0",
+  "first_pair_attempt_delay_after_ram_release_s": 60.001,
+  "offset_sample": {
+    "round_trip_ms": 41.166,
+    "q25_minus_host_ms": -1176.44
+  },
+  "timing_by_run": {
+    "q25-matched-first": {
+      "release_to_first_hci_connection_s": 0.752,
+      "release_to_timeout_s": 188.754,
+      "connection_to_timeout_s": 188.002,
+      "restored_frame_to_timeout_s": 159.95
+    },
+    "q25-matched-last": {
+      "release_to_first_hci_connection_s": 0.732,
+      "release_to_timeout_s": 188.825,
+      "connection_to_timeout_s": 188.093,
+      "restored_frame_to_timeout_s": 160.102
+    },
+    "q25-delayed-boot": {
+      "release_to_first_hci_connection_s": 60.745,
+      "release_to_timeout_s": 190.097,
+      "connection_to_timeout_s": 129.352,
+      "restored_frame_to_timeout_s": 101.047
+    }
+  },
+  "delayed_workload": {
+    "identical_display_writes": 151,
+    "cfw_ack_notifications": 150,
+    "phy_tx_rx": [
+      2,
+      2
+    ],
+    "interval_ms": 15.0,
+    "latency": 1,
+    "supervision_timeout_s": 5.0,
+    "encrypted_before_first_display": true,
+    "wake_ack_seconds_from_connection": 28.305,
+    "renewals_after_wake_ms": [
+      21677.227,
+      66801.578
+    ],
+    "host_disconnects": 0,
+    "disconnect_reason": "0x08",
+    "disconnect_seconds_from_connection": 129.352,
+    "disconnect_seconds_from_wake": 101.047,
+    "reference_crops_matching": 15,
+    "renewals_expected_before_timeout": 2
+  },
+  "temple_readback": {
+    "physical_disconnects": 0,
+    "phone_handle_retained": true,
+    "transport_error": 0,
+    "spi_fault_counters": {
+      "bad_status": 0,
+      "empty_header": 0,
+      "buffer_overflow": 0,
+      "ready_low_after_header": 0,
+      "fifo_timeout": 0,
+      "invalid_h4": 0
+    },
+    "latest_cordio_tick": 7148,
+    "compiled_cutoff_lease_ticks": 12000,
+    "cordio_ticks_per_lease_tick": 100
+  },
+  "cleanup": {
+    "both_case_contacts_seated": true,
+    "left_normal_rev45_release_verified": true,
+    "right_ram_boots": 0,
+    "flash_writes": 0,
+    "q25_daily_reopened": true,
+    "prior_q25_snoop_verified": true,
+    "only_left_trial_bond_removed": true
+  },
+  "limits": [
+    "RAM release is a host-side boot proxy; historical controls use boot log modification times and the same measured Q25 clock offset.",
+    "The result favors an event timed from RAM boot or early initialization; it does not identify the trigger or first radio to stop exchanging packets.",
+    "The first pairing and replay clients in each Q25 capture shared one physical HCI link."
+  ]
+}

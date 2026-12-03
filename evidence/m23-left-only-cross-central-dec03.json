@@ -127,7 +127,7 @@
   },
   "limits": [
     "Same workload, settings and failure class on two different centrals.",
-    "PC paired fresh on its measured connection; Q25 runs opened an encrypted reconnect after pairing.",
+    "On all measured legs the HCI capture shows one generation from pairing and encryption through replay and timeout. The PC failed re-encryption in a separate setup attempt.",
     "The cross-central result does not identify which radio first missed an exchange."
   ]
 }
