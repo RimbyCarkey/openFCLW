@@ -1,0 +1,123 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -273,6 +273,9 @@
+     internal var standaloneHackReference: ByteArray? = null
+     internal var standaloneHackCommand: ByteArray? = null
+     internal val standaloneCachedScenes = arrayOfNulls<StandaloneCachedScene>(2)
++    internal var standaloneWakeCacheCapable = false
++    internal var standaloneLastVisible: StandaloneCachedScene? = null
++    internal var standaloneParked: StandaloneCachedScene? = null
+     internal var standaloneFrameInFlight = false
+     internal var standaloneRecordingHold: Any? = null
+     internal var standaloneFrameSerial = 0
+@@ -2833,6 +2836,7 @@
+             monitor.withLock {
+                 sessionReady = true
+                 standaloneDisplayLab = false
++                standaloneWakeCacheCapable = false
+                 standaloneFullPanel = false
+                 standaloneFullPanelProbePending = false
+                 standaloneCacheCapable = false
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -1340,6 +1340,7 @@
+             displayRevisions[1] = revision
+         }
+         val rightFullPanel = standaloneDisplayLab && supportsStandaloneFullPanel(message.ackPayload)
++        val rightWakeCache = rightFullPanel && supportsStandaloneWakeCache(message.ackPayload)
+         if ((rightFullPanel || (isG2 && displayRevisions[1] >= 45)) &&
+             leftConnected && !leftDisplayRevisionRequested &&
+             !rightAddress.equals(leftAddress, ignoreCase = true)) {
+@@ -1359,6 +1360,8 @@
+                 }
+                 if (rightFullPanel && supportsStandaloneFullPanel(probe.ackPayload)) {
+                     standaloneFullPanel = true
++                    standaloneWakeCacheCapable = rightWakeCache && supportsStandaloneWakeCache(probe.ackPayload)
++                    if (standaloneWakeCacheCapable) logLine("standalone full-panel wake cache confirmed on both temples")
+                     lastEnqueuedFingerprint = ""
+                     logLine("standalone full panel confirmed on both temples")
+                 }
+@@ -1688,6 +1691,10 @@
+  */
+ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResources: Boolean = false) {
+     standaloneFrameInFlight = false
++    if (!keepResources) {
++        standaloneLastVisible = null
++        standaloneParked = null
++    }
+     brightnessSentVisible = null
+     brightnessSentLevel = -1
+     brightnessAlsStartedAt = -2000
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -16,6 +16,10 @@
+ /** Settings extension advertised by the optional 640×480 raster receiver. */
+ internal fun supportsStandaloneFullPanel(ack: ByteArray?): Boolean =
+     BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 136, 0) == 1
++
++/** Settings extension for a retained packed front buffer through blackout. */
++internal fun supportsStandaloneWakeCache(ack: ByteArray?): Boolean =
++    BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 137, 0) == 1
+
+ /** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
+ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+@@ -97,6 +101,14 @@
+     if (menuCommands != null) logLine("standalone hybrid System menu frame=$serial lookup=${if (hit < 0) "cold" else "warm"}")
+     var presented = 0
+     var renderPath = "warm-raster-cache"
++    val wakeCache = fullPanel && standaloneWakeCacheCapable
++    val visible = !isBlankedFingerprint(fingerprint)
++    val parked = standaloneParked
++    val standby = if (visible) parked?.takeIf { it.matches(eyes, null) }
++                  else parked ?: standaloneLastVisible
++    if (wakeCache && visible && parked != null && standby == null) {
++        logLine("standalone wake cache: parked pixels differ from desired frame=$serial")
++    }
+
+     fun queue(body: ByteArray, index: Int, label: String): OutboundMessage {
+         val left = index == 1
+@@ -127,6 +139,16 @@
+                     host.recordG2Diagnostic("display_render_path", "frame_id" to frameId,
+                         "presentation_id" to serial, "renderer" to renderPath)
+                 if (installed != null) standaloneCachedScenes[empty] = installed
++                if (wakeCache) {
++                    when (renderPath) {
++                        "full-panel-cache-blank" -> standaloneParked = standby
++                        "full-panel-cache-restore" -> standaloneParked = null
++                        "full-panel-raster" -> {
++                            standaloneParked = null
++                            standaloneLastVisible = if (visible) StandaloneCachedScene(serial.toLong(), eyes) else null
++                        }
++                    }
++                }
+                 displayedFingerprint = fingerprint
+                 standaloneFrameInFlight = false
+                 finishFrame(frameId, "standalone frame acknowledged")
+@@ -187,6 +209,27 @@
+             hash = (hash xor ((pixel.toInt() and 15) * 17).toUInt()) * 0x01000193u
+         }
+         logLine("standalone expected $name ${hash.toString(16).padStart(8, '0')} frame=$serial")
++    }
++
++    if (wakeCache && standby != null) {
++        val operation = if (visible) 1 else 0
++        renderPath = if (visible) "full-panel-cache-restore" else "full-panel-cache-blank"
++        var staged = 0
++        var miss = false
++        for (index in eyes.indices) {
++            val side = if (index == 1) "left" else "right"
++            val select = queue(cacheCommand(38, operation, standby.token), index, "standalone wake cache $side")
++            select.standaloneCacheSelect = true
++            select.onAck = MessageCallback {
++                logLine("standalone wake cache ${if (select.standaloneCacheMiss) "miss" else "hit"} $side operation=$operation frame=$serial")
++                miss = miss || select.standaloneCacheMiss
++                if (++staged == eyes.size) {
++                    if (miss) queueFlat(null)
++                    else for (eye in eyes.indices) queuePresent(eye, null)
++                }
++            }
++        }
++        return
+     }
+
+     if (direct != null) {

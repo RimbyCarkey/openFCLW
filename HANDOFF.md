@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 ## Next checkpoint
 
+- **M23 cached full-panel wake.** Three worn RAM wakes restored the retained grayscale raster on both lenses using two cache selections and two PRESENTs each. The final app ACK was 288 ms median versus 229 ms in the Rev 45 archive and 698 ms in the previous uncached full-panel median. The app preserves its cache record through the expected session exit. Startup black verified all 480 rows on both temples. Both installed boots and the Q25 original settings were restored. [Cache comparison and bench overlays](RUNBOOK.md#reuse-the-last-full-panel-frame-through-display-sleep)
+
 - **M23 full-panel wake skips the intermediate upload.** App commit `a6741cd5` restored both lenses with one grayscale raster per eye on all three worn wakes. The median final app ACK was 698 ms, compared with 1,307 ms in the same-session control and 229 ms in the Rev 45 archive. Display writes fell from 64 to 32. Both temples confirmed all 480 startup-black rows and returned to installed hybrid firmware. The original Q25 APK and settings were restored. [Corrected wake comparison](RUNBOOK.md#resuming-full-panel-display-without-an-intermediate-black-upload)
 
 - **M23 earlier full-panel sleep-to-wake while worn.** Three mirror-driven shutdown and wake cycles restored the exact crop on both lenses. The median final app ACK was 1,214 ms versus 229 ms in the Rev 45 archive. Each full-panel wake sent a black raster and then the restored grayscale raster. [Earlier worn comparison](RUNBOOK.md#complete-the-full-panel-sleep-and-wake-comparison-while-worn)
