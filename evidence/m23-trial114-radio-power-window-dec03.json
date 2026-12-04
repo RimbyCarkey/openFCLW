@@ -1,0 +1,65 @@
+{
+  "scope": "Physical Q25 replay with both temples seated on USB power. Unchanged Trial 114 left RAM image. PC observed legacy advertisements and did not connect.",
+  "source_revision": "87bc05e8edde1978738046cbb2d0d728aa7e7225",
+  "left_ram_image_sha256": "99607d10946185cb884580bd5e3c569ae800fa88871b519e380040d6a94301c0",
+  "workload": {
+    "identical_display_writes": 151,
+    "cfw_ack_notifications": 150,
+    "reference_crops_matching": 15,
+    "lease_renewals_after_wake_ms": [21675.602, 66801.414, 111924.859],
+    "encrypted_before_first_display": true,
+    "phy": "LE 2M in both directions",
+    "interval_ms": 15,
+    "peripheral_latency": 1,
+    "supervision_timeout_s": 5
+  },
+  "q25": {
+    "reason": "0x08",
+    "host_disconnect_requests": 0,
+    "timeout_after_case_ram_release_s": 193.017,
+    "timeout_after_connection_s": 192.294,
+    "timeout_after_wake_ack_s": 164.316,
+    "clock_alignment_round_trip_ms": 38.865
+  },
+  "pc_advertisement_observer": {
+    "distinct_live_reports_before_timeout": 18,
+    "distinct_live_reports_after_timeout": 0,
+    "last_live_report_before_timeout_s": 15.690,
+    "observed_fresh_boot_identity_after_timeout": false,
+    "vbus_present_in_every_live_report": true,
+    "sampled_vbus_register_hex": "0x21",
+    "sampled_charge_states_hex": ["0x03", "0x05", "0x11"],
+    "nonzero_charge_error_samples": 0,
+    "readback_started_after_timeout_s": 6.782
+  },
+  "left_temple_readback": {
+    "phone_handle_retained": true,
+    "transport_ready": true,
+    "vbus_present_in_latest_sample": true,
+    "first_latched_removal_cordio_tick": 15,
+    "latest_power_sample_cordio_tick": 7256,
+    "controller_disconnect_events": 0,
+    "spi_ingress_faults": 0,
+    "h4_packets": 525,
+    "advertising_data_command_completions": 92,
+    "last_h4_cordio_tick": 7200,
+    "last_h4_event_code_hex": "0x0e",
+    "retained_h4_events_all_command_complete": true,
+    "last_h4_at_least_approximately_s_before_q25_timeout": 3.0,
+    "last_h4_bound_basis": "The last distinct PC advertisement reported 520 H4 packets. The retained crystal ring put packet 525 another 12.668 seconds after packet 520. The advertisement arrival bounds when packet 520 was already serviced."
+  },
+  "cleanup": {
+    "left_normal_rev45_release_verified": true,
+    "right_ram_boots": 0,
+    "flash_writes": 0,
+    "both_case_contacts_verified_seated": true,
+    "q25_daily_foreground_verified": true,
+    "prior_q25_snoop_verified": true,
+    "only_left_trial_bond_removed": true
+  },
+  "limits": [
+    "Case RAM release is a host-side proxy for boot. The aligned HCI timeout is later than the first missed over-the-air exchange.",
+    "The PC scanner records changed advertisement payloads. The last observed update is not the end of RF activity.",
+    "The retained READY and SPI samples show events the Apollo saw. The capture does not measure EM9305 reset, its supply rails, or over-the-air exchanges directly."
+  ]
+}
