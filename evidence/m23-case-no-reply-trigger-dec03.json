@@ -1,0 +1,34 @@
+{
+  "scope": "Static review of packaged B200 1.2.57 case image and pinned recovery reference. No device access.",
+  "packaged_sha256": "36ca0c13558f252af286ae2b36b5e576d087d21d37b15d778e7da9f502a70374",
+  "raw_sha256": "773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677",
+  "raw_header_bytes_removed": 32,
+  "image_base": "0x08000000",
+  "case_link_checks": {
+    "left_no_reply_counter_update": "0x080079b4",
+    "right_no_reply_counter_update": "0x080079e8",
+    "waiting_log_interval_counter_ticks": 15,
+    "task_delay_argument": 1000,
+    "task_delay_call_site": "0x08007ede",
+    "left_reset_branch": "0x08007a16",
+    "right_reset_branch": "0x08007a5e",
+    "reset_counter_modulus_ticks": 180,
+    "left_and_right_reset_dispatch": "0x08009a9c",
+    "common_pogo_waveform": "0x0800b678",
+    "reset_guard_present": true,
+    "different_waiting_error_indicator_counter_ticks": 210,
+    "separate_fake_standby_battery_check_counter_ticks": 300
+  },
+  "comparison": {
+    "battery_seated_timeout_after_ram_release_s": 191.118,
+    "usb_seated_timeout_after_ram_release_s": 189.773,
+    "undocked_fresh_frame_after_ram_release_s": 269.084
+  },
+  "limits": [
+    "The bench reported version 1.2.57. This audit verified the OTA payload hash rather than dumping the installed case flash.",
+    "Counter units are consistent with the firmware log text and nominal task delay. Counter start relative to temple RAM release and the gating flags are not measured.",
+    "The 15-count waiting log branch does not drive the reset routine or establish the cause of the observed VBUS dips.",
+    "No live case console reset line or synchronized pogo waveform was captured during the timeout.",
+    "The minimal normal pogo status exchange accepted by the case has not been identified or implemented."
+  ]
+}

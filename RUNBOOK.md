@@ -3141,6 +3141,20 @@ The retained PMIC ring caught brief VBUS-absent samples at 156.984 and 172.249 s
 
 Both case contacts were verified, Rev 45 and Q25 Daily were restored, and no flash writes occurred. [Case-battery receipt](evidence/m23-trial114-seated-case-battery-dec03.json)
 
+### Audit the case no-reply reset against the seated timeout
+
+The pinned WebFlasher copy's packaged B200 `firmware_box.bin` matches the checksum found in the official 2.3.2.14 OTA and contains version 1.2.57. Remove its 32-byte wrapper locally, verify the raw checksum against the [component receipt](evidence/faceclaw-44-recovery-components.json), and inspect the Thumb image at `0x08000000`. The bench version matches the payload's embedded version. This review did not dump installed case flash.
+
+| Candidate | Static result |
+| --- | --- |
+| Per-temple no-reply tracking | The case task increments separate left and right counters in the qualifying state. It has a nominal 1,000-unit task delay and emits waiting messages on 15-count multiples. The message text expresses the wait in seconds. |
+| Automatic reset | On 180-count multiples, guarded per-side branches call the same reset dispatcher used to drive the selected pogo route. That dispatcher configures the side's route, runs the shared GPIO reset waveform, and restores routing. It can take a no-reset branch or decline a busy route. |
+| Other thresholds | The 210-count no-reply branch drives the error indication. Separate roughly 300-second fake-standby branches check temple battery. The 15-count waiting paths only log; they do not by themselves explain the observed VBUS dips. |
+
+This supplies a case-side mechanism close to the timed failure, with no need for an upstream USB host or Q25 action. The seated USB and case-battery runs timed out at 189.773 and 191.118 seconds after temple RAM release, and the undocked control acknowledged a frame at 269.084 seconds. The 180 count starts in the case's no-reply path, while those wall times start at temple RAM release. The Q25 timeout also follows the last working radio exchanges. The live reset decision remains unverified.
+
+The smallest follow-up is the same seated Trial 114 RAM replay with passive capture of the normal case USB serial console from after route restoration through the timeout. Send no console commands during the hold. Look for the left no-reply reset indication before the Q25 drops. If the case suppresses that log in its current mode, silence leaves the cause open. To test causality without modifying case firmware, first characterize the normal Rev 45 pogo status exchange, then compare the unchanged RAM baseline with a RAM build that services only the required status request. Require a fresh frame on the original link after the full hold and preserve the same case power conditions. [Case firmware audit receipt](evidence/m23-case-no-reply-trigger-dec03.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.
