@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenFCLW Module Map</title>
 <style>
-:root{color-scheme:light;--paper:#eeeee7;--white:#fbfbf6;--ink:#172b29;--sub:#5e6b64;--line:#d6dbd1;--green:#007052;--black:#112321;--muted:#a6bbb0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-family:"Inter","Segoe UI",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #31b87c;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
-header{background:var(--white);border-bottom:1px solid var(--line)}.top,.wrap{max-width:1536px;margin:auto;padding-inline:clamp(18px,4vw,62px)}.top{height:63px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em;font-size:18px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#173e33;color:#bef4d2;font:700 18px var(--mono)}.top small{font:11px var(--mono);color:var(--sub);letter-spacing:.09em;text-transform:uppercase}.wrap{padding-block:34px 55px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.heading h1{font-weight:730;font-size:clamp(39px,5.3vw,74px);letter-spacing:-.075em;margin:0;line-height:.98}.heading p{margin:10px 0 0;color:var(--sub);font-size:14px}.preset{min-width:284px}.field-label{display:block;font:650 11px var(--mono);letter-spacing:.075em;text-transform:uppercase;margin-bottom:7px;color:var(--sub)}select{border:1px solid #c9d2c7;border-radius:7px;background:var(--white);width:100%;padding:8px 25px 8px 9px;min-height:38px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--black);color:#f0f5ee;border:1px solid #24413a}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #304742}.plate-head span:last-child,.plate-foot{color:var(--muted)}.plate-foot{border-top:1px solid #304742;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #425c51;border-radius:5px;padding:6px 7px;background:#182d28;color:#dce8db;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#8fa395}.marker:hover,.marker[aria-pressed=true]{background:#214235;border-color:#68bf91;color:#d8ffe5}.marker[aria-pressed=true] span{color:#a3eec1}
-.controls,.comparison{background:var(--white);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #e7e9e2}.row.active{background:#eaf4ea;border-left-color:#238663}.row label{font-size:12px;font-weight:680}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#576d5e}
-.detail{border-top:1px solid var(--line);background:#f3f5eb;padding:12px 16px 14px;min-height:105px}.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail strong{font-size:13px}.detail p{font-size:12px;line-height:1.48;margin:6px 0;color:#42524a}.detail a{font-size:11px;text-underline-offset:3px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font:650 9px var(--mono);background:#e7e9e3;color:#46534a;white-space:nowrap}.badge.hardware{background:#d7ebdc;color:#15553b}.badge.offline{background:#e8eef8;color:#354e80}.badge.limited{background:#f8ead4;color:#774713}
-.comparison{margin-top:15px}.compare-head{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;padding:14px 18px}.compare-head small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.compare-head form{min-width:230px}.compare-head select{min-height:33px;font-size:12px;padding-block:4px}.table-scroll{overflow:auto}.comparison table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;min-width:590px}.comparison td,.comparison th{padding:9px 18px;border-top:1px solid #e0e5da;vertical-align:top}.comparison thead{color:#506055;font:650 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#f1f4eb}.comparison tbody th{font-weight:720;width:19%}.comparison tbody tr.changed td:last-child{color:#794f21}.comparison tbody td:nth-child(2),.comparison tbody td:nth-child(3){width:32%}.change{font:11px var(--mono);color:var(--sub)}footer{margin-top:15px;color:var(--sub);font-size:11px}
+:root{color-scheme:dark;--paper:#0c100e;--surface:#131915;--ink:#ecf1eb;--sub:#a1b0a5;--line:#2a3630;--green:#a1fa7d;--plate:#101713;--muted:#9cb1a1;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #a1fa7d;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
+header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{max-width:1536px;margin:auto;padding-inline:clamp(18px,4vw,62px)}.top{height:63px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em;font-size:18px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1d3421;color:#a1fa7d;font:700 18px var(--mono)}.top small{font:11px var(--mono);color:var(--sub);letter-spacing:.09em;text-transform:uppercase}.wrap{padding-block:34px 55px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.heading h1{font-weight:730;font-size:clamp(39px,5.3vw,74px);letter-spacing:-.075em;margin:0;line-height:.98}.heading p{margin:10px 0 0;color:var(--sub);font-size:14px}.preset{min-width:284px}.field-label{display:block;font:650 11px var(--mono);letter-spacing:.075em;text-transform:uppercase;margin-bottom:7px;color:var(--sub)}select{border:1px solid #3b4b41;border-radius:7px;background:var(--surface);width:100%;padding:8px 25px 8px 9px;min-height:38px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--plate);color:#f0f5ee;border:1px solid #303d34}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #29372e}.plate-head span:last-child,.plate-foot{color:var(--muted)}.plate-foot{border-top:1px solid #29372e;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #4a6351;border-radius:5px;padding:6px 7px;background:#19251d;color:#e0eae0;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#a1b6a5}.marker:hover,.marker[aria-pressed=true]{background:#243c26;border-color:#75bc61;color:#dcffd5}.marker[aria-pressed=true] span{color:#a1fa7d}
+.controls,.comparison{background:var(--surface);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #263129}.row.active{background:#1c2f20;border-left-color:#a1fa7d}.row label{font-size:12px;font-weight:680}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#a1b5a6}
+.detail{border-top:1px solid var(--line);background:#171f18;padding:12px 16px 14px;min-height:105px}.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail strong{font-size:13px}.detail p{font-size:12px;line-height:1.48;margin:6px 0;color:#b6c4b7}.detail a{font-size:11px;text-underline-offset:3px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font:650 9px var(--mono);background:#2b3530;color:#c3cdc5;white-space:nowrap}.badge.hardware{background:#24422b;color:#bcf3aa}.badge.offline{background:#283645;color:#bdcfea}.badge.limited{background:#423323;color:#eac897}
+.comparison{margin-top:15px}.compare-head{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;padding:14px 18px}.compare-head small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.compare-head form{min-width:230px}.compare-head select{min-height:33px;font-size:12px;padding-block:4px}.table-scroll{overflow:auto}.comparison table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;min-width:590px}.comparison td,.comparison th{padding:9px 18px;border-top:1px solid #2a372d;vertical-align:top}.comparison thead{color:#aab9ab;font:650 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#1a231c}.comparison tbody th{font-weight:720;width:19%}.comparison tbody tr.changed td:last-child{color:#f0c77d}.comparison tbody td:nth-child(2),.comparison tbody td:nth-child(3){width:32%}.change{font:11px var(--mono);color:var(--sub)}footer{margin-top:15px;color:var(--sub);font-size:11px;display:flex;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}footer nav{display:flex;gap:12px;flex-wrap:wrap}footer a{text-underline-offset:3px}
 @media(max-width:1090px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}.heading h1{font-size:clamp(39px,6vw,64px)}}
 @media(max-width:840px){.workspace{grid-template-columns:1fr}.marker{font-size:clamp(8px,1.5vw,12px)}.row{grid-template-columns:23px minmax(100px,1fr) minmax(128px,1.2fr)}}
 @media(max-width:540px){.wrap{padding-top:23px}.heading{align-items:stretch;flex-direction:column;gap:13px}.preset{min-width:0}.plate-head,.plate-foot{padding:10px 9px;font-size:8px}.marker{padding:4px 3px;gap:2px;font-size:7px}.marker span{font-size:7px}.row{grid-template-columns:20px minmax(0,1fr);gap:4px 6px;padding-block:7px}.row select{grid-column:2}.compare-head{align-items:stretch;flex-direction:column;gap:10px}.compare-head form{min-width:0}.top{height:52px}.top small{font-size:9px}}
@@ -26,12 +26,12 @@ header{background:var(--white);border-bottom:1px solid var(--line)}.top,.wrap{ma
   </div>
   <div class="workspace">
     <section class="plate" aria-label="Exploded schematic">
-      <div class="plate-head"><span>G2 · Exploded view</span><span>Concept schematic</span></div>
+      <div class="plate-head"><span>G2 · Exploded view</span><span>Frame B · Rectangular</span></div>
       <div class="drawing" id="drawing">
         <canvas id="schematic" width="820" height="535" role="img" aria-label="Exploded glasses showing separated temples, circuit boards, optics and charging case. Callouts lead to the corresponding module selectors."></canvas>
         <div id="markers"></div>
       </div>
-      <div class="plate-foot"><span>Left / right from wearer perspective</span><span>Placement approximate</span></div>
+      <div class="plate-foot"><span>Left / right from wearer perspective</span><span>Internal placement schematic</span></div>
     </section>
     <section class="controls" aria-labelledby="modules-heading">
       <div class="control-head"><h2 id="modules-heading">Sub-modules</h2><small id="selection-state" aria-live="polite"></small></div>
@@ -48,7 +48,14 @@ header{background:var(--white);border-bottom:1px solid var(--line)}.top,.wrap{ma
     <form><label><span class="field-label">Compare against</span><select id="compare"></select></label></form></div>
     <div class="table-scroll"><table><thead><tr><th scope="col">Section</th><th scope="col">My selection</th><th scope="col" id="compare-col"></th><th scope="col">Difference</th></tr></thead><tbody id="matrix"></tbody></table></div>
   </section>
-  <footer>Local planning only. Selections are saved on this screen when browser storage is available.</footer>
+  <footer>
+    <span>Local planning only. Selections are saved in browser storage when available.</span>
+    <nav aria-label="Drawing references">
+      <a href="https://www.evenrealities.com/products/g2-b" target="_blank" rel="noreferrer">Frame photos</a>
+      <a href="https://support.evenrealities.com/hc/en-us/articles/17842020567055-How-to-Take-Photos-of-Your-G2-Temples-for-Troubleshooting" target="_blank" rel="noreferrer">Temple photos</a>
+      <a href="https://www.evenrealities.com/products/g2-case" target="_blank" rel="noreferrer">Case photos</a>
+    </nav>
+  </footer>
 </main>
 <script>
 "use strict";
@@ -59,31 +66,31 @@ const nabu = "hardware-linux-okay-nabu-wake-039.json";
 const capri = "gx8002-hey-capri-recordings-replay.json";
 const variant = (name, status, note, evidence) => ({name,status,note,evidence});
 const sections = [
-  {id:"ble",name:"BLE & bonds",short:"BLE",side:"left",label:[16,72],line:[[134,72],[171,72],[265,182]],choices:{
+  {id:"ble",name:"BLE & bonds",short:"BLE",side:"left",label:[16,72],line:[[134,72],[158,72],[286,117]],choices:{
     persistent:variant("Persistent bonds","hardware","Two temple bond journals were preserved through the documented Daily upgrade.",daily),
     ram:variant("RAM test identity","limited","Bench pairing configuration. Reboot persistence is outside this snapshot.",offline)}},
-  {id:"touch",name:"Touch & motion",short:"Touch",side:"left",label:[16,148],line:[[134,148],[153,148],[183,189]],choices:{
+  {id:"touch",name:"Touch & motion",short:"Touch",side:"left",label:[16,148],line:[[134,148],[170,148],[220,109]],choices:{
     headup:variant("Touch + head-up wake","hardware","Connected input path with both touchpads and the standalone head-up classifier.","../RUNBOOK.md#2164-reject-false-head-up-wakes-and-rearm-on-suspend"),
     motionOff:variant("Touch only","hardware","The Okay Nabu RAM recipe explicitly disabled head-up wake.",nabu)}},
-  {id:"render",name:"Display rendering",short:"Renderer",side:"left",label:[16,313],line:[[134,313],[157,313],[187,286]],choices:{
+  {id:"render",name:"Display rendering",short:"Renderer",side:"left",label:[16,313],line:[[134,313],[150,313],[185,273]],choices:{
     hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily),
     straight:variant("Standalone frame path","offline","Default frame delivery in the documented fixture build. The scene cache was omitted.",offline)}},
-  {id:"power",name:"Case & battery",short:"Case",side:"left",label:[16,456],line:[[134,456],[193,456],[318,471]],choices:{
+  {id:"power",name:"Case & battery",short:"Case",side:"left",label:[16,456],line:[[134,456],[191,456],[302,476]],choices:{
     reply:variant("Bilateral case responder","hardware","Both temples reply to wired case polls. The BLE case battery query is a separate feature.",daily),
     relay:variant("Responder + battery relay","offline","Right temple forwards a fresh case battery and charging sample on BLE queries.",offline)}},
-  {id:"wake",name:"Wake word",short:"Wake word",side:"right",label:[804,73],line:[[686,73],[643,73],[527,174]],choices:{
+  {id:"wake",name:"Wake word",short:"Wake word",side:"right",label:[804,73],line:[[686,73],[654,73],[526,117]],choices:{
     none:variant("Spoken wake inactive","hardware","The documented Daily application omitted the experimental spoken-wake runtime.",daily),
     nabu:variant("Okay Nabu · Apollo510","limited","Hardware trial woke both displays and started voice input. The recording later encountered packet loss and a reconnect.",nabu),
     capri:variant("Hey Capri v2 · GX8002B","offline","Native model compiled and replayed locally. Codec firmware integration and worn operation remain open.",capri)}},
-  {id:"audio",name:"Microphone audio",short:"Audio",side:"right",label:[804,158],line:[[686,158],[670,158],[640,197]],choices:{
+  {id:"audio",name:"Microphone audio",short:"Audio",side:"right",label:[804,158],line:[[686,158],[661,158],[614,120]],choices:{
     none:variant("No live mic option","hardware","The documented Daily application omitted the standalone live GX8002 audio option.",daily),
     mono:variant("GX8002 mono + LC3","offline","Right-temple mono capture was compiled into the December 4 RAM candidate. Physical mic trials are recorded separately.",offline),
     trial:variant("GX8002 mono · wake trial","limited","The RAM wake trial enabled live microphone capture, then observed packet losses during spoken wake.",nabu)}},
-  {id:"light",name:"Auto-brightness",short:"Light sensor",side:"right",label:[804,265],line:[[686,265],[660,265],[626,277]],choices:{
+  {id:"light",name:"Auto-brightness",short:"Light sensor",side:"right",label:[804,265],line:[[686,265],[652,265],[620,244]],choices:{
     daily:variant("Tuned Daily curve + ALS log","hardware","Right-temple sensor drives synchronized brightness. The documented Daily rehearsal recorded lux and the applied level.",daily),
     nominal:variant("openCFW nominal curve","offline","35% minimum using the reference curve, mapped through openFCLW’s synchronized panel luminance driver.",offline),
     off:variant("Auto-brightness disabled","hardware","The Okay Nabu RAM recipe explicitly disabled live auto-brightness.",nabu)}},
-  {id:"panel",name:"Lens panels",short:"Lens panels",side:"right",label:[804,408],line:[[686,408],[666,408],[594,397]],choices:{
+  {id:"panel",name:"Lens panels",short:"Lens panels",side:"right",label:[804,408],line:[[686,408],[666,408],[593,399]],choices:{
     black:variant("Startup black frame","hardware","Both panels receive a full black frame before the offset sweep. The hardware checks cleared the static bands.",null)}}
 ];
 const builds = {
@@ -213,58 +220,83 @@ function text(x,y,value,color="#90aa9e",size=10){
   ctx.font=size+"px monospace";ctx.fillStyle=color;ctx.textAlign="center";ctx.fillText(value,x,y);
 }
 function temple(){
-  const shell="M163 218 Q150 214 153 202 L178 144 Q184 132 195 123 L277 57 Q295 43 308 51 Q318 59 306 72 L235 138 Q223 150 218 163 L193 216 Q188 224 177 224 Z";
-  fillPath(shell,gradient(51,225,"#84998d","#263e39"),"#99ab9d",1.3);
-  fillPath("M158 202 L185 143 Q190 134 200 126 L280 59 Q292 49 305 53 L230 132 Q219 141 213 157 L187 214 Q182 219 170 218 L164 216 Z","#354f47","#6c8c7c");
-  fillPath("M166 199 L186 156 Q190 149 195 153 L198 158 L179 201 Q176 208 168 205 Z","#1c322d","#789387");
-  fillPath("M171 219 L187 218 L190 230 L174 234 Z","#777e68","#b7b49a");
-  line([[195,138],[282,63],[295,57]],"#9ab6a3",1.4);
-  [0,1,2].forEach(i=>dot(183+i*3,193-i*5,1.4,"#c0d3bc"));
+  // The thin titanium arm joins a wide control pod behind the ear.
+  fillPath("M184 244 L180 236 C178 224 182 207 187 186 C195 151 207 123 228 103 L243 99 L242 108 C220 127 209 151 202 186 L193 227 L197 239 Z",
+    gradient(94,248,"#8d9b94","#364540"),"#88988e",1.1);
+  fillPath("M189 232 C187 217 194 185 202 162 C208 143 216 127 228 115 L232 106 C214 122 202 147 196 170 C190 191 183 223 184 236 Z","#34433b","#5b6b61",.65);
+  fillPath("M183 232 Q186 227 193 228 L206 232 Q210 236 208 243 L205 252 L184 249 Q179 243 183 232 Z",
+    gradient(227,255,"#65716b","#272f2c"),"#7f9085",1.15);
+  fillPath("M211 109 Q207 102 213 93 L237 63 Q245 54 255 58 L269 66 Q276 71 273 80 L246 115 Q239 124 231 120 Z",
+    gradient(57,121,"#53605a","#202a26"),"#8a9a90",1.15);
+  fillPath("M218 103 L243 70 Q247 66 252 68 L264 75 Q266 78 262 83 L240 111 Q236 115 230 112 Z",
+    gradient(68,115,"#323d37","#1d2622"),"#64776a",.8);
+  line([[222,92],[242,66],[250,61],[259,63]],"#adb7ad",1);
+  fillPath("M181 246 L191 247 L192 255 L181 252 Z","#9eaea1","#9cae9e",.75);
 }
 function board(){
-  fillPath("M233 224 L248 187 Q252 179 261 172 L322 124 L346 127 L340 144 L274 197 L253 236 Z",
-            gradient(125,232,"#3b7965","#254f48"),"#80b7a0",1.2);
-  fillPath("M246 222 L259 190 L271 181 L277 188 L260 206 L254 223 Z","#264437","#739a84");
-  fillPath("M258 184 L270 173 L278 180 L266 190 Z","#172a28","#9bac8d");
-  fillPath("M280 176 L294 164 L307 172 L293 184 Z","#162420","#a6b2a1");
-  fillPath("M310 149 L325 136 L337 141 L321 155 Z","#93a38d","#b2c4a8");
-  for(let i=0;i<6;i++){
-    line([[277+i*5,195-i*4],[282+i*5,197-i*4],[291+i*5,190-i*4]],"#a1bb89",.8);
-    dot(247+i*3.5,227-i*6,1.2,"#d4bd7d");
+  // Internal components are located schematically with no claimed board layout.
+  fillPath("M269 145 Q264 141 268 135 L300 91 Q304 86 311 88 L327 95 Q332 99 328 105 L297 149 Q292 155 286 152 Z",
+    gradient(87,155,"#466e55","#213f32"),"#83a894",1.2);
+  fillPath("M274 135 L282 125 L291 130 L283 141 Z","#a6a270","#c6c08c",.7);
+  fillPath("M281 119 L293 103 L305 110 L293 126 Z","#151d19","#8f9e8d");
+  fillPath("M296 134 L307 119 L316 125 L304 140 Z","#202a23","#718675");
+  fillPath("M304 98 L310 91 L320 96 L315 104 Z","#a7ada0","#c9c9ab",.7);
+  for(let i=0;i<5;i++){
+    line([[286+i*4,133-i*6],[290+i*4,135-i*6],[295+i*4,129-i*6]],"#a7b87e",.8);
+    dot(280+i*3,142-i*5,1.35,"#cbbb7c");
   }
-  for(let i=0;i<4;i++)dot(282+i*5,164-i*4,1.5,"#caba80");
 }
-function lenses(){
-  const rim="M171 274 Q175 261 198 257 C246 249 313 251 349 259 Q373 265 381 280 Q408 266 438 280 Q453 263 482 258 C521 249 589 251 626 258 Q647 263 649 276 L643 295 L631 295 Q627 339 597 357 Q573 368 517 367 Q472 363 451 340 Q439 325 431 299 Q412 287 388 299 Q375 340 350 353 Q327 367 285 367 Q218 368 197 344 Q179 323 178 294 L169 292 Z";
-  const rimShape=new Path2D(rim);
-  rimShape.addPath(new Path2D("M190 281 Q205 268 251 268 Q322 265 349 275 Q370 281 366 300 Q356 336 333 346 Q307 356 260 353 Q206 352 198 320 Q193 307 190 281 Z M450 299 Q448 278 472 273 Q519 263 570 268 Q610 269 629 280 Q625 309 618 326 Q604 356 552 353 Q505 355 478 344 Q458 334 450 299 Z"));
-  ctx.fillStyle=gradient(250,375,"#a8bbb0","#476657");ctx.fill(rimShape,"evenodd");
-  ctx.lineWidth=1.2;ctx.strokeStyle="#b9cbbd";ctx.stroke(rimShape);
-  line([[174,281],[187,280],[195,278]],"#e1e4d0",2);
-  line([[628,279],[643,278]],"#e1e4d0",2);
-  round(625,271,10,7,3,"#a8e5ad","#d5ebc4");
-  fillPath("M194 385 Q203 372 231 371 L322 371 Q344 375 343 391 L331 414 Q323 428 297 431 L237 430 Q207 425 201 410 Z",
-    gradient(370,434,"#528b78","#233f3d"),"#a2c3ac",1.3);
-  fillPath("M625 385 Q615 373 587 371 L496 371 Q474 375 475 391 L487 414 Q495 428 521 431 L581 430 Q611 425 617 410 Z",
-    gradient(370,434,"#528b78","#233f3d"),"#a2c3ac",1.3);
-  line([[214,389],[237,380],[313,380]],"#9cc6ae");
-  line([[604,389],[581,380],[505,380]],"#9cc6ae");
-  round(251,394,32,17,3,"#a9e7af","#d0eac8");
-  round(541,394,32,17,3,"#a9e7af","#d0eac8");
-  line([[259,402],[275,402]],"#426a59",1.4);line([[549,402],[565,402]],"#426a59",1.4);
+function lensRims(){
+  const border="M166 263 Q165 255 174 249 Q194 236 241 234 C290 233 339 233 366 247 L387 262 Q410 256 433 262 L454 247 C481 233 530 233 579 234 Q626 236 646 249 Q655 255 654 263 L652 274 L634 279 L623 322 Q614 355 570 362 L514 362 Q469 360 453 330 L432 284 Q410 275 388 284 L367 330 Q351 360 306 362 L250 362 Q206 355 197 322 L186 279 L168 274 Z";
+  const lenses=[
+    "M196 266 Q205 249 234 246 C276 243 330 244 354 252 Q373 258 373 274 Q365 310 352 333 Q339 350 305 353 L253 352 Q217 349 206 323 Z",
+    "M624 266 Q615 249 586 246 C544 243 490 244 466 252 Q447 258 447 274 Q455 310 468 333 Q481 350 515 353 L567 352 Q603 349 614 323 Z"
+  ];
+  for(const d of lenses)fillPath(d,gradient(243,357,"#254036","#14201c"),"#486254");
+  const rim=new Path2D(border);
+  for(const d of lenses)rim.addPath(new Path2D(d));
+  ctx.fillStyle=gradient(230,365,"#596760","#242e29");ctx.fill(rim,"evenodd");
+  ctx.lineWidth=1.25;ctx.strokeStyle="#8f9e93";ctx.stroke(rim);
+  round(172,255,23,12,4,gradient(254,267,"#b0b6ad","#777f78"),"#bac1b7");
+  round(625,255,23,12,4,gradient(254,267,"#b0b6ad","#777f78"),"#bac1b7");
+  // Adjustable clear nose pads sit below the bridge.
+  fillPath("M374 309 Q381 308 381 314 L377 329 Q375 334 371 330 L370 321 Z","#a6c0af60","#b8ccbf",.7);
+  fillPath("M446 309 Q439 308 439 314 L443 329 Q445 334 449 330 L450 321 Z","#a6c0af60","#b8ccbf",.7);
+}
+function waveguides(){
+  const optics=[
+    "M193 384 Q201 374 224 373 L321 373 Q344 375 343 390 L332 415 Q324 430 297 433 L237 432 Q207 427 201 412 Z",
+    "M627 384 Q619 374 596 373 L499 373 Q476 375 477 390 L488 415 Q496 430 523 433 L583 432 Q613 427 619 412 Z"
+  ];
+  for(const optic of optics)fillPath(optic,gradient(371,436,"#34554b","#1c2f2a"),"#87a99a",1.12);
+  line([[214,390],[238,381],[313,381]],"#769b8b");line([[606,390],[582,381],[507,381]],"#769b8b");
+  for(const x of [249,539]){
+    ctx.save();
+    ctx.shadowColor="#77ef54";ctx.shadowBlur=12;
+    round(x,392,35,18,3,"#204f29","#9cee78");
+    ctx.restore();
+    line([[x+8,399],[x+27,399]],"#b8ff9f",1.2);
+    line([[x+8,403],[x+20,403]],"#7de060",1.1);
+  }
 }
 function chargeCase(){
-  round(304,460,212,49,22,gradient(451,515,"#879e90","#345249"),"#9cb9a8");
-  round(304,452,212,39,19,gradient(450,493,"#3d6556","#7e9b89"),"#9fbbaa");
-  round(323,459,173,21,10,"#26433b","#628e7c");
-  dot(407,471,2.5,"#bdedbb");dot(416,471,2.5,"#bdedbb");
-  line([[329,489],[490,489]],"#adc8b6",1.2);
+  // Rounded wedge and ribbed lid from the closed case reference.
+  fillPath("M283 480 Q284 474 293 468 L336 447 Q342 443 353 444 L519 457 Q534 459 539 471 L551 499 Q554 510 543 514 L412 522 Q400 524 388 520 L293 507 Q282 505 282 495 Z",
+    gradient(446,523,"#58635c","#282e2a"),"#79877d",1.35);
+  fillPath("M283 479 L335 450 Q343 444 353 445 L526 458 Q533 461 534 465 L497 492 Q491 497 480 496 L290 489 Q282 487 283 479 Z",
+    gradient(444,500,"#666e68","#353f38"),"#9ca79e",1.2);
+  line([[290,491],[478,499],[492,498],[536,466]],"#161d19",1.3);
+  [[333,455,530,468],[325,459,525,471],[317,463,521,474],[310,467,515,477]].forEach(([x,y,x2,y2])=>{
+    line([[x,y],[x2,y2]],"#282f2a",1.4);
+    line([[x+1,y+.8],[x2-1,y2+.8]],"#788078",.75);
+  });
+  round(399,506,11,2,1,"#cbcdbf",null);
 }
 function arrow(s,rect){
   const box=parts.get(s.id).marker.getBoundingClientRect();
   const start=(s.side==="left"?box.right:box.left)-rect.left;
   const points=[[start*W/rect.width,s.label[1]],...s.line.slice(1)];
-  const color=s.id===current.active?"#b5f7c8":"#8ba89a";
+  const color=s.id===current.active?"#b2fc8e":"#8aa493";
   line(points,color,s.id===current.active?1.6:1);
   const [[x0,y0],[x,y]]=points.slice(-2), angle=Math.atan2(y-y0,x-x0);
   const a=.53, size=7;
@@ -272,7 +304,7 @@ function arrow(s,rect){
   ctx.closePath();ctx.fillStyle=color;ctx.fill();
   if(s.id===current.active){
     ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);
-    ctx.lineWidth=1;ctx.strokeStyle="#c1ffd2";ctx.stroke();
+    ctx.lineWidth=1;ctx.strokeStyle="#abfc87";ctx.stroke();
   }
 }
 function draw(){
@@ -282,23 +314,24 @@ function draw(){
   canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
   const field=ctx.createRadialGradient(410,253,27,410,253,436);
-  field.addColorStop(0,"#243e36");field.addColorStop(1,"#112321");
+  field.addColorStop(0,"#1d2d24");field.addColorStop(1,"#0e1511");
   ctx.fillStyle=field;ctx.fillRect(0,0,W,H);
-  for(let x=12;x<W;x+=20)for(let y=12;y<H;y+=20)dot(x,y,.65,"#405b4e");
+  for(let x=12;x<W;x+=20)for(let y=12;y<H;y+=20)dot(x,y,.6,"#33483c");
   ctx.setLineDash([5,5]);
   line([[410,31],[410,517]],"#658176");
-  line([[179,231],[186,267]],"#668377");
-  line([[641,231],[634,267]],"#668377");
-  line([[248,237],[219,265]],"#668377");
-  line([[572,237],[602,265]],"#668377");
-  line([[213,345],[215,385]],"#668377");
-  line([[607,345],[605,385]],"#668377");
+  line([[193,240],[190,258]],"#627e6c");
+  line([[627,240],[630,258]],"#627e6c");
+  line([[254,93],[289,112]],"#627e6c");
+  line([[566,93],[531,112]],"#627e6c");
+  line([[220,337],[215,386]],"#627e6c");
+  line([[600,337],[605,386]],"#627e6c");
   ctx.setLineDash([]);
   text(218,43,"L TEMPLE");text(602,43,"R TEMPLE");
   temple();board();
   ctx.save();ctx.translate(W,0);ctx.scale(-1,1);temple();board();ctx.restore();
-  lenses();chargeCase();
-  text(410,442,"CHARGING CASE");
+  round(616,239,8,7,2,"#a3c3a0","#cbe5c4");
+  lensRims();waveguides();chargeCase();
+  text(410,440,"CHARGING CASE");
   for(const s of sections)arrow(s,rect);
 }
 new ResizeObserver(draw).observe($("drawing"));
