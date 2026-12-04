@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 ## Next checkpoint
 
+- **M23 missing right select ACK.** A one-shot RAM omission kept both lenses from getting PRESENT until Faceclaw reopened GATT, authenticated both temples and replayed the normal prelude on the original controller links. The recovery's final ACK took 7.156 s. The following requested cached wake took 213 ms with both select ACKs, two PRESENTs and no prelude. Startup black and both normal boots verified. [One-shot fault and recovery](RUNBOOK.md#recover-when-one-retained-cache-select-ack-is-missing)
+
 - **M23 natural framebuffer expiry.** The 105-second control retained its lease. A 260.549-second sleep without scheduled refreshes expired both leases on the worn Mac/Q25 RAM pair. Both rejected retained selection, then the original prelude, both lease reacquires, and a full-panel repaint restored both lenses in 942 ms. The same pair's short valid-lease control finished in 235 ms. [Natural expiry test](RUNBOOK.md#wake-after-the-framebuffer-lease-expires-naturally)
 
 - **M23 retained split wake.** The Mac/Q25 RAM candidate negotiated field 139 on both temples, validated both parked-frame tokens and kept the split PRESENT barrier. Its three final-build wakes took 204 ms median to the final app ACK, versus 301 ms with the prelude and 229 ms in the one Rev 45 archive wake. A deliberately rejected right token replayed the prelude, renewed both framebuffer leases and restored both lenses in 723 ms. Keep the fallback and startup black in subsequent RAM tests. [Measured wake and fallback](RUNBOOK.md#resume-a-retained-split-wake-without-the-legacy-prelude)

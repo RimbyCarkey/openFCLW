@@ -1,0 +1,125 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Worn full-panel RAM pair, Q25 wireless ADB, Mac",
+  "fixture_base": "abbc00b574de35048668fe1321f7122b9e4ee2ca",
+  "firmware_build_base": "8ed94bd5b704ef7c362c6930e162215735ec0d6c",
+  "apk_sha256": "62ff5592d4de2208858e776822b88480ac9e2c4a6bdf71dd734c7f9da8e1d0fe",
+  "firmware_image_sha256": {
+    "left": "f79407bc2d35cc0f9515db76d884dfde84cb0ad1e9540608a32496f566fbb1d2",
+    "right": "975a04bca616412653a838cecc5220f10c471bef6ca6fed8e048914df9206125"
+  },
+  "fault": "Right firmware accepted and staged the first retained SELECT in RAM. It omitted its one positive ACK while keeping the connection open. The left temple acknowledged normally.",
+  "wake_anchor": "G2 screen wake lock acquired in the Q25 epoch log",
+  "capture_sha256": {
+    "hci": "cb1f91ea29b29b813c75ffa17bf5432e0e5a1e60f632f9c88c86a3ea068aad5e",
+    "app_live": "529f909f8e50829015c7529e987a2b0ecefdb18c52f01bec8c573c30e25a6d84",
+    "app_tail": "669b7b2c807c8f00ac47b2746a312e9a133510a4c265c070d7d8c6c1f04611bb"
+  },
+  "missing_right_select_ack": {
+    "cycle": 1,
+    "shutdown_ack_to_wake_ms": 16611,
+    "wake_to_final_app_ack_ms": 7156,
+    "retained_attempt_ms": 3,
+    "ack_timeout_ms": 3105,
+    "gatt_retry_started_ms": 5116,
+    "bilateral_security_auth_ms": 6296,
+    "reused_controller_links": true,
+    "legacy_prelude_write_hci_ms": 6299,
+    "legacy_prelude_ack_hci_ms": 6336,
+    "first_full_raster_band_hci_ms": 6511,
+    "presents_before_reconnect_prelude_ack": 0,
+    "withheld_right_stream": 213,
+    "withheld_right_checksum": 53419,
+    "per_lens": {
+      "left": {
+        "cache_select_hci_ms": 31,
+        "cache_select_ack_hci_ms": 67,
+        "original_link": 1,
+        "present_link": 1,
+        "present_hci_ms": 7011,
+        "present_ack_hci_ms": 7148,
+        "full_raster_bands": 15
+      },
+      "right": {
+        "cache_select_hci_ms": 28,
+        "cache_select_ack_hci_ms": null,
+        "original_link": 2,
+        "present_link": 2,
+        "present_hci_ms": 7006,
+        "present_ack_hci_ms": 7117,
+        "full_raster_bands": 15
+      }
+    },
+    "raw_lens_ack_gap_ms": 31,
+    "disconnects": [],
+    "reconnects": []
+  },
+  "following_cached_wake": {
+    "cycle": 2,
+    "shutdown_ack_to_wake_ms": 1417,
+    "wake_to_final_app_ack_ms": 213,
+    "retained_attempt_ms": 4,
+    "per_lens": {
+      "left": {
+        "cache_select_hci_ms": 30,
+        "cache_select_ack_hci_ms": 75,
+        "original_link": 1,
+        "present_link": 1,
+        "present_hci_ms": 100,
+        "present_ack_hci_ms": 210,
+        "full_raster_bands": 0
+      },
+      "right": {
+        "cache_select_hci_ms": 26,
+        "cache_select_ack_hci_ms": 89,
+        "original_link": 2,
+        "present_link": 2,
+        "present_hci_ms": 96,
+        "present_ack_hci_ms": 194,
+        "full_raster_bands": 0
+      }
+    },
+    "raw_lens_ack_gap_ms": 16,
+    "disconnects": [],
+    "reconnects": []
+  },
+  "wearer_observation": "Both seated, both lenses returned",
+  "readback": {
+    "left": {
+      "ack_drops": 0,
+      "dropped_stream_id": null,
+      "dropped_record_checksum": null,
+      "startup_black_rows": 480,
+      "startup_black_signature": "84eb77cd",
+      "cached_blank_presents": 3,
+      "cached_split_restores": 2,
+      "combined_restores": 0,
+      "last_black_signature": "84eb77cd",
+      "final_grayscale_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "flash_writes": false
+    },
+    "right": {
+      "ack_drops": 1,
+      "dropped_stream_id": 213,
+      "dropped_record_checksum": 53419,
+      "startup_black_rows": 480,
+      "startup_black_signature": "84eb77cd",
+      "cached_blank_presents": 3,
+      "cached_split_restores": 2,
+      "combined_restores": 0,
+      "last_black_signature": "84eb77cd",
+      "final_grayscale_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "flash_writes": false
+    }
+  },
+  "q25_restored": "Original APK hash, preference file set, saved Daily pair marker and Bluetooth snoop mode verified",
+  "limits": [
+    "One induced right-side missing ACK and one following cached wake.",
+    "The fault suppressed a reply on a working link. It does not estimate ordinary packet loss rates.",
+    "Lens timing is measured from protocol ACKs. Optical skew was not instrumented."
+  ]
+}

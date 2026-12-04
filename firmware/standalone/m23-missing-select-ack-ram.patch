@@ -1,0 +1,44 @@
+--- a/firmware/standalone/transport.c
++++ b/firmware/standalone/transport.c
+@@ -257,6 +257,10 @@
+ #endif
+ #if defined(FACECLAW_INPUT_FIXTURE) || defined(FACECLAW_APP_DISPLAY)
+ static bool app_suspended;
++#endif
++#if defined(FACECLAW_PHYSICAL_TRANSPORT) && defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
++/* Bench fault receipt: count, CFW stream, and logical record checksum. */
++volatile uint32_t physical_retained_select_drop_report[3];
+ #endif
+ static volatile bool clock_running;
+ volatile uint32_t transport_accepting_ingress;
+@@ -1484,7 +1488,18 @@
+ #endif
+             // Only a validated SELECT releases suspend. It stages the parked raster
+             // without lighting the panel; the phone still waits for both selects.
+-            if (retained_select && scene_result == SCENE_ACCEPTED) app_suspended = false;
++            if (retained_select && scene_result == SCENE_ACCEPTED) {
++                app_suspended = false;
++#if defined(FACECLAW_PHYSICAL_TRANSPORT) && defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
++                if (ble_touch_source() == 1u && physical_retained_select_drop_report[0] == 0) {
++                    physical_retained_select_drop_report[1] = message.stream;
++                    physical_retained_select_drop_report[2] = message.checksum;
++                    physical_retained_select_drop_report[0] = 1;
++                    // Skip sending and recording this one ACK. Keep the staged frame and GATT link.
++                    continue;
++                }
++#endif
++            }
+             if (scene_result == SCENE_PRESENTED) {
+                 transport_report.rendered = 1;
+ #ifdef PHYSICAL_AWAKE_TOUCH
+--- a/firmware/standalone/hardware/stereo/build.py
++++ b/firmware/standalone/hardware/stereo/build.py
+@@ -517,7 +517,7 @@
+                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
+-                    'physical_cached_wake_report', 'full_panel_combined_restore_count', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
++                    'physical_cached_wake_report', 'full_panel_combined_restore_count', 'physical_retained_select_drop_report', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                     'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace', 'case_uart_report',
+                     'cordio_tick', 'lease_tick', 'scene_clock_ms',
