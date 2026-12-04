@@ -50,7 +50,13 @@ static void undock_poll(void)
     if (cordio_tick - last_undock_poll < 4u) return;
     last_undock_poll = cordio_tick;
     uint8_t events = 0, vbus = 0, edges = 0, flags = 0;
-    if (physical_read_vbus_event(&events, &vbus)) {
+    LOOP_EDGE(LOOP_VBUS, 0);
+    const bool read = physical_read_vbus_event(&events, &vbus);
+    LOOP_EDGE(LOOP_VBUS, 1);
+    if (read) {
+#ifdef PHYSICAL_LOOP_TRACE
+        loop_vbus(vbus, events);
+#endif
         flags = UNDOCK_PMIC_VALID | ((vbus & 1u) ? UNDOCK_VBUS_PRESENT : 0u);
         if (previous_valid) {
             if ((events & 2u) && !(previous_events & 2u)) edges |= UNDOCK_REMOVAL_EDGE;

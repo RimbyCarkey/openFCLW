@@ -105,6 +105,12 @@ source = replace(source, '''            physical_display_stop();
         }
 #ifdef PHYSICAL_AMBIENT_LIVE''', '''#ifdef PHYSICAL_AMBIENT_LIVE''')
 source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_watchdog_poll(void);
+#ifdef PHYSICAL_LOOP_TRACE
+#include "physical-loop-trace.inc"
+#define LOOP_EDGE(stage, edge) loop_edge(stage, edge)
+#else
+#define LOOP_EDGE(stage, edge) ((void)0)
+#endif
 #ifdef PHYSICAL_UNDOCK_TRACE
 #include "physical-undock.inc"
 #endif
@@ -155,6 +161,35 @@ source = replace(source, '            if (scene_result == SCENE_PRESENTED) ++phy
                 ++physical_present_acks;
                 ++present_diagnostics[epoch][3];
             }''')
+source = replace(source, '    for (uint32_t watchdog_at = 0;;) {',
+                 '    for (uint32_t watchdog_at = 0;;) {\n        LOOP_EDGE(LOOP_TOP, 0);')
+for stage, call in (
+    ('WATCHDOG', '            physical_watchdog_poll();'),
+    ('AMBIENT', '''        physical_ambient_live_poll(transport_report.handle && control_state.framebuffer_active
+                                   && !app_suspended && transport_report.rendered);'''),
+    ('LIVE_LOG', '''        physical_log_poll(lease_tick, log_connected,
+                          transport_report.error, physical_links, physical_disconnects,
+                          physical_present_acks);'''),
+    ('HCI_READ', '        size_t length = read_packet(incoming);'),
+):
+    indent = ' ' * (len(call) - len(call.lstrip()))
+    source = replace(source, call, f'{indent}LOOP_EDGE(LOOP_{stage}, 0);\n{call}\n'
+                                   f'{indent}LOOP_EDGE(LOOP_{stage}, 1);')
+source = replace(source, '        while (!(READY & RADIO_PIN) && !h4_used) {',
+                 '        LOOP_EDGE(LOOP_IDLE, 0);\n        while (!(READY & RADIO_PIN) && !h4_used) {')
+source = replace(source, '''#ifdef FACECLAW_LIVE_HCI
+        transport_accepting_ingress = 0;
+#endif
+
+        uint8_t incoming[MAX_PACKET];''', '''        LOOP_EDGE(LOOP_IDLE, 1);
+#ifdef FACECLAW_LIVE_HCI
+        transport_accepting_ingress = 0;
+#endif
+
+        uint8_t incoming[MAX_PACKET];''')
+source = replace(source, '        ++transport_report.interrupts;\n#ifdef PHYSICAL_UNDOCK_TRACE',
+                 '        ++transport_report.interrupts;\n        LOOP_EDGE(LOOP_HCI_DISPATCH, 0);\n'
+                 '#ifdef PHYSICAL_UNDOCK_TRACE')
 save('transport.c', source)
 
 source = (fw / 'scene-session.c').read_text()

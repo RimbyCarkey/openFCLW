@@ -340,6 +340,26 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if 'physical_loop_trace' in symbols:
+                stages = ('not_started', 'top', 'watchdog', 'vbus_read', 'live_log',
+                          'ambient', 'idle', 'hci_read', 'hci_dispatch')
+                capacity = 8
+                header = ('origin', 'active', 'last_stage', 'last_edge', 'last_at', 'vbus_count')
+                size = len(header) + 2 * len(stages) + 3 * capacity
+                words = struct.unpack(f'<{size}I', helper.read(symbols['physical_loop_trace'], 4 * size))
+                trace = dict(zip(header, words))
+                start = len(header)
+                trace['stages'] = {stage: {'entered': words[start + 2 * i], 'left': words[start + 2 * i + 1]}
+                                   for i, stage in enumerate(stages)}
+                start += 2 * len(stages)
+                trace['last_stage'] = stages[trace['last_stage']]
+                count = trace['vbus_count']
+                trace['vbus'] = [
+                    dict(zip(('at', 'status_and_events', 'h4_packets'),
+                             words[start + 3 * (i % capacity):start + 3 * (i % capacity) + 3]))
+                    for i in range(max(0, count - capacity), count)
+                ]
+                results['loop_trace'] = trace
             if 'physical_controller_probe' in symbols:
                 keys = ('started_at', 'last_poll_at', 'last_poll_ready', 'attempt_at',
                         'ready_before_send', 'send_return', 'sent_at', 'reply_at', 'reply_status')
