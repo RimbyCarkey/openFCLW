@@ -36,8 +36,10 @@ For each readable build, show its overall version, module revisions, and which r
 
 ## Current framework
 
-Open [the module map](module-map.html) in a browser and select the Case & Battery or Display Rendering heading or callout. The detail panel shows the selected revision, its history and evidence, and all four work lists. The other modules still have their existing variant dropdowns and comparison rows.
+Open [the module map](module-map.html) and select a module heading or callout to see its source history, evidence, work lists, and which variants belong together. Use Build comparison to see each profile's revision pins. An unspecified cell means the saved recipe or receipt does not establish that module's selection.
 
-[The catalog](module-catalog.js) holds module choices, revision records, and the documented build presets. Case & Battery and Display Rendering have revision pins. Display Rendering makes the earlier Daily hybrid and full-panel revisions selectable and records RAM cached wake and installed fallback timing with their own receipts. Catalog IDs identify module revisions independently of application commits. To record a new revision, add an ID, source commit, verification scope, and receipt, then pin the applicable build preset. Preserve the previous revisions and leave unknown pins unspecified.
+[The catalog](module-catalog.js) tracks the eight functional modules across earlier and current Daily, the offline and Mac runs at `9d8c636`, and Okay Nabu RAM 039. The two `9d8c636` presets distinguish the compiled host recipe from the physical Mac recipe with seeded bonds and ALS telemetry. A shared revision can appear under different configurations or evidence scopes.
 
-The current build presets are curated snapshots. The shared bench history on main provides the source for populating the remaining histories and generating manifests from builds. Read-only case inspection is the next device integration.
+Catalog IDs identify a behavior revision independently of a firmware image hash. Add a new ID when behavior changes. Record a source commit, verification scope, and receipt, then pin the relevant build profile. Preserve earlier revisions. Keep alternate implementations and configuration choices visible, including brightness curves, spoken-wake runtimes, and experimental rendering paths. Some later receipts verify a subset of a module's behavior.
+
+The presets are curated snapshots. Generated manifests and read-only case inspection are separate follow-ups. Before marking a unified firmware candidate qualified, rebuild with its exact dependencies and options, compare the image size and recovery boundaries, then run the same workload against the last qualified build.
