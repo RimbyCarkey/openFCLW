@@ -45,6 +45,7 @@ parser.add_argument('--audio-latency-zero', action='store_true',
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
+parser.add_argument('--hack-lab-assets', type=Path, help='Generated Hack atlas for RAM-only label rendering')
 parser.add_argument('--scene-cache', action='store_true', help='Enable the experimental two-slot RAM scene cache')
 parser.add_argument('--ack-history', action='store_true', help='Include recent CFW successes in RAM trial ACKs')
 parser.add_argument('--hci-read-retry', action='store_true', help='Try bounded SPI header recovery in a RAM build')
@@ -120,6 +121,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.hack_lab_assets and (args.application_image or not args.scene_cache):
+    parser.error('--hack-lab-assets requires a --scene-cache RAM image')
 if args.application_image and args.scene_cache:
     parser.error('--scene-cache requires a RAM image')
 if args.application_image and (args.ack_history or args.hci_read_retry or args.fast_link_request):
@@ -464,7 +467,7 @@ def build(out, sources, flags, link_flags, source_flags):
         if args.stack_watermark and name in ('bss_end', 'stack_top', 'static_ram_bytes'):
             symbols[name] = int(address, 16)
         if name in ('report', 'transport_report', 'physical_links', 'physical_disconnects',
-                    'present_diagnostics', 'last_present_rows', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
+                    'present_diagnostics', 'last_present_rows', 'hack_lab_report', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
@@ -578,6 +581,9 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
     if args.scene_cache:
         flags.append('-DFACECLAW_SCENE_CACHE')
+    if args.hack_lab_assets:
+        sources.append(fw / 'hack-lab.c')
+        flags.extend(['-DFACECLAW_HACK_LAB', '-I' + str(args.hack_lab_assets.resolve())])
     if args.ack_history:
         flags.append('-DFACECLAW_ACK_HISTORY')
     if args.hci_read_retry:

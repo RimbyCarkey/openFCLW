@@ -17,7 +17,7 @@ def rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def replay(trial, directory, cached):
+def replay(trial, directory, cached, hack_assets=None):
     class Trace(audit['DisplayTrace']):
         def __init__(self, sides):
             super().__init__(sides)
@@ -34,11 +34,11 @@ def replay(trial, directory, cached):
 
         def record_body(self, side, link, message, body, fragments):
             if link not in self.lenses:
-                self.lenses[link] = fixture['Lens'](directory, side, cached=cached)
+                self.lenses[link] = fixture['Lens'](directory, side, cached=cached, hack_assets=hack_assets)
             status = self.lenses[link].record(body)
             self.cost[link][0] += len(fragments)
             self.cost[link][1] += sum(fragments)
-            if body[0] in (31, 32, 33):
+            if body[0] in (31, 32, 33, 34):
                 self.commands[link].append((body[0], status, message))
             if body == b'\x1c' and status == 2:
                 pixels = self.lenses[link].visible()
@@ -56,7 +56,9 @@ def replay(trial, directory, cached):
     wire = rows(trial / 'wire.jsonl')
     result = {}
     phases = ['initial_frame', 'first_home_wake', 'grid', 'home_after_grid', 'second_home_wake']
-    if cached:
+    if hack_assets:
+        phases = [f'{source}_{page}' for source in ('flat', 'cache', 'local') for page in range(2)]
+    elif cached:
         phases.extend(('grid_reopened', 'home_after_grid_reopen'))
     for phase in phases:
         result[phase] = {}
@@ -75,7 +77,18 @@ def replay(trial, directory, cached):
                     assert any(a['event']=='ack_trace_notification' and a['side']==side
                                and a['message']==message and a['link']==frame['link'] and a['size']==0
                                for a in wire), 'Missing physical cache miss reply'
-    for side in ('left','right'):
+    if hack_assets:
+        for phase, stereo in result.items():
+            kind, page = phase.split('_')
+            reference = hashlib.sha256(fixture['hack_reference'](hack_assets, int(page))).hexdigest()
+            expected_op = {'flat': 31, 'cache': 32, 'local': 34}[kind]
+            for frame in stereo.values():
+                assert frame['pixel_sha256'] == reference, phase
+                assert [op for op, status, _ in frame['cache_commands'] if status == 1] == [expected_op], phase
+                assert not [op for op, status, _ in frame['cache_commands'] if status != 1], phase
+        for side in ('left', 'right'):
+            assert len({pair[side]['link'] for pair in result.values()}) == 1
+    for side in (() if hack_assets else ('left', 'right')):
         home = result['initial_frame'][side]
         for phase in ('first_home_wake','home_after_grid','second_home_wake'):
             state = result[phase][side]
@@ -85,7 +98,7 @@ def replay(trial, directory, cached):
             eye['first_write_unix_ms'] for eye in pair.values())
         for side in ('left', 'right'):
             del pair[side]['ack_unix_ms'], pair[side]['first_write_unix_ms']
-    if cached:
+    if cached and not hack_assets:
         for side in ('left', 'right'):
             for phase in ('first_home_wake', 'grid_reopened', 'home_after_grid_reopen'):
                 assert any(op == 32 and status == 1
@@ -100,10 +113,18 @@ def replay(trial, directory, cached):
 
 
 if __name__ == '__main__':
-    root = Path(sys.argv[1])
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', type=Path)
+    parser.add_argument('--hack-assets', type=Path)
+    args = parser.parse_args()
+    root = args.root
     with tempfile.TemporaryDirectory(prefix='openfclw-cache-audit-') as work:
         directory = Path(work)
         (directory/'display.c').write_text(fixture['DISPLAY'])
+        if args.hack_assets:
+            print(json.dumps(replay(root, directory, True, args.hack_assets), indent=2))
+            sys.exit(0)
         control = replay(root/'control', directory, False)
         cached = replay(root/'cached', directory, True)
         for phase in ('initial_frame','first_home_wake','second_home_wake'):

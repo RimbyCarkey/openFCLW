@@ -2792,6 +2792,35 @@ Timing is from the first display ATT write to the last PRESENT acknowledgment in
 
 **Follow-up after parity.** Cache Home and the second exact scene before attempting independent Hack glyph or symbol rendering. The current raster entries already reuse the pixels for text and symbols. For more grid states, measure a shared grid base plus focus overlay before adding storage. The fallback was more expensive in this capture than a warm uncached wake. Compare compression behavior after an exact cache hit and establish a bounded full-refresh latency across one-sided loss.
 
+### Compare temple-local Hack 15 px with warm raster cache
+
+Generate the fixture with Pillow 13.0.0 and Faceclaw's pinned Hack Regular TTF. The generator checks the font SHA-256. It stores 4-bit coverage for 95 printable ASCII glyphs, a six-byte index per glyph, fixed advances and seven 12 × 12 one-bit symbols. The first two pages use Home, All Apps, System, Brightness, Battery, Connected and Back. The temple receives the label or symbol ID and its position, then composites the page before the normal PRESENT. The command is 80 bytes for either page before transport framing and compression. [Hack license](https://github.com/source-foundry/Hack/blob/master/LICENSE.md)
+
+```bash
+python3 firmware/standalone/hack-lab-assets.py "$hack_regular_ttf" "$trial/assets"
+python3 firmware/standalone/scene-cache-test.py --hack-assets "$trial/assets"
+python3 firmware/standalone/hardware/stereo/build.py --output "$trial/hack-final" \
+  --zlib-source "$zlib" --cordio-archive "$cordio" --pair-index 130 \
+  --seed-ram-bonds --run-ticks 1200 --case-uart both --awake-touch \
+  --panel-crystal-delays --no-forced-disconnect --touch-wait-rx \
+  --touch-wait-cmdact --scene-cache --hack-lab-assets "$trial/assets"
+```
+
+Use the private temporary Faceclaw companion at local commit `41cccb9a`. Its `HACK-LAB-BENCH.md` describes the fixture files and six **Send test frame** steps. Preserve the prior APK, profiles and snoop setting. Verify installed firmware and recovery identity with `hardware.py --installed-cache-baseline`, load both candidates into RAM, and select the isolated Lab profile. Confirm both expected temple addresses before testing. Alternate the two pages through cold raster fills, warm cache lookups and local commands on the same two links. The cold path also primes the cache. Replay the Q25 capture with `scene-cache-wire-audit.py "$trial/hack-final" --hack-assets "$trial/assets"`. Require the exact 576 × 288 pixels for each presentation, the expected accepted opcode and an HCI PRESENT ACK from each eye. Read back the presentation source counts and matching per-source panel payload signatures before releasing the temples to the installed image.
+
+The host firmware renderer matches all reference pixels in both pages and rejects invalid IDs and out-of-bounds positions. Both ARM images fit in RAM. The right final image is 59,828 bytes and has 188 bytes above the 3,072-byte minimum stack reserve. The first hardware capture passed all six bilateral HCI presentations and matched the host grayscale reference. Its scene-staging counters read back as zero, so the repeat moves them into startup-cleared control BSS.
+
+| Final seated run | Cold raster and store | Warm raster cache | Temple-local Hack |
+| --- | --- | --- | --- |
+| Home labels | 80 writes, 4,267 bytes, 1,430 ms | 4 writes, 98 bytes, 142 ms | 6 writes, 260 bytes, 179 ms |
+| All Apps labels | 32 writes, 1,200 bytes, 582 ms | 4 writes, 98 bytes, 138 ms | 4 writes, 102 bytes, 168 ms |
+
+**Passed on both temples.** The repeat read back seven presentations per eye, including the initial Faceclaw Home and six test frames. The retained All Apps panel payload signature was identical after the cold, warm-cache and local paths on both temples. The host replay matched the full cropped pixel arrays for both pages. Each temple reported a single saved-bond encrypted reconnect at startup and zero transport errors. Both resumed installed openFCLW without any flash writes. The original Q25 APK, Daily and Lab preferences, and Bluetooth snoop setting were restored.
+
+The byte counts include ATT values for both temples, and elapsed time spans the first display write to the last bilateral PRESENT ACK. The persistent compression history includes earlier frames in the same connection, so the two local payload sizes are sequence-dependent. The warm cache used the fewest bytes in both pages. With the Hack flag omitted, the rebuilt cache-only images matched both previous cache binaries byte for byte. [Build and physical receipt](evidence/m23-hack15-lab-ram-dec03.json)
+
+**Follow-up after parity.** Test a real System menu with static labels drawn locally and variable entries sent through the raster fallback. Compare first open, warm reopen, exact pixels and per-eye ACK timing against the same menu through the warm cache. Measure stack use with the normal display and audio workload before promoting the atlas. The benchmark leaves arbitrary text, optical readability, panel skew and power unverified.
+
 ### Compare the Rev 45 Bluetooth behaviors offline
 
 Keep the existing Trial 114 image and its left-only replay for the second-central comparison. The [Trial 114 record](RUNBOOK.md#L2945-L2957) is from the later bench checkout. The local unmodified source baseline for this offline work is `c2014ce`. Builds with all three options off reproduced its two RAM binaries byte for byte in the local pair 042 recipe. Use a fresh trial identity if building a physical candidate.

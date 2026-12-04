@@ -12,6 +12,7 @@ WIDTH, HEIGHT = 576, 288
 DISPLAY = r"""
 #include "rev45-scene.h"
 #include <string.h>
+volatile uint32_t physical_visible_checksum;
 #define WIDTH 576
 #define HEIGHT 288
 static uint8_t buffers[2][WIDTH * HEIGHT];
@@ -37,14 +38,18 @@ const uint8_t *read_visible(void) { return front; }
 
 
 class Lens:
-    def __init__(self, directory, side, *, cached=True):
-        output = directory / f'{side}-{cached}.so'
+    def __init__(self, directory, side, *, cached=True, hack_assets=None):
+        output = directory / f'{side}-{cached}-{hack_assets is not None}.so'
         source = directory / 'display.c'
         defines = ['-DFACECLAW_SCENE_CACHE'] if cached else []
+        sources = ['flat-scene.c', 'rev45-scene.c', 'scene-session.c']
+        if hack_assets is not None:
+            defines += ['-DFACECLAW_HACK_LAB', '-I', str(hack_assets)]
+            sources += ['hack-lab.c']
         subprocess.run([
             'cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off',
             '-shared', '-fPIC', *defines, '-I', str(HERE), str(source),
-            *(str(HERE / basename) for basename in ('flat-scene.c', 'rev45-scene.c', 'scene-session.c')),
+            *(str(HERE / basename) for basename in sources),
             '-o', str(output),
         ], check=True)
         self.firmware = C.CDLL(str(output))
@@ -127,7 +132,38 @@ def run(directory):
         assert lens.record(control(32, 1, 2)) == 4
 
 
+def hack_reference(assets, page):
+    l8 = (assets / f'hack-{page}.l8').read_bytes()
+    assert len(l8) == 640 * 480
+    return b''.join(l8[y*640 + 32:y*640 + 32 + WIDTH] for y in range(96, 96 + HEIGHT))
+
+
+def run_hack(directory, assets):
+    for side in ('left', 'right'):
+        lens = Lens(directory, side, hack_assets=assets)
+        for page in range(2):
+            body = (assets / f'hack-{page}.cmd').read_bytes()
+            previous = lens.visible()
+            result = lens.record(body)
+            assert result == 1, (side, page, result)
+            assert lens.visible() == previous
+            assert lens.record(b'\x1c') == 2 and lens.visible() == hack_reference(assets, page)
+            invalid = bytearray(body)
+            invalid[3] = 255
+            assert lens.record(bytes(invalid)) == 0
+            invalid = bytearray(body)
+            invalid[4:6] = b'\xff\xff'
+            assert lens.record(bytes(invalid)) == 0 and lens.visible() == hack_reference(assets, page)
+
+
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hack-assets', type=Path)
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='faceclaw-scene-cache-') as scratch:
         run(Path(scratch))
+        if args.hack_assets:
+            run_hack(Path(scratch), args.hack_assets)
+            print('Both Hack pages match all reference pixels on both lenses; invalid items leave the front unchanged.')
     print('Two slots, exact bilateral replay, one-sided miss and reset verified through firmware C.')

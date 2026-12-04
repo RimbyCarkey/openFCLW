@@ -1,0 +1,261 @@
+{
+  "scope": "Seated physical Q25, regular Faceclaw Lab Mode, both openFCLW temples RAM only",
+  "firmware_base": "2304efa",
+  "companion_commit": "41cccb9a8cf98f37e20badbd48dd19f9be338a08",
+  "installed_firmware": "f7df1f1",
+  "retained_build_limit_bytes": 65408,
+  "font": {
+    "name": "Hack Regular",
+    "size_px": 15,
+    "pillow": "13.0.0",
+    "sha256": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125",
+    "glyphs": 95,
+    "coverage_bits": 4,
+    "symbols": 7,
+    "glyph_coverage_and_index_bytes": 4499
+  },
+  "host_regression": "Exact pixels both pages and eyes, invalid scenes rejected, previous cache replay unchanged",
+  "commands_uncompressed_bytes": 80,
+  "fixtures": {
+    "hack-0.cmd": "30bb2593e58a77b0cb396ecef229aa0b30711346f92e05d7a8d7260b77407535",
+    "hack-0.l8": "ce55212f9ff6579403f190459134c33cb5e7843fa5bbcdb410d0d157ce916e0b",
+    "hack-1.cmd": "c50083f07a5d0c23f5520129c921ca6327589974f28abe2ca1829c301027915f",
+    "hack-1.l8": "ad120e0bbfc756ec832ae2d607a8d797fc9276d9dbd7bf6e4008288cca71624c",
+    "hack-lab-atlas.inc": "5ea1d3dc40e24f2dc7d9dcea918e18e3acd1571ba185065a6bc8a2768b6114fe"
+  },
+  "runs": {
+    "hack-pair": {
+      "phases": {
+        "flat_0": {
+          "att_writes": 80,
+          "att_value_bytes": 4267,
+          "stereo_first_write_to_last_ack_ms": 1473,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "flat_1": {
+          "att_writes": 32,
+          "att_value_bytes": 1200,
+          "stereo_first_write_to_last_ack_ms": 553,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        },
+        "cache_0": {
+          "att_writes": 4,
+          "att_value_bytes": 98,
+          "stereo_first_write_to_last_ack_ms": 145,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "cache_1": {
+          "att_writes": 4,
+          "att_value_bytes": 98,
+          "stereo_first_write_to_last_ack_ms": 167,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        },
+        "local_0": {
+          "att_writes": 6,
+          "att_value_bytes": 260,
+          "stereo_first_write_to_last_ack_ms": 177,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "local_1": {
+          "att_writes": 4,
+          "att_value_bytes": 102,
+          "stereo_first_write_to_last_ack_ms": 109,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        }
+      },
+      "ram_images": {
+        "left": {
+          "sha256": "c6531189da08ae1f089884a6ef4ed8fe647c007f3630e2682858a2f8d1cde52b",
+          "image_bytes": 56872,
+          "static_ram_bytes": 572298,
+          "stack_reserve_bytes": 3072,
+          "margin_above_stack_reserve_bytes": 1076
+        },
+        "right": {
+          "sha256": "b2ffe6c8fefeebd71388367c1469d7b888e8b5f383254d6f8fb12f112cac66be",
+          "image_bytes": 59824,
+          "static_ram_bytes": 573166,
+          "stack_reserve_bytes": 3072,
+          "margin_above_stack_reserve_bytes": 212
+        }
+      },
+      "temple_readback": {
+        "left": {
+          "continued_installed_firmware": true,
+          "installed_identity_verified": true,
+          "case_flash_writes": false,
+          "present_acks": 7,
+          "encrypted_reconnects": 1,
+          "final_panel_payload_signature": 1617307559,
+          "panel_payload_signatures_last_by_source": {
+            "flat": 0,
+            "cache": 0,
+            "local": 0
+          },
+          "presents_by_source": {
+            "flat": 0,
+            "cache": 0,
+            "local": 0
+          },
+          "transport_report": [
+            1,
+            187,
+            0,
+            49,
+            0,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "continued_installed_firmware": true,
+          "installed_identity_verified": true,
+          "case_flash_writes": false,
+          "present_acks": 7,
+          "encrypted_reconnects": 1,
+          "final_panel_payload_signature": 1617307559,
+          "panel_payload_signatures_last_by_source": {
+            "flat": 0,
+            "cache": 0,
+            "local": 0
+          },
+          "presents_by_source": {
+            "flat": 0,
+            "cache": 0,
+            "local": 0
+          },
+          "transport_report": [
+            1,
+            189,
+            0,
+            50,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "restoration": "Original Q25 APK checksum, Lab and Daily settings, and snoop setting verified"
+    },
+    "hack-final": {
+      "phases": {
+        "flat_0": {
+          "att_writes": 80,
+          "att_value_bytes": 4267,
+          "stereo_first_write_to_last_ack_ms": 1430,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "flat_1": {
+          "att_writes": 32,
+          "att_value_bytes": 1200,
+          "stereo_first_write_to_last_ack_ms": 582,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        },
+        "cache_0": {
+          "att_writes": 4,
+          "att_value_bytes": 98,
+          "stereo_first_write_to_last_ack_ms": 142,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "cache_1": {
+          "att_writes": 4,
+          "att_value_bytes": 98,
+          "stereo_first_write_to_last_ack_ms": 138,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        },
+        "local_0": {
+          "att_writes": 6,
+          "att_value_bytes": 260,
+          "stereo_first_write_to_last_ack_ms": 179,
+          "visible_pixel_sha256": "b8592b66d3a3d607e279359c4fc15fd64cd082aa1ba93e75c90e87e527c8f732"
+        },
+        "local_1": {
+          "att_writes": 4,
+          "att_value_bytes": 102,
+          "stereo_first_write_to_last_ack_ms": 168,
+          "visible_pixel_sha256": "f2865280900daf053d366e65526f202010c7580b5ef50e4d7f55de118d8e5174"
+        }
+      },
+      "ram_images": {
+        "left": {
+          "sha256": "5b98d252e6974a754ca8d1d0db1ab00575fdc269005e70d048645096984477cb",
+          "image_bytes": 56876,
+          "static_ram_bytes": 572292,
+          "stack_reserve_bytes": 3072,
+          "margin_above_stack_reserve_bytes": 1052
+        },
+        "right": {
+          "sha256": "b389d346e4971fae3a9d1f4e4e309d32eba8240e8e15497970a859066372eddf",
+          "image_bytes": 59828,
+          "static_ram_bytes": 573160,
+          "stack_reserve_bytes": 3072,
+          "margin_above_stack_reserve_bytes": 188
+        }
+      },
+      "temple_readback": {
+        "left": {
+          "continued_installed_firmware": true,
+          "installed_identity_verified": true,
+          "case_flash_writes": false,
+          "present_acks": 7,
+          "encrypted_reconnects": 1,
+          "final_panel_payload_signature": 1617307559,
+          "panel_payload_signatures_last_by_source": {
+            "flat": 1617307559,
+            "cache": 1617307559,
+            "local": 1617307559
+          },
+          "presents_by_source": {
+            "flat": 3,
+            "cache": 2,
+            "local": 2
+          },
+          "transport_report": [
+            1,
+            187,
+            0,
+            49,
+            0,
+            0,
+            0
+          ]
+        },
+        "right": {
+          "continued_installed_firmware": true,
+          "installed_identity_verified": true,
+          "case_flash_writes": false,
+          "present_acks": 7,
+          "encrypted_reconnects": 1,
+          "final_panel_payload_signature": 1617307559,
+          "panel_payload_signatures_last_by_source": {
+            "flat": 1617307559,
+            "cache": 1617307559,
+            "local": 1617307559
+          },
+          "presents_by_source": {
+            "flat": 3,
+            "cache": 2,
+            "local": 2
+          },
+          "transport_report": [
+            1,
+            189,
+            0,
+            50,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "restoration": "Original Q25 APK checksum, Lab and Daily settings, and snoop setting verified"
+    }
+  },
+  "cache_only_images_byte_identical": true,
+  "unverified": [
+    "live System menu composed from local and raster parts",
+    "wearer and panel optical timing",
+    "power",
+    "peak stack"
+  ]
+}

@@ -5,6 +5,12 @@ struct SceneSurface display_scene_surface(bool right);
 void display_scene_seed(bool from_front);
 bool display_scene_gain(uint16_t gain);
 bool display_present_scene_gain(uint32_t id, uint16_t gain);
+#ifdef FACECLAW_HACK_LAB
+bool scene_draw_hack_lab(const uint8_t *body, size_t size, struct SceneSurface surface);
+extern volatile uint32_t physical_visible_checksum;
+volatile uint32_t hack_lab_report[6];
+static bool hack_staged;
+#endif
 
 static struct {
     struct SceneFade fade;
@@ -118,6 +124,9 @@ void scene_session_reset(void)
     cache.entry[0].valid = cache.entry[1].valid = false;
     cache.pending = cache.selected = 0;
 #endif
+#ifdef FACECLAW_HACK_LAB
+    hack_staged = false;
+#endif
     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
     STAGED_ROW = 0;
     scene.root = SCENE_NO_ROOT;
@@ -185,7 +194,23 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
     case 31:
     case 32:
     case 33:
+#ifdef FACECLAW_HACK_LAB
+        if (body[0] == 32) hack_staged = false;
+#endif
         return cache_control(body, size);
+#endif
+#ifdef FACECLAW_HACK_LAB
+    case 34: {
+        struct SceneSurface validate = surface;
+        validate.pixels = NULL;
+        if (STAGED_ROW || scene.root != SCENE_NO_ROOT || !scene_draw_hack_lab(body, size, validate))
+            return SCENE_REJECTED;
+        display_scene_seed(false);
+        if (!scene_draw_hack_lab(body, size, surface)) return SCENE_REJECTED;
+        hack_staged = true;
+        scene.staged = scene.direct = true;
+        break;
+    }
 #endif
     case 21:
     case 22:
@@ -193,6 +218,9 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         scene.staged = true;
         break;
     case 26:
+#ifdef FACECLAW_HACK_LAB
+        hack_staged = false;
+#endif
         if (!scene.direct && scene_draw_band(body, size, &STAGED_ROW)) {
             scene.staged = true;
 #ifdef FACECLAW_SCENE_CACHE
@@ -232,7 +260,15 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         scene.origin = now;
 #ifdef FACECLAW_SCENE_CACHE
         const bool complete = STAGED_ROW == 288;
+#ifdef FACECLAW_HACK_LAB
+        const unsigned lab_source = hack_staged ? 2u : cache.selected ? 1u : 0u;
+#endif
         if (!refresh(now, frame_id, right, true)) return SCENE_OUTPUT_ERROR;
+#ifdef FACECLAW_HACK_LAB
+        hack_lab_report[lab_source] = physical_visible_checksum;
+        ++hack_lab_report[lab_source + 3];
+        hack_staged = false;
+#endif
         if (cache.pending) cache.entry[cache.pending - 1].valid = complete;
         cache.pending = cache.selected = 0;
         return SCENE_PRESENTED;

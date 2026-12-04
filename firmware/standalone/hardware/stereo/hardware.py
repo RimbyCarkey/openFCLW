@@ -115,6 +115,8 @@ with session:
                 fields['physical_live_mic_open_trace'] = 24
             if 'physical_audio_credit_skips' in symbols:
                 fields['physical_audio_credit_skips'] = 1
+            if 'hack_lab_report' in symbols:
+                fields['hack_lab_report'] = 6
             if 'panel_initial_luminance' in symbols:
                 fields['panel_initial_luminance'] = 1
             if 'physical_ambient_luminance_readbacks' in symbols:
