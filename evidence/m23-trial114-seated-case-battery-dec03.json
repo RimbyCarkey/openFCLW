@@ -1,0 +1,103 @@
+{
+  "scope": "Physical left-only Trial 114 RAM, both temples seated. Case starts on USB and continues with USB unplugged. Q25 remains on USB.",
+  "left_ram_sha256": "6f14d7d2798b615efd66f07cd139c9da12c92acabb38ac82205299bdd2af7597",
+  "same_image_as_usb_seated_and_undocked": true,
+  "case_usb_absent_since_ram_release_s": 39.051,
+  "case_usb_return_since_ram_release_s": 247.216,
+  "battery_window_vbus_present_distinct_live_reports": 14,
+  "last_live_vbus_present_since_ram_release_s": 183.84,
+  "retained_vbus_transitions": [
+    {
+      "transport_elapsed_s": 150.02771,
+      "vbus_status_hex": "0x21",
+      "h4_packets": 508
+    },
+    {
+      "transport_elapsed_s": 156.984497,
+      "vbus_status_hex": "0x0c",
+      "h4_packets": 511
+    },
+    {
+      "transport_elapsed_s": 157.088318,
+      "vbus_status_hex": "0x21",
+      "h4_packets": 512
+    },
+    {
+      "transport_elapsed_s": 172.248535,
+      "vbus_status_hex": "0x0c",
+      "h4_packets": 519
+    },
+    {
+      "transport_elapsed_s": 172.456207,
+      "vbus_status_hex": "0x21",
+      "h4_packets": 520
+    },
+    {
+      "transport_elapsed_s": 186.577942,
+      "vbus_status_hex": "0x0c",
+      "h4_packets": 526
+    }
+  ],
+  "last_outer_trace_edge": "entry",
+  "run": {
+    "workload": {
+      "identical_display_writes": 151,
+      "cfw_ack_notifications": 150,
+      "phy_tx_rx": [
+        2,
+        2
+      ],
+      "interval_ms": 15.0,
+      "latency": 1,
+      "supervision_timeout_s": 5.0,
+      "encrypted_before_first_display": true,
+      "wake_ack_seconds_from_connection": 27.824,
+      "renewals_after_wake_ms": [
+        21677.141,
+        66801.297,
+        111925.477
+      ],
+      "host_disconnects": 0,
+      "disconnect_reason": "0x08",
+      "disconnect_seconds_from_connection": 190.28,
+      "disconnect_seconds_from_wake": 162.457,
+      "reference_crops_matching": 15
+    },
+    "clock": {
+      "ram_release_to_disconnect_s": 191.118,
+      "ram_release_to_first_connection_s": 0.838,
+      "ram_release_to_readback_start_s": 257.429
+    },
+    "timer_at_readback": {
+      "cordio_tick": 7187,
+      "lease_tick": 71,
+      "scene_clock_ms": 71870
+    },
+    "last_host_pmic_cordio_tick": 7187,
+    "ticks_after_last_host_pmic_sample": 0,
+    "last_hci_cordio_tick": 7100,
+    "ticks_after_last_hci_packet": 87,
+    "phone_handle_retained": true,
+    "controller_disconnect_events": 0,
+    "last_host_stage": "live_log",
+    "last_host_stage_crystal_elapsed_s": 186.577942,
+    "last_pmic_vbus_hex": "0x0c",
+    "boot_fault_exception": 0,
+    "transport_error": 0,
+    "normal_release": true,
+    "any_flash_writes": false
+  },
+  "cleanup": {
+    "both_on_installed_rev45": true,
+    "flash_writes": 0,
+    "both_case_contacts_verified": true,
+    "q25_daily_foreground_verified": true,
+    "q25_prior_snoop_restored": true,
+    "only_temporary_left_bond_removed": true
+  },
+  "limits": [
+    "Case battery supply is inferred from unplugged upstream USB and sampled temple VBUS presence.",
+    "Sampled VBUS changes do not measure rail voltage or prove the cause of the timer stop.",
+    "The case remained seated and supplying the temple during the matched failure window."
+  ]
+}

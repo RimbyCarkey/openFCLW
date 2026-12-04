@@ -3129,6 +3129,18 @@ Use the [seated timer comparison](#compare-timer-interrupt-progress-with-the-sea
 
 Both temples were reseated and returned to installed Rev 45 with no flash writes. The Q25 returned to Daily and its prior snoop setting. Only the temporary left bond was removed. [Undocked receipt](evidence/m23-trial114-undocked-dec03.json)
 
+### Compare USB-powered and battery-powered seating
+
+Load the same left Trial 114 RAM image and replay the [matched Q25 workload](#compare-the-seated-timeout-with-the-same-test-undocked) with both temples seated and the right on Rev 45. Once the initial restored frame is acknowledged, disconnect only the case USB cable. Leave both temples and the case lid in place. Keep the Q25 connected to the bench, with the same encryption and link parameters. Record the USB adapter removal and return from Linux USB enumeration and the left PMIC VBUS reports across the change. This distinguishes upstream USB removal from loss of supply at the temple.
+
+Hold the original connection through the approximately 189-second failure window and, if it survives, through 240 seconds after the restored-frame acknowledgment. Then send the same fresh grayscale draw and PRESENT as the undocked control. Record any disconnect on the original generation. Reconnect the case cable only after the measured window. Verify both contacts before reading RAM and returning the glasses to Rev 45. Restore Q25 Daily and its previous logging state.
+
+**The seated timeout reproduced on case battery.** Linux saw the case USB adapter disappear 39.051 seconds after RAM release and return after the timeout, at 247.216 seconds. During the unplugged interval, every distinct live PMIC report showed VBUS present. The same encrypted link matched all 151 writes, 150 ACKs, 15 reference crops and three renewals, then timed out with `0x08` at 191.118 seconds after RAM release. There was no host disconnect request. The powered USB reference timed out at 189.773 seconds. The undocked comparison passed beyond 269 seconds with a fresh frame.
+
+The retained PMIC ring caught brief VBUS-absent samples at 156.984 and 172.249 seconds from transport-loop entry, with recovery at the following recorded samples. The final VBUS-absent sample was at 186.578 seconds, at the last host trace marker on entry to live telemetry. The timer and last host PMIC poll both retained 7,187 ticks. The temple held its phone handle with zero controller disconnect events or transport errors. The two earlier recoveries and the mixed final VBUS samples from prior seated runs leave the exact electrical cause unverified. This run shows that upstream USB power is unnecessary for the seated timeout. Separating case-to-temple power from the seated setup is the narrower open comparison.
+
+Both case contacts were verified, Rev 45 and Q25 Daily were restored, and no flash writes occurred. [Case-battery receipt](evidence/m23-trial114-seated-case-battery-dec03.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.
