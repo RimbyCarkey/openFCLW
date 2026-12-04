@@ -1,0 +1,258 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Mac, Q25 wireless ADB, full-panel openFCLW RAM, worn split wake, three cycles",
+  "fixture_checkpoint": "503bd19a088048987db0b913d0626ed8159d4551",
+  "firmware_build_base": "8ed94bd5b704ef7c362c6930e162215735ec0d6c",
+  "fixture_apk_sha256": "67b51d4e0902a2e7567200696f29bc25d5507c7e5177f6da80f155cefd045c3a",
+  "firmware_images_sha256": {
+    "left": "abc31164e70d609c61a59517595d84499f4609ef4deb4035ccbe863e877668b0",
+    "right": "a0639b16c05048bc99a6ae79a972abae8d50d0e17d9f9e11af50a4ea2f12f975"
+  },
+  "wake_anchor": "Q25 app log G2 screen wake lock acquired; HCI and app timestamps use the Q25 wall clock",
+  "clock_resolution_ms": 1,
+  "split_default": "Combined marker absent; mode 1 cache select and opcode 28 PRESENT on each temple; zero combined restores",
+  "input": "ADB double taps on the Faceclaw phone mirror",
+  "checks": [
+    "Matched archived grayscale crop after every wake on both packet-reconstructed outputs",
+    "Two cache-select and two PRESENT writes, no graphics bands in each wake",
+    "No BLE reconnection during the scored sleeps and wakes"
+  ],
+  "capture_fingerprints": {
+    "rev45_hci_sha256": "eedcdc6284f311d147784717aaa16447db3ca830f895328aedda06b02b330aa0",
+    "rev45_app_log_sha256": "b665d2cebd683706a6c7a81a79f6f86925d96f54105c545e84d240fb8c78f84f",
+    "split_hci_sha256": "46bc8c1240d3be0720b1df780a0501d286439162a1e2a4c48e54693d2e1f8386",
+    "split_live_app_log_sha256": "bf5c15304cb62bf9e89329d8322e9da0b348db2df8b79e2883fddf64a52d2806",
+    "split_app_tail_sha256": "befd35e4a8c0c7d53d0e36aeb33dacf8f2fc33126f2536a5db17d14bf8581658"
+  },
+  "archived_rev45": {
+    "resume_enter_app_ms": 3,
+    "session_start_hci_ms": 5,
+    "session_start_ack_app_ms": 35,
+    "image_enqueue_app_ms": 35,
+    "present_hci_ms": 49,
+    "final_app_ack_ms": 229,
+    "shutdown_ack_to_wake_ms": 16385
+  },
+  "split_cycles": [
+    {
+      "cycle": 1,
+      "shutdown_ack_to_wake_ms": 16770,
+      "wake_relative_ms": {
+        "resume_enter_app_ms": 6,
+        "prelude_write_hci_ms": 9,
+        "prelude_ack_hci_ms": 87,
+        "prelude_ack_app_ms": 91,
+        "resume_requested_app_ms": 91,
+        "image_enqueue_app_ms": 101,
+        "scheduled_app_ms": 103,
+        "first_cache_send_app_ms": 114,
+        "first_cache_select_hci_ms": 116,
+        "last_present_hci_ms": 201,
+        "final_app_ack_ms": 301
+      },
+      "pre_cache_intervals_ms": {
+        "wake_to_prelude_write": 9,
+        "prelude_hci_round_trip": 78,
+        "prelude_hci_ack_to_resume": 4,
+        "resume_to_image_enqueue": 10,
+        "image_enqueue_to_schedule": 2,
+        "schedule_to_first_cache_send": 11,
+        "first_cache_send_to_hci": 2
+      },
+      "present_ack_hci_by_lens_ms": {
+        "right": 297,
+        "left": 283
+      },
+      "raw_inter_lens_ack_gap_ms": 14
+    },
+    {
+      "cycle": 2,
+      "shutdown_ack_to_wake_ms": 16641,
+      "wake_relative_ms": {
+        "resume_enter_app_ms": 3,
+        "prelude_write_hci_ms": 6,
+        "prelude_ack_hci_ms": 65,
+        "prelude_ack_app_ms": 69,
+        "resume_requested_app_ms": 69,
+        "image_enqueue_app_ms": 89,
+        "scheduled_app_ms": 91,
+        "first_cache_send_app_ms": 116,
+        "first_cache_select_hci_ms": 119,
+        "last_present_hci_ms": 198,
+        "final_app_ack_ms": 309
+      },
+      "pre_cache_intervals_ms": {
+        "wake_to_prelude_write": 6,
+        "prelude_hci_round_trip": 59,
+        "prelude_hci_ack_to_resume": 4,
+        "resume_to_image_enqueue": 20,
+        "image_enqueue_to_schedule": 2,
+        "schedule_to_first_cache_send": 25,
+        "first_cache_send_to_hci": 3
+      },
+      "present_ack_hci_by_lens_ms": {
+        "right": 290,
+        "left": 306
+      },
+      "raw_inter_lens_ack_gap_ms": 16
+    },
+    {
+      "cycle": 3,
+      "shutdown_ack_to_wake_ms": 16684,
+      "wake_relative_ms": {
+        "resume_enter_app_ms": 3,
+        "prelude_write_hci_ms": 5,
+        "prelude_ack_hci_ms": 69,
+        "prelude_ack_app_ms": 72,
+        "resume_requested_app_ms": 72,
+        "image_enqueue_app_ms": 81,
+        "scheduled_app_ms": 83,
+        "first_cache_send_app_ms": 93,
+        "first_cache_select_hci_ms": 96,
+        "last_present_hci_ms": 186,
+        "final_app_ack_ms": 298
+      },
+      "pre_cache_intervals_ms": {
+        "wake_to_prelude_write": 5,
+        "prelude_hci_round_trip": 64,
+        "prelude_hci_ack_to_resume": 3,
+        "resume_to_image_enqueue": 9,
+        "image_enqueue_to_schedule": 2,
+        "schedule_to_first_cache_send": 10,
+        "first_cache_send_to_hci": 3
+      },
+      "present_ack_hci_by_lens_ms": {
+        "right": 278,
+        "left": 295
+      },
+      "raw_inter_lens_ack_gap_ms": 17
+    }
+  ],
+  "split_wake_relative_ms": {
+    "resume_enter_app_ms": {
+      "min": 3,
+      "median": 3,
+      "max": 6
+    },
+    "prelude_write_hci_ms": {
+      "min": 5,
+      "median": 6,
+      "max": 9
+    },
+    "prelude_ack_hci_ms": {
+      "min": 65,
+      "median": 69,
+      "max": 87
+    },
+    "prelude_ack_app_ms": {
+      "min": 69,
+      "median": 72,
+      "max": 91
+    },
+    "resume_requested_app_ms": {
+      "min": 69,
+      "median": 72,
+      "max": 91
+    },
+    "image_enqueue_app_ms": {
+      "min": 81,
+      "median": 89,
+      "max": 101
+    },
+    "scheduled_app_ms": {
+      "min": 83,
+      "median": 91,
+      "max": 103
+    },
+    "first_cache_send_app_ms": {
+      "min": 93,
+      "median": 114,
+      "max": 116
+    },
+    "first_cache_select_hci_ms": {
+      "min": 96,
+      "median": 116,
+      "max": 119
+    },
+    "last_present_hci_ms": {
+      "min": 186,
+      "median": 198,
+      "max": 201
+    },
+    "final_app_ack_ms": {
+      "min": 298,
+      "median": 301,
+      "max": 309
+    }
+  },
+  "split_pre_cache_intervals_ms": {
+    "wake_to_prelude_write": {
+      "min": 5,
+      "median": 6,
+      "max": 9
+    },
+    "prelude_hci_round_trip": {
+      "min": 59,
+      "median": 64,
+      "max": 78
+    },
+    "prelude_hci_ack_to_resume": {
+      "min": 3,
+      "median": 4,
+      "max": 4
+    },
+    "resume_to_image_enqueue": {
+      "min": 9,
+      "median": 10,
+      "max": 20
+    },
+    "image_enqueue_to_schedule": {
+      "min": 2,
+      "median": 2,
+      "max": 2
+    },
+    "schedule_to_first_cache_send": {
+      "min": 10,
+      "median": 11,
+      "max": 25
+    },
+    "first_cache_send_to_hci": {
+      "min": 2,
+      "median": 3,
+      "max": 3
+    }
+  },
+  "wearer_observation": "Both seated, both lenses returned",
+  "readback": {
+    "left": {
+      "startup_black_signature": "84eb77cd",
+      "startup_black_rows": 480,
+      "cached_blank_presents": 3,
+      "cached_restore_presents": 3,
+      "combined_restores": 0,
+      "cached_blank_signature": "84eb77cd",
+      "cached_restore_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "case_flash_writes": false
+    },
+    "right": {
+      "startup_black_signature": "84eb77cd",
+      "startup_black_rows": 480,
+      "cached_blank_presents": 3,
+      "cached_restore_presents": 3,
+      "combined_restores": 0,
+      "cached_blank_signature": "84eb77cd",
+      "cached_restore_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "case_flash_writes": false
+    }
+  },
+  "q25_restoration": "Original APK hash, preference file set, saved Daily pair marker and Bluetooth snoop mode verified",
+  "limits": [
+    "One Rev 45 archive wake, with different firmware and app routing; use app ACK to compare end-to-end.",
+    "Host HCI RTT includes link and remote work. It does not measure either component separately.",
+    "Time from frame scheduling to send includes cache matching, full-panel signature logging and queue work; no finer instrumentation was added."
+  ]
+}
