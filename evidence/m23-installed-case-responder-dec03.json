@@ -132,8 +132,64 @@
         }
       }
     },
-    "same_run_exact_home_after_idle_and_updates_verified": false,
+    "same_run_exact_home_after_idle_and_updates_verified": true,
     "combined_retry_notes": "A mirror gesture selected a different launcher view before sleep. A later case-console read stopped at 13 of 16 UART-register bytes. The separate wake run then authenticated both installed temples with their existing bonds.",
-    "optical_verification": "Unattended; no wearer observed the displays."
+    "optical_verification": "Unattended; no wearer observed the displays.",
+    "same_run_exact_home": {
+      "idle_seconds": 210.004,
+      "alternating_stereo_updates": 12,
+      "shutdown_ack_app_and_hci": true,
+      "exact_original_home_checksum_on_each_eye_after_wake": true,
+      "q25_original_profiles_and_snoop_restored": true,
+      "launch_verified_development_peers": true,
+      "swipe_ack_gap_ms": {
+        "minimum": 151,
+        "median": 167.0,
+        "maximum": 229
+      },
+      "temples": {
+        "left": {
+          "same_encrypted_link": true,
+          "matched_present_acks": 16,
+          "first_to_post_idle_frame_seconds": 214.013,
+          "first_to_recovered_home_seconds": 251.454,
+          "shutdown_to_home_ack_ms": 1258
+        },
+        "right": {
+          "same_encrypted_link": true,
+          "matched_present_acks": 16,
+          "first_to_post_idle_frame_seconds": 213.891,
+          "first_to_recovered_home_seconds": 251.798,
+          "shutdown_to_home_ack_ms": 1137
+        }
+      }
+    },
+    "case_battery_relay": "Open. The installed FACECLAW_PHYSICAL_BATTERY handler sends dock status without a case battery level."
+  },
+  "installed_resources": {
+    "scope": "Static footprint from the exact installed ELF and normal application linker window",
+    "application_prefix_limit_bytes": 65536,
+    "bond_journal_bytes": 128,
+    "linked_application_payload_limit_bytes": 65408,
+    "control_ram_linker_window_bytes": 11264,
+    "linker_minimum_stack_reserve_bytes": 3072,
+    "temples": {
+      "left": {
+        "linked_application_payload_bytes": 51432,
+        "remaining_application_payload_bytes": 13976,
+        "static_allocated_sram_sections_bytes": 558080,
+        "control_ram_used_through_bss_bytes": 7012,
+        "bss_to_initial_stack_pointer_bytes": 4252,
+        "gap_above_minimum_stack_reserve_bytes": 1180
+      },
+      "right": {
+        "linked_application_payload_bytes": 54396,
+        "remaining_application_payload_bytes": 11012,
+        "static_allocated_sram_sections_bytes": 558948,
+        "control_ram_used_through_bss_bytes": 7876,
+        "bss_to_initial_stack_pointer_bytes": 3388,
+        "gap_above_minimum_stack_reserve_bytes": 316
+      }
+    }
   }
 }
