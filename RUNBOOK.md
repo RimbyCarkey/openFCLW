@@ -3429,7 +3429,7 @@ The app closed and reopened both GATT clients. HCI retained the two original enc
 
 ### Use full-panel frames in connected RAM tests
 
-December 4, 2026. The connected stereo RAM builder defaults to packed 640×480 raster support. Use `--no-full-panel` to reproduce the previous 576×288 carrier. Installed application builds, local display probes and the legacy scene-cache fixture keep their existing display mode. Full-panel firmware advertises settings field 136. The companion checks the capability on both temples before switching from the legacy crop. The G2 driving surface keeps its own depth and renders a centered 480×480 viewport on the full display.
+December 4, 2026. The connected stereo RAM builder defaults to packed 640×480 raster support. Use `--no-full-panel` to reproduce the previous 576×288 carrier. Installed application builds, local display probes and the legacy scene-cache fixture keep their existing display mode. Full-panel firmware advertises settings field 136. The companion checks the capability on both temples before switching from the legacy crop. The existing G2 driving surface uses the full 640×480 canvas with its own depth and saved widget layout.
 
 The physical build used pair 130, the verified hybrid baseline, the installed bonds seeded into RAM, bilateral case UART, crystal panel delays, the normal ambient luminance path, awake touch and forced disconnect disabled. The C fixture in `firmware/standalone/tests/full-panel-band.c` checks the full 480 rows, edge nibbles, validation before writes and legacy band behavior. The explicit full-panel RAM build and the new default built byte-identical images.
 
