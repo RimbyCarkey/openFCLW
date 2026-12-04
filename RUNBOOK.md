@@ -3097,6 +3097,30 @@ The timed stop reproduced with a different last software boundary. READY bookkee
 
 Both runs restored Rev 45 without flash writes, verified both case contacts, and returned the Q25 to Daily with its prior snoop mode. Only the temporary left bonds were removed. [Detailed idle receipt](evidence/m23-trial114-idle-detail-dec03.json)
 
+### Compare timer interrupt progress with the seated loop
+
+Keep both temples seated. Use the exact left RAM image from the [idle-detail repeats](#split-the-final-seated-idle-iteration-into-individual-calls), including its unused experimental bond identity. The existing SysTick handler advances `cordio_tick`, `lease_tick` and `scene_clock_ms`. Export the 32-bit symbols from the matching ELF with `llvm-nm -S` into the host manifest's `left/symbols.json`. Read them with the same case RAM readback, without rebuilding or adding instructions to the temple image. Compare the retained `cordio_tick` with the last host PMIC sample, which the normal loop takes every four ticks, and with the last H4 packet tick. The scene and lease counters should be consistent with the retained interrupt total.
+
+1. Run the short healthy control. Complete the full display replay, send the first post-wake renewal, intentionally close the Q25 session, and retain the temple until about 82 seconds after RAM release. Require ongoing timer and host PMIC samples after the clean HCI close.
+2. Run the full immediate-connection replay. Hold through 224 seconds after release even if the Q25 times out earlier. Compare retained timer and PMIC progress after the failure.
+3. Repeat the full replay with the first Q25 pairing connection delayed by 60 seconds. Keep the same wake-relative renewal schedule and note which renewals fit before the drop. Compare release-relative and connection-relative HCI times and repeat the timer readback. The matched delayed test separates connection age from time since RAM release.
+
+Verify the same 151 writes, 150 ACKs, 15 reference crops and encrypted link settings. A meaningful surplus of interrupt ticks over the last loop sample would indicate ongoing timer service after the loop stopped. A gap within the PMIC polling cadence means no sustained timer service is visible after the host loop stops. That outcome does not distinguish halted execution, suppressed interrupts, or clock or power loss. Leave the right temple on Rev 45, release the left back to Rev 45 and restore Q25 Daily after every run.
+
+**Three matched physical runs.** All used the exact idle-detail binary plus additional host readback symbols. Each matched 151 writes, 150 CFW ACKs, 15 crop hashes and the original link profile.
+
+| Run | First connection since RAM release | Q25 end since RAM release | Timer count | Last host PMIC count | Last H4 count |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Healthy control | 0.730 s | 62.920 s, deliberate close | 3,461 | 3,459 | 2,443 |
+| Immediate connection | 0.719 s | 189.773 s, timeout | 7,134 | 7,132 | 7,100 |
+| Delayed connection | 61.055 s | 188.888 s, timeout | 7,101 | 7,098 | 7,100 |
+
+The healthy control kept serving timer interrupts and PMIC samples through readback, 82.450 seconds after RAM release. Both timeout runs kept the phone handle and recorded no controller disconnect, Cortex fault exception or transport error. Even though readback started after 224 seconds, the retained timer counter was only two or three ticks ahead of the last host PMIC sample. That is within the four-tick polling cadence and shows no sustained SysTick progress beyond the loop. Moving the first connection by about 60.3 seconds moved the connection-relative timeout by about 61.2 seconds, while the release-relative time changed by less than one second. The immediate run delivered all three renewals and the delayed run delivered the two due before its timeout. Both final PMIC samples reported VBUS present. The result leaves the cause of the shared stop and the air packet sequence open.
+
+Both temples returned to installed Rev 45 with no flash writes, both case contacts were verified, and the Q25 reopened in Daily with its previous snoop mode and only the temporary left bonds removed. [Timer readback receipt](evidence/m23-trial114-timer-readback-dec03.json)
+
+**Pair the next air capture with the timer comparison.** The Linux PC can run Wireshark with a Nordic nRF52840 Dongle (PCA10059) and the supported nRF Sniffer firmware. The PC's built-in adapter, BlueZ monitoring and the Q25 snoop supplied local HCI or advertisement data in this comparison. Arm a dedicated sniffer before the first Q25 connection and verify that it follows both packet directions into LE 2M before interpreting the last five seconds. Keep the Q25 HCI capture and correlate release and readback as above. If possible, capture case VBUS, the temple radio supply, RESET and READY on the same run to order the RF and electrical observations. [Nordic supported sniffer devices](https://docs.nordicsemi.com/r/bundle/nrfutil/page/nrfutil-ble-sniffer/wireshark_sniffer_requirements.html/supported-development-kits-and-dongles?contentId=Sdc6Po_UqNgIFVorkK07QA)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.

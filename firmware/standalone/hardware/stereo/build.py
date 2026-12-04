@@ -457,6 +457,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
                     'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace',
+                    'cordio_tick', 'lease_tick', 'scene_clock_ms',
                     'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
                     'physical_battery_report', 'physical_touch_report',

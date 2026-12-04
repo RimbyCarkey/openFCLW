@@ -1,0 +1,164 @@
+{
+  "scope": "Physical Q25, both temples seated on case USB power, left-only Trial 114 RAM",
+  "base_source_revision": "87bc05e8edde1978738046cbb2d0d728aa7e7225",
+  "left_ram_sha256": "6f14d7d2798b615efd66f07cd139c9da12c92acabb38ac82205299bdd2af7597",
+  "temple_binary_matches_previous_idle_detail_image": true,
+  "last_host_pmic_poll_cadence_cordio_ticks": 4,
+  "runs": {
+    "healthy": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 28.139,
+        "renewals_after_wake_ms": [
+          21677.172
+        ],
+        "host_disconnects": 1,
+        "disconnect_reason": "0x16",
+        "disconnect_seconds_from_connection": 62.19,
+        "disconnect_seconds_from_wake": 34.051,
+        "reference_crops_matching": 15
+      },
+      "clock": {
+        "ram_release_to_disconnect_s": 62.92,
+        "ram_release_to_first_connection_s": 0.73,
+        "ram_release_to_readback_start_s": 82.45
+      },
+      "timer_at_readback": {
+        "cordio_tick": 3461,
+        "lease_tick": 34,
+        "scene_clock_ms": 34610
+      },
+      "last_host_pmic_cordio_tick": 3459,
+      "ticks_after_last_host_pmic_sample": 2,
+      "last_hci_cordio_tick": 2443,
+      "ticks_after_last_hci_packet": 1018,
+      "phone_handle_retained": false,
+      "controller_disconnect_events": 1,
+      "last_host_stage": null,
+      "last_host_stage_crystal_elapsed_s": null,
+      "last_pmic_vbus_hex": "0x0c",
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "normal_release": true,
+      "any_flash_writes": false
+    },
+    "immediate": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 28.038,
+        "renewals_after_wake_ms": [
+          21677.523,
+          66802.375,
+          111922.102
+        ],
+        "host_disconnects": 0,
+        "disconnect_reason": "0x08",
+        "disconnect_seconds_from_connection": 189.054,
+        "disconnect_seconds_from_wake": 161.016,
+        "reference_crops_matching": 15
+      },
+      "clock": {
+        "ram_release_to_disconnect_s": 189.773,
+        "ram_release_to_first_connection_s": 0.719,
+        "ram_release_to_readback_start_s": 224.302
+      },
+      "timer_at_readback": {
+        "cordio_tick": 7134,
+        "lease_tick": 71,
+        "scene_clock_ms": 71340
+      },
+      "last_host_pmic_cordio_tick": 7132,
+      "ticks_after_last_host_pmic_sample": 2,
+      "last_hci_cordio_tick": 7100,
+      "ticks_after_last_hci_packet": 34,
+      "phone_handle_retained": true,
+      "controller_disconnect_events": 0,
+      "last_host_stage": "idle",
+      "last_host_stage_crystal_elapsed_s": 185.235779,
+      "last_pmic_vbus_hex": "0x21",
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "normal_release": true,
+      "any_flash_writes": false
+    },
+    "delayed": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 27.66,
+        "renewals_after_wake_ms": [
+          21677.664,
+          66805.523
+        ],
+        "host_disconnects": 0,
+        "disconnect_reason": "0x08",
+        "disconnect_seconds_from_connection": 127.833,
+        "disconnect_seconds_from_wake": 100.173,
+        "reference_crops_matching": 15
+      },
+      "clock": {
+        "ram_release_to_disconnect_s": 188.888,
+        "ram_release_to_first_connection_s": 61.055,
+        "ram_release_to_readback_start_s": 224.67
+      },
+      "timer_at_readback": {
+        "cordio_tick": 7101,
+        "lease_tick": 71,
+        "scene_clock_ms": 71010
+      },
+      "last_host_pmic_cordio_tick": 7098,
+      "ticks_after_last_host_pmic_sample": 3,
+      "last_hci_cordio_tick": 7100,
+      "ticks_after_last_hci_packet": 1,
+      "phone_handle_retained": true,
+      "controller_disconnect_events": 0,
+      "last_host_stage": "idle",
+      "last_host_stage_crystal_elapsed_s": 184.34668,
+      "last_pmic_vbus_hex": "0x21",
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "normal_release": true,
+      "any_flash_writes": false
+    }
+  },
+  "cleanup": {
+    "both_on_installed_rev45": true,
+    "right_ram_boots": 0,
+    "flash_writes": 0,
+    "both_case_contacts_verified": true,
+    "q25_daily_foreground_verified": true,
+    "q25_prior_snoop_restored": true,
+    "only_temporary_left_bonds_removed": true
+  },
+  "limits": [
+    "The retained counter is the existing SysTick-driven transport clock, not an independent electrical or reset capture.",
+    "A zero-to-three-tick gap is consistent with the four-tick PMIC poll cadence and does not establish which stopped first.",
+    "Air packet direction and the radio or MCU electrical state were not measured."
+  ]
+}

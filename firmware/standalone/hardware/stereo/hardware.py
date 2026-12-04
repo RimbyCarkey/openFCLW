@@ -340,6 +340,12 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            timer_fields = ('cordio_tick', 'lease_tick', 'scene_clock_ms')
+            if all(field in symbols for field in timer_fields):
+                results['timer_progress'] = {
+                    field: struct.unpack('<I', helper.read(symbols[field], 4))[0]
+                    for field in timer_fields
+                }
             if 'physical_loop_trace' in symbols:
                 stages = ('not_started', 'top', 'watchdog', 'vbus_read', 'live_log',
                           'ambient', 'idle', 'hci_read', 'hci_dispatch')
