@@ -1,0 +1,136 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -274,6 +274,8 @@
+     internal var standaloneHackCommand: ByteArray? = null
+     internal val standaloneCachedScenes = arrayOfNulls<StandaloneCachedScene>(2)
+     internal var standaloneWakeCacheCapable = false
++    internal var standaloneCombinedWakeCapable = false
++    @Volatile var standaloneCombinedWakeBench = false
+     internal var standaloneLastVisible: StandaloneCachedScene? = null
+     internal var standaloneParked: StandaloneCachedScene? = null
+     internal var standaloneFrameInFlight = false
+@@ -2837,6 +2839,7 @@
+                 sessionReady = true
+                 standaloneDisplayLab = false
+                 standaloneWakeCacheCapable = false
++                standaloneCombinedWakeCapable = false
+                 standaloneFullPanel = false
+                 standaloneFullPanelProbePending = false
+                 standaloneCacheCapable = false
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -1341,6 +1341,7 @@
+         }
+         val rightFullPanel = standaloneDisplayLab && supportsStandaloneFullPanel(message.ackPayload)
+         val rightWakeCache = rightFullPanel && supportsStandaloneWakeCache(message.ackPayload)
++        val rightCombinedWake = rightWakeCache && supportsStandaloneCombinedWake(message.ackPayload)
+         if ((rightFullPanel || (isG2 && displayRevisions[1] >= 45)) &&
+             leftConnected && !leftDisplayRevisionRequested &&
+             !rightAddress.equals(leftAddress, ignoreCase = true)) {
+@@ -1361,6 +1362,9 @@
+                 if (rightFullPanel && supportsStandaloneFullPanel(probe.ackPayload)) {
+                     standaloneFullPanel = true
+                     standaloneWakeCacheCapable = rightWakeCache && supportsStandaloneWakeCache(probe.ackPayload)
++                    standaloneCombinedWakeCapable = standaloneWakeCacheCapable &&
++                        rightCombinedWake && supportsStandaloneCombinedWake(probe.ackPayload)
++                    if (standaloneCombinedWakeCapable) logLine("standalone combined wake confirmed on both temples")
+                     if (standaloneWakeCacheCapable) logLine("standalone full-panel wake cache confirmed on both temples")
+                     lastEnqueuedFingerprint = ""
+                     logLine("standalone full panel confirmed on both temples")
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -20,6 +20,9 @@
+ /** Settings extension for a retained packed front buffer through blackout. */
+ internal fun supportsStandaloneWakeCache(ack: ByteArray?): Boolean =
+     BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 137, 0) == 1
++
++internal fun supportsStandaloneCombinedWake(ack: ByteArray?): Boolean =
++    BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 138, 0) == 1
+
+ /** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
+ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+@@ -100,6 +103,7 @@
+     val newlyCached = if (empty >= 0) StandaloneCachedScene(serial.toLong(), eyes, menuCommands) else null
+     if (menuCommands != null) logLine("standalone hybrid System menu frame=$serial lookup=${if (hit < 0) "cold" else "warm"}")
+     var presented = 0
++    var combinedMiss = false
+     var renderPath = "warm-raster-cache"
+     val wakeCache = fullPanel && standaloneWakeCacheCapable
+     val visible = !isBlankedFingerprint(fingerprint)
+@@ -118,23 +122,38 @@
+         }
+     }
+
+-    fun queuePresent(index: Int, installed: StandaloneCachedScene?) {
++    fun queuePresent(
++        index: Int, installed: StandaloneCachedScene?,
++        combined: ByteArray? = null, fallback: (() -> Unit)? = null,
++    ) {
+         val name = if (index == 1) "left" else "right"
+-        val present = queue(byteArrayOf(DrawProtocol.PRESENT.toByte()), index, "standalone present $name")
++        val present = queue(combined ?: byteArrayOf(DrawProtocol.PRESENT.toByte()), index, "standalone present $name")
++        present.standaloneCacheSelect = combined != null
+         logLine("standalone queued present $name frame=$serial id=${present.magic}")
+         present.onAck = MessageCallback {
+-            val renderedAt = now()
+-            logLine("standalone rendered $name frame=$serial at_ms=$renderedAt age_ms=${renderedAt - source} write_ms=${present.writeStartedAtMs}")
+-            if (recordsDailyG2Diagnostics) {
+-                host.recordG2Diagnostic("frame_ack", "frame_id" to frameId, "side" to name,
+-                    "age_ms" to (renderedAt - source))
+-                host.recordG2Diagnostic("frame_lens_ack", "frame_id" to frameId,
+-                    "presentation_id" to serial, "side" to name, "transport" to "standalone",
+-                    "observed_at_ms" to renderedAt, "frame_to_ack_ms" to (renderedAt - source),
+-                    "last_message_write_to_ack_ms" to (renderedAt - present.writeStartedAtMs).coerceAtLeast(0),
+-                    "retry" to present.cfwRetries)
++            if (present.standaloneCacheMiss) {
++                combinedMiss = true
++                logLine("standalone combined wake miss $name frame=$serial")
++            } else {
++                val renderedAt = now()
++                logLine("standalone rendered $name frame=$serial at_ms=$renderedAt age_ms=${renderedAt - source} write_ms=${present.writeStartedAtMs}")
++                if (recordsDailyG2Diagnostics) {
++                    host.recordG2Diagnostic("frame_ack", "frame_id" to frameId, "side" to name,
++                        "age_ms" to (renderedAt - source))
++                    host.recordG2Diagnostic("frame_lens_ack", "frame_id" to frameId,
++                        "presentation_id" to serial, "side" to name, "transport" to "standalone",
++                        "observed_at_ms" to renderedAt, "frame_to_ack_ms" to (renderedAt - source),
++                        "last_message_write_to_ack_ms" to (renderedAt - present.writeStartedAtMs).coerceAtLeast(0),
++                        "retry" to present.cfwRetries)
++                }
+             }
+             if (++presented == 2) {
++                if (combinedMiss) {
++                    presented = 0
++                    combinedMiss = false
++                    checkNotNull(fallback)()
++                    return@MessageCallback
++                }
+                 if (recordsDailyG2Diagnostics)
+                     host.recordG2Diagnostic("display_render_path", "frame_id" to frameId,
+                         "presentation_id" to serial, "renderer" to renderPath)
+@@ -214,6 +233,11 @@
+     if (wakeCache && standby != null) {
+         val operation = if (visible) 1 else 0
+         renderPath = if (visible) "full-panel-cache-restore" else "full-panel-cache-blank"
++        if (visible && standaloneCombinedWakeCapable && standaloneCombinedWakeBench) {
++            val restore = cacheCommand(38, 2, standby.token)
++            for (index in eyes.indices) queuePresent(index, null, restore) { queueFlat(null) }
++            return
++        }
+         var staged = 0
+         var miss = false
+         for (index in eyes.indices) {
+--- a/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
++++ b/App_Resources/Android/src/main/java/com/faceclaw/app/FaceclawBleCommunicator.kt
+@@ -203,6 +203,11 @@
+         override fun run() {
+             val sequence = runCatching { m23StereoControl.readText().trim().toIntOrNull() }.getOrNull()
+             if (sequence != null) core.setM23StereoSequence(sequence)
++            val combined = java.io.File(appContext.filesDir, "m23-wake-combined").isFile
++            if (core.standaloneCombinedWakeBench != combined) {
++                core.standaloneCombinedWakeBench = combined
++                Log.i(TAG, "M23 combined wake enabled=$combined")
++            }
+             mainHandler.postDelayed(this, 200)
+         }
+     }

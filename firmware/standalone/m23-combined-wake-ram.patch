@@ -1,0 +1,158 @@
+--- a/firmware/standalone/scene-session.c
++++ b/firmware/standalone/scene-session.c
+@@ -9,6 +9,7 @@
+ enum { FULL_CACHE_NONE, FULL_CACHE_BLANK, FULL_CACHE_RESTORE };
+ static uint8_t full_cache_action, full_cache_token[8];
+ static bool full_cache_front, full_cache_dark, full_cache_applied;
++volatile uint32_t full_panel_combined_restore_count;
+ #endif
+ #endif
+
+@@ -271,6 +272,23 @@
+     return true;
+ }
+
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++static enum SceneResult present_full_cache(uint32_t now, uint32_t *frame_id)
++{
++    if (full_cache_applied) return SCENE_ACCEPTED;
++    const struct SceneLight light = scene_light(&scene.fade, now);
++    bool blank = full_cache_action == FULL_CACHE_BLANK;
++    if (!display_cached_full_panel(blank, light.gain)) return SCENE_OUTPUT_ERROR;
++    full_cache_dark = blank;
++    full_cache_applied = true;
++    scene.gain = blank ? 0 : light.gain;
++    scene.phase = light.phase;
++    scene.last_refresh = now;
++    ++*frame_id;
++    return SCENE_PRESENTED;
++}
++#endif
++
+ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t now,
+                                       uint32_t *frame_id, bool right)
+ {
+@@ -321,13 +339,16 @@
+         break;
+ #ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
+     case 38: {
+-        if (size != 10 || body[1] > 1) return SCENE_REJECTED;
++        if (size != 10 || body[1] > 2) return SCENE_REJECTED;
+         if (!full_cache_front || full_staged || scene.root != SCENE_NO_ROOT)
+             return SCENE_CACHE_MISS;
+         bool matches = true;
+         for (unsigned i = 0; i < sizeof(full_cache_token); ++i)
+             if (full_cache_token[i] != body[i + 2]) matches = false;
++        const bool combined = body[1] == 2;
+         bool blank = body[1] == 0;
++        if (combined && matches && !full_cache_dark && full_cache_applied &&
++            full_cache_action == FULL_CACHE_RESTORE) return SCENE_ACCEPTED;
+         if ((blank && full_cache_dark && !matches) || (!blank && (!matches || !full_cache_dark)))
+             return SCENE_CACHE_MISS;
+         if (blank) {
+@@ -336,6 +357,11 @@
+         }
+         full_cache_action = blank ? FULL_CACHE_BLANK : FULL_CACHE_RESTORE;
+         full_cache_applied = false;
++        if (combined) {
++            enum SceneResult result = present_full_cache(now, frame_id);
++            if (result == SCENE_PRESENTED) ++full_panel_combined_restore_count;
++            return result;
++        }
+         break;
+     }
+ #endif
+@@ -390,20 +416,8 @@
+     }
+     case 28:
+ #ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
+-        if (full_cache_action != FULL_CACHE_NONE) {
+-            if (size != 1) return SCENE_REJECTED;
+-            if (full_cache_applied) return SCENE_ACCEPTED;
+-            const struct SceneLight light = scene_light(&scene.fade, now);
+-            bool blank = full_cache_action == FULL_CACHE_BLANK;
+-            if (!display_cached_full_panel(blank, light.gain)) return SCENE_OUTPUT_ERROR;
+-            full_cache_dark = blank;
+-            full_cache_applied = true;
+-            scene.gain = blank ? 0 : light.gain;
+-            scene.phase = light.phase;
+-            scene.last_refresh = now;
+-            ++*frame_id;
+-            return SCENE_PRESENTED;
+-        }
++        if (full_cache_action != FULL_CACHE_NONE)
++            return size == 1 ? present_full_cache(now, frame_id) : SCENE_REJECTED;
+ #endif
+ #ifdef FACECLAW_FULL_PANEL
+         if (full_staged) {
+--- a/firmware/standalone/ble-session.c
++++ b/firmware/standalone/ble-session.c
+@@ -759,7 +759,7 @@
+ #if defined(FACECLAW_HACK_LAB)
+     uint8_t body[23] = {8, 2, 0x10, magic};
+ #elif defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
+-    uint8_t body[20] = {8, 2, 0x10, magic};
++    uint8_t body[23] = {8, 2, 0x10, magic};
+ #elif defined(FACECLAW_SCENE_CACHE) || defined(FACECLAW_FULL_PANEL)
+     uint8_t body[17] = {8, 2, 0x10, magic};
+ #else
+@@ -816,6 +816,12 @@
+         body[length++] = 8;
+         body[length++] = 1;
+     }
++    /* Field 138 enables one combined cached restore and PRESENT record. */
++    if (peer_mtu >= 13u + length + 3u) {
++        body[length++] = 0xd0;
++        body[length++] = 8;
++        body[length++] = 1;
++    }
+ #endif
+     return reply_tpl(connection, sequence, 9, body, length);
+ }
+--- a/firmware/standalone/hardware/stereo/build.py
++++ b/firmware/standalone/hardware/stereo/build.py
+@@ -517,7 +517,7 @@
+                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
+-                    'physical_cached_wake_report', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
++                    'physical_cached_wake_report', 'full_panel_combined_restore_count', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                     'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace', 'case_uart_report',
+                     'cordio_tick', 'lease_tick', 'scene_clock_ms',
+--- a/firmware/standalone/hardware/stereo/hardware.py
++++ b/firmware/standalone/hardware/stereo/hardware.py
+@@ -117,6 +117,8 @@
+                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
+             if 'physical_cached_wake_report' in symbols:
+                 fields['physical_cached_wake_report'] = 4
++            if 'full_panel_combined_restore_count' in symbols:
++                fields['full_panel_combined_restore_count'] = 1
+             if 'physical_ambient_display_report' in symbols and 'physical_links' not in symbols:
+                 fields = {name: fields[name] for name in
+                           ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
+--- a/firmware/standalone/tests/full-panel-wake-cache.c
++++ b/firmware/standalone/tests/full-panel-wake-cache.c
+@@ -68,6 +68,8 @@
+ {
+     const uint8_t blank[] = {38, 0, 1, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t restore[] = {38, 1, 1, 0, 0, 0, 0, 0, 0, 0};
++    const uint8_t combined[] = {38, 2, 1, 0, 0, 0, 0, 0, 0, 0};
++    const uint8_t bad_combined[] = {38, 2, 2, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t stale[] = {38, 1, 2, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t present[] = {28};
+     uint32_t id = 0;
+@@ -89,6 +91,13 @@
+     assert(RECORD(blank, 2050) == SCENE_ACCEPTED);
+     assert(RECORD(present, 2060) == SCENE_PRESENTED);
+     assert(RECORD(stale, 2070) == SCENE_CACHE_MISS);
++    assert(RECORD(bad_combined, 2071) == SCENE_CACHE_MISS && panel[0] == 0);
++    assert(RECORD(combined, 2072) == SCENE_PRESENTED && panel[0] == 0x77);
++    presented = transfers;
++    assert(RECORD(combined, 2073) == SCENE_ACCEPTED && transfers == presented);
++    assert(RECORD(blank, 2074) == SCENE_ACCEPTED);
++    assert(RECORD(present, 2075) == SCENE_PRESENTED);
++    assert(RECORD(stale, 2076) == SCENE_CACHE_MISS);
+     full_frame(&id, 5);
+     assert(panel[0] == 0x55 && panel[PACKED_BYTES - 1] == 0x55);
+     scene_session_reset();
