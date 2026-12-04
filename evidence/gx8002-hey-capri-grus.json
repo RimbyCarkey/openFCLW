@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-04",
+  "scope": "Offline model conversion, native compilation, and host GRUS simulation",
+  "checkpoint": {
+    "wakesmith_run": "20261201-213058",
+    "saved_model_variables_sha256": "19f38b2a7ad716fc861eb700ff829b1bc9e491c1857dffc0e6650f30979321f9",
+    "retrained": false,
+    "transformed_float_windows": 160,
+    "transformed_max_absolute_score_error": 2.2351741790771484e-8
+  },
+  "compiler": {
+    "version": "1.6.2",
+    "wheel_sha256": "216e33d3b87d16911c3bcad8ac935154bdb36a5f14a418a09faf8b80d3337d36",
+    "target": "GRUS NPU32",
+    "tensorflow": "1.15.5",
+    "python": "3.7.12",
+    "standard_convolution_compression": true,
+    "fully_connected_compression": true
+  },
+  "compiled": {
+    "commands_bytes": 6012,
+    "commands_sha256": "2287fbbfaa4f85dc9b98df6cbf348693c4f5406f7a7eef1a39a38b9cfa1abf98",
+    "weights_bytes": 36840,
+    "weights_sha256": "ad5f88243d86c071ae9f8975accba252b3b6f07d4ce736f44bb752b4982f88b4",
+    "commands_and_weights_bytes": 42852,
+    "compiler_model_allocation_bytes": 52916,
+    "compiler_total_allocation_bytes_with_io": 78216
+  },
+  "stock_comparison": {
+    "commands_bytes": 9164,
+    "weights_bytes": 120800,
+    "commands_and_weights_bytes": 129964,
+    "bytes_saved": 87112
+  },
+  "native_simulation": {
+    "gxdnn_commit": "0637b47c8fa0031f8f5651a903cd7d14716382fd",
+    "seed": 20261204,
+    "synthetic_feature_chunks": 160,
+    "frames_per_chunk": 3,
+    "state_tensors_fed_back": 6,
+    "max_absolute_score_error_vs_float": 9.027119076232548e-5,
+    "mean_absolute_score_error_vs_float": 9.025431276406781e-7,
+    "recorded_audio_evaluated": false,
+    "physical_device_used": false
+  }
+}
