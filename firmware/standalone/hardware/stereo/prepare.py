@@ -49,6 +49,24 @@ source = replace(source, '            __asm volatile("wfe" ::: "memory");', '''#
             if (!h4_used) poll_connected_sleep();
 #endif
             break;''')
+source = replace(source, '    for (uint32_t watchdog_at = 0;;) {', '''#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+    uint32_t ambient_telemetry_at = 0;
+#endif
+    for (uint32_t watchdog_at = 0;;) {''')
+source = replace(source, '        while (!(READY & RADIO_PIN) && !h4_used) {', '''#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+        if (transport_report.handle && control_state.framebuffer_active && !app_suspended
+                && !(READY & RADIO_PIN) && !h4_used && scene_clock_ms - ambient_telemetry_at >= 5000u) {
+            extern bool physical_ambient_telemetry(uint32_t *, uint8_t *, uint8_t *);
+            extern bool ble_notify_als(uint16_t, uint32_t, uint8_t, uint8_t, uint32_t);
+            uint32_t centilux;
+            uint8_t level, target;
+            if (physical_ambient_telemetry(&centilux, &level, &target)) {
+                ambient_telemetry_at = scene_clock_ms;
+                (void)ble_notify_als((uint16_t)transport_report.handle, centilux, level, target, scene_clock_ms);
+            }
+        }
+#endif
+        while (!(READY & RADIO_PIN) && !h4_used) {''')
 source = replace(source, '        ++received;', '')
 source = replace(source, '''        if (!length) {
             transport_report.error = 3;

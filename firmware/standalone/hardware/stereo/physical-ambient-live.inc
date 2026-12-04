@@ -22,6 +22,18 @@ static uint32_t live_first_frame_at, live_retry_at;
 static unsigned live_prepare_misses;
 #endif
 
+#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+bool physical_ambient_telemetry(uint32_t *centilux, uint8_t *level, uint8_t *target)
+{
+    if (!active || !ambient_scene_gain || !live_sensor_active || !ambient_telemetry_valid
+            || panel_clock_now() - ambient_telemetry_tick > 2u * PANEL_TIMER_HZ) return false;
+    *centilux = ambient_telemetry_centilux;
+    *level = live_level;
+    *target = ambient_telemetry_target;
+    return true;
+}
+#endif
+
 static uint16_t physical_ambient_pixel_gain(uint16_t gain)
 {
 #ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
@@ -110,6 +122,9 @@ void physical_ambient_live_poll(bool eligible)
         live_prepare_misses = 0;
 #endif
         live_restore_sensor();
+#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+        ambient_telemetry_valid = false;
+#endif
         return;
     }
     if (physical_ambient_display_report.fault || PANEL_TIMER_CONFIG != PANEL_TIMER_XTAL) return;

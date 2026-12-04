@@ -50,6 +50,12 @@ static bool ambient_commit(uint8_t level)
 }
 #endif
 
+#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+static uint32_t ambient_telemetry_centilux, ambient_telemetry_tick;
+static bool ambient_telemetry_valid;
+static uint8_t ambient_telemetry_target;
+#endif
+
 static bool ambient_sample(uint8_t *target)
 {
     uint16_t status, value;
@@ -73,6 +79,12 @@ static bool ambient_sample(uint8_t *target)
 #else
         if (centilux >= 12u) *target = AMBIENT_HIGH;
         if (centilux <= 4u) *target = AMBIENT_LOW;
+#endif
+#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+        ambient_telemetry_centilux = centilux;
+        ambient_telemetry_tick = panel_clock_now();
+        ambient_telemetry_target = *target;
+        ambient_telemetry_valid = true;
 #endif
     }
     return true;

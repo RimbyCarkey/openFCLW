@@ -628,6 +628,25 @@ bool ble_notify_wake(uint16_t connection, uint8_t event, uint16_t nonce)
 }
 #endif
 
+#ifdef FACECLAW_DAILY_ALS_TELEMETRY
+bool ble_notify_als(uint16_t connection, uint32_t centilux, uint8_t level,
+                    uint8_t target, uint32_t tick)
+{
+    uint8_t body[31] = {8, 3, 16, 0, 0xca, 6, 24, 'A', 'L', 1, 2, 0x8b};
+    uint8_t *report = body + 7;
+    const uint32_t decilux = (centilux + 5u) / 10u;
+    for (unsigned i = 0; i < 4; ++i) {
+        report[6 + i] = decilux >> (8u * i);
+        report[10 + i] = centilux >> (8u * i);
+        report[20 + i] = tick >> (8u * i);
+    }
+    report[16] = level;
+    report[17] = target;
+    return !input_link_ready(connection, sizeof(body))
+        || send_tpl(connection, 0, 9, 1, body, sizeof(body));
+}
+#endif
+
 #if defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_WEAR_REPORT)
 bool ble_notify_wear(uint16_t connection, uint8_t wearing)
 {

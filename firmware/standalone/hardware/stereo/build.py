@@ -51,6 +51,7 @@ parser.add_argument('--install-scene-cache', action='store_true',
                     help='Explicitly qualify the persistent paired application with the scene cache')
 parser.add_argument('--ack-history', action='store_true', help='Include recent CFW successes in RAM trial ACKs')
 parser.add_argument('--hci-read-retry', action='store_true', help='Try bounded SPI header recovery in a RAM build')
+parser.add_argument('--daily-als-telemetry', action='store_true', help='Report right-temple ambient measurements to the paired phone')
 parser.add_argument('--fast-link-request', action='store_true', help='Request Rev 45 timing after the first accepted CFW record')
 parser.add_argument('--stack-watermark', action='store_true',
                     help='Paint unused stack at RAM boot and measure the touched span during case readback')
@@ -224,6 +225,8 @@ if args.ambient_live:
     if args.touch_local_display or args.touch_local_wake:
         parser.error('--ambient-live requires a connected display build')
     args.ambient_display = args.ambient_sync = True
+if args.daily_als_telemetry and not (args.ambient_live and args.awake_touch):
+    parser.error('--daily-als-telemetry requires the connected ambient driver')
 if args.panel_luminance_probe and (args.application_image or not (args.ambient_live
         and args.ambient_indoor_curve and args.awake_touch and args.panel_crystal_delays)):
     parser.error('--panel-luminance-probe requires a connected RAM build with --ambient-live '
@@ -396,6 +399,8 @@ if wake_libs:
     trial['wake_word'] = 'Okay Nabu'
     trial['wake_runtime_sha256'] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                     for path in wake_libs}
+if args.daily_als_telemetry:
+    trial['daily_als_telemetry'] = True
 if args.scene_cache:
     trial['scene_cache'] = True
 if args.hack_lab_assets:
@@ -591,6 +596,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
     if args.scene_cache:
         flags.append('-DFACECLAW_SCENE_CACHE')
+    if args.daily_als_telemetry and side == 'right':
+        flags.append('-DFACECLAW_DAILY_ALS_TELEMETRY')
     if args.hack_lab_assets:
         sources.append(fw / 'hack-lab.c')
         flags.extend(['-DFACECLAW_HACK_LAB', '-I' + str(args.hack_lab_assets.resolve())])
