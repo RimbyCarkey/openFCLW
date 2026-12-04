@@ -1,0 +1,62 @@
+{
+  "scope": "Physical left-only RAM, same Q25 and Trial 114 image. Both temples removed during the early hold.",
+  "left_ram_sha256": "6f14d7d2798b615efd66f07cd139c9da12c92acabb38ac82205299bdd2af7597",
+  "seated_immediate_reference": {
+    "ram_release_to_disconnect_s": 189.773,
+    "ram_release_to_first_connection_s": 0.719,
+    "ram_release_to_readback_start_s": 224.302
+  },
+  "first_pmic_vbus_absent_report_since_ram_release_s": 35.404,
+  "undocked_user_confirmation_since_ram_release_s": 37.545,
+  "distinct_vbus_absent_reports": 23,
+  "vbus_absent_observed_past_fresh_frame_ack": true,
+  "workload": {
+    "post_hold_display_writes": 2,
+    "fresh_frame_acks": 1,
+    "fresh_frame_ack_seconds_after_wake": 240.395,
+    "identical_display_writes": 151,
+    "cfw_ack_notifications": 152,
+    "phy_tx_rx": [
+      2,
+      2
+    ],
+    "interval_ms": 15.0,
+    "latency": 1,
+    "supervision_timeout_s": 5.0,
+    "encrypted_before_first_display": true,
+    "wake_ack_seconds_from_connection": 27.856,
+    "renewals_after_wake_ms": [
+      21678.43,
+      66801.617,
+      111922.781
+    ],
+    "host_disconnects": 1,
+    "disconnect_reason": "0x16",
+    "disconnect_seconds_from_connection": 272.374,
+    "disconnect_seconds_from_wake": 244.518
+  },
+  "initial_reference_crops_matching": 15,
+  "fresh_crop_sha256": "460728bc2e17dda2ed88b24bf3f0adab2d4a16c01f8813ee3c078f2601fe9618",
+  "fresh_frame_ack_since_ram_release_s": 269.084,
+  "deliberate_hci_close_since_ram_release_s": 273.207,
+  "retained_timer": {
+    "cordio_tick": 12333,
+    "lease_tick": 123,
+    "scene_clock_ms": 123330
+  },
+  "physical_present_acks": 16,
+  "transport_error": 0,
+  "cleanup": {
+    "both_on_installed_rev45": true,
+    "flash_writes": 0,
+    "both_case_contacts_verified": true,
+    "q25_daily_foreground_verified": true,
+    "q25_prior_snoop_restored": true,
+    "only_temporary_left_bond_removed": true
+  },
+  "limits": [
+    "Single qualified undocked run. Undocking changes both supply and the physical case environment.",
+    "The fresh frame is verified by on-wire reconstruction and firmware presentation, with no wearer optical check.",
+    "Seated case-on-battery behavior and the precise seated failure trigger remain open."
+  ]
+}
