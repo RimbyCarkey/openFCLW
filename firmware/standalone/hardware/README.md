@@ -8,6 +8,7 @@ Clone the private firmware and phone repos with the account that can access them
 
 - **stereo/** builds the right and left RAM images and drives the latest physical test.
 - **panel/** contains the qualified mode-5 panel power and transfer reference used by the build.
+- [nor/](nor/README.md) reads the per-temple display calibration through the USB case with a temporary ITCM probe.
 - **android/** contains the full lab patch against the private phone source and the Gradle init script for the side-by-side lab app.
 
 The on-device stereo run was verified on the Linux bench. A [Mac replay](../../../RUNBOOK.md#2116-replay-the-stereo-pattern-on-macos) also produced a wearer-confirmed stereo pattern over wireless ADB. The scripts accept explicit serial paths and can match scan records without a host-visible MAC for macOS. Local firmware builds need Python 3.12 or newer, Git, and the LLVM 23.1.5 cross-compilation tools on PATH.

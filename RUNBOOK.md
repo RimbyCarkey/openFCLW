@@ -3707,3 +3707,36 @@ Build both bonded application images using the [installed hybrid recipe](#prepar
 With both temples seated, install each with [the journal-preserving upgrade command](#prepare-the-installed-hybrid-build-for-a-daily-capture). Check the byte-for-byte application readback and journal CRC before moving to the other temple. Keep the prior hybrid images for an in-place downgrade and the pinned Rev 45 rollback available. Install the matching signed APK in place and retain the existing Daily pair marker. Start a fresh local Daily journal and brightness capture using the existing one-shot capture start. With the glasses undocked, check bilateral authentication, negotiated full panel and retained wake, both lens frame ACK rows, and a new right-temple brightness sample in the JSONL and CSV.
 
 December 4, 2026 results. Both 65,408-byte application prefixes passed exact readback. Both bond journals, recovery bootloaders and clear OTA flags survived. The signed Q25 APK installed in place. The Daily journal recorded both lens ACKs, full-panel rendering, and five new right-temple lux and brightness samples. The brightness CSV also received five new samples. The wearer saw the launcher in both eyes after undock and after a normal sleep and wake. The wake selected the retained path, found that the desired launcher raster had changed, and replayed the prelude before repainting. Final stereo ACK was 804 ms for that installed wake. The Daily journal was left recording. [Installed images and capture verification](evidence/m23-installed-full-panel-retained-dec04.json)
+
+### Read both temples’ display calibration through the USB case
+
+Use the [NOR probe](firmware/standalone/hardware/nor/README.md) on seated temples
+with the verified full-panel Daily application and case firmware 1.2.57.
+The temporary Apollo510 program issues RDID and four-byte address reads to the
+external NOR. It checks both FlashDB record CRCs and each record's internal CRC.
+The readback contains only the panel ratio selector, the selected eye's saved
+reduction, and validation metadata. The installed application prefix checksum
+is checked before and after the RAM boot. Release each temple and verify case
+routing before moving to the other side.
+
+The pinned openCFW source computes the per-eye maximum from the factory
+selector in `nvSysDt` and the corresponding reduction in `kvSetting`. Use
+that calculated register value when building the nominal-curve candidate.
+Measure daylight readability and bilateral brightness transitions separately
+with the same visible Faceclaw frame. This test does not measure emitted light.
+
+December 4, 2026 physical RAM results on the CachyOS bench. Both temples
+identified the MX25U25643G twice as `C2 25 39`. Each had one valid committed
+factory record and one valid committed settings record.
+
+| Temple | Factory selector | Saved reduction | Calculated panel register ceiling |
+| --- | ---: | ---: | ---: |
+| Left | 13 | 0 | 6,590 |
+| Right | 15 | 0 | 7,100 |
+
+The case initially closed the left bridge route before readback. Its normal
+reset reopened the route and preserved the report. The repeat recipe uses
+`--reset-before-readback` and verifies a new challenge per RAM boot so a
+retained report from a prior run cannot qualify. Use these values for this
+pair and measure each new pair with its own reader. No NOR or application
+flash writes were issued. [Bench receipt](evidence/m23-nor-display-calibration-dec04.json)

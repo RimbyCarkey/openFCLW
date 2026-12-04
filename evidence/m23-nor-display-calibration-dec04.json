@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-04",
+  "bench": "CachyOS",
+  "scope": "physical RAM",
+  "installed_application_source": "b5bb6f0",
+  "case_version": "1.2.57",
+  "reference_openCFW": "6ef58ebfabe35e8bcdb8009bdf503324093dc353",
+  "reference_FlashDB": "714d6159e7e6afb267a3953756abca445c350e61",
+  "flash_written": false,
+  "phone_changed": false,
+  "daylight_readability_checked": false,
+  "nor_commands": [
+    "RDID (0x9f)",
+    "READ4B (0x13)"
+  ],
+  "freshness": "Each final RAM boot used a new challenge verified at readback.",
+  "recovery": "The initial left readback got a 13-byte case restoration reply with bridge status 3 before temple HOLD. A normal case reset reopened the route. Both final runs used the normal reset before readback.",
+  "compatibility": "The final runs used explicit installed image hashes and matching application prefix checksums. Automatic retained board identity was unavailable. Another pair has not been tested.",
+  "temples": {
+    "left": {
+      "scope": "physical RAM",
+      "side": "left",
+      "image_sha256": "3594becd66916cf5ed58719c8bcc6ed43fd30b477f177e2e45af7bd05528c91a",
+      "marker": "4e4f5232",
+      "jedec": [
+        "c22539",
+        "c22539"
+      ],
+      "fresh": true,
+      "installed_application_preserved": true,
+      "case_reset_before_readback": true,
+      "board_identity_verified": false,
+      "installed_reference_verified": true,
+      "normal_boot_released": true,
+      "factory": {
+        "address": "01ff8e3c",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "value": 13
+      },
+      "settings": {
+        "address": "01fc4c6a",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "value": 0
+      },
+      "panel_maximum_luminance": 6590
+    },
+    "right": {
+      "scope": "physical RAM",
+      "side": "right",
+      "image_sha256": "7fbbf8113cb38aa6577cc259d5f96cee9986331f16d35fc86925ca5ea93084c1",
+      "marker": "4e4f5233",
+      "jedec": [
+        "c22539",
+        "c22539"
+      ],
+      "fresh": true,
+      "installed_application_preserved": true,
+      "case_reset_before_readback": true,
+      "board_identity_verified": false,
+      "installed_reference_verified": true,
+      "normal_boot_released": true,
+      "factory": {
+        "address": "01ff9166",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "value": 15
+      },
+      "settings": {
+        "address": "01fc4ee9",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "value": 0
+      },
+      "panel_maximum_luminance": 7100
+    }
+  }
+}
