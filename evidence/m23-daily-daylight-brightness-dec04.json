@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-04",
+  "scope": "Q25 Daily telemetry and wearer report, installed Daily firmware",
+  "reference": "m23-daily-installed-readback-dec04.json",
+  "wearer_observation": "Displays were unreadable in broad daylight. The exact time of that observation was not provided.",
+  "csv_sha256": "86a6dbf5c2cb69815b3aca55f34797867beb31da7a7e6c515084f9deb6ed809b",
+  "visible_automatic_samples": 660,
+  "at_or_above_10_approximate_lux_samples": 112,
+  "at_100_percent_in_that_group": 106,
+  "peak_sample": {
+    "local_time": "2026-12-04T15:12:40-06:00",
+    "approximate_lux": 160.0,
+    "reported_temple_percent": 100,
+    "previous_full_panel_ack_ms_relative_to_csv_sample": {
+      "left": -210,
+      "right": -241
+    },
+    "next_cached_blank_render_log_ms_relative_to_csv_sample": 3871
+  },
+  "daily_panel_policy": {
+    "minimum_percent": 35,
+    "low_luminance_code": 2400,
+    "max_luminance_code_at_100_percent": 4800,
+    "rev45_luminance_guard": 7100,
+    "configured_current_code": 0,
+    "rev45_current_code_guard": 36
+  },
+  "limits": [
+    "Approximate lux, firmware-reported brightness and display ACKs do not measure optical output.",
+    "The peak sample is not identified as the wearer's broad-daylight observation.",
+    "No firmware, phone settings or logging configuration changed."
+  ]
+}

@@ -171,10 +171,10 @@ const moduleCatalog=(()=>{
     revision("light-nominal","OpenCFW nominal curve on shared panel driver","Host fixture and physical Mac RAM","The host matched 20,002 inputs. Both Mac RAM panels read back the same brightness codes over a limited lux range.","9d8c636",macRam),
     revision("light-off","Ambient updates disabled","Physical RAM","The spoken-wake build disabled the live ALS path for the trial.","1534c4e",nabu)
   ];
-  modules.light.lineage = "Daily and nominal are alternative curves on one synchronized luminance driver. The 2,400 low-light baseline, 7,100 ceiling and current-code cap of 36 stay separate.";
+  modules.light.lineage = "Daily and nominal are alternative curves on one synchronized luminance driver. The installed curve uses 2,400–4,800. The separate Rev 45 luminance guard is 7,100, and the current-code guard is 36.";
   modules.light.work = {
     done:[entry("Verify bilateral luminance updates","Both lenses stayed visible and brightened and dimmed together.","hardware-q25-live-panel-luminance-dec02.json")],
-    needs:[entry("Compare the curves across controlled light levels","Mac RAM register readback passed from 0–4.40 lux. Wider-range visible comparison remains open.",macRam)]
+    needs:[entry("Check installed Daily readability in daylight","The wearer reported unreadable displays. The Q25 recorded 100% at 160 approximate lux. That setting maps to 4,800 in the verified firmware.","m23-daily-daylight-brightness-dec04.json"),entry("Compare the curves across controlled light levels","Mac RAM register readback passed from 0–4.40 lux. Wider-range visible comparison remains open.",macRam)]
   };
 
   modules.panel.history = [
