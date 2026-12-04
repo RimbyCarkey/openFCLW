@@ -1,0 +1,286 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Mac USB case and Q25 wireless ADB. Worn full-panel openFCLW RAM-only run compared with archived worn Rev 45.",
+  "workload": "Twelve alternating grayscale fixture frames, at the same shared compositor input. Each marker-to-ACK time starts at the phone log entry for the applied marker.",
+  "companion_revision": "6000d5c592cec97d42c3adfdc0b41bebc898823b",
+  "full_panel_qualification": "a5ed318",
+  "ram_build_manifest_base": "dcdbc849fff4e482b2614353ef277bf6e502afa2",
+  "canonical_crop_sha256": [
+    "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+    "022f20de1baf6e4ffb82682101401cb3c6a6669caf59fc97052c2f1052a543fa"
+  ],
+  "archived_rev45": {
+    "stats": {
+      "app_ack_gap_ms": {
+        "min": 5,
+        "median": 18.0,
+        "max": 36
+      },
+      "marker_to_final_app_ack_ms": {
+        "min": 54,
+        "median": 93.0,
+        "max": 122
+      }
+    },
+    "updates": [
+      {
+        "sequence": 1,
+        "app_ack_gap_ms": 21,
+        "marker_to_final_app_ack_ms": 122
+      },
+      {
+        "sequence": 2,
+        "app_ack_gap_ms": 29,
+        "marker_to_final_app_ack_ms": 96
+      },
+      {
+        "sequence": 3,
+        "app_ack_gap_ms": 10,
+        "marker_to_final_app_ack_ms": 101
+      },
+      {
+        "sequence": 4,
+        "app_ack_gap_ms": 22,
+        "marker_to_final_app_ack_ms": 93
+      },
+      {
+        "sequence": 5,
+        "app_ack_gap_ms": 18,
+        "marker_to_final_app_ack_ms": 78
+      },
+      {
+        "sequence": 6,
+        "app_ack_gap_ms": 17,
+        "marker_to_final_app_ack_ms": 54
+      },
+      {
+        "sequence": 7,
+        "app_ack_gap_ms": 18,
+        "marker_to_final_app_ack_ms": 73
+      },
+      {
+        "sequence": 8,
+        "app_ack_gap_ms": 10,
+        "marker_to_final_app_ack_ms": 78
+      },
+      {
+        "sequence": 9,
+        "app_ack_gap_ms": 18,
+        "marker_to_final_app_ack_ms": 74
+      },
+      {
+        "sequence": 10,
+        "app_ack_gap_ms": 5,
+        "marker_to_final_app_ack_ms": 93
+      },
+      {
+        "sequence": 11,
+        "app_ack_gap_ms": 20,
+        "marker_to_final_app_ack_ms": 100
+      },
+      {
+        "sequence": 12,
+        "app_ack_gap_ms": 36,
+        "marker_to_final_app_ack_ms": 105
+      }
+    ],
+    "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81",
+    "prior_receipt": "m23-identical-undocked-mac.json",
+    "fresh_hardware_run": false
+  },
+  "live_full_panel_ram": {
+    "stats": {
+      "app_ack_gap_ms": {
+        "min": 1,
+        "median": 11.0,
+        "max": 51
+      },
+      "marker_to_final_app_ack_ms": {
+        "min": 617,
+        "median": 712.5,
+        "max": 810
+      },
+      "hci_present_write_gap_ms": {
+        "min": 4,
+        "median": 6.0,
+        "max": 12
+      },
+      "hci_ack_gap_ms": {
+        "min": 1,
+        "median": 22.0,
+        "max": 46
+      },
+      "marker_to_final_hci_ack_ms": {
+        "min": 612,
+        "median": 702.0,
+        "max": 807
+      },
+      "marker_to_first_hci_present_ms": {
+        "min": 485,
+        "median": 584.5,
+        "max": 660
+      }
+    },
+    "updates": [
+      {
+        "sequence": 1,
+        "app_ack_gap_ms": 51,
+        "marker_to_final_app_ack_ms": 762,
+        "hci_present_write_gap_ms": 7,
+        "hci_ack_gap_ms": 46,
+        "marker_to_final_hci_ack_ms": 754,
+        "marker_to_first_hci_present_ms": 603
+      },
+      {
+        "sequence": 2,
+        "app_ack_gap_ms": 29,
+        "marker_to_final_app_ack_ms": 729,
+        "hci_present_write_gap_ms": 5,
+        "hci_ack_gap_ms": 31,
+        "marker_to_final_hci_ack_ms": 724,
+        "marker_to_first_hci_present_ms": 596
+      },
+      {
+        "sequence": 3,
+        "app_ack_gap_ms": 30,
+        "marker_to_final_app_ack_ms": 810,
+        "hci_present_write_gap_ms": 12,
+        "hci_ack_gap_ms": 31,
+        "marker_to_final_hci_ack_ms": 807,
+        "marker_to_first_hci_present_ms": 660
+      },
+      {
+        "sequence": 4,
+        "app_ack_gap_ms": 2,
+        "marker_to_final_app_ack_ms": 709,
+        "hci_present_write_gap_ms": 4,
+        "hci_ack_gap_ms": 14,
+        "marker_to_final_hci_ack_ms": 699,
+        "marker_to_first_hci_present_ms": 586
+      },
+      {
+        "sequence": 5,
+        "app_ack_gap_ms": 30,
+        "marker_to_final_app_ack_ms": 732,
+        "hci_present_write_gap_ms": 11,
+        "hci_ack_gap_ms": 31,
+        "marker_to_final_hci_ack_ms": 729,
+        "marker_to_first_hci_present_ms": 583
+      },
+      {
+        "sequence": 6,
+        "app_ack_gap_ms": 19,
+        "marker_to_final_app_ack_ms": 699,
+        "hci_present_write_gap_ms": 10,
+        "hci_ack_gap_ms": 17,
+        "marker_to_final_hci_ack_ms": 695,
+        "marker_to_first_hci_present_ms": 546
+      },
+      {
+        "sequence": 7,
+        "app_ack_gap_ms": 30,
+        "marker_to_final_app_ack_ms": 656,
+        "hci_present_write_gap_ms": 12,
+        "hci_ack_gap_ms": 30,
+        "marker_to_final_hci_ack_ms": 653,
+        "marker_to_first_hci_present_ms": 504
+      },
+      {
+        "sequence": 8,
+        "app_ack_gap_ms": 1,
+        "marker_to_final_app_ack_ms": 617,
+        "hci_present_write_gap_ms": 4,
+        "hci_ack_gap_ms": 27,
+        "marker_to_final_hci_ack_ms": 612,
+        "marker_to_first_hci_present_ms": 485
+      },
+      {
+        "sequence": 9,
+        "app_ack_gap_ms": 2,
+        "marker_to_final_app_ack_ms": 684,
+        "hci_present_write_gap_ms": 5,
+        "hci_ack_gap_ms": 1,
+        "marker_to_final_hci_ack_ms": 680,
+        "marker_to_first_hci_present_ms": 570
+      },
+      {
+        "sequence": 10,
+        "app_ack_gap_ms": 2,
+        "marker_to_final_app_ack_ms": 650,
+        "hci_present_write_gap_ms": 5,
+        "hci_ack_gap_ms": 1,
+        "marker_to_final_hci_ack_ms": 644,
+        "marker_to_first_hci_present_ms": 522
+      },
+      {
+        "sequence": 11,
+        "app_ack_gap_ms": 3,
+        "marker_to_final_app_ack_ms": 716,
+        "hci_present_write_gap_ms": 5,
+        "hci_ack_gap_ms": 14,
+        "marker_to_final_hci_ack_ms": 705,
+        "marker_to_first_hci_present_ms": 592
+      },
+      {
+        "sequence": 12,
+        "app_ack_gap_ms": 2,
+        "marker_to_final_app_ack_ms": 726,
+        "hci_present_write_gap_ms": 10,
+        "hci_ack_gap_ms": 13,
+        "marker_to_final_hci_ack_ms": 721,
+        "marker_to_first_hci_present_ms": 588
+      }
+    ],
+    "canonical_crops_verified": 24,
+    "fixture_apk_sha256": "c70bd387fa6ea8e78cb385cdc294147e84be500392572a5a888c3722216e9405",
+    "ram_image_sha256": {
+      "left": "3b77d9800c5ed8fc840e42cb5d5d512c339b16434b4a733c97899d4dc7d2a26d",
+      "right": "619d6ed1769caaa511f1398270186479b683358c9740f60937c90cd504a04522"
+    },
+    "full_raster": [
+      640,
+      480
+    ],
+    "same_link_generation_per_side_for_scored_workload": true,
+    "negotiated_att_mtu": {
+      "left": 64,
+      "right": 64
+    },
+    "wearer_confirmed_initial_pattern_in_both_lenses": true,
+    "interrupted_attempt_bilateral_updates": 6,
+    "retry_settings": {
+      "display_timeout": "never",
+      "suspend_evenhub_when_display_off": false
+    }
+  },
+  "comparability": [
+    "The APKs differ. Rev 45 sends retained/delta display commands with one logical stereo PRESENT. Full-panel openFCLW sends both rasters and two PRESENT commands.",
+    "The archived run included the 210-second worn idle hold. The live retry used a bilateral initial frame and then started the updates.",
+    "The app ACK callbacks complete in order. Only the live run has a matched raw HCI ACK measurement here. Optical skew was not instrumented."
+  ],
+  "cleanup": {
+    "temples": {
+      "left": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "total_present_acks_all_attempts": 22,
+        "last_present_rows": 480,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      },
+      "right": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "total_present_acks_all_attempts": 22,
+        "last_present_rows": 480,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      }
+    },
+    "flash_writes": false,
+    "q25_original_apk_and_prefs_restored": true,
+    "q25_daily_pair_marker_and_snoop_mode_verified": true
+  }
+}
