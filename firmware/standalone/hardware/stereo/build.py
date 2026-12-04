@@ -46,6 +46,8 @@ parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
 parser.add_argument('--hack-lab-assets', type=Path, help='Generated Hack atlas for RAM-only label rendering')
+parser.add_argument('--full-panel', action=argparse.BooleanOptionalAction,
+                    help='Use negotiated 640x480 frames for connected RAM trials (default); disable for legacy replays')
 parser.add_argument('--scene-cache', action='store_true', help='Enable the two-slot scene cache')
 parser.add_argument('--install-scene-cache', action='store_true',
                     help='Explicitly qualify the persistent paired application with the scene cache')
@@ -238,6 +240,12 @@ if args.ambient_live:
     if args.touch_local_display or args.touch_local_wake:
         parser.error('--ambient-live requires a connected display build')
     args.ambient_display = args.ambient_sync = True
+full_panel_trial = not (args.application_image or args.scene_cache or args.touch_local_display
+                        or args.touch_local_wake or (args.ambient_display and not args.ambient_live))
+if args.full_panel is None:
+    args.full_panel = full_panel_trial
+elif args.full_panel and not full_panel_trial:
+    parser.error('--full-panel requires a connected RAM build without the legacy scene-cache experiment')
 if args.daily_als_telemetry and not (args.ambient_live and args.awake_touch):
     parser.error('--daily-als-telemetry requires the connected ambient driver')
 if args.panel_luminance_probe and (args.application_image or not (args.ambient_live
@@ -418,6 +426,8 @@ if wake_libs:
                                     for path in wake_libs}
 if args.daily_als_telemetry:
     trial['daily_als_telemetry'] = True
+if args.full_panel:
+    trial['full_panel'] = True
 if args.scene_cache:
     trial['scene_cache'] = True
 if args.hack_lab_assets:
@@ -613,6 +623,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_PHYSICAL_BATTERY')
     if args.hci_read_trace:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
+    if args.full_panel:
+        flags.append('-DFACECLAW_FULL_PANEL')
     if args.scene_cache:
         flags.append('-DFACECLAW_SCENE_CACHE')
     if args.daily_als_telemetry and side == 'right':

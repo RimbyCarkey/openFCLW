@@ -1,4 +1,10 @@
 #include "rev45-scene.h"
+#ifdef FACECLAW_FULL_PANEL
+#include "panel.h"
+bool scene_draw_full_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
+bool display_present_full_scene_gain(uint16_t gain);
+static bool full_staged;
+#endif
 
 bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
 struct SceneSurface display_scene_surface(bool right);
@@ -199,6 +205,9 @@ void scene_session_reset(void)
     hack_staged = hack_hybrid = false;
 #endif
     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
+#ifdef FACECLAW_FULL_PANEL
+    full_staged = false;
+#endif
     STAGED_ROW = 0;
     scene.root = SCENE_NO_ROOT;
     scene.fade = (struct SceneFade){0};
@@ -294,6 +303,21 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         scene.staged = true;
         break;
     case 26:
+#ifdef FACECLAW_FULL_PANEL
+        if (size >= 12 && body[7] == 0 && body[10] == FULL_PANEL_WIDTH / 4u) {
+            if (scene.root != SCENE_NO_ROOT || (body[9] && !full_staged)
+                || !scene_draw_full_band(body, size, &STAGED_ROW)) return SCENE_REJECTED;
+            full_staged = scene.staged = true;
+            scene.direct = false;
+            break;
+        }
+        if (full_staged) {
+            if (size < 12 || body[9] || !scene_draw_band(body, size, &STAGED_ROW))
+                return SCENE_REJECTED;
+            full_staged = false;
+            break;
+        }
+#endif
 #ifdef FACECLAW_HACK_LAB
         hack_staged = false;
 #endif
@@ -325,6 +349,23 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         break;
     }
     case 28:
+#ifdef FACECLAW_FULL_PANEL
+        if (full_staged) {
+            if (size != 1 || STAGED_ROW != FULL_PANEL_HEIGHT) return SCENE_REJECTED;
+            if (!scene_allow_present(&scene.fade, now)) return SCENE_ACCEPTED;
+            const struct SceneLight light = scene_light(&scene.fade, now);
+            if (!display_present_full_scene_gain(light.gain)) return SCENE_OUTPUT_ERROR;
+            ++*frame_id;
+            scene.origin = scene.last_refresh = now;
+            scene.phase = light.phase;
+            scene.gain = light.gain;
+            scene.has_frame = true;
+            scene.staged = scene.replay = scene.pending = scene.reads_fade = false;
+            full_staged = false;
+            STAGED_ROW = 0;
+            return SCENE_PRESENTED;
+        }
+#endif
         if (size != 1 || (scene.root == SCENE_NO_ROOT && STAGED_ROW != 288 && !scene.direct)) {
             return SCENE_REJECTED;
         }

@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "scope": "Mac and wireless Q25, direct display fixture, physical RAM only",
+  "application_fixture_used": false,
+  "ram_images_sha256": {
+    "left": "3b77d9800c5ed8fc840e42cb5d5d512c339b16434b4a733c97899d4dc7d2a26d",
+    "right": "619d6ed1769caaa511f1398270186479b683358c9740f60937c90cd504a04522"
+  },
+  "default_build_byte_identical_to_physical_images": true,
+  "legacy_opt_out_ram_images_sha256": {
+    "left": "2cf38c292066b4fd698bfdfd63fec87a24934bf7307074741364aafaf72162e2",
+    "right": "2176fd07993400e766fa1fdaf5f05ed19184d2f3c32b6854ffb7006daf47692b"
+  },
+  "panel_dimensions": [
+    640,
+    480
+  ],
+  "edge_fixture": {
+    "expected_panel_signature": "da34023d",
+    "display_record_acks": {
+      "left": 21,
+      "right": 21
+    },
+    "right_fixture_needed_normal_display_prelude": true,
+    "wearer": "Outline and corner blocks visible in both, both reseated"
+  },
+  "readback": {
+    "left": {
+      "visible_panel_signature": "da34023d",
+      "present_acks": 3,
+      "transport_error": 0,
+      "installed_boot_released": true,
+      "case_route_restored": true
+    },
+    "right": {
+      "visible_panel_signature": "da34023d",
+      "present_acks": 2,
+      "transport_error": 0,
+      "installed_boot_released": true,
+      "case_route_restored": true
+    }
+  },
+  "flash_writes": false,
+  "archived_worn_comparison": {
+    "workload": "12 matching scenes, before full-panel work",
+    "rev45_bilateral_ack_gap_ms": [
+      21,
+      29,
+      10,
+      22,
+      18,
+      17,
+      18,
+      10,
+      18,
+      5,
+      20,
+      36
+    ],
+    "openfclw_last_present_write_gap_ms": [
+      219,
+      261,
+      224,
+      272,
+      320,
+      233,
+      276,
+      243,
+      263,
+      288,
+      207,
+      271
+    ],
+    "openfclw_wire_ack_gap_ms": [
+      272,
+      226,
+      181,
+      211,
+      286,
+      198,
+      211,
+      197,
+      209,
+      227,
+      198,
+      241
+    ],
+    "rev45_decoded_display_records_on_left_link": 32,
+    "rev45_decoded_display_records_on_right_link": 0,
+    "stock_opencfw_matched_hardware_timing_collected": false,
+    "full_panel_matched_hardware_timing_collected": false
+  }
+}

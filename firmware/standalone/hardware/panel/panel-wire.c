@@ -267,7 +267,9 @@ bool panel_present(const uint8_t *l8)
     return panel_present_gain(l8, 1024);
 }
 
-#ifdef PHYSICAL_AMBIENT_SYNC
+#ifdef FACECLAW_FULL_PANEL
+static bool write_panel(const uint8_t *l8, uint16_t gain, bool packed)
+#elif defined(PHYSICAL_AMBIENT_SYNC)
 bool panel_stage_gain(const uint8_t *l8, uint16_t gain)
 #else
 bool panel_present_gain(const uint8_t *l8, uint16_t gain)
@@ -298,17 +300,22 @@ bool panel_present_gain(const uint8_t *l8, uint16_t gain)
         }
     }
 #else
-#if defined(FACECLAW_PANEL_STARTUP_BLACK)
-    /* The startup transfer has no scene pixels to pack. */
-    if (l8)
+    /* A startup black transfer has no scene pixels to pack. */
+    if (l8) {
+#ifdef FACECLAW_FULL_PANEL
+        if (packed) {
+            for (unsigned i = 0; i < PANEL_STRIDE * PANEL_HEIGHT; ++i)
+                transfer[i] = (levels[l8[i] >> 4] << 4) | levels[l8[i] & 15u];
+        } else
 #endif
-    {
-        for (unsigned y = 0; y < HEIGHT; ++y) {
-            uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
-            for (unsigned x = 0; x < WIDTH; x += 2) {
-                *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
+        {
+            for (unsigned y = 0; y < HEIGHT; ++y) {
+                uint8_t *row = transfer + (Y_ROWS + y) * PANEL_STRIDE + X_BYTES;
+                for (unsigned x = 0; x < WIDTH; x += 2) {
+                    *row++ = (levels[l8[x] >> 4] << 4) | levels[l8[x + 1] >> 4];
+                }
+                l8 += WIDTH;
             }
-            l8 += WIDTH;
         }
     }
 #endif
@@ -403,10 +410,37 @@ bool panel_commit_staged(void)
     return true;
 }
 
+#ifdef FACECLAW_FULL_PANEL
 #ifdef PHYSICAL_AMBIENT_SYNC
+bool panel_stage_gain(const uint8_t *l8, uint16_t gain)
+{
+    return write_panel(l8, gain, false);
+}
+
+bool panel_stage_packed(const uint8_t *packed, uint16_t gain)
+{
+    return write_panel(packed, gain, true);
+}
+#endif
+
+bool panel_present_packed(const uint8_t *packed, uint16_t gain)
+{
+#ifdef PHYSICAL_AMBIENT_SYNC
+    return panel_stage_packed(packed, gain) && panel_commit_staged();
+#else
+    return write_panel(packed, gain, true);
+#endif
+}
+#endif
+
+#if defined(PHYSICAL_AMBIENT_SYNC) || defined(FACECLAW_FULL_PANEL)
 bool panel_present_gain(const uint8_t *l8, uint16_t gain)
 {
+#ifdef PHYSICAL_AMBIENT_SYNC
     return panel_stage_gain(l8, gain) && panel_commit_staged();
+#else
+    return write_panel(l8, gain, false);
+#endif
 }
 #endif
 

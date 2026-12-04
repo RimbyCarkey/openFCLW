@@ -758,7 +758,7 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
      * battery measurement or advertising an unsupported firmware revision. */
 #if defined(FACECLAW_HACK_LAB)
     uint8_t body[23] = {8, 2, 0x10, magic};
-#elif defined(FACECLAW_SCENE_CACHE)
+#elif defined(FACECLAW_SCENE_CACHE) || defined(FACECLAW_FULL_PANEL)
     uint8_t body[17] = {8, 2, 0x10, magic};
 #else
     uint8_t body[14] = {8, 2, 0x10, magic};
@@ -798,6 +798,14 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
     body[length++] = 0xb8;
     body[length++] = 8;
     body[length++] = 1;
+#endif
+#ifdef FACECLAW_FULL_PANEL
+    /* Field 136 advertises full-width complete raster bands and a 480-row PRESENT. */
+    if (peer_mtu >= 13u + length + 3u) {
+        body[length++] = 0xc0;
+        body[length++] = 8;
+        body[length++] = 1;
+    }
 #endif
     return reply_tpl(connection, sequence, 9, body, length);
 }

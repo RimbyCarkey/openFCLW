@@ -7,6 +7,13 @@
 static uint8_t staging[WIDTH * HEIGHT] __attribute__((section(".staging"), aligned(16)));
 static uint8_t *front = frames, *back = staging;
 static bool active;
+#ifdef FACECLAW_FULL_PANEL
+_Static_assert(sizeof(staging) >= FULL_PANEL_WIDTH * FULL_PANEL_HEIGHT / 2u,
+               "Existing staging buffers must hold a packed full-panel frame");
+static bool front_packed;
+#else
+#define front_packed false
+#endif
 static bool pmic_ready;
 #ifdef PHYSICAL_AMBIENT_LIVE
 static uint16_t ambient_scene_gain;
@@ -148,7 +155,27 @@ bool physical_display_cycle_off(void)
 }
 #endif
 
-static bool show(const uint8_t *pixels, uint16_t gain)
+static bool present_pixels(const uint8_t *pixels, uint16_t gain, bool packed)
+{
+#ifdef FACECLAW_FULL_PANEL
+    if (packed) return panel_present_packed(pixels, gain);
+#else
+    (void)packed;
+#endif
+    return panel_present_gain(pixels, gain);
+}
+
+#ifdef PHYSICAL_AMBIENT_SYNC
+static bool stage_front_gain(uint16_t gain)
+{
+#ifdef FACECLAW_FULL_PANEL
+    if (front_packed) return panel_stage_packed(front, gain);
+#endif
+    return panel_stage_gain(front, gain);
+}
+#endif
+
+static bool show(const uint8_t *pixels, uint16_t gain, bool packed)
 {
     if (!gain && !active) return true;
     if (!enable_panel()) return false;
@@ -157,10 +184,10 @@ static bool show(const uint8_t *pixels, uint16_t gain)
 #endif
 #ifdef PHYSICAL_AMBIENT_LIVE
     panel_discard_staged();
-    if (!panel_present_gain(pixels, physical_ambient_pixel_gain(gain))) return false;
+    if (!present_pixels(pixels, physical_ambient_pixel_gain(gain), packed)) return false;
     ambient_scene_gain = gain;
 #else
-    if (!panel_present_gain(pixels, (gain * 272u + 512u) / 1024u)) return false;
+    if (!present_pixels(pixels, (gain * 272u + 512u) / 1024u, packed)) return false;
 #endif
 #ifdef PHYSICAL_PANEL_TIMING
     panel_timing_finish(frame_started);
@@ -173,7 +200,7 @@ static bool show(const uint8_t *pixels, uint16_t gain)
 bool display_submit(bool visible, uint32_t id)
 {
     (void)id;
-    if (visible) return show(front, 1024);
+    if (visible) return show(front, 1024, front_packed);
     physical_display_stop();
     return true;
 }
@@ -185,23 +212,38 @@ struct SceneSurface display_scene_surface(bool right)
 
 void display_scene_seed(bool from_front)
 {
-    for (size_t i = 0; i < WIDTH * HEIGHT; ++i) back[i] = from_front ? front[i] : 0;
+    for (size_t i = 0; i < WIDTH * HEIGHT; ++i) back[i] = from_front && !front_packed ? front[i] : 0;
 }
 
 bool display_scene_gain(uint16_t gain)
 {
-    return show(front, gain);
+    return show(front, gain, front_packed);
 }
 
 bool display_present_scene_gain(uint32_t id, uint16_t gain)
 {
     (void)id;
-    if (!show(back, gain)) return false;
+    if (!show(back, gain, false)) return false;
+#ifdef FACECLAW_FULL_PANEL
+    front_packed = false;
+#endif
     uint8_t *previous = front;
     front = back;
     back = previous;
     return true;
 }
+
+#ifdef FACECLAW_FULL_PANEL
+bool display_present_full_scene_gain(uint16_t gain)
+{
+    if (!show(back, gain, true)) return false;
+    uint8_t *previous = front;
+    front = back;
+    back = previous;
+    front_packed = true;
+    return true;
+}
+#endif
 
 #include "display-band.inc"
 

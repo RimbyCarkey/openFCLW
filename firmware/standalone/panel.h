@@ -9,6 +9,13 @@ void panel_configure(uint32_t board_mode);
 bool panel_start(void);
 bool panel_present(const uint8_t *l8);
 bool panel_present_gain(const uint8_t *l8, uint16_t gain);
+#ifdef FACECLAW_FULL_PANEL
+enum { FULL_PANEL_WIDTH = 640, FULL_PANEL_HEIGHT = 480 };
+bool panel_present_packed(const uint8_t *packed, uint16_t gain);
+#ifdef PHYSICAL_AMBIENT_SYNC
+bool panel_stage_packed(const uint8_t *packed, uint16_t gain);
+#endif
+#endif
 #ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
 enum {
     PANEL_REV45_LUMINANCE_CEILING = 7100,

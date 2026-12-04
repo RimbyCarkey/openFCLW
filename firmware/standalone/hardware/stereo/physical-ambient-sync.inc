@@ -92,7 +92,7 @@ static bool schedule_from_right(uint8_t sequence, uint8_t level, bool *missing_p
     struct InputPeerRecord reply;
     const uint32_t ready_by = panel_clock_now() + AMBIENT_PREPARE_WINDOW;
     if (!input_peer_send(INPUT_PEER_AMBIENT_PREPARE, prepare) ||
-        !panel_stage_gain(front, ambient_gain(level))) return false;
+        !stage_front_gain(ambient_gain(level))) return false;
     if (!wait_peer(INPUT_PEER_AMBIENT_READY, sequence, ready_by, &reply)) {
         if (missing_peer) *missing_peer = true;
         return false;
@@ -128,7 +128,7 @@ static bool schedule_from_left(uint8_t sequence, uint8_t level)
 {
     const uint32_t ready_by = panel_clock_now() + AMBIENT_PREPARE_WINDOW;
     struct InputPeerRecord request;
-    if (!panel_stage_gain(front, ambient_gain(level)) ||
+    if (!stage_front_gain(ambient_gain(level)) ||
         !input_peer_send(INPUT_PEER_AMBIENT_READY, &sequence) ||
         !wait_peer(INPUT_PEER_AMBIENT_CLOCK, sequence, ready_by, &request)) return false;
     const uint32_t t2 = panel_clock_now();
