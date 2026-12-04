@@ -228,13 +228,20 @@ bool panel_start(void)
 }
 
 #ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+#ifdef PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE
+bool panel_commit_brightness(uint16_t value, uint8_t current)
+#else
 bool panel_commit_luminance(uint16_t value)
+#endif
 {
+#ifndef PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE
+    const uint8_t current = PANEL_AMBIENT_CURRENT_CODE;
+#endif
     /* Follow the panel's live brightness sequence with the next frame staged. */
     if (!staged || panel_variant != PANEL_JBD4010 || !pio_write(0x06, 0, 0)) return false;
     const bool settings_written = pio_write(0xa9, 0, 0)
         && pio_write(0x36, 2, ((value & 0xffu) << 8) | (value >> 8))
-        && pio_write(0x46, 1, PANEL_AMBIENT_CURRENT_CODE)
+        && pio_write(0x46, 1, current)
         && pio_write(0x31, 1, 4);
     /* Resume scan even if a settings write failed after display disable. */
     const bool frame_committed = pio_write(0xa3, 0, 0) && panel_commit_staged();

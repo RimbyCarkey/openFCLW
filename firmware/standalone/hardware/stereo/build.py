@@ -66,6 +66,8 @@ ambient.add_argument('--ambient-live', action='store_true',
                      help='Apply UART-synchronized auto-brightness to live standalone frames')
 ambient.add_argument('--no-ambient-live', action='store_true',
                      help='Disable default live auto-brightness for isolated diagnostics')
+parser.add_argument('--opencfw-panel-max-luminance', type=int,
+                    help='Use the openCFW JBD4010 converter with an explicit maximum on both RAM temples')
 parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
 parser.add_argument('--ambient-indoor-curve', action='store_true',
@@ -212,6 +214,9 @@ if (not args.head_up_axis and not args.no_head_up and args.awake_touch
     args.head_up_axis = 'x-'
 if args.head_up_axis:
     args.imu_probe = args.wear_report = True
+if args.opencfw_panel_max_luminance is not None:
+    if not args.opencfw_brightness or not 333 <= args.opencfw_panel_max_luminance <= 7100:
+        parser.error('--opencfw-panel-max-luminance requires --opencfw-brightness and a value from 333 to 7100')
 if args.opencfw_brightness:
     if (args.application_image or args.ambient_indoor_curve or args.no_ambient_live
             or not (args.awake_touch and args.panel_crystal_delays)):
@@ -334,6 +339,8 @@ if (args.ambient_indoor_curve or args.opencfw_brightness) and not args.panel_lum
     trial['ambient_panel_luminance'] = True
 if args.opencfw_brightness:
     trial['opencfw_brightness'] = True
+if args.opencfw_panel_max_luminance is not None:
+    trial['opencfw_panel_max_luminance'] = args.opencfw_panel_max_luminance
 if args.panel_luminance_probe:
     trial['panel_luminance_probe'] = True
 if args.ambient_display:
@@ -594,6 +601,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_LIVE')
     if (args.ambient_indoor_curve or args.opencfw_brightness) and not args.panel_luminance_probe:
         flags.append('-DPHYSICAL_AMBIENT_PANEL_LUMINANCE')
+    if args.opencfw_panel_max_luminance is not None:
+        flags.append(f'-DPHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE={args.opencfw_panel_max_luminance}')
     if args.panel_luminance_probe:
         flags.append('-DPHYSICAL_PANEL_LUMINANCE_PROBE')
     if args.ambient_reference_curve:

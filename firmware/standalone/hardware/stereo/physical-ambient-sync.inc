@@ -52,11 +52,17 @@ static bool wait_peer(uint8_t kind, uint8_t sequence, uint32_t deadline,
 #ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
 volatile uint32_t physical_ambient_luminance_readbacks[AMBIENT_EVENTS];
 
+#ifdef PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE
+#include "opencfw-panel-brightness.h"
+_Static_assert(PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE <= PANEL_REV45_LUMINANCE_CEILING,
+               "openCFW luminance must stay within the Rev 45 ceiling");
+#else
 static uint16_t ambient_panel_luminance(uint8_t level)
 {
     /* Preserve the indoor lux thresholds. The upper endpoint is provisional. */
     return PANEL_LUMINANCE_LOW + ((level - 35u) * (PANEL_LUMINANCE_HIGH - PANEL_LUMINANCE_LOW) + 32u) / 65u;
 }
+#endif
 #endif
 
 static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
@@ -69,7 +75,12 @@ static bool scheduled_commit(struct AmbientSyncEvent *event, bool right)
     }
     event->issued = panel_clock_now();
 #ifdef PHYSICAL_AMBIENT_PANEL_LUMINANCE
+#ifdef PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE
+    const struct AmbientPanelOutput output = opencfw_panel_output(event->level, PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE);
+    if (!panel_commit_brightness(output.luminance, output.current)) return false;
+#else
     if (!panel_commit_luminance(ambient_panel_luminance(event->level))) return false;
+#endif
 #else
     if (!panel_commit_staged()) return false;
 #endif

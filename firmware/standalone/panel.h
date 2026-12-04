@@ -29,7 +29,11 @@ _Static_assert(PANEL_LUMINANCE_LOW <= PANEL_LUMINANCE_HIGH
                "Ambient luminance must stay within the Rev 45 ceiling");
 _Static_assert(PANEL_AMBIENT_CURRENT_CODE <= PANEL_REV45_CURRENT_CODE_CAP,
                "Ambient current must stay within the Rev 45 current cap");
+#ifdef PHYSICAL_OPENCFW_PANEL_MAX_LUMINANCE
+bool panel_commit_brightness(uint16_t luminance, uint8_t current);
+#else
 bool panel_commit_luminance(uint16_t value);
+#endif
 uint16_t panel_read_luminance(void);
 #endif
 #ifdef PHYSICAL_AMBIENT_SYNC
