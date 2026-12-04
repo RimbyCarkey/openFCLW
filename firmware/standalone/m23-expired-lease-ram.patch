@@ -1,0 +1,84 @@
+--- a/firmware/standalone/session-controls.c
++++ b/firmware/standalone/session-controls.c
+@@ -2,6 +2,9 @@
+
+ /* Live transport's clock advances once per modeled second. */
+ #define LEASE_TICKS 90u
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++volatile uint32_t physical_framebuffer_expiry_report[6];
++#endif
+ #define WAKE_FALLBACK_MS 400u
+ #define WAKE_CLAIMED_MS 5000u
+
+@@ -122,11 +125,17 @@
+         break;
+     case 5:
+         ++state->framebuffer_acquires;
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++        physical_framebuffer_expiry_report[3] = tick;
++#endif
+         state->framebuffer_active = true;
+         state->framebuffer_renewed = tick;
+         break;
+     case 6:
+         ++state->framebuffer_releases;
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++        ++physical_framebuffer_expiry_report[5];
++#endif
+         state->framebuffer_active = false;
+         break;
+     default:
+@@ -137,7 +146,14 @@
+
+ void session_expire(struct SessionControls *state, uint32_t tick)
+ {
+-    if (tick - state->framebuffer_renewed >= LEASE_TICKS) state->framebuffer_active = false;
++    if (state->framebuffer_active && tick - state->framebuffer_renewed >= LEASE_TICKS) {
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++        ++physical_framebuffer_expiry_report[0];
++        physical_framebuffer_expiry_report[1] = state->framebuffer_renewed;
++        physical_framebuffer_expiry_report[2] = tick;
++#endif
++        state->framebuffer_active = false;
++    }
+     if (tick - state->wake_renewed >= LEASE_TICKS) {
+         state->wake_active = false;
+         if (state->wake_nonce) finish_wake(state, true);
+--- a/firmware/standalone/session-controls.h
++++ b/firmware/standalone/session-controls.h
+@@ -28,6 +28,12 @@
+     bool wake_fallback;
+ };
+
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++/* Expirations, expired lease acquire tick, expiry tick, latest acquire tick,
++ * inactive retained SELECTs, explicit release requests. */
++extern volatile uint32_t physical_framebuffer_expiry_report[6];
++#endif
++
+ uint16_t faceclaw_crc(const uint8_t *bytes, size_t length);
+ enum SettingsResult session_settings(struct SessionControls *state, const uint8_t *tpl,
+                                      size_t length, uint32_t tick, uint32_t now_ms, uint8_t *magic);
+--- a/firmware/standalone/transport.c
++++ b/firmware/standalone/transport.c
+@@ -1453,6 +1453,9 @@
+ #endif
+             if (!control_state.framebuffer_active) {
+                 if (retained_select) {
++#if defined(FACECLAW_FULL_PANEL_WAKE_CACHE) && defined(FACECLAW_PHYSICAL_TRANSPORT)
++                    ++physical_framebuffer_expiry_report[4];
++#endif
+                     if (!acknowledge(message.stream, message.checksum, 0, message.lens, false)) {
+                         transport_report.error = 4;
+                         return;
+--- a/firmware/standalone/hardware/stereo/build.py
++++ b/firmware/standalone/hardware/stereo/build.py
+@@ -517,7 +517,7 @@
+                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
+-                    'physical_cached_wake_report', 'full_panel_combined_restore_count', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
++                    'physical_cached_wake_report', 'full_panel_combined_restore_count', 'physical_framebuffer_expiry_report', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                     'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace', 'case_uart_report',
+                     'cordio_tick', 'lease_tick', 'scene_clock_ms',

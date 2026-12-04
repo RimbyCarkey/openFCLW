@@ -1,0 +1,151 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Worn full-panel RAM pair, Q25 wireless ADB, Mac",
+  "fixture_base": "abbc00b574de35048668fe1321f7122b9e4ee2ca",
+  "firmware_build_base": "8ed94bd5b704ef7c362c6930e162215735ec0d6c",
+  "app_build_base": "a6741cd59f974b1a2a90f8b3c8017b7f24e3165c",
+  "host_expiry_check": "Active at age 89 ticks, one expiry recorded at age 90, no duplicate count after 90.",
+  "case_preflight": "First attempt failed before RAM load with a 13-of-16-byte UART read. USB reseat and retry succeeded.",
+  "expiry_method": "Pause scheduled app framebuffer acquires during 105- and 260-second sleeps. Firmware runs the original 90-tick deadline. No release, token mutation, timer adjustment or disconnect.",
+  "apk_sha256": "b16330fd3c6244af9a471c1265ce63b3534f2c52a4d5197bb07c6550ce4e6640",
+  "firmware_image_sha256": {
+    "left": "623f03351a60588186fa951a68850e7e2deecbc8b06589c5844d9d8ca437a95c",
+    "right": "ffc4e3c1488bb02f3e382005eeedd46df93f1f4dea4190fc31f27cf25688d547"
+  },
+  "wake_anchor": "G2 screen wake lock acquired in the Q25 epoch log",
+  "capture_sha256": {
+    "hci": "b7e8b379d1d99dca0f2c9cccb200728e6a2e7e8370339e6d90cd65b912970ca1",
+    "app_live": "973b9d91bd6e00f83efd18b6f5b40863382b99cc29b4c50e36ad30f58c9725cc",
+    "app_tail": "6fa5904ff35758f27c4f20ea73a169c92fe2c6ee813203160435821a67c48bb7"
+  },
+  "archived_rev45": {
+    "resume_enter_app_ms": 3,
+    "session_start_hci_ms": 5,
+    "session_start_ack_app_ms": 35,
+    "image_enqueue_app_ms": 35,
+    "present_hci_ms": 49,
+    "final_app_ack_ms": 229,
+    "shutdown_ack_to_wake_ms": 16385
+  },
+  "prior_forced_token_miss_ms": 723,
+  "same_boot_valid_lease": {
+    "cycle": 1,
+    "shutdown_ack_to_wake_ms": 16671,
+    "retained_wake_attempt_ms": 3,
+    "first_cache_select_hci_ms": 26,
+    "select_ack_hci_ms": {
+      "left": 112,
+      "right": 81
+    },
+    "normal_prelude": null,
+    "first_present_hci_ms": 118,
+    "last_present_hci_ms": 121,
+    "present_ack_hci_ms": {
+      "left": 217,
+      "right": 231
+    },
+    "raw_lens_ack_gap_ms": 14,
+    "final_app_ack_ms": 235,
+    "draw_band_records": 0,
+    "display_att_writes": 4
+  },
+  "shorter_hold_before_expiry": {
+    "cycle": 2,
+    "shutdown_ack_to_wake_ms": 105257,
+    "retained_wake_attempt_ms": 4,
+    "first_cache_select_hci_ms": 43,
+    "select_ack_hci_ms": {
+      "left": 101,
+      "right": 99
+    },
+    "normal_prelude": null,
+    "first_present_hci_ms": 107,
+    "last_present_hci_ms": 110,
+    "present_ack_hci_ms": {
+      "left": 205,
+      "right": 204
+    },
+    "raw_lens_ack_gap_ms": 1,
+    "final_app_ack_ms": 207,
+    "draw_band_records": 0,
+    "display_att_writes": 4
+  },
+  "naturally_expired_lease": {
+    "cycle": 3,
+    "shutdown_ack_to_wake_ms": 260549,
+    "retained_wake_attempt_ms": 3,
+    "first_cache_select_hci_ms": 34,
+    "select_ack_hci_ms": {
+      "left": 100,
+      "right": 129
+    },
+    "normal_prelude": {
+      "hci_write_ms": 138,
+      "hci_ack_ms": 173,
+      "app_ack_ms": 176,
+      "framebuffer_reacquire_hci_ms": {
+        "right": 184,
+        "left": 188
+      }
+    },
+    "first_present_hci_ms": 708,
+    "last_present_hci_ms": 713,
+    "present_ack_hci_ms": {
+      "left": 939,
+      "right": 938
+    },
+    "raw_lens_ack_gap_ms": 1,
+    "final_app_ack_ms": 942,
+    "draw_band_records": 30,
+    "display_att_writes": 34,
+    "last_acquire_to_wake_hci_ms": {
+      "left": 274911,
+      "right": 274922
+    }
+  },
+  "wearer_observation": "Both seated, both lenses returned",
+  "readback": {
+    "left": {
+      "natural_expiry_count": 1,
+      "expired_lease_acquired_at_tick": 102,
+      "expired_at_tick": 192,
+      "latest_acquire_at_tick": 208,
+      "unleased_retained_select_misses": 1,
+      "explicit_lease_releases": 0,
+      "startup_black_rows": 480,
+      "startup_black_signature": "84eb77cd",
+      "cached_blank_presents": 3,
+      "cached_split_restores": 2,
+      "combined_restores": 0,
+      "last_black_signature": "84eb77cd",
+      "final_grayscale_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "flash_writes": false
+    },
+    "right": {
+      "natural_expiry_count": 1,
+      "expired_lease_acquired_at_tick": 93,
+      "expired_at_tick": 183,
+      "latest_acquire_at_tick": 199,
+      "unleased_retained_select_misses": 1,
+      "explicit_lease_releases": 0,
+      "startup_black_rows": 480,
+      "startup_black_signature": "84eb77cd",
+      "cached_blank_presents": 3,
+      "cached_split_restores": 2,
+      "combined_restores": 0,
+      "last_black_signature": "84eb77cd",
+      "final_grayscale_signature": "42ba005d",
+      "installed_boot_released": true,
+      "case_route_restored": true,
+      "flash_writes": false
+    }
+  },
+  "q25_restored": "Original APK hash, preference file set, saved Daily pair marker and Bluetooth snoop mode verified",
+  "limits": [
+    "One short control, one 105-second hold that retained the lease, and one expired wake on this bench.",
+    "Only the test app suppressed scheduled renewals. This fixture does not estimate everyday expiry frequency.",
+    "Lens timing is protocol ACK timing. Optical skew was not instrumented."
+  ]
+}
