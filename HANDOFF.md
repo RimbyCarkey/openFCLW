@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after the Mac installed the full-panel retaine
 
 ## Next checkpoint
 
+- **CachyOS installed-image readback.** Both temples matched the immutable bytes of the offline-rebuilt Daily pair and returned to normal boot. No flash writes. The [module console](docs/module-map.html) links the [physical readback receipt](evidence/m23-daily-installed-readback-dec04.json).
+
 - **Shared bench history.** The Mac display and wake work and the CachyOS GX8002 precision, Hey Capri replay, and module-console work are recorded on one `main`. The [module catalog](docs/module-map.html) links to the installed Daily and earlier configurations. Use the bench name, firmware and companion revisions, and the receipt scope to identify a run across benches.
 
 - **M23 installed full-panel Daily capture.** The Mac installed the retained split production candidate on both temples and the matching Q25 Daily APK. Exact byte readback and both bond journals passed. The wearer confirmed the launcher in both eyes after undock and wake. The observed installed wake used prelude recovery after the desired raster changed. The local Daily journal and brightness CSV are collecting on the installed build. [Installed build and verification](RUNBOOK.md#install-the-full-panel-retained-split-build-for-daily-capture)

@@ -3722,3 +3722,9 @@ ASAN_OPTIONS=detect_leaks=0 "$out/daily-retained-wake-test"
 ```
 
 **CachyOS offline result, December 4, 2026.** Both 65,536-byte binaries matched the Mac-qualified Daily hashes. The linked payloads use 59,364 bytes on the left and 62,672 on the right and leave the 128-byte journal per temple outside the immutable payload. The full-panel band, retained-scene, Hack/cache and bond-store checks passed. The retained-scene fixture models the display output boundary. This run used no case, Q25 or glasses and did not rebuild the APK or qualify physical wake again.
+
+### Verify the installed full-panel Daily applications on CachyOS
+
+Use the [hash-matched offline pair](#reproduce-the-full-panel-daily-pair-offline), the pinned Rev 45 rollback input, and the existing recovery checkout and WebFlasher pins from the installed-Daily recipe. Confirm case version 1.2.57 and both contacts first. From the recovery checkout, run the standalone `install.py verify-boot` with `--pair` set to the offline image directory, `--rollback` pointing to the pinned Rev 45 file, and a fresh `--out` for each side. Read the left temple first. Check the result and normal-boot release before routing the right temple. Query the case once more after restoring the second route.
+
+**December 4, 2026 physical readback.** Both temples matched all 65,408 immutable application bytes, had the pinned recovery bootloader and clear OTA flag, and passed the boot report. Both continued to normal boot with the case routes restored. The case reported both contacts after the reads. The 128-byte mutable bond journals were outside the application comparison. No flash writes, pairing, or display behavior tests were performed. [Physical readback receipt](evidence/m23-daily-installed-readback-dec04.json)

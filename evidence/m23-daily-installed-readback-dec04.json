@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04",
+  "scope": "CachyOS USB case, physical installed-application readback",
+  "daily_baseline_commit": "b5bb6f09860c178344388856a2080cfa66ee6dc8",
+  "comparison_source": "m23-daily-offline-rebuild-dec04.json",
+  "application_base": 4423680,
+  "compared_bytes_per_temple": 65408,
+  "excluded_mutable_bond_journal": {
+    "start": 4489088,
+    "length": 128
+  },
+  "method": "Pinned install.py verify-boot through the observed-00 RAM case bridge, left then right",
+  "sides": {
+    "left": {
+      "exact_application_match": true,
+      "expected_immutable_sha256": "e53a5124580503e3c752879009b30d9c0279230c4af822dfdd4687dc0a667087",
+      "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+      "ota_flag_clear": true,
+      "boot_report_passed": true,
+      "normal_boot_released": true,
+      "case_route_restored": true
+    },
+    "right": {
+      "exact_application_match": true,
+      "expected_immutable_sha256": "d94ee097b67c2188c68fff280528da1c613280e5457b50a29fc3eb96f1c3ebd5",
+      "bootloader_sha256": "7010d103d02a49333362ec185fb04c9657626f97cec5240063375d1c52e55a7e",
+      "ota_flag_clear": true,
+      "boot_report_passed": true,
+      "normal_boot_released": true,
+      "case_route_restored": true
+    }
+  },
+  "case_after_restore": {
+    "case_version": "1.2.57",
+    "left_present": true,
+    "right_present": true
+  },
+  "persistent_writes": false,
+  "display_and_pairing_tested": false
+}
