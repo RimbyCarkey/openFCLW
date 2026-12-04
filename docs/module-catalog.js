@@ -41,6 +41,7 @@ const moduleCatalog=(()=>{
       trial:variant("GX8002 mono · wake trial","limited","The RAM wake trial enabled live microphone capture, then observed packet losses during spoken wake.",nabu,"audio-nabu")}},
     light:{name:"Auto-brightness",choices:{
       daily:variant("Tuned Daily curve + ALS log","hardware","Right-temple sensor drives synchronized brightness. Daily logged lux and the applied level.",fullDaily,"light-daily"),
+      referencePanel:variant("openCFW curve + JBD4010 outputs","offline","RAM candidate pairs the upstream nominal curve with calibrated-maximum luminance and separate current output. The 7,100 test input is uncalibrated.","m23-opencfw-jbd4010-outputs-dec04.json","light-opencfw-output"),
       nominal:variant("openCFW nominal curve · host fixture","offline","35% minimum on the shared luminance driver. The host fixture matched 20,002 curve inputs.",offline,"light-nominal"),
       nominalMac:variant("openCFW nominal curve · Mac RAM","limited","Both panels applied matching 2,400 and 2,954 luminance codes. Visible matching across a controlled light range remains open.",macRam,"light-nominal"),
       off:variant("Auto-brightness disabled","hardware","The Okay Nabu RAM recipe explicitly disabled live auto-brightness.",nabu,"light-off")}},
@@ -169,6 +170,7 @@ const moduleCatalog=(()=>{
     revision("light-r1","Synchronized panel luminance","Physical RAM","Matching levels committed on both panels using the right sensor and the qualified panel update sequence.","83c3d01","hardware-q25-live-panel-luminance-dec02.json"),
     revision("light-daily","Tuned curve and Daily ALS reporting","Installed hardware","Daily recorded lux and applied brightness while keeping the synchronized luminance path.","3c1f318",daily),
     revision("light-nominal","OpenCFW nominal curve on shared panel driver","Host fixture and physical Mac RAM","The host matched 20,002 inputs. Both Mac RAM panels read back the same brightness codes over a limited lux range.","9d8c636",macRam),
+    revision("light-opencfw-output","openCFW JBD4010 output conversion","Host reference and RAM build","The nominal curve and output converter matched pinned upstream C. Per-eye calibration and visible behavior are unverified.","f1abcad","m23-opencfw-jbd4010-outputs-dec04.json"),
     revision("light-off","Ambient updates disabled","Physical RAM","The spoken-wake build disabled the live ALS path for the trial.","1534c4e",nabu)
   ];
   modules.light.lineage = "Daily and nominal are alternative curves on one synchronized luminance driver. The installed curve uses 2,400–4,800. The separate Rev 45 luminance guard is 7,100, and the current-code guard is 36.";

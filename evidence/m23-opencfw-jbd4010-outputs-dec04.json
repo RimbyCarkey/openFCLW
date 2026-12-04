@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-04",
+  "scope": "CachyOS direct host reference comparison and offline connected RAM builds",
+  "openfclw_source": "f1abcad",
+  "opencfw_reference": "6ef58ebfabe35e8bcdb8009bdf503324093dc353",
+  "upstream_sources": [
+    "g2/src/apollo-main/drivers/peripherals/als-driver/als_brightness_curve.c",
+    "g2/src/apollo-main/drivers/display/display-driver/display_driver_brightness_convert.c",
+    "g2/src/apollo-main/drivers/display/display-driver/display_driver_max_lum.c",
+    "g2/src/apollo-main/drivers/display/display-uled/display_driver_uled_option_type0_aux_config.c"
+  ],
+  "reference_comparison": {
+    "nominal_als_samples": 20001,
+    "panel_outputs": 1732608,
+    "tested_maximum_range": [
+      333,
+      7100
+    ],
+    "brightness_input_range": [
+      0,
+      255
+    ],
+    "exact_matches": true
+  },
+  "panel_examples_at_uncalibrated_maximum_7100": [
+    {
+      "percent": 35,
+      "luminance": 7100,
+      "current": 3
+    },
+    {
+      "percent": 50,
+      "luminance": 7100,
+      "current": 10
+    },
+    {
+      "percent": 70,
+      "luminance": 7100,
+      "current": 21
+    },
+    {
+      "percent": 100,
+      "luminance": 7100,
+      "current": 36
+    }
+  ],
+  "candidate": {
+    "flags": [
+      "--opencfw-brightness",
+      "--opencfw-panel-max-luminance",
+      "7100",
+      "--full-panel",
+      "--daily-als-telemetry"
+    ],
+    "images": {
+      "left": {
+        "bytes": 49992,
+        "sha256": "54614e364f2b3e61f5479ce406cdfeac015e2e0941125746e73edb88032f478f"
+      },
+      "right": {
+        "bytes": 53200,
+        "sha256": "ddbf63cd319d894fca99e9a95ce72841180d8458e13bc8b19f2381be651f70e4"
+      }
+    }
+  },
+  "opt_out_ram_pair_byte_identical": true,
+  "device_or_flash_used": false,
+  "unverified": [
+    "Actual per-eye maximum inputs and calibration",
+    "Learned ALS scale, filter and ramp parity",
+    "Register readback and visible output on glasses",
+    "Full daylight readability"
+  ]
+}
