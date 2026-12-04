@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "scope": "Rev 45 and B200 static trace, plus passive installed Rev 45 USB console observation",
+  "references": {
+    "rev45_application_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+    "opencfw_revision": "b83261fc80b8cf805959b57137645cb6e8484913",
+    "faceclaw_revision": "4b8d0a1c75f260138e08290966057dd93cb227df",
+    "case_receipt": "m23-case-no-reply-trigger-dec03.json"
+  },
+  "static_trace": {
+    "rev45_pogo_battery_handler": "0x58e664",
+    "rev45_case_change_notification": "0x4bffec",
+    "rev45_case_message_encoder": "0x52c590",
+    "case_status_ble_service": "0x81",
+    "ble_case_fields": ["battery percentage", "charging", "lid", "in case"],
+    "earlier_stock_right_temple_observation": "Faceclaw protocol notes for 2.3.0.24 / Faceclaw 38"
+  },
+  "physical_observation": {
+    "steady_window_seconds": 40,
+    "steady_console_bytes": 64,
+    "steady_console_payload_class": "partial B200 summary",
+    "owner_reported_lid_cycle_console_bytes": 0,
+    "raw_pogo_exchange_observed": false,
+    "matching_decoded_case_status_in_q25_log_check": false,
+    "serial_bytes_sent": 0,
+    "any_flash_writes": false
+  },
+  "open": ["live Rev 45 pogo exchange", "live Rev 45 BLE case notification and sending side", "closed-console RAM acceptance and timeout causality"]
+}
