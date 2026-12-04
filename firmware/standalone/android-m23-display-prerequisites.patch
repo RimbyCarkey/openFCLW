@@ -1,0 +1,290 @@
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+index 25867b92..64ffb39d 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -265,6 +265,8 @@ class GlassesSessionCore(
+     internal var ringHealthDataIdleMs = 1500L
+     internal var sessionReady = false
+     internal var standaloneDisplayLab = false
++    internal var standaloneFullPanel = false
++    internal var standaloneFullPanelProbePending = false
+     internal var standaloneCacheCapable = false
+     internal var standaloneHackCapable = false
+     internal var standaloneHybridMenuCapable = false
+@@ -2205,6 +2207,15 @@ class GlassesSessionCore(
+             startupProbePending = false
+             audioCaptureActive = false
+             clearAllMessagesPreservingWakeLeaseLocked("EvenHub resume")
++            if (standaloneDisplayLab && standaloneFullPanel) {
++                val desired = desiredFingerprintSnapshot()
++                if (isBlankedFingerprint(desired)) {
++                    // The UI unblanks after resume returns. Suppress re-enqueueing
++                    // the sleeping frame in that interval and keep the visible refresh.
++                    lastEnqueuedFingerprint = desired
++                    logLine("standalone full-panel resume waiting for unblank")
++                }
++            }
+             displayedFingerprint = ""
+             imageRetryAfterMs = 0
+             lastHeartbeatSentAtMs = 0
+@@ -2796,6 +2807,8 @@ class GlassesSessionCore(
+             monitor.withLock {
+                 sessionReady = true
+                 standaloneDisplayLab = false
++                standaloneFullPanel = false
++                standaloneFullPanelProbePending = false
+                 standaloneCacheCapable = false
+                 standaloneHackCapable = false
+                 standaloneHybridMenuCapable = false
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+index 0db510f3..d9fc58c4 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -933,6 +933,7 @@ internal fun GlassesSessionCore.enqueueAmbientLightControlLocked(payload: ByteAr
+ }
+
+ internal fun GlassesSessionCore.enqueueDesiredImageLocked() {
++    if (standaloneFullPanelProbePending) return
+     val fingerprint: String
+     val graySnapshot: ByteArray?
+     val width: Int
+@@ -1327,15 +1328,29 @@ internal fun GlassesSessionCore.createBatteryQueryMessageLocked(): OutboundMessa
+             }
+             displayRevisions[1] = revision
+         }
+-        if (isG2 && displayRevisions[1] >= 45 && leftConnected && !leftDisplayRevisionRequested &&
++        val rightFullPanel = standaloneDisplayLab && supportsStandaloneFullPanel(message.ackPayload)
++        if ((rightFullPanel || (isG2 && displayRevisions[1] >= 45)) &&
++            leftConnected && !leftDisplayRevisionRequested &&
+             !rightAddress.equals(leftAddress, ignoreCase = true)) {
+             leftDisplayRevisionRequested = true
+             val probe = messageBuilder.leftDisplayRevisionQuery()
++            standaloneFullPanelProbePending = rightFullPanel
++            if (rightFullPanel) {
++                probe.onTimeout = MessageCallback {
++                    standaloneFullPanelProbePending = false
++                }
++            }
+             probe.onAck = MessageCallback {
++                standaloneFullPanelProbePending = false
+                 displayRevisions[0] = BleProtocol.parseSettingsFirmwareInfo(probe.ackPayload)?.displayRevision() ?: -1
+                 if (displayRevisions[0] >= 0 && recordsDailyG2Diagnostics) {
+                     host.recordG2Diagnostic("display_revision", "side" to "left", "revision" to displayRevisions[0])
+                 }
++                if (rightFullPanel && supportsStandaloneFullPanel(probe.ackPayload)) {
++                    standaloneFullPanel = true
++                    lastEnqueuedFingerprint = ""
++                    logLine("standalone full panel confirmed on both temples")
++                }
+                 if (supportsRev45Draw) {
+                     // A later right-temple poll may have enabled the feature after the initial frame.
+                     lastEnqueuedFingerprint = ""
+diff --git a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+index a3ea31e9..161a6a31 100644
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -13,18 +13,26 @@ internal class StandaloneCachedScene(
+ private fun cacheCommand(op: Int, slot: Int, token: Long): ByteArray =
+     byteArrayOf(op.toByte(), slot.toByte()) + ByteArray(8) { (token ushr (it * 8)).toByte() }
+
++/** Settings extension advertised by the optional 640×480 raster receiver. */
++internal fun supportsStandaloneFullPanel(ack: ByteArray?): Boolean =
++    BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 136, 0) == 1
++
+ /** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
+ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+     packed: ByteArray, width: Int, height: Int, scene: ShellScene, fingerprint: String, frameId: Int,
+ ) {
+     if (standaloneFrameInFlight || packed.isEmpty() || width < 576 || height < 288) return
+     val stride = (width + 1) / 2
+-    val cropX = ((width - 576) / 2) and 1.inv()
+-    val cropY = (height - 288) / 2
+     val benchmarkFrame = frameId == standaloneLabFrameId && standaloneLabSourceMs != 0L
++    val fullPanel = standaloneFullPanel && !benchmarkFrame && width >= 640 && height >= 480
++    val rasterWidth = if (fullPanel) 640 else 576
++    val rasterHeight = if (fullPanel) 480 else 288
++    val rasterStride = rasterWidth / 2
++    val cropX = ((width - rasterWidth) / 2) and 1.inv()
++    val cropY = (height - rasterHeight) / 2
+     val reference = standaloneHackReference.takeIf { benchmarkFrame }
+     val direct = standaloneHackCommand.takeIf { reference != null }
+-    val menu = scene.hackMenu.takeIf { standaloneHybridMenuCapable && standaloneCacheCapable && !benchmarkFrame }
++    val menu = scene.hackMenu.takeIf { standaloneHybridMenuCapable && standaloneCacheCapable && !benchmarkFrame && !fullPanel }
+     val menuCommands = menu?.let {
+         val depth = DrawProtocol.addDepth(it.baseLayer.depth, scene.screenDepth)
+         val right = it.command(cropX, cropY, DrawProtocol.depthOffset(depth, true))
+@@ -41,10 +49,10 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+                 ((reference[i * 2].toInt() and 0xf0) or ((reference[i * 2 + 1].toInt() ushr 4) and 15)).toByte()
+             }
+         }
+-        val pixels = ByteArray(288 * 288)
+-        for (y in 0 until 288) {
++        val pixels = ByteArray(rasterStride * rasterHeight)
++        for (y in 0 until rasterHeight) {
+             val at = (cropY + y) * stride + cropX / 2
+-            composed.copyInto(pixels, y * 288, at, at + 288)
++            composed.copyInto(pixels, y * rasterStride, at, at + rasterStride)
+         }
+         pixels
+     }
+@@ -54,10 +62,10 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+     val bands by lazy { eyes.map { pixels ->
+         val all = ArrayList<ByteArray>()
+         var row = 0
+-        while (row < 288) {
+-            var rows = minOf(32, 288 - row)
++        while (row < rasterHeight) {
++            var rows = minOf(32, rasterHeight - row)
+             while (true) {
+-                val band = DrawProtocol.message(listOf(DrawProtocol.bbox(pixels, 288, 0, row, 576, rows)))
++                val band = DrawProtocol.message(listOf(DrawProtocol.bbox(pixels, rasterStride, 0, row, rasterWidth, rows)))
+                 // Leave space for record framing and zlib's expansion overhead.
+                 if (band.size <= 1980) {
+                     all.add(band)
+@@ -74,7 +82,7 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+     val action = if (benchmarkFrame) standaloneLabAction else 0
+     val source = if (benchmarkFrame) standaloneLabSourceMs else now()
+     logLine("standalone scheduled frame=$serial action=$action source_ms=$source")
+-    val cacheable = standaloneCacheCapable && direct == null &&
++    val cacheable = standaloneCacheCapable && !fullPanel && direct == null &&
+         (menuCommands != null || !host.allowStandaloneHackLab || reference != null) &&
+         eyes.any { eye -> eye.any { it != 0.toByte() } }
+     val hit = if (cacheable) standaloneCachedScenes.indexOfFirst { it?.matches(eyes, menuCommands) == true } else -1
+@@ -99,9 +107,10 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+     fun queuePresent(index: Int, installed: StandaloneCachedScene?) {
+         val name = if (index == 1) "left" else "right"
+         val present = queue(byteArrayOf(DrawProtocol.PRESENT.toByte()), index, "standalone present $name")
++        logLine("standalone queued present $name frame=$serial id=${present.magic}")
+         present.onAck = MessageCallback {
+             val renderedAt = now()
+-            logLine("standalone rendered $name frame=$serial at_ms=$renderedAt age_ms=${renderedAt - source}")
++            logLine("standalone rendered $name frame=$serial at_ms=$renderedAt age_ms=${renderedAt - source} write_ms=${present.writeStartedAtMs}")
+             if (recordsDailyG2Diagnostics) {
+                 host.recordG2Diagnostic("frame_ack", "frame_id" to frameId, "side" to name,
+                     "age_ms" to (renderedAt - source))
+@@ -123,9 +132,23 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+         }
+     }
+
++    fun presentAfterStaging(installed: StandaloneCachedScene?) {
++        // The private ACK window completes in send order. Its last staging ACK
++        // means both back buffers are ready, including any replayed bands.
++        pendingMessages.last().onAck = MessageCallback {
++            for (index in eyes.indices) queuePresent(index, installed)
++        }
++    }
++
+     fun queueFlat(installed: StandaloneCachedScene?) {
+-        renderPath = if (menuCommands == null) "full-raster" else "hybrid-local"
+-        if (bands.sumOf { it.size + 1 } > 96) {
++        renderPath = when {
++            fullPanel -> "full-panel-raster"
++            menuCommands == null -> "full-raster"
++            else -> "hybrid-local"
++        }
++        // Two scanlines always fit a record, even with a different shade per pixel.
++        val messageBudget = if (fullPanel) rasterHeight + eyes.size else 96
++        if (bands.sumOf { it.size + 1 } > messageBudget) {
+             standaloneFrameInFlight = false
+             finishFrame(frameId, "discarded: standalone lab frame exceeds the message budget")
+             logLine("standalone lab frame exceeds message budget")
+@@ -139,8 +162,8 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+             }
+             for (band in bands[index]) queue(band, index, "standalone band $name")
+             if (menuCommands != null) queue(menuCommands[index], index, "standalone hybrid labels $name")
+-            queuePresent(index, installed)
+         }
++        presentAfterStaging(installed)
+     }
+
+     for ((index, pixels) in eyes.withIndex()) {
+@@ -164,8 +187,8 @@ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+         for (index in eyes.indices) {
+             val name = if (index == 1) "left" else "right"
+             queue(direct, index, "standalone Hack local $name")
+-            queuePresent(index, null)
+         }
++        presentAfterStaging(null)
+         return
+     }
+
+diff --git a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+index 0b9b9f8b..8a6fa3dc 100644
+--- a/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
++++ b/tests/kotlin/src/commonTest/kotlin/com/faceclaw/app/GlassesSessionCoreTest.kt
+@@ -361,6 +361,75 @@ private class Session {
+ }
+
+ class GlassesSessionCoreTest {
++    @Test
++    fun fullPanelRequiresAnExplicitSettingsCapability() {
++        val base = byteArrayOf(8, 2, 16, 1, 0x22, 0, 0xa0.toByte(), 8, 1)
++        val field = byteArrayOf(0xc0.toByte(), 8, 1)
++        val crc = byteArrayOf(0, 0)
++        assertFalse(supportsStandaloneFullPanel(null))
++        assertFalse(supportsStandaloneFullPanel(base + crc))
++        assertFalse(supportsStandaloneFullPanel(base + byteArrayOf(0xc0.toByte(), 8, 0) + crc))
++        assertTrue(supportsStandaloneFullPanel(base + field + crc))
++    }
++
++    @Test
++    fun standaloneFullPanelResumeWaitsForTheVisibleFrame() {
++        val core = Session().core
++        core.configureCompositorScreen(640, 480)
++        core.monitor.withLock {
++            core.running = true
++            core.sessionReady = true
++            core.shutdownRequested = true
++            core.customFirmwareDetected = true
++            core.standaloneDisplayLab = true
++            core.standaloneFullPanel = true
++        }
++        core.setScreenBlanked(true)
++        val blank = core.desiredFingerprintSnapshot()
++        assertTrue(isBlankedFingerprint(blank))
++        assertTrue(core.resumeEvenHubSession())
++        assertEquals(blank, core.lastEnqueuedFingerprint)
++        assertEquals("", core.displayedFingerprint)
++        core.setScreenBlanked(false)
++        val visible = core.desiredFingerprintSnapshot()
++        assertFalse(isBlankedFingerprint(visible))
++        assertTrue(visible != core.lastEnqueuedFingerprint)
++    }
++
++    @Test
++    fun standaloneFullPanelWaitsForBothEyesBeforePresenting() {
++        val s = Session()
++        val core = s.core
++        core.monitor.withLock {
++            core.standaloneFullPanel = true
++            val pixels = ByteArray(640 * 480 / 2) { 0x77 }
++            core.enqueueStandaloneLabFrame(pixels, 640, 480, ShellScene(emptyList()), "stereo", 1)
++
++            val bands = core.pendingMessages.toList()
++            assertTrue(bands.any { it.isLeftArmMessage })
++            assertTrue(bands.any { !it.isLeftArmMessage })
++            assertTrue(bands.all { it.label in listOf("standalone band right", "standalone band left") })
++            core.pendingMessages.clear()
++            core.inFlightMessages.addAll(bands)
++
++            fun acknowledge(message: OutboundMessage) {
++                val side = if (message.isLeftArmMessage) LEFT else RIGHT
++                val ack = CfwTransport.Ack(false, message.magic, 0, message.cfwRequiredLenses,
++                    message.message.size, message.cfwChecksum)
++                core.acceptCfwAcksLocked(side, arrayOf(ack), 0, ByteArray(0))
++            }
++
++            // The left tail ACK can arrive before the final right ACK.
++            val delayedRight = bands.last { !it.isLeftArmMessage }
++            bands.filter { it !== delayedRight }.forEach(::acknowledge)
++            assertTrue(core.pendingMessages.isEmpty())
++            assertTrue(core.standaloneFrameInFlight)
++            acknowledge(delayedRight)
++            assertEquals(listOf("standalone present right", "standalone present left"),
++                core.pendingMessages.map { it.label })
++        }
++    }
++
+     @Test
+     fun standaloneMicWaitsForSlowLinkAndRestoresAfterDisableAck() {
+         val s = Session()

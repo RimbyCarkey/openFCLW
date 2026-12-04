@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid display build and the right ALS telemetry upgrade. Both temples are seated. The Q25 is running Daily with the saved development pair. The 6:00 a.m. local capture is armed; the wearer and full-day measurements are pending.
+Snapshot updated December 4, 2026 after the Mac installed the full-panel retained split build on both temples. The Q25 is recording in Daily with the saved development pair. The wearer verified undock and wake on the installed build. The next data collection is regular daily use.
 
 ## Start here
 
@@ -10,6 +10,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 - Use Blackwall as the primary emulator. g2emu is useful for live stock UI experiments. Its `2.3.2.14` recipe uses stock-specific hooks, and standalone and Faceclaw/44 need their own compatibility work. Do not count g2emu's failure to render /44 as evidence that the firmware cannot boot on the device.
 
 ## Next checkpoint
+
+- **Shared bench history.** The Mac display and wake work and the CachyOS GX8002 precision, Hey Capri replay, and module-console work are recorded on one `main`. The [module catalog](docs/module-map.html) links to the installed Daily and earlier configurations. Use the bench name, firmware and companion revisions, and the receipt scope to identify a run across benches.
 
 - **M23 installed full-panel Daily capture.** The Mac installed the retained split production candidate on both temples and the matching Q25 Daily APK. Exact byte readback and both bond journals passed. The wearer confirmed the launcher in both eyes after undock and wake. The observed installed wake used prelude recovery after the desired raster changed. The local Daily journal and brightness CSV are collecting on the installed build. [Installed build and verification](RUNBOOK.md#install-the-full-panel-retained-split-build-for-daily-capture)
 
@@ -43,7 +45,7 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 - **M23 Mac RAM follow-up.** The right temple completed 1,903 DMA blocks with no short blocks. The Q25 received five consecutive groups before the short fixture failed. The right returned a live 100% case reading while seated, then dock-only on two checks and an empty reply undocked. Both panels applied the same eight brightness updates, with no obvious optical change reported at the launcher. Both returned to the installed hybrid build. The remaining checks are case reply freshness, DMA coalescing under a delayed poll, and a controlled optical test. [Mac RAM results](RUNBOOK.md#check-live-dma-case-battery-and-brightness-on-the-mac)
 
-- **M23 installed hybrid Daily build.** Both temples passed exact application readback and kept their bond journals. The Q25 Daily rehearsal showed a cold local render and a warm raster reopen with bilateral ACKs, and wrote both JSONL and the brightness/lux CSV. The exact one-shot Android alarm is armed for December 4 at 6:00 a.m. Edmonton time. Export the Daily journal and CSV after the wearer run and correlate per-eye ACK timing, link changes and real-use cache hit rates. [Installed test and schedule](RUNBOOK.md#prepare-the-installed-hybrid-build-for-a-daily-capture)
+- **M23 earlier installed hybrid Daily build.** Both temples passed exact application readback and kept their bond journals. The Q25 Daily rehearsal showed a cold local render and a warm raster reopen with bilateral ACKs, and wrote both JSONL and the brightness/lux CSV. The later full-panel installation started a new capture. Use that capture to compare per-eye ACK timing, link changes and real-use cache hit rates. [Earlier installed test and schedule](RUNBOOK.md#prepare-the-installed-hybrid-build-for-a-daily-capture)
 
 - **Upstream openCFW 2.2.6.10 offline follow-up.** The modeled second DMA completion during encoding preserved both PCM groups. Two completions sharing one pending bit before a poll exposed a separate unread-block case in the model. The opt-in RAM case battery query and nominal brightness curve passed host checks and linked together. Hardware completion behavior, the live case report, and optical matching are open. [Offline replay and bench acceptance](RUNBOOK.md#replay-opencfw-dma-handoff-case-battery-and-nominal-brightness-offline)
 

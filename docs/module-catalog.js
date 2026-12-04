@@ -3,6 +3,7 @@
 const moduleCatalog=(()=>{
   const offline = "m23-opencfw-offline-fixtures-dec04.json";
   const daily = "m23-installed-hybrid-daily-capture.json";
+  const fullDaily = "m23-installed-full-panel-retained-dec04.json";
   const nabu = "hardware-linux-okay-nabu-wake-039.json";
   const variant = (name, status, note, evidence, revision = null) => ({
     name, status, note, evidence, revision
@@ -15,6 +16,7 @@ const moduleCatalog=(()=>{
       headup:variant("Touch + head-up wake","hardware","Connected input path with both touchpads and the standalone head-up classifier.","../RUNBOOK.md#2164-reject-false-head-up-wakes-and-rearm-on-suspend"),
       motionOff:variant("Touch only","hardware","The Okay Nabu RAM recipe explicitly disabled head-up wake.",nabu)}},
     render:{name:"Display rendering",choices:{
+      retained:variant("Full-panel retained split wake","hardware","The installed 640×480 build stages both lenses before PRESENT. A changed raster uses the prelude and a fresh upload.",fullDaily,"display-r2"),
       hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily),
       straight:variant("Standalone frame path","offline","Default frame delivery in the documented fixture build. The scene cache was omitted.",offline)}},
     power:{name:"Case & battery",choices:{
@@ -23,7 +25,7 @@ const moduleCatalog=(()=>{
     wake:{name:"Wake word",choices:{
       none:variant("Spoken wake inactive","hardware","The documented Daily application omitted the experimental spoken-wake runtime.",daily),
       nabu:variant("Okay Nabu · Apollo510","limited","Hardware trial woke both displays and started voice input. The recording later encountered packet loss and a reconnect.",nabu),
-      capri:variant("Hey Capri v2 · GX8002B","offline","Native model compiled and replayed in the PC workspace. Its receipt is pending sync into this branch.",null)}},
+      capri:variant("Hey Capri v2 · GX8002B","offline","CachyOS compiled the native model and compared it with TFLite on held-out audio. Verification is at host scope.","gx8002-hey-capri-recordings-replay.json")}},
     audio:{name:"Microphone audio",choices:{
       none:variant("No live mic option","hardware","The documented Daily application omitted the standalone live GX8002 audio option.",daily),
       mono:variant("GX8002 mono + LC3","offline","Right-temple mono capture was compiled into the December 4 RAM candidate. Physical mic trials are recorded separately.",offline),
@@ -36,10 +38,16 @@ const moduleCatalog=(()=>{
       black:variant("Startup black frame","hardware","Both panels receive a full black frame before the offset sweep. The hardware checks cleared the static bands.",null)}}
   };
   const builds = {
-    daily:{name:"Daily hybrid · 3c1f318",short:"Daily hybrid",scope:"Documented install",choices:{ble:"persistent",touch:"headup",render:"hybrid",power:"reply",wake:"none",audio:"none",light:"daily",panel:"black"}},
+    daily:{name:"Daily full-panel · b5bb6f0",short:"Daily full-panel",scope:"Documented install",choices:{ble:"persistent",touch:"headup",render:"retained",power:"reply",wake:"none",audio:"none",light:"daily",panel:"black"}},
+    hybrid:{name:"Daily hybrid · 3c1f318",short:"Daily hybrid",scope:"Earlier install",choices:{ble:"persistent",touch:"headup",render:"hybrid",power:"reply",wake:"none",audio:"none",light:"daily",panel:"black"}},
     offline:{name:"Offline RAM · 9d8c636",short:"Offline RAM",scope:"Compiled RAM pair",choices:{ble:"ram",touch:"headup",render:"straight",power:"relay",wake:"none",audio:"mono",light:"nominal",panel:"black"}},
     nabu:{name:"Okay Nabu · RAM 039",short:"RAM 039",scope:"Physical RAM trial",choices:{ble:"ram",touch:"motionOff",render:null,power:null,wake:"nabu",audio:"trial",light:"off",panel:"black"}}
   };
+  modules.render.history = [{
+    id:"display-r2", title:"Full-panel retained split wake", scope:"Installed hardware",
+    note:"The installed build negotiated retained wake. The wearer confirmed the launcher returned on both lenses after the prelude fallback.",
+    source:"b5bb6f0", evidence:fullDaily
+  }];
   modules.power.history = [
     {
       id:"case-r1", title:"Bilateral wired responder", scope:"Installed hardware",
