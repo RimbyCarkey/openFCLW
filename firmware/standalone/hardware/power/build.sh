@@ -11,6 +11,11 @@ case "$kind" in
     case-uart-reply)
         source=case-uart.c
         defines=(-DFACECLAW_REV45_RAM_TEST -DFACECLAW_CASE_UART_REPLY -DFACECLAW_PHYSICAL_BATTERY -DFACECLAW_PHYSICAL_TRANSPORT)
+        case "${3:-left}" in
+            left) defines+=(-DFACECLAW_CASE_UART_PROBE_SIDE=0) ;;
+            right) defines+=(-DFACECLAW_CASE_UART_PROBE_SIDE=1) ;;
+            *) echo 'Choose left or right for the case reply probe.' >&2; exit 2 ;;
+        esac
         ;;
     ambient)
         tag=${3:-21299}

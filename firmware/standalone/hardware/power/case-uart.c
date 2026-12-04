@@ -1,4 +1,4 @@
-/* Observe the case's UART2 poll on GPIO44. The GPIO42 TX pad is untouched. */
+/* Receive the case poll on UART2 GPIO44 and drive GPIO42 only for a reply. */
 #include <stdint.h>
 
 #define REG(address) (*(volatile uint32_t *)(address))
@@ -65,22 +65,19 @@ static void answer_status_poll(void)
 
 static bool status_poll_valid(const uint8_t frame[7])
 {
-    if (frame[0] != 0x13 || frame[1] || frame[2] || frame[3] != 1
+#ifdef FACECLAW_CASE_UART_CONNECTED
+    const uint8_t side = PHYSICAL_ROLE == 82;
+#else
+    const uint8_t side = FACECLAW_CASE_UART_PROBE_SIDE;
+#endif
+    if (frame[0] != 0x13 || frame[1] || frame[2] != side || frame[3] != 1
         || (frame[4] & 0x7fu) > 100 || frame[5] < 1 || frame[5] > 2) return false;
     uint8_t check = 0x7d + 7;
     for (unsigned i = 0; i < 6; ++i) check += frame[i];
     return frame[6] == check;
 }
-#endif
 
-#ifdef FACECLAW_CASE_UART_CONNECTED
-static uint8_t connected_frame[7];
-static unsigned connected_frame_size;
-static uint32_t connected_reply_due;
-static uint32_t connected_last_byte;
-static uint32_t connected_last_sample;
-
-static bool connected_battery_sample(void)
+static bool sample_battery(void)
 {
     unsigned millivolts;
     int milliamps;
@@ -92,6 +89,14 @@ static bool connected_battery_sample(void)
     case_uart_report.current_ma = milliamps;
     return true;
 }
+#endif
+
+#ifdef FACECLAW_CASE_UART_CONNECTED
+static uint8_t connected_frame[7];
+static unsigned connected_frame_size;
+static uint32_t connected_reply_due;
+static uint32_t connected_last_byte;
+static uint32_t connected_last_sample;
 
 void physical_case_uart_start(void)
 {
@@ -99,6 +104,10 @@ void physical_case_uart_start(void)
     case_uart_report.board = REG(0x2007763c);
     if ((case_uart_report.board & 0xffffu) != 0x0501u) {
         case_uart_report.error = 1;
+        return;
+    }
+    if ((TIMER_CONFIG & 0xffu) != 3u) {
+        case_uart_report.error = 3;
         return;
     }
     DEVICE_POWER |= UART2_POWER;
@@ -117,10 +126,6 @@ void physical_case_uart_start(void)
     RX_PAD = (RX_PAD & ~0x31fu) | 0x14u;
     PAD_KEY = 0;
     UART(0x30) = 0x219;
-    if ((TIMER_CONFIG & 0xffu) != 3u) {
-        case_uart_report.error = 3;
-        return;
-    }
     connected_last_sample = TIMER_COUNTER - 10u * CRYSTAL_HZ;
     case_uart_report.marker = COMPLETE;
 }
@@ -151,10 +156,11 @@ void physical_case_uart_poll(void)
             }
         }
     }
+    const uint32_t sample_interval = case_uart_report.battery_mv ? 10u * CRYSTAL_HZ : CRYSTAL_HZ;
     if (!connected_reply_due && !connected_frame_size &&
-        now - connected_last_sample >= 10u * CRYSTAL_HZ) {
+        now - connected_last_sample >= sample_interval) {
         connected_last_sample = now;
-        if (!connected_battery_sample()) case_uart_report.battery_mv = 0;
+        if (!sample_battery()) case_uart_report.battery_mv = 0;
     }
 }
 #endif
@@ -171,17 +177,10 @@ void rev45_ram_test(void)
     }
 
 #ifdef FACECLAW_CASE_UART_REPLY
-    unsigned millivolts;
-    int milliamps;
-    uint8_t percentage, complete;
-    if (!display_start() || !physical_case_battery(&millivolts, &percentage, &complete, &milliamps)) {
+    if (!display_start()) {
         case_uart_report.error = 4;
         return;
     }
-    case_uart_report.battery_mv = millivolts;
-    case_uart_report.battery_percent = percentage;
-    case_uart_report.charge_complete = complete;
-    case_uart_report.current_ma = milliamps;
     uint8_t frame[7];
     unsigned frame_size = 0;
     uint32_t last_byte = 0;
@@ -215,6 +214,9 @@ void rev45_ram_test(void)
     TIMER_CONFIG = 3;
 
     const uint32_t start = TIMER_COUNTER;
+#ifdef FACECLAW_CASE_UART_REPLY
+    uint32_t last_sample = start - CRYSTAL_HZ / 8u;
+#endif
     uint32_t previous = start;
     remaining = WAIT_LIMIT;
     for (;;) {
@@ -228,9 +230,14 @@ void rev45_ram_test(void)
         previous = now;
 #ifdef FACECLAW_CASE_UART_REPLY
         if (reply_due && (int32_t)(now - reply_due) >= 0) {
-            answer_status_poll();
+            if (case_uart_report.battery_mv) answer_status_poll();
             reply_due = 0;
             frame_size = 0;
+        }
+        if (!case_uart_report.battery_mv && !reply_due && !frame_size &&
+            now - last_sample >= CRYSTAL_HZ / 8u) {
+            last_sample = now;
+            (void)sample_battery();
         }
 #endif
         if (!(UART(0x18) & UART_RX_EMPTY)) {

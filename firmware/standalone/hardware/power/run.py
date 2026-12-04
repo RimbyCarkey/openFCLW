@@ -150,7 +150,7 @@ with readback:
             polls = 0
             for index in range(len(data) - 6):
                 frame = data[index:index + 7]
-                if (frame[:4] == (0x13, 0, 0, 1) and max(frame) <= 255
+                if (frame[:4] == (0x13, 0, int(args.side == 'right'), 1) and max(frame) <= 255
                         and (frame[4] & 0x7f) <= 100 and frame[5] in (1, 2)
                         and frame[6] == ((0x7d + len(frame) + sum(frame[:-1])) & 0xff)
                         and ticks[index + 6] - ticks[index] <= 8):

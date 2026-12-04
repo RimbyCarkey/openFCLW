@@ -108,7 +108,8 @@ bool physical_case_battery(unsigned *millivolts, uint8_t *percentage, uint8_t *c
                            int *milliamps)
 {
     uint8_t charging;
-    if (!physical_battery_sample(percentage, &charging) || !physical_battery_docked())
+    if (!physical_battery_docked() || !physical_battery_sample(percentage, &charging) ||
+        !(physical_battery_report.vbus & 1u))
         return false;
     *millivolts = physical_battery_report.millivolts;
     *complete = (physical_battery_report.charger & CHARGE_COMPLETE) != 0;

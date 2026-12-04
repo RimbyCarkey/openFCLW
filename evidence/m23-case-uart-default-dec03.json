@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-03",
+  "baseline": "b0cd188",
+  "application_build": {
+    "pair_index": 130,
+    "persistent_bonds": true,
+    "case_uart_scope": "both",
+    "left_sha256": "3b413d92fbcabc36ee80e1baa5492306df4e3bbc5dc897acee181e6ddfa2d7fa",
+    "right_sha256": "86021be0d2c601de20181e984dd11c96012fe88f6444db941dec163cd2122bed",
+    "opt_out_matches_previous_images_byte_for_byte": true
+  },
+  "historical_ram_control_left_matches_byte_for_byte": true,
+  "right_ram_pogo_probe": {
+    "initial_left_only_filter_validated_no_right_polls": true,
+    "case_poll_side_field": 1,
+    "checksum_valid_polls_in_retained_prefix": 3,
+    "checksum_valid_complete_reply_echoes_in_retained_prefix": 2,
+    "poll_intervals_ms": [1080.872, 1079.773],
+    "replies_completed": 7,
+    "uart_tx_errors": 0,
+    "restored_rev45": true
+  },
+  "bilateral_ram_images": {
+    "pair_index": 126,
+    "left_sha256": "fe59d727e2167096b1a2496ec24c280648a9983cb67813bbb486798c65b267e8",
+    "right_sha256": "c3e21397ddce1fc6a865478fc0d5d768a7a8ba8bc618a3d628dc6b079226b2cd"
+  },
+  "bilateral_seated_lab_mode": {
+    "idle_seconds": 240.0,
+    "left": {"same_encrypted_link": true, "present_span_seconds": 240.683,
+             "case_replies": 15, "uart_tx_errors": 0},
+    "right": {"same_encrypted_link": true, "present_span_seconds": 241.041,
+              "case_replies": 9, "uart_tx_errors": 0},
+    "post_hold_frame_acked_by_both": true,
+    "additional_sleep_resume_bilateral_acceptance": false,
+    "rev45_boots_released": true,
+    "q25_original_profiles_restored": true,
+    "temporary_bonds_removed": true
+  },
+  "any_flash_writes": false
+}

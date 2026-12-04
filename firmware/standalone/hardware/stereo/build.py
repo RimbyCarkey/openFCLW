@@ -64,7 +64,11 @@ parser.add_argument('--ambient-reference-curve', action='store_true',
 parser.add_argument('--ambient-indoor-curve', action='store_true',
                     help='Use the tuned standalone brightness curve with a 35%% minimum')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
-parser.add_argument('--case-uart-reply', action='store_true', help='Run the left seated case UART responder in RAM')
+case_uart = parser.add_mutually_exclusive_group()
+case_uart.add_argument('--case-uart', choices=('off', 'left', 'both'),
+                       help='Case UART responder scope (default: both for application images, off for RAM trials)')
+case_uart.add_argument('--case-uart-reply', dest='case_uart', action='store_const', const='left',
+                       help='Use the original left-only Trial 114 responder configuration')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--ready-trace', action='store_true', help='Retain READY, GPIO IRQ and IOM6 receive history in RAM')
@@ -176,6 +180,11 @@ if args.application_image:
     args.no_forced_disconnect = args.awake_touch = args.panel_crystal_delays = True
     args.touch_wait_rx = args.touch_wait_cmdact = True
     args.connected_wake_fallback = True
+if args.case_uart is None:
+    args.case_uart = 'both' if args.application_image else 'off'
+if args.case_uart != 'off' and (not args.panel_crystal_delays or args.touch_local_display
+                               or args.touch_local_wake or (args.ambient_display and not args.ambient_live)):
+    parser.error('The case UART responder requires the connected crystal-clock driver')
 if args.connected_wake_fallback and (not args.awake_touch
                                      or args.touch_local_wake or args.touch_local_display):
     parser.error('--connected-wake-fallback requires the connected awake-touch driver')
@@ -283,6 +292,8 @@ if args.application_image:
     trial['power_cycle_bonds_persist'] = args.persistent_bonds
     if args.persistent_bonds:
         trial['bond_mram'] = {'start': BOND_START, 'length': BOND_SIZE}
+if args.case_uart != 'off':
+    trial['case_uart'] = args.case_uart
 if args.ambient_indoor_curve and not args.panel_luminance_probe:
     trial['ambient_panel_luminance'] = True
 if args.panel_luminance_probe:
@@ -553,9 +564,7 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_WEAR_REPORT')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
-    if args.case_uart_reply and side == 'left':
-        if args.application_image:
-            parser.error('--case-uart-reply is limited to RAM images')
+    if args.case_uart == 'both' or (args.case_uart == 'left' and side == 'left'):
         sources.append(root.parent / 'power' / 'case-uart.c')
         flags.extend(['-DFACECLAW_CASE_UART_REPLY', '-DFACECLAW_CASE_UART_CONNECTED'])
     if args.power_status:
