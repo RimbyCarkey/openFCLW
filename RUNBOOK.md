@@ -3707,3 +3707,18 @@ Build both bonded application images using the [installed hybrid recipe](#prepar
 With both temples seated, install each with [the journal-preserving upgrade command](#prepare-the-installed-hybrid-build-for-a-daily-capture). Check the byte-for-byte application readback and journal CRC before moving to the other temple. Keep the prior hybrid images for an in-place downgrade and the pinned Rev 45 rollback available. Install the matching signed APK in place and retain the existing Daily pair marker. Start a fresh local Daily journal and brightness capture using the existing one-shot capture start. With the glasses undocked, check bilateral authentication, negotiated full panel and retained wake, both lens frame ACK rows, and a new right-temple brightness sample in the JSONL and CSV.
 
 December 4, 2026 results. Both 65,408-byte application prefixes passed exact readback. Both bond journals, recovery bootloaders and clear OTA flags survived. The signed Q25 APK installed in place. The Daily journal recorded both lens ACKs, full-panel rendering, and five new right-temple lux and brightness samples. The brightness CSV also received five new samples. The wearer saw the launcher in both eyes after undock and after a normal sleep and wake. The wake selected the retained path, found that the desired launcher raster had changed, and replayed the prelude before repainting. Final stereo ACK was 804 ms for that installed wake. The Daily journal was left recording. [Installed images and capture verification](evidence/m23-installed-full-panel-retained-dec04.json)
+
+### Reproduce the full-panel Daily pair offline
+
+Use the firmware build recipe from [the Mac Daily install](#install-the-full-panel-retained-split-build-for-daily-capture). In a disposable detached worktree at `8ed94bd5`, apply `firmware/standalone/m23-daily-retained.patch` from the main checkout. Build with Clang 23.1.5, the [pinned zlib and Cordio inputs](firmware/standalone/hardware/README.md#rebuild-the-physical-ram-images), and the pinned Hack atlas. Pass the options recorded in [the offline receipt](evidence/m23-daily-offline-rebuild-dec04.json) to the patched worktree's stereo builder. Use a fresh output directory.
+
+From the worktree with the Daily overlay applied, set `standalone=firmware/standalone` and set `out` to the fresh output directory. Set `console_checkout` to the absolute path of the checkout containing this receipt and fixture. Run the existing [bond-store host check](#2173-restore-journaled-bonds-after-emulated-temple-reset) and `python3 "$standalone/scene-cache-test.py" --hack-assets "$assets"`. Check the parser and retained scene with:
+
+```bash
+clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined   "$standalone/tests/full-panel-band.c" -o "$out/band-test"
+ASAN_OPTIONS=detect_leaks=0 "$out/band-test"
+clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined   -DFACECLAW_FULL_PANEL -DFACECLAW_FULL_PANEL_WAKE_CACHE -I "$standalone"   "$console_checkout/firmware/standalone/tests/daily-retained-wake.c"   "$standalone/scene-session.c" "$standalone/rev45-scene.c" "$standalone/flat-scene.c"   -o "$out/daily-retained-wake-test"
+ASAN_OPTIONS=detect_leaks=0 "$out/daily-retained-wake-test"
+```
+
+**CachyOS offline result, December 4, 2026.** Both 65,536-byte binaries matched the Mac-qualified Daily hashes. The linked payloads use 59,364 bytes on the left and 62,672 on the right and leave the 128-byte journal per temple outside the immutable payload. The full-panel band, retained-scene, Hack/cache and bond-store checks passed. The retained-scene fixture models the display output boundary. This run used no case, Q25 or glasses and did not rebuild the APK or qualify physical wake again.

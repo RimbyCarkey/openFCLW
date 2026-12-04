@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-04",
+  "scope": "CachyOS offline rebuild of the Mac-qualified Daily firmware",
+  "baseline": {
+    "commit": "b5bb6f09860c178344388856a2080cfa66ee6dc8",
+    "receipt": "m23-installed-full-panel-retained-dec04.json"
+  },
+  "inputs": {
+    "firmware_base": "8ed94bd5b704ef7c362c6930e162215735ec0d6c",
+    "overlay": "firmware/standalone/m23-daily-retained.patch",
+    "overlay_sha256": "071672023a2d2345ba4ee39331f569e84fa4965803b83cca505a3156065e1332",
+    "clang": "23.1.5",
+    "zlib_commit": "99623ef7097352da7993ba614161fd6a311e046e",
+    "cordio_archive_sha256": "753c3fc589aefb6e89309500fea3b739fdfbae3b1cc069806be1231407897f13",
+    "hack_atlas_sha256": "4c1a6e022f418638fe11f88bcfc4b4583fb4d03e79cb4dc394393542f64e1d22",
+    "build_options": [
+      "--pair-index",
+      "130",
+      "--application-image",
+      "--persistent-bonds",
+      "--scene-cache",
+      "--install-scene-cache",
+      "--hack-lab-assets",
+      "<pinned atlas directory>",
+      "--daily-als-telemetry",
+      "--full-panel",
+      "--full-panel-wake-cache"
+    ]
+  },
+  "module_revisions": {
+    "ble": "ble-r2",
+    "touch": "touch-r4",
+    "render": "display-r2",
+    "power": "case-r1",
+    "wake": "wake-off",
+    "audio": "audio-off",
+    "light": "light-daily",
+    "panel": "panel-r2"
+  },
+  "builder_features": {
+    "power_cycle_bonds_persist": true,
+    "case_uart": "both",
+    "ambient_panel_luminance": true,
+    "ambient_display": true,
+    "ambient_sync": true,
+    "ambient_live": true,
+    "ambient_reference_curve": true,
+    "ambient_indoor_curve": true,
+    "imu_probe": true,
+    "head_up_axis": "x-",
+    "wear_report": true,
+    "panel_crystal_delays": true,
+    "forced_right_disconnect": false,
+    "awake_touch": true,
+    "awake_swipe_check": true,
+    "connected_wake_fallback": true,
+    "touch_wait_rx": true,
+    "touch_wait_cmdact": true,
+    "daily_als_telemetry": true,
+    "full_panel": true,
+    "scene_cache": true,
+    "installed_scene_cache_opt_in": true
+  },
+  "also_enabled": [
+    "480 startup-black rows before offset sweep",
+    "640 × 480 retained split wake",
+    "Bilateral staging before PRESENT and normal prelude fallback with the matching Daily companion",
+    "Hack atlas and local drawing support",
+    "Right-temple ALS telemetry for Daily brightness and lux"
+  ],
+  "experimental_variants_excluded": [
+    "Case battery query relay",
+    "Live GX8002 mic",
+    "Spoken-wake runtimes",
+    "OpenCFW nominal curve",
+    "Changed-band uploads",
+    "Combined PRESENT",
+    "Bench fault injection"
+  ],
+  "application_layout": {
+    "base": 4423680,
+    "image_bytes": 65536,
+    "immutable_capacity_bytes": 65408,
+    "reserved_bond_journal": {
+      "start": 4489088,
+      "length": 128
+    }
+  },
+  "images": {
+    "left": {
+      "linked_bytes": 59364,
+      "immutable_spare_bytes": 6044,
+      "sha256": "7e07533a9f7ae695f4c8979d9c9ed341165863a4fd49bc5d5fece163e7ff870b",
+      "matches_installed_baseline": true
+    },
+    "right": {
+      "linked_bytes": 62672,
+      "immutable_spare_bytes": 2736,
+      "sha256": "10e4341c0577e3c2feeaaf889934ed78228116b0a5933442ecdf87bc8429160a",
+      "matches_installed_baseline": true
+    }
+  },
+  "offline_checks": {
+    "full_panel_band": "480 rows, outer nibbles, malformed bands and legacy parsing passed under ASan/UBSan",
+    "retained_scene": "Valid/stale token, staging, duplicate PRESENT and fresh frame fallback passed under ASan/UBSan with a modeled panel",
+    "hack_and_raster_cache": "Both Hack pages, hybrid render and two-slot bilateral exact replay passed",
+    "bond_store": "Save counters, interrupted write phases, fallback and corruption passed"
+  },
+  "limits": [
+    "No case, Q25, radios or glasses used",
+    "No flash action or APK build",
+    "Physical and companion behavior not exercised by this offline run"
+  ]
+}

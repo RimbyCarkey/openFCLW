@@ -15,6 +15,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
 @media(max-width:1090px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}.heading h1{font-size:clamp(39px,6vw,64px)}}
 @media(max-width:840px){.workspace{grid-template-columns:1fr}.marker{font-size:clamp(8px,1.5vw,12px)}.row{grid-template-columns:23px minmax(100px,1fr) minmax(128px,1.2fr)}}
 @media(max-width:540px){.wrap{padding-top:23px}.heading{align-items:stretch;flex-direction:column;gap:13px}.preset{min-width:0}.plate-head,.plate-foot{padding:10px 9px;font-size:8px}.marker{padding:4px 3px;gap:2px;font-size:7px}.marker span{font-size:7px}.row{grid-template-columns:20px minmax(0,1fr);gap:4px 6px;padding-block:7px}.row select{grid-column:2}.compare-head{align-items:stretch;flex-direction:column;gap:10px}.compare-head form{min-width:0}.top{height:52px}.top small{font-size:9px}}
+.build-audit{margin-top:15px;padding:14px 18px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-size:12px}.build-audit summary{cursor:pointer;font-size:15px;font-weight:680}.build-audit p{line-height:1.5;color:var(--sub);margin:8px 0}.build-audit strong{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -53,8 +54,15 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
     <form><label><span class="field-label">Compare against</span><select id="compare"></select></label></form></div>
     <div class="table-scroll"><table><thead><tr><th scope="col">Section</th><th scope="col">My selection</th><th scope="col" id="compare-col"></th><th scope="col">Difference</th></tr></thead><tbody id="matrix"></tbody></table></div>
   </section>
+  <details class="build-audit" id="daily-build-audit" open>
+    <summary>Daily full-panel · offline build audit</summary>
+    <p><strong>Built and hash-matched.</strong> The Mac-qualified <code>b5bb6f0</code> pair reproduced byte for byte. From the 65,408-byte immutable application limit, the left uses 59,364 bytes with 6,044 spare, and the right uses 62,672 bytes with 2,736 spare. Each temple reserves another 128 bytes for its bond journal.</p>
+    <p><strong>Included.</strong> Persistent bonds, connected touch fallback and head-up wake, 640 × 480 retained split wake with prelude recovery, Hack assets, wired case responder, tuned luminance with Daily ALS telemetry, and the 480-row startup black.</p>
+    <p><strong>Available as experiments.</strong> Case battery query, live mic, spoken wake, nominal brightness, changed-band uploads, and combined PRESENT. The consolidated Daily build uses the pinned revisions in the build comparison. Changing a dropdown changes the comparison only.</p>
+    <p><a href="../evidence/m23-daily-offline-rebuild-dec04.json">Build options, hashes and test results ↗</a></p>
+  </details>
   <footer>
-    <span>Local planning only. Selections are saved in browser storage when available.</span>
+    <span>Selections are saved in browser storage when available.</span>
     <nav aria-label="Drawing references">
       <a id="frame-source" href="https://www.evenrealities.com/products/g2-a" target="_blank" rel="noreferrer">Frame A photos</a>
       <a href="https://support.evenrealities.com/hc/en-us/articles/17842020567055-How-to-Take-Photos-of-Your-G2-Temples-for-Troubleshooting" target="_blank" rel="noreferrer">Temple photos</a>

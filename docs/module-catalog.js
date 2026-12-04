@@ -23,6 +23,8 @@ const moduleCatalog=(()=>{
     render:{name:"Display rendering",choices:{
       retained:variant("Full-panel retained split wake","hardware","The installed 640×480 build stages both lenses before PRESENT. A changed raster uses the prelude and a fresh upload.",fullDaily,"display-r2"),
       hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily,"display-r1"),
+      changedBands:variant("Changed-band uploads","limited","The worn Mac fixture halved writes for the matched awake workload. Reconnect and wake coverage remain open.","m23-mac-full-vs-changed-bands-dec04.json","display-bands"),
+      combined:variant("Combined cached PRESENT","limited","The worn Mac fixture reduced wake writes but widened the worst lens ACK gap. A one-sided miss can update one lens early.","m23-mac-combined-cached-wake-dec04.json","display-combined"),
       straight:variant("Legacy frame path","offline","The documented fixture build omitted the scene cache and predates the full-panel receiver.",offline,"display-legacy")}},
     power:{name:"Case & battery",choices:{
       reply:variant("Bilateral case responder","hardware","Both temples reply to wired case polls. The BLE case battery query is a separate feature.",daily,"case-r1"),
@@ -89,7 +91,9 @@ const moduleCatalog=(()=>{
       id:"display-r2", title:"Full-panel retained split wake", scope:"Installed hardware",
       note:"The installed 640 × 480 build negotiated retained wake. The wearer confirmed the launcher returned on both lenses after a changed-raster fallback.",
       source:"b5bb6f0", evidence:fullDaily
-    }
+    },
+    revision("display-bands","Changed-band uploads","Physical Mac RAM","Twelve matched awake updates per mode produced identical full-panel rasters. Changed-band uploads reduced display writes from 32 to 16.","f862c64","m23-mac-full-vs-changed-bands-dec04.json"),
+    revision("display-combined","Combined cached PRESENT","Physical Mac RAM","Two display writes instead of four. The worst raw lens ACK gap increased from 14 ms to 74 ms.","503bd19","m23-mac-combined-cached-wake-dec04.json")
   ];
   modules.render.lineage = "The installed full-panel path stages both eyes and reuses retained rasters. The earlier hybrid presets track local Hack rendering separately. Changed-band and combined PRESENT experiments remain separate.";
   modules.render.work = {

@@ -43,3 +43,7 @@ Open [the module map](module-map.html) and select a module heading or callout to
 Catalog IDs identify a behavior revision independently of a firmware image hash. Add a new ID when behavior changes. Record a source commit, verification scope, and receipt, then pin the relevant build profile. Preserve earlier revisions. Keep alternate implementations and configuration choices visible, including brightness curves, spoken-wake runtimes, and experimental rendering paths. Some later receipts verify a subset of a module's behavior.
 
 The presets are curated snapshots. Generated manifests and read-only case inspection are separate follow-ups. Before marking a unified firmware candidate qualified, rebuild with its exact dependencies and options, compare the image size and recovery boundaries, then run the same workload against the last qualified build.
+
+On Linux, run `python3 docs/install-module-console-launcher.py` once from this checkout to add **OpenFCLW Module Console** to the app drawer. The launcher opens this checkout in the default browser.
+
+The [Daily offline rebuild audit](../evidence/m23-daily-offline-rebuild-dec04.json) records the exact options, revision pins, image hashes, capacity and verification scope. Dropdown selections let you compare variants. The offline Daily build is the fixed, hash-verified preset.
