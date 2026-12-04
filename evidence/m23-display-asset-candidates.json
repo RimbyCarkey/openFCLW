@@ -1,0 +1,132 @@
+{
+  "scope": "Host-only audit of physical Q25 Home/grid transport and offline Hack raster sizes",
+  "home_checksums_match": true,
+  "decoded_band_cache_replayed_pixel_exactly": true,
+  "independent_rle_cache_bytes": {
+    "home": {
+      "right": 5329,
+      "left": 5333
+    },
+    "grid_a": {
+      "right": 8590,
+      "left": 8591
+    },
+    "grid_b": {
+      "right": 8596,
+      "left": 8597
+    }
+  },
+  "present_value_bytes_at_exact_home_wake": 46,
+  "wire": {
+    "initial_frame": {
+      "stereo_frames": 1,
+      "att_value_bytes": [
+        4099
+      ],
+      "att_writes": [
+        76
+      ]
+    },
+    "post_hold_grid": {
+      "stereo_frames": 1,
+      "att_value_bytes": [
+        8365
+      ],
+      "att_writes": [
+        147
+      ]
+    },
+    "stereo_update": {
+      "stereo_frames": 12,
+      "att_value_bytes": [
+        2366,
+        737,
+        739,
+        737,
+        739,
+        737,
+        739,
+        737,
+        739,
+        737,
+        739,
+        737
+      ],
+      "att_writes": [
+        50,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ]
+    },
+    "home_after_grid": {
+      "stereo_frames": 1,
+      "att_value_bytes": [
+        4049
+      ],
+      "att_writes": [
+        76
+      ]
+    },
+    "resumed_frame": {
+      "stereo_frames": 1,
+      "att_value_bytes": [
+        650
+      ],
+      "att_writes": [
+        22
+      ]
+    }
+  },
+  "hack": {
+    "source_ttf_bytes": 309408,
+    "source_sha256": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125",
+    "format": "4-bit cropped coverage with six-byte glyph index, no runtime rasterizer",
+    "estimates": [
+      {
+        "size_px": 15,
+        "ascii_glyphs": 95,
+        "max_glyph_width": 9,
+        "max_glyph_height": 17,
+        "mask_bytes": 3929,
+        "index_bytes": 570,
+        "atlas_bytes_before_header": 4499,
+        "example_advance_px": 9.03125
+      },
+      {
+        "size_px": 20,
+        "ascii_glyphs": 95,
+        "max_glyph_width": 13,
+        "max_glyph_height": 20,
+        "mask_bytes": 5969,
+        "index_bytes": 570,
+        "atlas_bytes_before_header": 6539,
+        "example_advance_px": 12.046875
+      }
+    ]
+  },
+  "display_firmware_revision": "f7df1f1c86f23a45b114f5a1618459db8e3ab971",
+  "physical_baseline_receipt": "m23-installed-case-responder-dec03.json",
+  "limits_bytes": {
+    "right_remaining_application_payload": 11012,
+    "right_above_minimum_stack_reserve": 316,
+    "staging_region": 196608,
+    "staging_allocated": 165888,
+    "scene_allocated": 16432,
+    "staging_address_headroom_before_panel_region": 14288
+  },
+  "model_limits": [
+    "ATT-value byte totals include Faceclaw fragment headers, and exclude ACKs and link framing.",
+    "The PRESENT-only count is taken from existing writes and excludes any future cache selection or validity exchange.",
+    "Cached RLE uses decoded, length-prefixed bands. Host replay validates bytes, with no new cache code or timing measured on the device.",
+    "Atlas sizes exclude its header, font renderer, and text or symbol protocol."
+  ]
+}

@@ -2758,6 +2758,23 @@ The captured Rev 45 Home and All Apps sequence uploaded 12 images, one font reso
 
 **Next candidate.** Compare one opt-in Lab Mode RAM build that reuses a small Home scene on both temples with the current full-band sender. Use a first full render as the reference, then an acknowledged sleep and wake with unchanged content. Measure bytes, record count, per-eye and bilateral acknowledgment time, and pixel hashes. Require a full refresh after cache loss, a missed upload, a link change or one temple reboot. Keep resources bound to the current authenticated session until reconnect behavior is qualified. If the retained scene passes, add one recurring menu asset within a measured RAM budget and repeat cold menu open, warm reopen and navigation. Before a daily-use trial, keep the uncached path available and capture cold/warm timings, BLE drops, wake failures, battery and wearer notes. The audit measured neither battery savings nor optical skew, and it does not establish the cause of the seated BLE timeout.
 
+### Select resident display assets for openFCLW
+
+Replay the installed pair 130 Home/grid/idle/wake capture. The host audit verifies TPL and decompressed record CRCs, reconstructs both pixel planes, and matches the PRESENT identities and checksums in the workload log. It also packs the decoded RLE bands with length prefixes and replays them independently of the zlib state. The installed pair's cold and restored Home images matched byte for byte on each lens. The font input is the exact Hack Regular TTF shipped by the app. Its default size on G2 is 15 px. Use Pillow with FreeType for the size estimates. Keep Hack's accompanying notices if a derived atlas ships. [Hack license](https://github.com/source-foundry/Hack/blob/master/LICENSE.md)
+
+```bash
+python3 firmware/standalone/display-candidate-audit.py "$installed_home_capture" "$faceclaw/app/fonts/ttf/Hack-Regular.ttf"
+```
+
+| Candidate | Evidence and use |
+| --- | --- |
+| Exact Home after wake | First candidate. Replayed from 5,333 left and 5,329 right bytes of independent RLE in the host model. Full-band wake used 650 ATT-value bytes across 22 writes. The two actual PRESENT writes account for 46 of those bytes. Future validation and cache-selection traffic are additional. Use the existing authenticated generation and require full refresh if either cache is stale, lost or unconfirmed. |
+| All Apps grid and focus | First grid open sent 8,365 ATT-value bytes in 147 writes. Warm focus updates settled at 737–739 bytes and 22 writes. The two complete grid views would occupy about 17.2 KB per eye together, exceeding the 14,288-byte staging gap. Separate stable tile positions and icons from the small selection overlay. Let the phone own ordering and app labels. |
+| Hack Regular 15 px | Printable ASCII needs 4,499 bytes for cropped four-bit coverage and a six-byte index per glyph before the header and rendering code. The 20 px variant needs 6,539 bytes. Keep 15 px for fixed chrome, menus and numeric status. Use the app's current rendering path for unsupported characters and variable content. |
+| Shared symbols and System menu | Start with arrows, back, confirm, battery and charging, link, and brightness symbols. Eight 24 × 24 one-bit masks would occupy 576 bytes before metadata. Reuse existing Faceclaw assets where they fit. Compose menu dimming and selection from common layers once supported. The earlier pixel-exact comparison showed that translating the entire menu into clipped fill commands was more expensive than the current full bands. |
+
+The right temple has 11,012 bytes left in the application payload but only 316 bytes above the minimum stack reserve in its control-RAM window. Store a future atlas in read-only application space and qualify transient renderer stack use. The 14,288-byte staging gap is a linker result, so keep cache metadata in the measured budget. Current firmware rejects a bare PRESENT after the flat frame is no longer staged. The first RAM candidate must verify cache selection, exact pixels, and fallback on one-sided invalidation, reconnect, and pressure before comparing per-eye timing. The host audit does not establish device speed, optical skew, or power savings. [Candidate and wire receipt](evidence/m23-display-asset-candidates.json)
+
 ### Compare the Rev 45 Bluetooth behaviors offline
 
 Keep the existing Trial 114 image and its left-only replay for the second-central comparison. The [Trial 114 record](RUNBOOK.md#L2945-L2957) is from the later bench checkout. The local unmodified source baseline for this offline work is `c2014ce`. Builds with all three options off reproduced its two RAM binaries byte for byte in the local pair 042 recipe. Use a fresh trial identity if building a physical candidate.
