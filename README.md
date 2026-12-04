@@ -22,6 +22,7 @@ The Mac bench runner chained two RAM-only trials and verified normal boot after 
 | --- | --- |
 | Pick up where development left off | [Next checkpoint](HANDOFF.md#next-checkpoint) and [agent instructions](AGENTS.md) |
 | See what passed and how to repeat it | [Milestone runbook](RUNBOOK.md) |
+| Compare documented build configurations | [Interactive module map](docs/module-map.html) opened in a browser |
 | Build and run the first boot test | [Toolchain setup](TOOLCHAIN.md) and [firmware guide](firmware/standalone/README.md) |
 | Reproduce the physical tests with the case and Q25 | [Hardware bench guide](firmware/standalone/hardware/README.md) |
 | See known issues | [Bug list](BUGS.md) |
