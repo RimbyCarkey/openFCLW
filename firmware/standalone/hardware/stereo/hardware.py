@@ -340,6 +340,11 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if 'physical_controller_probe' in symbols:
+                keys = ('started_at', 'last_poll_at', 'last_poll_ready', 'attempt_at',
+                        'ready_before_send', 'send_return', 'sent_at', 'reply_at', 'reply_status')
+                raw = helper.read(symbols['physical_controller_probe'], len(keys) * 4)
+                results['controller_probe'] = dict(zip(keys, struct.unpack(f'<{len(keys)}I', raw)))
             if trial.get('ready_trace'):
                 stages = ('idle', 'gpio_irq', 'spi_begin', 'spi_header', 'spi_payload',
                           'spi_timeout', 'h4_packet', 'spi_bad_header')

@@ -118,6 +118,9 @@ source = replace(source, '        ++transport_report.interrupts;\n#ifdef FACECLA
 #ifdef PHYSICAL_UNDOCK_TRACE
         undock_record_hci_event(packet, length);
 #endif
+#ifdef PHYSICAL_CONTROLLER_PROBE
+        if (controller_probe_receive(packet, length)) continue;
+#endif
 #ifdef PHYSICAL_LOG_TRIAL
         if (physical_log_receive(packet, length)) continue;
 #endif
@@ -126,6 +129,9 @@ source = replace(source, '            watchdog_at = cordio_tick;\n        }', ''
         }
 #ifdef PHYSICAL_UNDOCK_TRACE
         undock_poll();
+#endif
+#ifdef PHYSICAL_CONTROLLER_PROBE
+        controller_probe_poll();
 #endif''')
 source = replace(source, 'volatile uint32_t forced_disconnect_attempts;',
                  '''volatile uint32_t forced_disconnect_attempts;

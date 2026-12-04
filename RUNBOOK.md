@@ -3036,6 +3036,33 @@ The replay matched all 151 writes, 150 CFW ACKs, 15 reference crops, and three l
 
 The capture shows neither a new seated VBUS transition nor a controller reset signature at the timeout. A brief power transition, a controller reset the Apollo never sees, and the first failed radio exchange remain unverified. A direct capture of EM9305 RESET, READY and the radio supply across the boot-relative window would distinguish an electrical transition from loss of controller traffic with power intact. Readback released the left temple to installed Rev 45 with zero flash writes, the right stayed on Rev 45, both case contacts were verified, and Q25 Daily reopened with its original snoop setting. Only the temporary left bond was removed. [Radio and power receipt](evidence/m23-trial114-radio-power-window-dec03.json)
 
+### Check controller responsiveness after the seated timeout
+
+A scope capture would need probes on the left EM9305 supply, RESET and READY, with a shared trigger or timestamp around 175–205 seconds after case RAM release. The Linux bench inventory showed the case serial adapter and Q25 but no attached scope or logic analyzer. Use the RAM probe when the electrical capture is unavailable.
+
+Start from the [unchanged seated Trial 114 procedure](#observe-the-left-radio-and-seated-power-near-the-boot-relative-timeout) and build at its pinned source with the diagnostic changes applied. Use the same pair index and verified recovery route for the left RAM image. The matching build uses the pinned zlib and Cordio inputs and these flags:
+
+```bash
+python3 firmware/standalone/hardware/stereo/build.py \
+  --output "$trial" --zlib-source "$zlib" --cordio-archive "$cordio" \
+  --pair-index 114 --audio-mtu-check --run-ticks 12000 --awake-touch \
+  --no-forced-disconnect --panel-crystal-delays --touch-wait-rx --touch-wait-cmdact \
+  --connected-wake-fallback --ambient-live --ambient-reference-curve \
+  --ambient-indoor-curve --imu-probe --wear-report \
+  --hci-read-trace --undock-trace --power-status --live-log --ready-trace \
+  --controller-probe-after 205
+```
+
+Keep the original image as the control and preserve the same Q25 replay and BLE link settings. Keep both contacts seated and leave the right temple on Rev 45. Let the left run through at least 224 seconds after the case release even if the Q25 finishes earlier. Keep the PC advertisement observer and HCI capture running through that interval, then read back and release the RAM image. Verify the same 151 writes, 150 ACKs and 15 exact crops before interpreting the hold.
+
+The probe records a one-second transport-loop heartbeat and READY flags on the local crystal clock. At 205 seconds from transport-loop entry it sends one HCI Read Local Version command if the temple still holds its phone handle. It records the write result and any matching Command Complete status. The report distinguishes a host loop that never reached the deadline, a failed SPI submission, a submission with no observed response, and a controller response. Correlate the Q25 timeout separately because case release, transport-loop entry, and the first missed over-the-air exchange are different events. The probe cannot measure the radio supply or RESET directly.
+
+**Late probe result.** Disabling the probe reproduced the transferred Trial 114 image byte for byte. With the probe enabled, the same 151 writes, 150 ACKs, 15 crop hashes and three renewals passed on the matched link. The Q25 reported `0x08` 190.752 seconds after case RAM release with no host disconnect request. The last retained temple heartbeat was 186.042 seconds after transport-loop entry, and the last READY and H4 record was at 186.198 seconds. Readback started 224.340 seconds after case release. The 205-second query was never attempted, leaving post-timeout controller responsiveness unmeasured.
+
+All 18 distinct live advertisements showed VBUS present (`0x21`). The last retained nPM1300 VBUS sample showed absent (`0x0c`) at Cordio tick 7,172 and H4 packet count 525. The final transport count was 526 and the last packet was a command completion at the same Cordio tick. The phone handle remained set with zero controller disconnect events and zero SPI ingress faults. The first latched removal was already present at boot, and the earlier unchanged control retained VBUS present at readback. The new absent sample makes the case-to-temple supply worth capturing alongside radio supply, RESET and READY. A true supply interruption and the reason the transport loop stopped recording remain unverified. If probes are still unavailable, retain timestamped before-and-after markers around the host loop's PMIC/watchdog and IOM6 operations and record every VBUS change against the same crystal clock.
+
+**Healthy-link control.** Rebuild the left image with `--controller-probe-after 45`. Replay the same startup and display writes, send the first renewal, and intentionally close the Q25 session after the shortened hold. All 151 writes, 150 ACKs and 15 reference crops matched. The HCI query completed with status zero 0.824 ms after the attempt, and the temple later received the deliberate disconnect. A VBUS-absent sample also appeared at the end of this healthy control during teardown. Verify transitions over time before attributing the late failure to dock power. Both runs restored installed Rev 45 and the case routes with zero flash writes. The Q25 reopened in Daily Mode with its previous snoop setting and only the temporary left bonds were removed. [Probe and control receipt](evidence/m23-trial114-controller-probe-dec03.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.

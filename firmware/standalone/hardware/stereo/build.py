@@ -67,6 +67,8 @@ parser.add_argument('--battery-report', action='store_true', help='Reply with li
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--ready-trace', action='store_true', help='Retain READY, GPIO IRQ and IOM6 receive history in RAM')
+parser.add_argument('--controller-probe-after', type=int, choices=range(1, 601), metavar='SECONDS',
+                    help='Send one local HCI query after the indicated RAM transport uptime')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
 parser.add_argument('--panel-luminance-probe', action='store_true',
                     help='Measure JBD4010 read timing at luminance 2400 and unity gain in a connected RAM pair')
@@ -114,6 +116,8 @@ if args.stack_watermark and args.application_image:
     parser.error('--stack-watermark is for RAM trials')
 if args.ready_trace and (args.application_image or not args.hci_read_trace):
     parser.error('--ready-trace requires a RAM build with --hci-read-trace')
+if args.controller_probe_after and not args.ready_trace:
+    parser.error('--controller-probe-after requires --ready-trace')
 if args.audio_replay:
     replay = args.audio_replay.read_bytes()
     if not args.audio_mtu_check or not args.awake_touch or len(replay) != 200:
@@ -311,6 +315,8 @@ if args.hci_read_trace:
     trial['hci_read_trace'] = True
 if args.ready_trace:
     trial['ready_trace'] = True
+if args.controller_probe_after:
+    trial['controller_probe_after'] = args.controller_probe_after
 if args.undock_trace:
     trial['undock_trace'] = True
 if args.panel_crystal_delays:
@@ -442,6 +448,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                    'physical_controller_probe',
                     'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
                     'physical_battery_report', 'physical_touch_report',
@@ -550,6 +557,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_FAST_LINK_REQUEST')
     if args.ready_trace:
         flags.append('-DPHYSICAL_READY_TRACE')
+    if args.controller_probe_after and side == 'left':
+        flags.append(f'-DPHYSICAL_CONTROLLER_PROBE={args.controller_probe_after}')
     if args.undock_trace:
         flags.append('-DPHYSICAL_UNDOCK_TRACE')
     if args.panel_crystal_delays:

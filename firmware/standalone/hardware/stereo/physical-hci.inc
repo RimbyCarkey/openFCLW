@@ -427,3 +427,42 @@ bool transport_send(const uint8_t *packet, size_t length)
 #endif
     return true;
 }
+
+#ifdef PHYSICAL_CONTROLLER_PROBE
+/* One local HCI Read Local Version command, scheduled on the crystal clock.
+ * Keep a host-loop heartbeat even if command traffic has stopped. */
+static volatile struct {
+    uint32_t started_at, last_poll_at, last_poll_ready, attempt_at;
+    uint32_t ready_before_send, send_return, sent_at, reply_at, reply_status;
+} physical_controller_probe;
+
+static void controller_probe_poll(void)
+{
+    const uint32_t now = MMIO(0x40008804);
+    if (!physical_controller_probe.started_at)
+        physical_controller_probe.started_at = now;
+    if (now - physical_controller_probe.last_poll_at >= 32768u) {
+        physical_controller_probe.last_poll_at = now;
+        physical_controller_probe.last_poll_ready = ready_trace_state();
+    }
+    if (physical_controller_probe.attempt_at || !transport_report.handle
+        || now - physical_controller_probe.started_at < PHYSICAL_CONTROLLER_PROBE * 32768u)
+        return;
+    static const uint8_t read_local_version[] = {1, 0x01, 0x10, 0};
+    physical_controller_probe.ready_before_send = ready_trace_state();
+    physical_controller_probe.attempt_at = now;
+    const bool sent = transport_send(read_local_version, sizeof(read_local_version));
+    physical_controller_probe.sent_at = MMIO(0x40008804);
+    physical_controller_probe.send_return = sent ? 1u : 2u;
+}
+
+static bool controller_probe_receive(const uint8_t *packet, size_t length)
+{
+    if (physical_controller_probe.send_return != 1u || physical_controller_probe.reply_at
+        || length < 7u || packet[0] != 4u || packet[1] != 0x0eu || u16(packet + 4) != 0x1001u)
+        return false;
+    physical_controller_probe.reply_status = packet[6];
+    physical_controller_probe.reply_at = MMIO(0x40008804);
+    return true;
+}
+#endif
