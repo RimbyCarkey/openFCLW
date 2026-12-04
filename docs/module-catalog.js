@@ -4,6 +4,7 @@ const moduleCatalog=(()=>{
   const offline = "m23-opencfw-offline-fixtures-dec04.json";
   const daily = "m23-installed-hybrid-daily-capture.json";
   const fullDaily = "m23-installed-full-panel-retained-dec04.json";
+  const retainedWake = "m23-mac-retained-split-wake-dec04.json";
   const nabu = "hardware-linux-okay-nabu-wake-039.json";
   const variant = (name, status, note, evidence, revision = null) => ({
     name, status, note, evidence, revision
@@ -17,7 +18,7 @@ const moduleCatalog=(()=>{
       motionOff:variant("Touch only","hardware","The Okay Nabu RAM recipe explicitly disabled head-up wake.",nabu)}},
     render:{name:"Display rendering",choices:{
       retained:variant("Full-panel retained split wake","hardware","The installed 640×480 build stages both lenses before PRESENT. A changed raster uses the prelude and a fresh upload.",fullDaily,"display-r2"),
-      hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily),
+      hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily,"display-r1"),
       straight:variant("Standalone frame path","offline","Default frame delivery in the documented fixture build. The scene cache was omitted.",offline)}},
     power:{name:"Case & battery",choices:{
       reply:variant("Bilateral case responder","hardware","Both temples reply to wired case polls. The BLE case battery query is a separate feature.",daily,"case-r1"),
@@ -43,11 +44,35 @@ const moduleCatalog=(()=>{
     offline:{name:"Offline RAM · 9d8c636",short:"Offline RAM",scope:"Compiled RAM pair",choices:{ble:"ram",touch:"headup",render:"straight",power:"relay",wake:"none",audio:"mono",light:"nominal",panel:"black"}},
     nabu:{name:"Okay Nabu · RAM 039",short:"RAM 039",scope:"Physical RAM trial",choices:{ble:"ram",touch:"motionOff",render:null,power:null,wake:"nabu",audio:"trial",light:"off",panel:"black"}}
   };
-  modules.render.history = [{
-    id:"display-r2", title:"Full-panel retained split wake", scope:"Installed hardware",
-    note:"The installed build negotiated retained wake. The wearer confirmed the launcher returned on both lenses after the prelude fallback.",
-    source:"b5bb6f0", evidence:fullDaily
-  }];
+  modules.render.history = [
+    {
+      id:"display-r1", title:"Hack labels and raster cache", scope:"Installed hardware",
+      note:"The earlier Daily build used the hybrid renderer with a warm raster cache.",
+      source:"3c1f318", evidence:daily
+    },
+    {
+      id:"display-r2", title:"Full-panel retained split wake", scope:"Installed hardware",
+      note:"The installed 640 × 480 build negotiated retained wake. The wearer confirmed the launcher returned on both lenses after a changed-raster fallback.",
+      source:"b5bb6f0", evidence:fullDaily
+    }
+  ];
+  modules.render.work = {
+    done:[
+      {title:"Verify the full 640 × 480 frame", note:"The Mac RAM test showed the perimeter and markers outside the previous crop on both lenses.",evidence:"m23-full-panel-edge-mac-dec04.json"},
+      {title:"Measure cached wake with a valid session", note:"Three Mac RAM wakes reached the final stereo app ACK in 204 ms median (199–240 ms). The single archived Rev 45 wake took 229 ms.",revision:"display-r2",evidence:retainedWake},
+      {title:"Verify installed wake with a changed frame", note:"The wearer saw both lenses return. Prelude fallback and repaint reached the final stereo app ACK in 804 ms on this wake.",revision:"display-r2",evidence:fullDaily}
+    ],
+    needs:[
+      {title:"Measure repeated installed wakes in Daily", note:"Report valid-cache and prelude-fallback samples separately. Record time to final ACK for each lens.",revision:"display-r2",evidence:fullDaily},
+      {title:"Verify the full-panel launcher and driving layout together", note:"The edge-marker test covered full-panel geometry. Combined acceptance still needs a wearer check.",evidence:"m23-full-panel-edge-mac-dec04.json"}
+    ],
+    planned:[
+      {title:"Show display timing in the console", note:"Use the Daily export to show each lens’s ACK timing with the wake path and build revision."}
+    ],
+    possible:[
+      {title:"Evaluate changed-band uploads", note:"Compare write count and stereo ACK timing with a matched full-raster control.",evidence:"m23-mac-full-vs-changed-bands-dec04.json"}
+    ]
+  };
   modules.power.history = [
     {
       id:"case-r1", title:"Bilateral wired responder", scope:"Installed hardware",

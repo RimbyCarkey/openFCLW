@@ -36,8 +36,8 @@ For each readable build, show its overall version, module revisions, and which r
 
 ## Current framework
 
-Open [the module map](module-map.html) in a browser and select the Case & Battery heading or its callout. The detail panel shows the selected revision, its history and evidence, and all four work lists. The other modules still have their existing variant dropdowns and comparison rows.
+Open [the module map](module-map.html) in a browser and select the Case & Battery or Display Rendering heading or callout. The detail panel shows the selected revision, its history and evidence, and all four work lists. The other modules still have their existing variant dropdowns and comparison rows.
 
-[The catalog](module-catalog.js) holds module choices, revision records, and the documented build presets. Case & Battery is the first module with revision pins. Its catalog IDs identify module revisions independently of application commits. To record a new revision, add an ID, source commit, verification scope, and receipt, then pin the applicable build preset. Preserve the previous revisions and leave unknown pins unspecified.
+[The catalog](module-catalog.js) holds module choices, revision records, and the documented build presets. Case & Battery and Display Rendering have revision pins. Display Rendering makes the earlier Daily hybrid and full-panel revisions selectable and records RAM cached wake and installed fallback timing with their own receipts. Catalog IDs identify module revisions independently of application commits. To record a new revision, add an ID, source commit, verification scope, and receipt, then pin the applicable build preset. Preserve the previous revisions and leave unknown pins unspecified.
 
-The current build presets are curated snapshots. Reconcile the bench work before populating the remaining histories and generating manifests from builds. Read-only case inspection is the next device integration.
+The current build presets are curated snapshots. The shared bench history on main provides the source for populating the remaining histories and generating manifests from builds. Read-only case inspection is the next device integration.
