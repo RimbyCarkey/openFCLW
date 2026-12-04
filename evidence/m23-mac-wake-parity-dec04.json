@@ -1,0 +1,125 @@
+{
+  "date_local": "2026-12-04",
+  "archive": "m23-identical-undocked-mac.json",
+  "anchor": "Q25 application screen wake-lock acquisition after mirror double-tap",
+  "canonical_grayscale_crop_sha256": "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+  "archived_worn_rev45": {
+    "per_lens_wake_to_app_ack_ms": {
+      "left": 149,
+      "right": 229
+    },
+    "wake_to_final_app_ack_ms": 229,
+    "app_inter_lens_ack_gap_ms": 80,
+    "shutdown_ack_to_wake_ms": 16385,
+    "wake_opcodes": [
+      34,
+      30,
+      26,
+      28
+    ],
+    "graphics_draw_logical_bytes": 7466,
+    "graphics_draw_att_value_bytes": 118,
+    "display_draw_and_present": {
+      "att_writes": 2,
+      "att_value_bytes": 141
+    },
+    "all_private_wake_traffic": {
+      "att_writes": 4,
+      "att_value_bytes": 197
+    },
+    "graphics_uploaded_on_wake": true
+  },
+  "archived_worn_openfclw_ram_576x288": {
+    "per_lens_wake_to_app_ack_ms": {
+      "right": 273,
+      "left": 455
+    },
+    "wake_to_final_app_ack_ms": 455,
+    "per_lens_wake_to_hci_ack_ms": {
+      "right": 270,
+      "left": 451
+    },
+    "wake_to_final_hci_ack_ms": 451,
+    "app_inter_lens_ack_gap_ms": 182,
+    "last_black_ack_to_wake_ms": 4136,
+    "separate_shutdown_ack_observed": false,
+    "graphics_band_records": 18,
+    "graphics_band_logical_bytes": 15724,
+    "display_draw_and_present": {
+      "att_writes": 20,
+      "att_value_bytes": 618
+    },
+    "graphics_uploaded_on_wake": true
+  },
+  "live_full_panel_mac": {
+    "scope": "USB-seated attempts with Q25 over wireless ADB and RAM-only temples",
+    "app_source": "6000d5c592cec97d42c3adfdc0b41bebc898823b",
+    "fixture_apk_sha256": "b2243cd52ab1002e904c6fe866ec3cec1e31043852ea1798ad5372077d1bda63",
+    "ram_image_sha256": {
+      "left": "3b77d9800c5ed8fc840e42cb5d5d512c339b16434b4a733c97899d4dc7d2a26d",
+      "right": "619d6ed1769caaa511f1398270186479b683358c9740f60937c90cd504a04522"
+    },
+    "optical_confirmation": false,
+    "first_attempt": {
+      "bilateral_baseline": true,
+      "wake_trigger_reached": false,
+      "original_link_disconnections": [
+        {
+          "side": "right",
+          "reason_hex": "0x08",
+          "ms_after_final_baseline_app_ack": 11558
+        },
+        {
+          "side": "left",
+          "reason_hex": "0x08",
+          "ms_after_final_baseline_app_ack": 13929
+        }
+      ],
+      "cleanup": {
+        "left": {
+          "installed_hybrid_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "flash_writes": false,
+          "present_acks": 1,
+          "transport_error": 0
+        },
+        "right": {
+          "installed_hybrid_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "flash_writes": false,
+          "present_acks": 1,
+          "transport_error": 0
+        }
+      }
+    },
+    "short_interval_retry": {
+      "bilateral_baseline": false,
+      "wake_trigger_reached": false,
+      "right_connection_establishment_failures_0x3e": 3,
+      "cleanup": {
+        "left": {
+          "installed_hybrid_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "flash_writes": false,
+          "present_acks": 0,
+          "transport_error": 0
+        },
+        "right": {
+          "installed_hybrid_verified": true,
+          "normal_boot_released": true,
+          "case_route_restored": true,
+          "flash_writes": false,
+          "present_acks": 0,
+          "transport_error": 0
+        }
+      }
+    },
+    "wake_to_final_ack_ms": null,
+    "on_device_wake_cache_reuse_measured": false,
+    "full_panel_scene_cache_lookup_enabled_in_app_source": false,
+    "original_q25_apk_prefs_daily_pair_and_snoop_verified_after_both_attempts": true
+  }
+}

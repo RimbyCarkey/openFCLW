@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 ## Next checkpoint
 
+- **M23 sleep-to-wake evidence.** Archived worn Rev 45 and the earlier 576×288 RAM path reached the final app ACK in 229 ms and 455 ms, respectively. Both sent graphics on wake. The new full-panel Mac pair lost both links before the first seated update, and a fresh RAM retry failed right-link establishment. The current full-panel wake remains open for a worn rerun with both temples ready at the first frame. [Archive comparison and bench receipt](RUNBOOK.md#trace-the-archived-grayscale-wake-and-retry-full-panel-ram-wake)
+
 - **M23 changed-band RAM comparison.** Twelve matched worn updates per mode produced byte-identical full-panel rasters on both lenses. Changed-band uploads halved display writes from 32 to 16 and reduced the median final app ACK from 686 ms to 510 ms. The raw inter-lens ACK gap stayed at 13 ms median. The candidate and fixture are recorded as bench overlays. Wake and reconnect still need separate qualification. [Comparison and reproduction](RUNBOOK.md#compare-full-frame-and-changed-band-uploads-while-worn)
 
 - **M23 full-panel staging profile.** On the same worn Mac/Q25 workload, the first PRESENT went out after 561 ms median. The band write span was 467.5 ms, including substantial Android GATT completion pacing and waits for room in the ACK window. Band RLE took 6 ms and the final band ACK tail took 30 ms. The two RAM builds and the app transport policy were unchanged. The next timing check can vary the number of band writes while preserving the ACK barrier. [Profile and reproduction](RUNBOOK.md#profile-full-panel-band-staging-before-present)
