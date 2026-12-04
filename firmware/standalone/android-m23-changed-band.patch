@@ -1,0 +1,70 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -1951,6 +1951,8 @@
+     }
+
+     @Volatile private var m23StereoSequence: Int? = null
++    internal val m23ChangedBandMode get() = (m23StereoSequence ?: 0) >= 100
++    internal var m23PresentedRaster: List<ByteArray>? = null
+     private val m23StereoFrames by lazy {
+         Array(2) { phase ->
+             ByteArray(640 * 480).apply {
+@@ -1966,7 +1968,7 @@
+
+     /** Bench input at the shared compositor boundary, independent of display transport mode. */
+     fun setM23StereoSequence(sequence: Int) {
+-        if (sequence !in 0..12 || m23StereoSequence == sequence) return
++        if ((sequence !in 0..12 && sequence !in 101..112) || m23StereoSequence == sequence) return
+         m23StereoSequence = sequence
+         val frameId = frameTimings.startFrame(
+                 "m23:sequence=$sequence")
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -1688,6 +1688,7 @@
+  */
+ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResources: Boolean = false) {
+     standaloneFrameInFlight = false
++    m23PresentedRaster = null
+     brightnessSentVisible = null
+     brightnessSentLevel = -1
+     brightnessAlsStartedAt = -2000
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -61,15 +61,28 @@
+     val profilePixels = now()
+     if (standaloneFrameSerial == 0 && eyes.all { eye -> eye.all { it == 0.toByte() } }) return
+
+-    val bands by lazy { eyes.map { pixels ->
++    val previous = m23PresentedRaster.takeIf { fullPanel && m23ChangedBandMode }
++    // Use the last bilaterally presented raster as the delta base.
++    val changed = previous != null && eyes.indices.any { !eyes[it].contentEquals(previous[it]) }
++    val bands by lazy { eyes.mapIndexed { index, pixels ->
+         val all = ArrayList<ByteArray>()
+         var row = 0
+         while (row < rasterHeight) {
+             var rows = minOf(32, rasterHeight - row)
++            if (changed) {
++                val base = checkNotNull(previous)[index]
++                val start = rasterStride * row
++                val end = rasterStride * (row + rows)
++                if ((start until end).all { pixels[it] == base[it] }) {
++                    row += rows
++                    continue
++                }
++            }
+             while (true) {
+                 val band = DrawProtocol.message(listOf(DrawProtocol.bbox(pixels, rasterStride, 0, row, rasterWidth, rows)))
+                 // Leave space for record framing and zlib's expansion overhead.
+                 if (band.size <= 1980) {
++                    if (changed) band[0] = 37
+                     all.add(band)
+                     row += rows
+                     break
+@@ -127,6 +140,7 @@
+                     host.recordG2Diagnostic("display_render_path", "frame_id" to frameId,
+                         "presentation_id" to serial, "renderer" to renderPath)
+                 if (installed != null) standaloneCachedScenes[empty] = installed
++                m23PresentedRaster = if (fullPanel) eyes else null
+                 displayedFingerprint = fingerprint
+                 standaloneFrameInFlight = false
+                 finishFrame(frameId, "standalone frame acknowledged")

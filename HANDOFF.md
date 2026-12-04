@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 ## Next checkpoint
 
+- **M23 changed-band RAM comparison.** Twelve matched worn updates per mode produced byte-identical full-panel rasters on both lenses. Changed-band uploads halved display writes from 32 to 16 and reduced the median final app ACK from 686 ms to 510 ms. The raw inter-lens ACK gap stayed at 13 ms median. The candidate and fixture are recorded as bench overlays. Wake and reconnect still need separate qualification. [Comparison and reproduction](RUNBOOK.md#compare-full-frame-and-changed-band-uploads-while-worn)
+
 - **M23 full-panel staging profile.** On the same worn Mac/Q25 workload, the first PRESENT went out after 561 ms median. The band write span was 467.5 ms, including substantial Android GATT completion pacing and waits for room in the ACK window. Band RLE took 6 ms and the final band ACK tail took 30 ms. The two RAM builds and the app transport policy were unchanged. The next timing check can vary the number of band writes while preserving the ACK barrier. [Profile and reproduction](RUNBOOK.md#profile-full-panel-band-staging-before-present)
 
 - **M23 staged full-panel frame timing.** The worn Mac/Q25 run matched both lenses' pixels to the archived Rev 45 workload on all 12 updates. Full-panel PRESENT writes were 6 ms apart at the median and raw HCI ACKs were 22 ms apart. Using app timestamps on both builds, the final ACK took 712.5 ms on full-panel RAM and 93 ms on archived Rev 45. Profile the full-raster band path next. Both temples returned to the verified installed hybrid, and the original Q25 APK and settings were restored. [Procedure and per-frame measurements](RUNBOOK.md#time-staged-full-panel-stereo-against-the-archived-rev-45-run)

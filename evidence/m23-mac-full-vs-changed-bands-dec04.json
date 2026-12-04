@@ -1,0 +1,568 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Physical Mac USB case and Q25 wireless ADB. Worn timing comparison and supplemental seated panel verification, both RAM-only.",
+  "app_base": "6000d5c592cec97d42c3adfdc0b41bebc898823b",
+  "firmware_base": "eb2501a549e4b90d339a58b92e009e0961ba3805",
+  "apk_sha256": "82e4147c0f6dbf2ba118116cea118dfa9ae4b7c0e26f40819fa7aeba57dd6b0f",
+  "ram_image_sha256": {
+    "left": "6e97c630241b8313e1ef9e9a078c47824a8e00ec0f7b57e60e5922672d0fe91d",
+    "right": "95df39498c11adeb8f3fc50319fa0226864eb5062627723463db22a8929d645d"
+  },
+  "att_mtu": {
+    "left": 64,
+    "right": 64
+  },
+  "order": [
+    "full_frame",
+    "changed_band"
+  ],
+  "workload": "One starting full-panel frame followed by 12 updates per mode. Both groups alternated the same two grayscale fixtures.",
+  "wire_verification": {
+    "each_raster_width": 640,
+    "each_raster_height": 480,
+    "scored_lens_rasters": 48,
+    "byte_identical_by_sequence_between_modes_and_eyes": true,
+    "canonical_crops_verified": 48,
+    "same_original_links_for_both_groups": true
+  },
+  "timing_definitions": {
+    "marker": "Q25 log line recording the applied fixture marker",
+    "display_att_writes": "All band and PRESENT ATT writes summed across both sides",
+    "raw_ack_gap_hci_ms": "Absolute time between the two primary PRESENT notifications"
+  },
+  "worn_timing_comparison": {
+    "ram_image_sha256": {
+      "left": "e2fb02a9e3f3aec44c7ea5e56c26512adb746253c64d45664446b12fefed9bc3",
+      "right": "4a78b1f692331d78ebe5cb95f36d088a242408fcf6286347ac56ca8f98a4064b"
+    },
+    "wire_verification_passed": true,
+    "per_frame_panel_signature_history_retained": false,
+    "change_for_repeat": "Moved 26 signature slots into the startup-cleared, readback-retained control region.",
+    "per_mode": {
+      "full_frame": {
+        "updates": [
+          {
+            "sequence": 1,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 978,
+            "marker_to_first_present_hci_ms": 564,
+            "marker_to_final_app_ack_ms": 702,
+            "app_ack_gap_ms": 0,
+            "marker_to_final_hci_ack_ms": 698,
+            "present_write_gap_hci_ms": 10,
+            "raw_ack_gap_hci_ms": 15,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 2,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 687,
+            "marker_to_final_app_ack_ms": 813,
+            "app_ack_gap_ms": 4,
+            "marker_to_final_hci_ack_ms": 803,
+            "present_write_gap_hci_ms": 10,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 3,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 615,
+            "marker_to_final_app_ack_ms": 741,
+            "app_ack_gap_ms": 5,
+            "marker_to_final_hci_ack_ms": 731,
+            "present_write_gap_hci_ms": 10,
+            "raw_ack_gap_hci_ms": 2,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 4,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 510,
+            "marker_to_final_app_ack_ms": 639,
+            "app_ack_gap_ms": 47,
+            "marker_to_final_hci_ack_ms": 635,
+            "present_write_gap_hci_ms": 9,
+            "raw_ack_gap_hci_ms": 46,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 5,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 603,
+            "marker_to_final_app_ack_ms": 727,
+            "app_ack_gap_ms": 13,
+            "marker_to_final_hci_ack_ms": 720,
+            "present_write_gap_hci_ms": 12,
+            "raw_ack_gap_hci_ms": 13,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 6,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 552,
+            "marker_to_final_app_ack_ms": 681,
+            "app_ack_gap_ms": 4,
+            "marker_to_final_hci_ack_ms": 671,
+            "present_write_gap_hci_ms": 10,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 7,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 551,
+            "marker_to_final_app_ack_ms": 676,
+            "app_ack_gap_ms": 14,
+            "marker_to_final_hci_ack_ms": 670,
+            "present_write_gap_hci_ms": 15,
+            "raw_ack_gap_hci_ms": 16,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 8,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 579,
+            "marker_to_final_app_ack_ms": 723,
+            "app_ack_gap_ms": 14,
+            "marker_to_final_hci_ack_ms": 716,
+            "present_write_gap_hci_ms": 10,
+            "raw_ack_gap_hci_ms": 14,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 9,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 505,
+            "marker_to_final_app_ack_ms": 636,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 627,
+            "present_write_gap_hci_ms": 7,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 10,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 510,
+            "marker_to_final_app_ack_ms": 627,
+            "app_ack_gap_ms": 2,
+            "marker_to_final_hci_ack_ms": 622,
+            "present_write_gap_hci_ms": 5,
+            "raw_ack_gap_hci_ms": 14,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 11,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 510,
+            "marker_to_final_app_ack_ms": 658,
+            "app_ack_gap_ms": 4,
+            "marker_to_final_hci_ack_ms": 649,
+            "present_write_gap_hci_ms": 5,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 12,
+            "band_records": 30,
+            "display_att_writes": 32,
+            "display_att_value_bytes": 920,
+            "marker_to_first_present_hci_ms": 545,
+            "marker_to_final_app_ack_ms": 690,
+            "app_ack_gap_ms": 1,
+            "marker_to_final_hci_ack_ms": 677,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 13,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          }
+        ],
+        "stats": {
+          "band_records": {
+            "min": 30,
+            "median": 30.0,
+            "max": 30
+          },
+          "display_att_writes": {
+            "min": 32,
+            "median": 32.0,
+            "max": 32
+          },
+          "display_att_value_bytes": {
+            "min": 920,
+            "median": 920.0,
+            "max": 978
+          },
+          "marker_to_first_present_hci_ms": {
+            "min": 505,
+            "median": 551.5,
+            "max": 687
+          },
+          "marker_to_final_app_ack_ms": {
+            "min": 627,
+            "median": 685.5,
+            "max": 813
+          },
+          "app_ack_gap_ms": {
+            "min": 0,
+            "median": 4.0,
+            "max": 47
+          },
+          "marker_to_final_hci_ack_ms": {
+            "min": 622,
+            "median": 674.0,
+            "max": 803
+          },
+          "present_write_gap_hci_ms": {
+            "min": 5,
+            "median": 10.0,
+            "max": 15
+          },
+          "raw_ack_gap_hci_ms": {
+            "min": 1,
+            "median": 13.0,
+            "max": 46
+          }
+        }
+      },
+      "changed_band": {
+        "updates": [
+          {
+            "sequence": 1,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 534,
+            "marker_to_first_present_hci_ms": 457,
+            "marker_to_final_app_ack_ms": 589,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 580,
+            "present_write_gap_hci_ms": 8,
+            "raw_ack_gap_hci_ms": 0,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 2,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 534,
+            "marker_to_first_present_hci_ms": 321,
+            "marker_to_final_app_ack_ms": 475,
+            "app_ack_gap_ms": 1,
+            "marker_to_final_hci_ack_ms": 469,
+            "present_write_gap_hci_ms": 6,
+            "raw_ack_gap_hci_ms": 28,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 3,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 435,
+            "marker_to_final_app_ack_ms": 570,
+            "app_ack_gap_ms": 11,
+            "marker_to_final_hci_ack_ms": 554,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 2,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 4,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 387,
+            "marker_to_final_app_ack_ms": 528,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 518,
+            "present_write_gap_hci_ms": 12,
+            "raw_ack_gap_hci_ms": 13,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 5,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 411,
+            "marker_to_final_app_ack_ms": 553,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 544,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 6,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 435,
+            "marker_to_final_app_ack_ms": 592,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 582,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 45,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 7,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 309,
+            "marker_to_final_app_ack_ms": 425,
+            "app_ack_gap_ms": 1,
+            "marker_to_final_hci_ack_ms": 420,
+            "present_write_gap_hci_ms": 5,
+            "raw_ack_gap_hci_ms": 13,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 8,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 298,
+            "marker_to_final_app_ack_ms": 431,
+            "app_ack_gap_ms": 1,
+            "marker_to_final_hci_ack_ms": 426,
+            "present_write_gap_hci_ms": 2,
+            "raw_ack_gap_hci_ms": 28,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 9,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 358,
+            "marker_to_final_app_ack_ms": 487,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 479,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 10,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 352,
+            "marker_to_final_app_ack_ms": 492,
+            "app_ack_gap_ms": 3,
+            "marker_to_final_hci_ack_ms": 482,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 28,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          },
+          {
+            "sequence": 11,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 343,
+            "marker_to_final_app_ack_ms": 467,
+            "app_ack_gap_ms": 1,
+            "marker_to_final_hci_ack_ms": 463,
+            "present_write_gap_hci_ms": 9,
+            "raw_ack_gap_hci_ms": 1,
+            "full_raster_sha256": "0ee62937e4a2269c7a77fac0d5d1c5e8a5df5759ce48663e749e39ffccddf2be"
+          },
+          {
+            "sequence": 12,
+            "band_records": 14,
+            "display_att_writes": 16,
+            "display_att_value_bytes": 520,
+            "marker_to_first_present_hci_ms": 331,
+            "marker_to_final_app_ack_ms": 547,
+            "app_ack_gap_ms": 15,
+            "marker_to_final_hci_ack_ms": 540,
+            "present_write_gap_hci_ms": 11,
+            "raw_ack_gap_hci_ms": 15,
+            "full_raster_sha256": "644879b405550526d63e2768919a729f289b929bcc4fd3bf95f96a4286e2707a"
+          }
+        ],
+        "stats": {
+          "band_records": {
+            "min": 14,
+            "median": 14.0,
+            "max": 14
+          },
+          "display_att_writes": {
+            "min": 16,
+            "median": 16.0,
+            "max": 16
+          },
+          "display_att_value_bytes": {
+            "min": 520,
+            "median": 520.0,
+            "max": 534
+          },
+          "marker_to_first_present_hci_ms": {
+            "min": 298,
+            "median": 355.0,
+            "max": 457
+          },
+          "marker_to_final_app_ack_ms": {
+            "min": 425,
+            "median": 510.0,
+            "max": 592
+          },
+          "app_ack_gap_ms": {
+            "min": 1,
+            "median": 3.0,
+            "max": 15
+          },
+          "marker_to_final_hci_ack_ms": {
+            "min": 420,
+            "median": 500.0,
+            "max": 582
+          },
+          "present_write_gap_hci_ms": {
+            "min": 2,
+            "median": 11.0,
+            "max": 12
+          },
+          "raw_ack_gap_hci_ms": {
+            "min": 0,
+            "median": 13.0,
+            "max": 45
+          }
+        }
+      }
+    }
+  },
+  "retained_panel_signature_repeat": {
+    "scored_lens_rasters_verified": 48,
+    "byte_identical_between_modes_and_eyes": true,
+    "extra_band_records": [
+      {
+        "mode": 1,
+        "sequence": 4,
+        "side": "left",
+        "extra_band_records": 7
+      },
+      {
+        "mode": 1,
+        "sequence": 4,
+        "side": "right",
+        "extra_band_records": 15
+      }
+    ],
+    "scope": "Seated physical verification. Timings in the worn run remain the reference.",
+    "full_frame_update_4_recovered_after_ack_timeout": true
+  },
+  "firmware_host_parser_checks": [
+    "full scanline order",
+    "interior sparse band and idempotent repeat",
+    "out-of-bounds sparse band",
+    "legacy band compatibility"
+  ],
+  "cleanup": {
+    "temples": {
+      "left": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "present_acks": 25,
+        "transport_error": 0,
+        "baseline_signature": "42ba005d",
+        "full_frame_panel_signatures": [
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d"
+        ],
+        "changed_band_panel_signatures": [
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d"
+        ]
+      },
+      "right": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "present_acks": 25,
+        "transport_error": 0,
+        "baseline_signature": "42ba005d",
+        "full_frame_panel_signatures": [
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d"
+        ],
+        "changed_band_panel_signatures": [
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d",
+          "5ff2e55d",
+          "42ba005d"
+        ]
+      }
+    },
+    "flash_writes": false,
+    "q25_original_apk_and_prefs_restored": true,
+    "q25_daily_pair_marker_and_snoop_mode_verified": true
+  },
+  "limits": [
+    "This compares one awake workload in fixed order on one phone and pair of temples.",
+    "Both modes scan out the full panel. HCI ACK timing does not measure optical skew.",
+    "Sleep, wake, reconnect, asymmetric content, and arbitrary dirty rectangles remain outside this fixture."
+  ]
+}

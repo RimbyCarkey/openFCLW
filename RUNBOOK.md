@@ -3471,3 +3471,36 @@ Use the `stage-profile frame` line for compositor and lazy band RLE time, the pe
 | Fixture marker to first PRESENT at HCI | 502 / 561 / 644 |
 
 Band RLE was 6 ms at the median, within the 47 ms preparation phase. The separate app send timeline measured 237.5 ms in serialized GATT write calls including their Android callbacks, 194.5 ms from observed ACK-window block to send start, and 15 ms in transport encoding across the 30 bands. These measurements describe work within the band transfer span. Raw ACKs overlap sending. The app timings should be read alongside the HCI phases. The ACK window delayed a median of seven bands. Across the 12 frames, 85 of 120 bands over the 512-byte logical-message threshold were delayed, versus 8 of 240 at or below it. All of these fit in one ATT write after compression. To reduce the measured 468 ms band span, compare a smaller set of staged writes against this baseline before changing the final ACK barrier. The test measured host/controller traffic and protocol ACKs. It did not directly measure RF airtime or optical timing. [Per-frame profile and restoration](evidence/m23-mac-full-panel-staging-profile-dec04.json)
+
+### Compare full-frame and changed-band uploads while worn
+
+December 4, 2026. Apply the [firmware overlay](firmware/standalone/m23-changed-band-ram.patch) in a disposable checkout at `eb2501a`. Run the full-panel band fixture with the host C compiler. Build the paired images with the pinned Mac tools, zlib and Cordio, then load both through the verified USB case path.
+
+```bash
+cc -std=c11 -Wall -Wextra -Werror firmware/standalone/tests/full-panel-band.c -o "$out/band-parser-test"
+"$out/band-parser-test"
+python3 firmware/standalone/hardware/stereo/build.py --output "$out/ram" \
+  --zlib-source "$zlib" --cordio-archive "$cordio" --pair-index 130 \
+  --seed-ram-bonds --run-ticks 12000 --case-uart both --awake-touch \
+  --panel-crystal-delays --no-forced-disconnect --touch-wait-rx --touch-wait-cmdact \
+  --ambient-live --ambient-reference-curve --ambient-indoor-curve --imu-probe --wear-report \
+  --head-up-axis x- --awake-swipe-check --daily-als-telemetry --full-panel --compare-full-panel-bands
+```
+
+Build the signed disposable Q25 APK from app commit `6000d5c5`, applying the exact-frame, profiling, and [changed-band](firmware/standalone/android-m23-changed-band.patch) overlays in that order. The firmware requires all 480 rows for the full-frame path. For command 37, it seeds the staging buffer from the current packed front image and overwrites the supplied full-width bands. The app compares each band with the last frame ACKed by both lenses, sending rows that changed to black as well as rows with lit pixels. Both modes wait for staging ACKs before queuing PRESENT.
+
+With the glasses worn and Q25 on wireless ADB, stream the app log and record full HCI. Present marker 0 to establish the starting image. Send markers 1–12 for full-frame and 101–112 for changed-band, waiting for bilateral ACKs after each marker. The groups alternate the same two grayscale patterns on the same encrypted links. Decode RLE records and replay PRESENT on each link, retaining the previous packed raster for the changed-band records. Compare the full 640×480 byte arrays across the two groups and across the left and right lenses. Count writes and bytes from the first band through PRESENT, including both PRESENT writes. Measure elapsed time from the fixture marker in the app log and use the raw HCI ACKs for the lens gap.
+
+| Per update, median | Full frame | Changed bands |
+| --- | ---: | ---: |
+| Band records, both lenses | 30 | 14 |
+| Display ATT writes, both lenses | 32 | 16 |
+| Display ATT value bytes | 920 | 520 |
+| Marker to first HCI PRESENT | 552 ms | 355 ms |
+| Marker to final HCI ACK | 674 ms | 500 ms |
+| Marker to final app ACK | 686 ms | 510 ms |
+| Raw HCI ACK gap between lenses | 13 ms | 13 ms |
+
+All 48 scored lens rasters from the worn timing comparison matched byte for byte. The first readback lost its per-frame history from staging memory. A supplemental seated run placed the history in readback-retained control RAM. Its fourth full-frame update recovered after an ACK timeout and added 22 band records. The table uses the original worn run. In the supplemental run, all 48 replayed rasters again matched, and both temples returned 25 retained panel signatures each. Every signature matched the corresponding sequence across modes and lenses. Both temples returned to the verified installed hybrid without flash writes. The Q25's original APK, preferences, Daily pair marker and snoop mode were restored.
+
+The comparison ran full-frame first, then changed-band, and both modes used a full panel scanout. It covers the fixed awake two-pattern workload. Reconnect, sleep and wake, asymmetric lens content and arbitrary frame changes remain outside the parity claim. [Per-update timing and readback](evidence/m23-mac-full-vs-changed-bands-dec04.json)

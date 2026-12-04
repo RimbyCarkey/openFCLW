@@ -1,0 +1,239 @@
+--- a/firmware/standalone/flat-scene.c
++++ b/firmware/standalone/flat-scene.c
+@@ -15,17 +15,17 @@
+ /* One stock Faceclaw DRAW sequence with a compact full-width bounding box.
+  * The lab app composes the layers and stereo offsets before sending bands. */
+ static bool draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row,
+-                      unsigned width, unsigned height,
++                      unsigned width, unsigned height, bool sparse,
+                       bool (*write_band)(const uint8_t *, size_t, unsigned, unsigned))
+ {
+-    if (length < 13 || payload[0] != 26 || word(payload + 1) != 1
++    if (length < 13 || (payload[0] != (sparse ? 37 : 26)) || word(payload + 1) != 1
+         || word(payload + 3) != length - 5 || payload[5] != 1 || payload[6] != 0
+         || payload[7] != 0 || payload[8] != 0 || payload[10] != width / 4u) {
+         return false;
+     }
+     unsigned y = payload[9] * 2u;
+     unsigned rows = payload[11] * 2u;
+-    if (!rows || y + rows > height || (y != 0 && y != *next_row)
++    if (!rows || y + rows > height || (!sparse && y != 0 && y != *next_row)
+         || !write_band(payload + 12, length - 12, y, rows)) {
+         return false;
+     }
+@@ -35,7 +35,7 @@
+
+ bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row)
+ {
+-    return draw_band(payload, length, next_row, 576, 288, display_write_band);
++    return draw_band(payload, length, next_row, 576, 288, false, display_write_band);
+ }
+
+ #ifdef FACECLAW_FULL_PANEL
+@@ -43,7 +43,15 @@
+
+ bool scene_draw_full_band(const uint8_t *payload, size_t length, volatile unsigned *next_row)
+ {
+-    return draw_band(payload, length, next_row, FULL_PANEL_WIDTH, FULL_PANEL_HEIGHT,
++    return draw_band(payload, length, next_row, FULL_PANEL_WIDTH, FULL_PANEL_HEIGHT, false,
++                     display_write_full_band);
++}
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++bool scene_draw_full_delta_band(const uint8_t *payload, size_t length)
++{
++    unsigned unused = 0;
++    return draw_band(payload, length, &unused, FULL_PANEL_WIDTH, FULL_PANEL_HEIGHT, true,
+                      display_write_full_band);
+ }
+ #endif
++#endif
+--- a/firmware/standalone/scene-session.c
++++ b/firmware/standalone/scene-session.c
+@@ -4,6 +4,11 @@
+ bool scene_draw_full_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
+ bool display_present_full_scene_gain(uint16_t gain);
+ static bool full_staged;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++bool scene_draw_full_delta_band(const uint8_t *payload, size_t length);
++bool display_seed_full_delta(void);
++static bool full_delta_staged;
++#endif
+ #endif
+
+ bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
+@@ -207,6 +212,9 @@
+     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
+ #ifdef FACECLAW_FULL_PANEL
+     full_staged = false;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++    full_delta_staged = false;
++#endif
+ #endif
+     STAGED_ROW = 0;
+     scene.root = SCENE_NO_ROOT;
+@@ -302,11 +310,24 @@
+         if (!scene_resource_record(body, size)) return SCENE_REJECTED;
+         scene.staged = true;
+         break;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++    case 37:
++        if (scene.root != SCENE_NO_ROOT || !scene.has_frame
++            || (scene.staged && !full_delta_staged)
++            || (!full_delta_staged && !display_seed_full_delta())
++            || !scene_draw_full_delta_band(body, size)) return SCENE_REJECTED;
++        full_delta_staged = full_staged = scene.staged = true;
++        scene.direct = false;
++        break;
++#endif
+     case 26:
+ #ifdef FACECLAW_FULL_PANEL
+         if (size >= 12 && body[7] == 0 && body[10] == FULL_PANEL_WIDTH / 4u) {
+             if (scene.root != SCENE_NO_ROOT || (body[9] && !full_staged)
+                 || !scene_draw_full_band(body, size, &STAGED_ROW)) return SCENE_REJECTED;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++            full_delta_staged = false;
++#endif
+             full_staged = scene.staged = true;
+             scene.direct = false;
+             break;
+@@ -315,6 +336,9 @@
+             if (size < 12 || body[9] || !scene_draw_band(body, size, &STAGED_ROW))
+                 return SCENE_REJECTED;
+             full_staged = false;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++            full_delta_staged = false;
++#endif
+             break;
+         }
+ #endif
+@@ -351,7 +375,11 @@
+     case 28:
+ #ifdef FACECLAW_FULL_PANEL
+         if (full_staged) {
+-            if (size != 1 || STAGED_ROW != FULL_PANEL_HEIGHT) return SCENE_REJECTED;
++            bool complete = STAGED_ROW == FULL_PANEL_HEIGHT;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++            complete = complete || full_delta_staged;
++#endif
++            if (size != 1 || !complete) return SCENE_REJECTED;
+             if (!scene_allow_present(&scene.fade, now)) return SCENE_ACCEPTED;
+             const struct SceneLight light = scene_light(&scene.fade, now);
+             if (!display_present_full_scene_gain(light.gain)) return SCENE_OUTPUT_ERROR;
+@@ -362,6 +390,9 @@
+             scene.has_frame = true;
+             scene.staged = scene.replay = scene.pending = scene.reads_fade = false;
+             full_staged = false;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++            full_delta_staged = false;
++#endif
+             STAGED_ROW = 0;
+             return SCENE_PRESENTED;
+         }
+--- a/firmware/standalone/hardware/stereo/display-physical.c
++++ b/firmware/standalone/hardware/stereo/display-physical.c
+@@ -233,10 +233,25 @@
+     return true;
+ }
+
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++volatile uint32_t full_panel_compare_count;
++volatile uint32_t full_panel_compare_signatures[26];
++
++bool display_seed_full_delta(void)
++{
++    if (!front_packed) return false;
++    for (size_t i = 0; i < FULL_PANEL_WIDTH * FULL_PANEL_HEIGHT / 2u; ++i) back[i] = front[i];
++    return true;
++}
++#endif
+ #ifdef FACECLAW_FULL_PANEL
+ bool display_present_full_scene_gain(uint16_t gain)
+ {
+     if (!show(back, gain, true)) return false;
++#ifdef FACECLAW_FULL_PANEL_BAND_COMPARE
++    const unsigned index = full_panel_compare_count++;
++    if (index < 26) full_panel_compare_signatures[index] = panel_payload_signature;
++#endif
+     uint8_t *previous = front;
+     front = back;
+     back = previous;
+--- a/firmware/standalone/hardware/stereo/build.py
++++ b/firmware/standalone/hardware/stereo/build.py
+@@ -48,6 +48,7 @@
+ parser.add_argument('--hack-lab-assets', type=Path, help='Generated Hack atlas for RAM-only label rendering')
+ parser.add_argument('--full-panel', action=argparse.BooleanOptionalAction,
+                     help='Use negotiated 640x480 frames for connected RAM trials (default); disable for legacy replays')
++parser.add_argument('--compare-full-panel-bands', action='store_true')
+ parser.add_argument('--scene-cache', action='store_true', help='Enable the two-slot scene cache')
+ parser.add_argument('--install-scene-cache', action='store_true',
+                     help='Explicitly qualify the persistent paired application with the scene cache')
+@@ -130,6 +131,8 @@
+ parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
+ parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
+ args = parser.parse_args()
++if args.compare_full_panel_bands and (not args.full_panel or args.application_image):
++    parser.error('--compare-full-panel-bands requires a full-panel RAM build')
+ if args.hack_lab_assets and not args.scene_cache:
+     parser.error('--hack-lab-assets requires --scene-cache')
+ if args.install_scene_cache != (args.application_image and args.scene_cache):
+@@ -512,6 +515,7 @@
+                     'present_diagnostics', 'last_present_rows', 'hack_lab_report', 'forced_disconnect_attempts', 'physical_acks', 'physical_present_acks', 'physical_visible_checksum',
+                     'physical_bonds', 'physical_audio_mtu_report', 'physical_audio_replay_report', 'physical_live_mic_report', 'physical_live_mic_close_report',
+                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
++                    'full_panel_compare_count', 'full_panel_compare_signatures',
+                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
+                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+@@ -625,6 +629,8 @@
+         flags.append('-DPHYSICAL_HCI_READ_TRACE')
+     if args.full_panel:
+         flags.append('-DFACECLAW_FULL_PANEL')
++    if args.compare_full_panel_bands:
++        flags.append('-DFACECLAW_FULL_PANEL_BAND_COMPARE')
+     if args.scene_cache:
+         flags.append('-DFACECLAW_SCENE_CACHE')
+     if args.daily_als_telemetry and side == 'right':
+--- a/firmware/standalone/hardware/stereo/hardware.py
++++ b/firmware/standalone/hardware/stereo/hardware.py
+@@ -115,6 +115,9 @@
+                       'physical_connection_event': 4, 'physical_bonds': 1, 'physical_reencrypted': 1,
+                       'present_diagnostics': 8, 'last_present_rows': 1, 'forced_disconnect_attempts': 1, 'physical_acks': 1, 'physical_present_acks': 1, 'physical_visible_checksum': 1, 'physical_acl_event': 3,
+                       'cordio_crypto_observation': 5, 'panel_report': 8, 'panel_wire_status': 4}
++            if 'full_panel_compare_count' in symbols:
++                fields['full_panel_compare_count'] = 1
++                fields['full_panel_compare_signatures'] = 26
+             if 'physical_ambient_display_report' in symbols and 'physical_links' not in symbols:
+                 fields = {name: fields[name] for name in
+                           ('report', 'transport_report', 'panel_report', 'panel_wire_status')}
+--- a/firmware/standalone/tests/full-panel-band.c
++++ b/firmware/standalone/tests/full-panel-band.c
+@@ -2,6 +2,7 @@
+ #include <string.h>
+
+ #define FACECLAW_FULL_PANEL
++#define FACECLAW_FULL_PANEL_BAND_COMPARE
+ #include "../panel.h"
+
+ #define WIDTH 576u
+@@ -49,6 +50,21 @@
+     assert(!scene_draw_full_band(body, length, &next));
+     assert(next == FULL_PANEL_HEIGHT && storage[0] == 0x1a);
+
++    /* Apply an interior sparse band twice. Other rows and the outer buffer keep their bits. */
++    memset(storage, 0x55, sizeof(storage));
++    length = make_band(body, 160, 2, FULL_PANEL_WIDTH, rle, sizeof(rle));
++    body[0] = 37;
++    assert(!scene_draw_full_band(body, length, &next));
++    assert(scene_draw_full_delta_band(body, length));
++    assert(scene_draw_full_delta_band(body, length));
++    size_t start = 160 * FULL_PANEL_WIDTH / 2;
++    assert(storage[start - 1] == 0x55 && storage[start] == 0x1a);
++    assert(storage[start + FULL_PANEL_WIDTH - 1] == 0xa7);
++    assert(storage[start + FULL_PANEL_WIDTH] == 0x55);
++    body[9] = 239;
++    body[11] = 2;
++    assert(!scene_draw_full_delta_band(body, length));
++
+     const uint8_t legacy[] = {0x0b, 0, 0x80, 4};
+     length = make_band(body, 0, 2, WIDTH, legacy, sizeof(legacy));
+     assert(!scene_draw_full_band(body, length, &next));
