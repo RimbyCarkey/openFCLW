@@ -1,0 +1,23 @@
+{
+  "scope": "Host-only command replay against the pinned NationalChip GRUS simulator",
+  "opencfw_commit": "6ef58ebfabe35e8bcdb8009bdf503324093dc353",
+  "gxdnn_commit": "0637b47c8fa0031f8f5651a903cd7d14716382fd",
+  "simulator_archive_sha256": "70a18015d1eaa07870a9635db0b442a1a350170aabe14367ed61f4ea188f8653",
+  "standard_convolution": {
+    "command_indices": [2, 18, 49, 83, 119],
+    "tiles": [150, 12, 16, 16, 16],
+    "byte_decode_tiles": [150, 12, 16, 16, 16],
+    "bitmap_load_tiles": [30, 12, 16, 16, 16],
+    "byte_decode_tiles_after_clearing_weight_mode": [0, 0, 0, 0, 0],
+    "bitmap_load_tiles_after_clearing_weight_mode": [0, 0, 0, 0, 0]
+  },
+  "depthwise_convolution": {
+    "command_indices": [10, 42, 76, 112],
+    "tiles": [96, 128, 128, 128],
+    "synthetic_exact_fp16_outputs": 960,
+    "synthetic_weight_bit_patterns": ["0x3c00", "0x4000"],
+    "weight_reads": "16-bit"
+  },
+  "physical_device_used": false,
+  "stock_weights_executed": false
+}

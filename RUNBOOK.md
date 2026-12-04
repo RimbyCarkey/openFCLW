@@ -1662,6 +1662,25 @@ The local stock 2.3.0.24 and 2.3.2.14 codec payloads are byte-identical. Both ar
 
 **Follow-up after parity.** Train a detector for our own phrase. Compare both detectors under matched worn playback with held-out speakers, varied noise and ordinary conversation. Report missed triggers, false accepts per hour, wake-to-listening latency and standby draw. For our build, report model bytes, added firmware bytes and peak working RAM. Keep the stock size comparison open until the standalone stock model footprint can be measured separately from the full GX8002 image.
 
+### Verify stock GX8002 convolution weight precision
+
+Use the reconstructed command emitters from openCFW `v2.2.6.10` at `6ef58ebfabe35e8bcdb8009bdf503324093dc353` and the pinned NationalChip GRUS simulator at `0637b47c8fa0031f8f5651a903cd7d14716382fd`. The stock codec hash in openCFW's weight provenance matches the [Rev 45 audit](evidence/rev45-wake-word-source-audit.json). Replay only command records. The depthwise arithmetic control uses synthetic buffers.
+
+```bash
+out=$(mktemp -d)
+for file in kws_conv_commands.c kws_conv_commands.h; do
+  git -C "$opencfw" show "6ef58ebfabe35e8bcdb8009bdf503324093dc353:g2/src/codec/npu/$file" > "$out/$file"
+done
+git -C "$gxdnn" show 0637b47c8fa0031f8f5651a903cd7d14716382fd:grus/lib/libcmodel.a > "$out/libcmodel.a"
+cc -Wall -Wextra -Werror -O2 -I "$out" firmware/standalone/tests/gx8002-conv-precision.c \
+  "$out/kws_conv_commands.c" "$out/libcmodel.a" -lstdc++ -lm -Wl,--gc-sections -o "$out/conv-precision"
+"$out/conv-precision"
+```
+
+**Passed at host scope.** All five standard convolutions lowered to 210 matrix-multiply tiles selecting byte-weight decode. The simulator selected 90 bitmap loads. Clearing the stock storage-mode bit in each command disabled byte decode and bitmap loads on all 210 matched tiles. The vendor's byte decode applies FP16 scale and offset before FP16 arithmetic. All four depthwise convolutions lowered to 480 tiles whose kernel reads weights as 16-bit values. Every tile returned exact FP16 results with synthetic weights of 1.0 and 2.0. Those two FP16 representations share the same low byte and produce different outputs. [Host test receipt](evidence/gx8002-conv-precision.json) · [NationalChip quantization guide](https://document.nationalchip.com/en/software/lvp/%E9%9F%B3%E9%A2%91%E7%AE%97%E6%B3%95%E5%8F%8ANPU%E5%BC%80%E5%8F%91/NPU%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/NPU%E9%87%8F%E5%8C%96%E7%B2%BE%E5%BA%A6%E8%AF%95/)
+
+The stock-matched starting point for an independently trained phrase is native 8-bit weight storage for standard convolution and fully connected layers, with FP16 depthwise weights and FP16 arithmetic. The command stream is the compiled model program. The GX8002B accelerator and its firmware runtime execute it, and the audio frontend and keyword decoder handle its input and wake decision. These checks do not measure hardware standby draw or recognition accuracy.
+
 ### Run pretrained Okay Nabu on the standalone RAM pair
 
 Use the Apache-2.0 pretrained v2 Okay Nabu model, the pinned TensorFlow Lite Micro runtime and the TensorFlow audio frontend. `build-wake-runtime.sh` checks the source revisions and model hash. The right temple feeds 16 kHz mono PCM from the existing GX8002 path into the local detector only during the acknowledged display-suspend interval. A match sends the existing Even AI SID 7 wake event. The codec stays open briefly while Faceclaw resumes and starts ordinary LC3 audio capture. The standalone test only arms the new phrase.
