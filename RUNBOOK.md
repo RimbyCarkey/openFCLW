@@ -3080,6 +3080,23 @@ The last watchdog, PMIC read, telemetry and ambient calls returned in both runs.
 
 Both left readbacks restored Rev 45 without flash writes. The right stayed on Rev 45, both contacts were verified, and the Q25 returned to Daily with its original snoop setting and only the temporary left bonds removed. [Paired stage-trace receipt](evidence/m23-trial114-loop-stage-dec03.json)
 
+### Split the final seated idle iteration into individual calls
+
+Repeat the [outer stage trace](#locate-where-the-seated-transport-loop-stops-recording) with the same historical Trial 114 source, inputs, seated case and Q25 replay. Keep `--loop-trace` and add `--idle-trace`. First verify that the build without `--idle-trace` reproduces the previous outer-stage image byte for byte and that the new left-only trace leaves the right image identical.
+
+The detail trace begins with the existing 150-second arm point. It brackets the READY and buffered-H4 decision, READY bookkeeping, touch and peer UART, wake fallback, Cordio pairing and crypto, session checks, lease expiration, frame blanking and scene polling. It records the actual READY and H4 values used for the decision. The idle iteration numbers distinguish a fresh marker from a marker retained from the preceding iteration when both timestamps share a crystal tick. A final marker on READY entry would still leave the pin read and an interruption between markers unresolved. A completed call with no next marker identifies a boundary rather than an unreturned call.
+
+Keep the hold to at least 224 seconds after RAM release, then read both marker reports from the same left image. Compare with Q25 HCI and the PMIC changes, and require the original 151 writes, 150 ACKs, 15 reference crops and three renewals before interpreting the timeout. The trace adds no bus commands. Restore installed Rev 45 and the original Q25 settings at teardown.
+
+**Two matched physical RAM runs.** Both reproduced the workload, crops and profile, with all three renewals and no host disconnect. Q25 reported `0x08` at 188.738 and 188.749 seconds after RAM release. The final retained host markers were at 184.203583 and 184.190765 seconds after transport-loop entry, respectively.
+
+- In A, the final READY decision completed with READY low and no buffered H4 data. The idle iteration counter confirmed a fresh entry marker for READY bookkeeping. No return from bookkeeping or entry into touch/peer work was captured in that iteration.
+- In B, READY bookkeeping and every instrumented idle call returned, including scene polling. The outer loop recorded the next entry into the ambient poll and no matching return. The final VBUS sample was absent in B, about 4.6 ms before its last outer marker. It was present at the last retained sample in A. Both recorded two earlier sampled absences followed by recovery around the same times.
+
+The timed stop reproduced with a different last software boundary. READY bookkeeping and ambient polling therefore remain observation points rather than a shared isolated failure. The earlier [paired seated failure without READY tracing](#trace-the-paired-seated-timeout-on-the-mac) is another reason to keep the existing diagnostic call separate from cause. Both runs retained the connection handle, with zero recorded fault exceptions, SPI ingress errors or controller disconnect events. Use direct VBUS, radio supply, RESET and READY capture if practical. A separate RAM check can compare the existing timer interrupt count at readback against the last transport marker to see whether the processor continues servicing interrupts after the loop stops.
+
+Both runs restored Rev 45 without flash writes, verified both case contacts, and returned the Q25 to Daily with its prior snoop mode. Only the temporary left bonds were removed. [Detailed idle receipt](evidence/m23-trial114-idle-detail-dec03.json)
+
 ### Verify the Daily brightness journal on the Q25
 
 On Faceclaw 0.9.1 build 9018, check that `faceclaw_lab_profile.xml` has `active=false`. Keep Rev 45 installed and both glasses links available. With the glasses out of the case, enable the existing journal using the app-private `files/brightness-journal.enabled` marker and reopen Faceclaw. Use wireless ADB to copy the app's external `brightness-lux.csv` as the ADB shell account. Compare it with the pre-start snapshot and export the header plus the appended rows. Remove the marker to stop. Verify the CSV stays the same across two reads after removal and the profile selector stays unchanged.

@@ -360,6 +360,19 @@ with session:
                     for i in range(max(0, count - capacity), count)
                 ]
                 results['loop_trace'] = trace
+            if 'physical_idle_trace' in symbols:
+                stages = ('not_started', 'ready_check', 'ready_trace', 'touch_peer', 'wake_fallback',
+                          'pairing', 'crypto', 'session', 'lease', 'blank', 'scene')
+                header = ('last_stage', 'last_edge', 'last_at', 'ready_sample_high', 'h4_buffered',
+                          'idle_iteration', 'marked_iteration')
+                size = len(header) + 2 * len(stages)
+                words = struct.unpack(f'<{size}I', helper.read(symbols['physical_idle_trace'], 4 * size))
+                trace = dict(zip(header, words))
+                trace['last_stage'] = stages[trace['last_stage']]
+                start = len(header)
+                trace['stages'] = {stage: {'entered': words[start + 2 * i], 'left': words[start + 2 * i + 1]}
+                                   for i, stage in enumerate(stages)}
+                results['idle_trace'] = trace
             if 'physical_controller_probe' in symbols:
                 keys = ('started_at', 'last_poll_at', 'last_poll_ready', 'attempt_at',
                         'ready_before_send', 'send_return', 'sent_at', 'reply_at', 'reply_status')

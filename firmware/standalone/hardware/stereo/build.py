@@ -69,6 +69,8 @@ parser.add_argument('--hci-read-trace', action='store_true', help='Record contro
 parser.add_argument('--ready-trace', action='store_true', help='Retain READY, GPIO IRQ and IOM6 receive history in RAM')
 parser.add_argument('--loop-trace', action='store_true',
                     help='Retain seated transport stages and VBUS changes on the left RAM build')
+parser.add_argument('--idle-trace', action='store_true',
+                    help='Break down the left RAM transport idle path into individual calls')
 parser.add_argument('--controller-probe-after', type=int, choices=range(1, 601), metavar='SECONDS',
                     help='Send one local HCI query after the indicated RAM transport uptime')
 parser.add_argument('--undock-trace', action='store_true', help='Sample PMIC events and controller state at a higher rate')
@@ -118,6 +120,8 @@ if args.stack_watermark and args.application_image:
     parser.error('--stack-watermark is for RAM trials')
 if args.ready_trace and (args.application_image or not args.hci_read_trace):
     parser.error('--ready-trace requires a RAM build with --hci-read-trace')
+if args.idle_trace and not args.loop_trace:
+    parser.error('--idle-trace requires --loop-trace')
 if args.loop_trace and not (args.ready_trace and args.undock_trace):
     parser.error('--loop-trace requires --ready-trace and --undock-trace')
 if args.controller_probe_after and not args.ready_trace:
@@ -452,7 +456,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
-                    'physical_controller_probe', 'physical_loop_trace',
+                    'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace',
                     'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
                     'physical_battery_report', 'physical_touch_report',
@@ -563,6 +567,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_READY_TRACE')
     if args.loop_trace and side == 'left':
         flags.append('-DPHYSICAL_LOOP_TRACE')
+    if args.idle_trace and side == 'left':
+        flags.append('-DPHYSICAL_IDLE_TRACE')
     if args.controller_probe_after and side == 'left':
         flags.append(f'-DPHYSICAL_CONTROLLER_PROBE={args.controller_probe_after}')
     if args.undock_trace:

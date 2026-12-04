@@ -111,6 +111,11 @@ source = replace(source, 'void physical_watchdog_poll(void);', '''void physical_
 #else
 #define LOOP_EDGE(stage, edge) ((void)0)
 #endif
+#ifndef PHYSICAL_IDLE_TRACE
+#define IDLE_EDGE(stage, edge) ((void)0)
+#define IDLE_CHECK() (!(READY & RADIO_PIN) && !h4_used)
+#define IDLE_CALL(stage, call) (call)
+#endif
 #ifdef PHYSICAL_UNDOCK_TRACE
 #include "physical-undock.inc"
 #endif
@@ -176,7 +181,7 @@ for stage, call in (
     source = replace(source, call, f'{indent}LOOP_EDGE(LOOP_{stage}, 0);\n{call}\n'
                                    f'{indent}LOOP_EDGE(LOOP_{stage}, 1);')
 source = replace(source, '        while (!(READY & RADIO_PIN) && !h4_used) {',
-                 '        LOOP_EDGE(LOOP_IDLE, 0);\n        while (!(READY & RADIO_PIN) && !h4_used) {')
+                 '        LOOP_EDGE(LOOP_IDLE, 0);\n        while (IDLE_CHECK()) {')
 source = replace(source, '''#ifdef FACECLAW_LIVE_HCI
         transport_accepting_ingress = 0;
 #endif
@@ -190,6 +195,26 @@ source = replace(source, '''#ifdef FACECLAW_LIVE_HCI
 source = replace(source, '        ++transport_report.interrupts;\n#ifdef PHYSICAL_UNDOCK_TRACE',
                  '        ++transport_report.interrupts;\n        LOOP_EDGE(LOOP_HCI_DISPATCH, 0);\n'
                  '#ifdef PHYSICAL_UNDOCK_TRACE')
+idle_start = source.index('        while (IDLE_CHECK()) {')
+idle_end = source.index('        LOOP_EDGE(LOOP_IDLE, 1);', idle_start)
+idle = source[idle_start:idle_end]
+for stage, call in (
+    ('READY_TRACE', '            ready_trace_idle();'),
+    ('TOUCH_PEER', '            awake_touch_poll((uint16_t)transport_report.handle);'),
+    ('LEASE', '            session_expire(&control_state, lease_tick);'),
+):
+    idle = replace(idle, call, f'            IDLE_EDGE(IDLE_{stage}, 0);\n{call}\n'
+                                   f'            IDLE_EDGE(IDLE_{stage}, 1);')
+for stage, call in (
+    ('WAKE_FALLBACK', 'poll_connected_touch_fallback(&frame_id, transport_report.handle != 0)'),
+    ('PAIRING', 'cordio_pairing_poll(cordio_tick)'),
+    ('CRYPTO', 'cordio_crypto_poll()'),
+    ('SESSION', 'cordio_session_ok()'),
+    ('BLANK', 'blank_released_frame(&frame_id)'),
+    ('SCENE', 'scene_session_poll(scene_clock_ms, &frame_id, ble_touch_source() == 1u)'),
+):
+    idle = replace(idle, f'!{call}', f'!IDLE_CALL(IDLE_{stage}, {call})')
+source = source[:idle_start] + idle + source[idle_end:]
 save('transport.c', source)
 
 source = (fw / 'scene-session.c').read_text()

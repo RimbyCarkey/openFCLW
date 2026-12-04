@@ -1,0 +1,386 @@
+{
+  "scope": "Physical Q25 with both contacts seated, left-only Trial 114 RAM and detailed idle trace.",
+  "base_source_revision": "87bc05e8edde1978738046cbb2d0d728aa7e7225",
+  "idle_trace_disabled_sha256": "7432fd81a3d5d9ede9f90ddd6d23caa6c46932ec9f9d206359e37cecb9943135",
+  "idle_trace_enabled_sha256": "6f14d7d2798b615efd66f07cd139c9da12c92acabb38ac82205299bdd2af7597",
+  "disabled_idle_trace_matches_previous_outer_trace": true,
+  "enabled_idle_trace_leaves_right_image_identical": true,
+  "runs": {
+    "a": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 28.471,
+        "renewals_after_wake_ms": [
+          21677.062,
+          66801.484,
+          111925.164
+        ],
+        "host_disconnects": 0,
+        "disconnect_reason": "0x08",
+        "disconnect_seconds_from_connection": 188.018,
+        "disconnect_seconds_from_wake": 159.547,
+        "matching_crops": 15
+      },
+      "clock": {
+        "readback_from_ram_release_s": 224.664,
+        "timeout_from_ram_release_s": 188.738
+      },
+      "transport_loop": {
+        "last_stage": "idle",
+        "last_edge": "entry",
+        "last_at_s": 184.203583,
+        "stages": {
+          "not_started": {
+            "entered_s": null,
+            "left_s": null
+          },
+          "top": {
+            "entered_s": 184.203552,
+            "left_s": null
+          },
+          "watchdog": {
+            "entered_s": 184.026489,
+            "left_s": 184.027191
+          },
+          "vbus_read": {
+            "entered_s": 184.10437,
+            "left_s": 184.104919
+          },
+          "live_log": {
+            "entered_s": 184.203552,
+            "left_s": 184.203583
+          },
+          "ambient": {
+            "entered_s": 184.203583,
+            "left_s": 184.203583
+          },
+          "idle": {
+            "entered_s": 184.203583,
+            "left_s": 184.203552
+          },
+          "hci_read": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "hci_dispatch": {
+            "entered_s": 181.745575,
+            "left_s": null
+          }
+        },
+        "vbus_samples": [
+          {
+            "elapsed_s": 150.044067,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 508
+          },
+          {
+            "elapsed_s": 154.613556,
+            "status_hex": "0x0c",
+            "events_hex": "0x3f",
+            "h4_packets": 510
+          },
+          {
+            "elapsed_s": 154.717407,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 511
+          },
+          {
+            "elapsed_s": 169.878876,
+            "status_hex": "0x0c",
+            "events_hex": "0x3f",
+            "h4_packets": 518
+          },
+          {
+            "elapsed_s": 169.982727,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 519
+          }
+        ],
+        "vbus_samples_count": 5
+      },
+      "idle_detail": {
+        "last_stage": "ready_trace",
+        "last_edge": "entry",
+        "ready_sample_high": 0,
+        "h4_buffered": 0,
+        "idle_iteration": 1383271,
+        "marked_iteration": 1383271,
+        "last_at_s": 184.203583,
+        "marker_matches_final_idle_iteration": true,
+        "stages": {
+          "not_started": {
+            "entered_s": null,
+            "left_s": null
+          },
+          "ready_check": {
+            "entered_s": 184.203583,
+            "left_s": 184.203583
+          },
+          "ready_trace": {
+            "entered_s": 184.203583,
+            "left_s": 184.203552
+          },
+          "touch_peer": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "wake_fallback": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "pairing": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "crypto": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "session": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "lease": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "blank": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          },
+          "scene": {
+            "entered_s": 184.203552,
+            "left_s": 184.203552
+          }
+        }
+      },
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "hci_last_cordio_tick": 7000,
+      "hci_packets": 525,
+      "last_pmic_vbus_hex": "0x21",
+      "phone_handle_retained": true,
+      "controller_disconnects": 0,
+      "spi_ingress_faults": 0,
+      "available_live_vbus_values": [
+        33
+      ],
+      "distinct_live_reports_after_timeout": 0,
+      "cleanup": {
+        "normal_release": true,
+        "route_restored": true,
+        "any_flash_writes": false
+      }
+    },
+    "b": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 28.034,
+        "renewals_after_wake_ms": [
+          21677.234,
+          66800.352,
+          111923.516
+        ],
+        "host_disconnects": 0,
+        "disconnect_reason": "0x08",
+        "disconnect_seconds_from_connection": 187.986,
+        "disconnect_seconds_from_wake": 159.952,
+        "matching_crops": 15
+      },
+      "clock": {
+        "readback_from_ram_release_s": 224.664,
+        "timeout_from_ram_release_s": 188.749
+      },
+      "transport_loop": {
+        "last_stage": "ambient",
+        "last_edge": "entry",
+        "last_at_s": 184.190765,
+        "stages": {
+          "not_started": {
+            "entered_s": null,
+            "left_s": null
+          },
+          "top": {
+            "entered_s": 184.190765,
+            "left_s": null
+          },
+          "watchdog": {
+            "entered_s": 184.003845,
+            "left_s": 184.004547
+          },
+          "vbus_read": {
+            "entered_s": 184.185577,
+            "left_s": 184.186127
+          },
+          "live_log": {
+            "entered_s": 184.190765,
+            "left_s": 184.190765
+          },
+          "ambient": {
+            "entered_s": 184.190765,
+            "left_s": 184.190735
+          },
+          "idle": {
+            "entered_s": 184.190735,
+            "left_s": 184.190765
+          },
+          "hci_read": {
+            "entered_s": 184.190765,
+            "left_s": 184.190765
+          },
+          "hci_dispatch": {
+            "entered_s": 184.189728,
+            "left_s": null
+          }
+        },
+        "vbus_samples": [
+          {
+            "elapsed_s": 150.022644,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 508
+          },
+          {
+            "elapsed_s": 154.591522,
+            "status_hex": "0x0c",
+            "events_hex": "0x3f",
+            "h4_packets": 510
+          },
+          {
+            "elapsed_s": 154.695312,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 511
+          },
+          {
+            "elapsed_s": 169.856079,
+            "status_hex": "0x0c",
+            "events_hex": "0x3f",
+            "h4_packets": 518
+          },
+          {
+            "elapsed_s": 170.063751,
+            "status_hex": "0x21",
+            "events_hex": "0x3f",
+            "h4_packets": 519
+          },
+          {
+            "elapsed_s": 184.186127,
+            "status_hex": "0x0c",
+            "events_hex": "0x3f",
+            "h4_packets": 525
+          }
+        ],
+        "vbus_samples_count": 6
+      },
+      "idle_detail": {
+        "last_stage": "scene",
+        "last_edge": "exit",
+        "ready_sample_high": 0,
+        "h4_buffered": 0,
+        "idle_iteration": 1382634,
+        "marked_iteration": 1382634,
+        "last_at_s": 184.190765,
+        "marker_matches_final_idle_iteration": true,
+        "stages": {
+          "not_started": {
+            "entered_s": null,
+            "left_s": null
+          },
+          "ready_check": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "ready_trace": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "touch_peer": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "wake_fallback": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "pairing": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "crypto": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "session": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "lease": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "blank": {
+            "entered_s": 184.190735,
+            "left_s": 184.190735
+          },
+          "scene": {
+            "entered_s": 184.190765,
+            "left_s": 184.190765
+          }
+        }
+      },
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "hci_last_cordio_tick": 7095,
+      "hci_packets": 526,
+      "last_pmic_vbus_hex": "0x0c",
+      "phone_handle_retained": true,
+      "controller_disconnects": 0,
+      "spi_ingress_faults": 0,
+      "available_live_vbus_values": [
+        33
+      ],
+      "distinct_live_reports_after_timeout": 0,
+      "cleanup": {
+        "normal_release": true,
+        "route_restored": true,
+        "any_flash_writes": false
+      }
+    }
+  },
+  "cleanup": {
+    "both_on_installed_rev45": true,
+    "right_ram_boots": 0,
+    "flash_writes": 0,
+    "both_case_contacts_verified": true,
+    "q25_daily_foreground_verified": true,
+    "q25_prior_snoop_restored": true,
+    "only_temporary_left_bonds_removed": true
+  },
+  "limits": [
+    "Before-and-after markers bound the last retained activity. They do not prove a called function caused the stop.",
+    "The common stop window survived despite different final software markers. No single unreturned call reproduced.",
+    "The PMIC samples do not establish continuity between reads or directly measure radio supply or RESET."
+  ]
+}
