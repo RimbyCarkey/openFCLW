@@ -7,7 +7,12 @@
 #include "wake-word.h"
 #endif
 
-#define REG(address) (*(volatile uint32_t *)(address))
+#ifndef GX8002_REG
+#define GX8002_REG(address) (*(volatile uint32_t *)(uintptr_t)(address))
+#define GX8002_DSB() __asm volatile("dsb" ::: "memory")
+#define GX8002_SYNC() __asm volatile("dsb\n\tisb" ::: "memory")
+#endif
+#define REG(address) GX8002_REG(address)
 #define PAD(pin) REG(0x40010000u + 4u * (pin))
 #define PAD_KEY REG(0x40010400u)
 #define TIMER_CONFIG REG(0x40008800u)
@@ -229,7 +234,7 @@ static void clean_bank(unsigned bank)
 {
     for (unsigned i = 0; i < DMA_WORDS; ++i) dma[bank][i] = DMA_SENTINEL;
     for (unsigned i = 0; i < DMA_WORDS; i += 8) REG(0xe000ef70u) = (uintptr_t)&dma[bank][i];
-    __asm volatile("dsb" ::: "memory");
+    GX8002_DSB();
 }
 
 static void queue_bank(unsigned bank)
@@ -242,7 +247,7 @@ static void queue_bank(unsigned bank)
 static bool start_dma(uint32_t now)
 {
     REG(0xe000ed88u) |= 0xfu << 20;
-    __asm volatile("dsb\n\tisb" ::: "memory");
+    GX8002_SYNC();
     encoder = lc3_setup_encoder(10000, 16000, 16000, &memory);
     if (!encoder) return false;
     clean_bank(0);
@@ -322,7 +327,7 @@ static bool capture(uint32_t now, uint8_t encoded[MIC_LC3_BYTES]
     if (mic.requeue >= 0) return fail(now, CAPTURE);
     unsigned bank = mic.current;
     for (unsigned i = 0; i < DMA_WORDS; i += 8) REG(0xe000ef5cu) = (uintptr_t)&dma[bank][i];
-    __asm volatile("dsb" ::: "memory");
+    GX8002_DSB();
     for (unsigned frame = 0; frame < DMA_WORDS / FRAME_WORDS; ++frame) {
         for (unsigned sample = 0; sample < FRAME_WORDS; ++sample) {
             uint32_t word = dma[bank][frame * FRAME_WORDS + sample];

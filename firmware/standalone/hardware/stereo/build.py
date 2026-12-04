@@ -68,7 +68,11 @@ parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
 parser.add_argument('--ambient-indoor-curve', action='store_true',
                     help='Use the tuned standalone brightness curve with a 35%% minimum')
+parser.add_argument('--opencfw-brightness', action='store_true',
+                    help='Use the openCFW nominal target with the synchronized RAM panel luminance driver')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
+parser.add_argument('--case-battery-telemetry', action='store_true',
+                    help='Include case battery and charging on right-temple RAM case queries')
 case_uart = parser.add_mutually_exclusive_group()
 case_uart.add_argument('--case-uart', choices=('off', 'left', 'both'),
                        help='Case UART responder scope (default: both for application images, off for RAM trials)')
@@ -196,6 +200,8 @@ if args.case_uart is None:
 if args.case_uart != 'off' and (not args.panel_crystal_delays or args.touch_local_display
                                or args.touch_local_wake or (args.ambient_display and not args.ambient_live)):
     parser.error('The case UART responder requires the connected crystal-clock driver')
+if args.case_battery_telemetry and (args.application_image or args.case_uart != 'both'):
+    parser.error('--case-battery-telemetry requires a bilateral RAM case UART build')
 if args.connected_wake_fallback and (not args.awake_touch
                                      or args.touch_local_wake or args.touch_local_display):
     parser.error('--connected-wake-fallback requires the connected awake-touch driver')
@@ -204,6 +210,11 @@ if (not args.head_up_axis and not args.no_head_up and args.awake_touch
     args.head_up_axis = 'x-'
 if args.head_up_axis:
     args.imu_probe = args.wear_report = True
+if args.opencfw_brightness:
+    if (args.application_image or args.ambient_indoor_curve or args.no_ambient_live
+            or not (args.awake_touch and args.panel_crystal_delays)):
+        parser.error('--opencfw-brightness requires connected crystal-clock RAM with no indoor override')
+    args.ambient_live = args.ambient_reference_curve = True
 if (args.awake_touch and args.panel_crystal_delays and not args.ambient_display
         and not (args.touch_local_display or args.touch_local_wake or args.no_ambient_live)
         and not args.ambient_live):
@@ -219,6 +230,8 @@ if args.ambient_indoor_curve:
     if not args.ambient_live:
         parser.error('--ambient-indoor-curve requires --ambient-live')
     args.ambient_reference_curve = True
+if args.case_battery_telemetry:
+    args.battery_report = True
 if args.ambient_reference_curve and not args.ambient_live:
     parser.error('--ambient-reference-curve requires --ambient-live')
 if args.ambient_live:
@@ -307,8 +320,12 @@ if args.application_image:
         trial['bond_mram'] = {'start': BOND_START, 'length': BOND_SIZE}
 if args.case_uart != 'off':
     trial['case_uart'] = args.case_uart
-if args.ambient_indoor_curve and not args.panel_luminance_probe:
+if args.case_battery_telemetry:
+    trial['case_battery_telemetry'] = True
+if (args.ambient_indoor_curve or args.opencfw_brightness) and not args.panel_luminance_probe:
     trial['ambient_panel_luminance'] = True
+if args.opencfw_brightness:
+    trial['opencfw_brightness'] = True
 if args.panel_luminance_probe:
     trial['panel_luminance_probe'] = True
 if args.ambient_display:
@@ -565,7 +582,7 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_AMBIENT_SYNC')
     if args.ambient_live:
         flags.append('-DPHYSICAL_AMBIENT_LIVE')
-    if args.ambient_indoor_curve and not args.panel_luminance_probe:
+    if (args.ambient_indoor_curve or args.opencfw_brightness) and not args.panel_luminance_probe:
         flags.append('-DPHYSICAL_AMBIENT_PANEL_LUMINANCE')
     if args.panel_luminance_probe:
         flags.append('-DPHYSICAL_PANEL_LUMINANCE_PROBE')
@@ -590,6 +607,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.extend(['-DFACECLAW_CASE_UART_REPLY', '-DFACECLAW_CASE_UART_CONNECTED'])
     if args.power_status:
         flags.append('-DPHYSICAL_POWER_STATUS')
+    if args.case_battery_telemetry and side == 'right':
+        flags.append('-DFACECLAW_CASE_BATTERY_TELEMETRY')
     if args.battery_report:
         flags.append('-DFACECLAW_PHYSICAL_BATTERY')
     if args.hci_read_trace:

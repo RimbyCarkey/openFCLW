@@ -18,7 +18,7 @@ enum {
 };
 
 #ifdef FACECLAW_CASE_UART_REPLY
-#include <stdbool.h>
+#include "../../case-battery-telemetry.h"
 bool display_start(void);
 bool physical_case_battery(unsigned *millivolts, uint8_t *percentage, uint8_t *complete,
                            int *milliamps);
@@ -70,11 +70,7 @@ static bool status_poll_valid(const uint8_t frame[7])
 #else
     const uint8_t side = FACECLAW_CASE_UART_PROBE_SIDE;
 #endif
-    if (frame[0] != 0x13 || frame[1] || frame[2] != side || frame[3] != 1
-        || (frame[4] & 0x7fu) > 100 || frame[5] < 1 || frame[5] > 2) return false;
-    uint8_t check = 0x7d + 7;
-    for (unsigned i = 0; i < 6; ++i) check += frame[i];
-    return frame[6] == check;
+    return case_status_poll_valid(frame, side);
 }
 
 static bool sample_battery(void)
@@ -97,6 +93,15 @@ static unsigned connected_frame_size;
 static uint32_t connected_reply_due;
 static uint32_t connected_last_byte;
 static uint32_t connected_last_sample;
+#ifdef FACECLAW_CASE_BATTERY_TELEMETRY
+static struct case_battery_reading case_battery;
+
+struct case_battery_reading physical_case_battery_reading(void)
+{
+    case_battery_expire(&case_battery, TIMER_COUNTER);
+    return case_battery;
+}
+#endif
 
 void physical_case_uart_start(void)
 {
@@ -134,6 +139,9 @@ void physical_case_uart_poll(void)
 {
     if (case_uart_report.marker != COMPLETE) return;
     const uint32_t now = TIMER_COUNTER;
+#ifdef FACECLAW_CASE_BATTERY_TELEMETRY
+    case_battery_expire(&case_battery, now);
+#endif
     if (connected_reply_due && (int32_t)(now - connected_reply_due) >= 0) {
         if (case_uart_report.battery_mv) answer_status_poll();
         connected_reply_due = 0;
@@ -151,7 +159,14 @@ void physical_case_uart_poll(void)
         if (!(data & 0xf00u) && !connected_reply_due && (connected_frame_size || data == 0x13u)) {
             connected_frame[connected_frame_size++] = (uint8_t)data;
             if (connected_frame_size == sizeof(connected_frame)) {
-                if (status_poll_valid(connected_frame)) connected_reply_due = now + 66u;
+                if (status_poll_valid(connected_frame)) {
+                    connected_reply_due = now + 66u;
+#ifdef FACECLAW_CASE_BATTERY_TELEMETRY
+                    case_battery = (struct case_battery_reading){
+                        .tick = now, .level_and_charge = connected_frame[4], .valid = true,
+                    };
+#endif
+                }
                 connected_frame_size = 0;
             }
         }

@@ -3364,3 +3364,37 @@ The right RAM readback recorded 1,160 encoded groups and 1,160 successful submis
 Run `firmware/standalone/rev45-mic-emulator.py --renode RENODE --rev45 REV45_APPLICATION_BIN --output RECEIPT.json` with the same pinned application used for the [earlier codec fixture](#verify-the-rev-45-pcm-path-in-renode). The fixture paints 8 KiB of emulated scratch stack before calling the codec dispatcher and snapshots the canary at the notification hook. The raw callback case includes the callback registration call. Leave the existing PCM and packet checks enabled.
 
 Renode 1.17.0 on the Mac measured a 4,860-byte touched span for each of the four mono encoder inputs and 80 bytes for callback registration and dispatch through the raw callback hook. All four LC3 payload hashes matched the prior emulator receipt. These bounds cover the emulated calls through their hooks. Physical RTOS, concurrent BLE, display workload and aggregate peak RAM remain outside the fixture. [Rev 45 emulator stack receipt](evidence/m23-rev45-codec-stack-renode.json)
+
+### Replay openCFW DMA handoff, case battery, and nominal brightness offline
+
+Use openCFW tag `v2.2.6.10` at `6ef58ebfabe35e8bcdb8009bdf503324093dc353` as the behavioral reference. Its DMA rearm, cache handoff, and PCM consumer fixtures separate completion, cache visibility, and consumption. The deferred consumer looks up the selected bank when it runs. The standalone GX8002 path instead encodes synchronously from the completed bank before cleaning and resubmitting it. The host fixture exercises our production capture loop with modeled MMIO and a checked LC3 input callback. It does not execute the upstream or Rev 45 application. [Tagged DMA fixture](https://github.com/kalanihelekunihi/evenRealities-openCFW/tree/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/apollo-common/audio-dma-rearm) · [Tagged PCM consumer fixture](https://github.com/kalanihelekunihi/evenRealities-openCFW/tree/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/apollo-common/audio-pcm-consumer)
+
+From the firmware repo root, use the pinned liblc3 checkout at `96a3af0beb5487aca3b98a4b992a539a1f6d80d1`, an existing ARM newlib sysroot, cached zlib and Cordio inputs from the [physical bench guide](firmware/standalone/hardware/README.md), and a fresh output directory.
+
+```bash
+out=$(mktemp -d "$PWD/build/opencfw-fixtures.XXXXXX")
+test_dir=firmware/standalone/tests
+cflags=(-std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined -fno-sanitize-recover=all)
+
+cc "${cflags[@]}" -I firmware/standalone -I "$lc3/include" "$test_dir/gx8002-dma.c" -o "$out/dma"
+"$out/dma"
+cc "${cflags[@]}" -Wno-unused-const-variable -ffunction-sections -fdata-sections -Wl,--gc-sections \
+  "$test_dir/case-battery.c" firmware/standalone/session-controls.c -o "$out/case-battery"
+"$out/case-battery"
+cc "${cflags[@]}" "$test_dir/ambient-reference.c" -o "$out/ambient-reference"
+"$out/ambient-reference"
+
+python3 firmware/standalone/hardware/stereo/build.py --output "$out/integrated-ram" \
+  --zlib-source "$zlib" --cordio-archive "$cordio" --pair-index 130 \
+  --case-uart both --case-battery-telemetry --opencfw-brightness \
+  --awake-touch --panel-crystal-delays --no-forced-disconnect --touch-wait-rx --touch-wait-cmdact \
+  --audio-live "$lc3" --audio-newlib "$newlib" --audio-mtu-check
+```
+
+- **DMA overlap passed at host scope.** Completion B arrived during the first LC3 encode of bank A. All 800 words of A stayed intact through the completion, no bank was resubmitted until A had been consumed, and the two groups reached the modeled encoder in order with all 1,600 mixed PCM samples exact. In a separate adverse model, both completions occurred before the poll and shared one pending bit. The poll serviced one block and left the other unread. This establishes the modeled coalescing exposure. Real Apollo510 completion signaling, cache coherence, the frequency of delayed polls, and attribution of any physical audio gaps remain open.
+- **Case query passed at host scope.** The opt-in right-temple relay takes SoC and charging from a checksum-valid addressed poll. A three-second age limit and the existing PMIC dock check gate the sample. The existing CRC-protected service `0x81` reply returned all fields at 64-byte ATT, dock-only at 23-byte ATT or after expiry, and an empty group while undocked. The fixture checked five exact replies, including explicit 0% and noncharging. The other temple keeps its existing case responder. Lid state and unsolicited pushes remain outside this candidate. See the [wired and BLE reference](#trace-the-rev-45-case-battery-relay).
+- **Brightness passed at host scope.** The opt-in build uses openCFW's nominal 35% minimum and compares at the same scaled thresholds. All 20,002 fixture inputs agreed. The existing synchronized panel path maps the target to the qualified 2,400–4,800 luminance range with the 7,100 ceiling and separate current-code cap of 36. The upstream learned scale, filter timing, and physical luminance parity remain open. [Tagged brightness curve](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/apollo-main/drivers/peripherals/als-driver/als_brightness_curve.c)
+
+Both opt-in RAM images linked. A matched RAM build with the new options absent produced identical bilateral binaries from the baseline `3fe640c` and this source. No devices, installed images, Daily app, or Daily logs were accessed. [Offline fixture and build receipt](evidence/m23-opencfw-offline-fixtures-dec04.json)
+
+For the later Lab Mode run, capture hardware completions while deliberately delaying one capture poll, then correlate completed bank order, PCM counters, and Q25 arrivals. To qualify the case relay, compare a fresh right `0x81` reply while seated with the empty reply after removal, and verify that a 100% temple battery can coexist with a different case level. To qualify the brightness profile, send the same grayscale frame on both lenses, transition through the nominal light steps, and observe both lenses through shade, light, and shade after settling. Require continuous rendering and synchronized luminance updates.

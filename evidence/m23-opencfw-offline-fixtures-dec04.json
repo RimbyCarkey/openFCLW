@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-04",
+  "scope": ["host fixture", "Cortex-M55 RAM build"],
+  "baseline_openfclw": "3fe640c5a9b2a7fbced7b95c1c1b3ad41827cae2",
+  "reference_opencfw_tag": "v2.2.6.10",
+  "reference_opencfw_commit": "6ef58ebfabe35e8bcdb8009bdf503324093dc353",
+  "liblc3_commit": "96a3af0beb5487aca3b98a4b992a539a1f6d80d1",
+  "tools": {"host_cc": "GCC 16.2.1", "target_cc": "Clang 23.1.5", "host_ubsan": true},
+  "dma_during_encode": {
+    "modeled_completions": 2,
+    "groups_consumed_in_order": 2,
+    "compressed_frame_inputs_checked": 10,
+    "exact_pcm_samples": 1600,
+    "short_blocks": 0,
+    "capture_faults": 0
+  },
+  "dma_coalesced_before_poll": {
+    "modeled_completions": 2,
+    "modeled_pending_bits": 1,
+    "groups_consumed": 1,
+    "second_bank_unread": true,
+    "apollo510_coalescing_verified": false
+  },
+  "case_query": {
+    "exact_att_replies": 5,
+    "mtu_tested": [23, 64],
+    "stale_after_crystal_ticks": 98304,
+    "case_lid_and_unsolicited_updates_implemented": false
+  },
+  "brightness": {
+    "nominal_curve_inputs_checked": 20002,
+    "minimum_percent": 35,
+    "panel_luminance_range": [2400, 4800],
+    "panel_luminance_ceiling": 7100,
+    "separate_current_code_cap": 36,
+    "learned_curve_scale_implemented": false
+  },
+  "integrated_ram_binaries": {
+    "left": {"bytes": 51240, "sha256": "1d71bae5ad7c04d002394f48a13ad50c73dda519ed15aab2684261b92d1c8e87"},
+    "right": {"bytes": 150736, "sha256": "575e16a84ec8d500aa208f3af7ec04c64bff291bfa10e55a736ca860bf9296a8"}
+  },
+  "matched_ram_binaries_with_options_absent": {
+    "left_bit_identical": true,
+    "right_bit_identical": true
+  },
+  "devices_or_daily_logging_accessed": false
+}

@@ -72,6 +72,9 @@ bool physical_battery_sample(uint8_t *percentage, uint8_t *charging);
 bool physical_battery_docked(void);
 #define battery_sample physical_battery_sample
 #endif
+#ifdef FACECLAW_CASE_BATTERY_TELEMETRY
+#include "case-battery-telemetry.h"
+#endif
 #define UUID(tail, group) 0x##tail, 0x##group, 0x2e, 0xc7, 0x8a, 0x0e, 0x73, 0x90, \
                   0xe1, 0x11, 0xc2, 0x08, 0x60, 0x27, 0x00, 0x00
 
@@ -815,6 +818,12 @@ bool ble_case_info(const uint8_t *tpl, size_t length, uint8_t *magic)
 
 bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic)
 {
+#ifdef FACECLAW_CASE_BATTERY_TELEMETRY
+    uint8_t body[14];
+    const bool docked = physical_battery_docked();
+    const struct case_battery_reading reading = physical_case_battery_reading();
+    const size_t length = case_battery_body(body, magic, docked, &reading, peer_mtu - 13u);
+#else
     uint8_t body[9] = {8, 1, 0x10, magic};
     size_t length = 4;
     if (magic >= 128) body[length++] = 1;
@@ -831,6 +840,7 @@ bool ble_reply_case_info(uint16_t connection, uint8_t sequence, uint8_t magic)
     } else {
         body[length++] = 0;
     }
+#endif
     return reply_tpl(connection, sequence, 0x81, body, length);
 }
 #endif
