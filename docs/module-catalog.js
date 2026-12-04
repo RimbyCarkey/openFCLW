@@ -188,5 +188,43 @@ const moduleCatalog=(()=>{
     done:[entry("Preserve startup black with cached wake","Both temples retained the 480-row startup-black signature in the Mac retained-wake test.",retainedWake)]
   };
 
-  return {modules,builds};
+  const revisionTimes = {
+    "ble-r1": "2026-12-02T22:25:35-06:00",
+    "ble-r2": "2026-11-30T23:35:41-06:00",
+    "ble-ram-seeded": "2026-12-04T09:05:33-06:00",
+    "touch-r1": "2026-11-29T15:29:00-06:00",
+    "touch-r2": "2026-11-29T16:12:19-06:00",
+    "touch-r3": "2026-11-30T21:42:03-06:00",
+    "touch-r4": "2026-12-02T22:11:37-06:00",
+    "touch-only": "2026-12-02T22:25:35-06:00",
+    "display-legacy": "2026-12-04T09:05:33-06:00",
+    "display-r1": "2026-12-03T23:51:48-06:00",
+    "display-r2": "2026-12-04T14:55:10-06:00",
+    "display-bands": "2026-12-04T11:54:54-06:00",
+    "display-combined": "2026-12-04T13:42:06-06:00",
+    "case-r1": "2026-12-03T21:45:01-06:00",
+    "case-r2": "2026-12-04T09:05:33-06:00",
+    "wake-off": "2026-12-04T14:55:10-06:00",
+    "wake-nabu": "2026-12-02T22:48:10-06:00",
+    "wake-capri": "2026-12-04T09:53:29-06:00",
+    "audio-off": "2026-12-04T14:55:10-06:00",
+    "audio-nabu": "2026-12-02T22:48:10-06:00",
+    "audio-speech": "2026-12-02T20:02:52-06:00",
+    "audio-mono": "2026-12-04T09:05:33-06:00",
+    "light-r1": "2026-12-02T21:45:25-06:00",
+    "light-daily": "2026-12-03T23:51:48-06:00",
+    "light-nominal": "2026-12-04T09:05:33-06:00",
+    "light-opencfw-output": "2026-12-04T16:29:57-06:00",
+    "light-off": "2026-12-02T22:25:35-06:00",
+    "panel-r1": "2026-11-26T00:43:10-06:00",
+    "panel-r2": "2026-11-26T14:54:39-06:00"
+  };
+  const buildTimes = {
+    "nabu": "2026-12-02T22:48:10-06:00",
+    "hybrid": "2026-12-03T23:51:48-06:00",
+    "offline": "2026-12-04T09:05:33-06:00",
+    "mac": "2026-12-04T09:05:33-06:00",
+    "daily": "2026-12-04T14:55:10-06:00"
+  };
+  return {modules,builds,revisionTimes,buildTimes};
 })();

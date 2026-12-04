@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-04",
+  "scope": "CachyOS loopback console, offline builds and read-only physical case",
+  "case": {
+    "firmware": "1.2.57",
+    "battery_percent": 100,
+    "usb_present": true,
+    "lid_open": true,
+    "left_seated": true,
+    "right_seated": true
+  },
+  "installed_application": {
+    "left": "Daily full-panel",
+    "right": "Daily full-panel",
+    "exact_immutable_bytes_compared_per_side": 65408,
+    "normal_boot_and_case_routes_restored": true
+  },
+  "offline_builds": {
+    "daily_full_panel": "Matched both approved SHA-256 hashes",
+    "connected_full_panel_ram": {"left_bytes": 51832, "right_bytes": 55120},
+    "opencfw_brightness_ram": {"left_bytes": 50004, "right_bytes": 53200}
+  },
+  "verification": [
+    "Browser rendered case controls, live case results, chronological build presets and activity",
+    "HTTP rejected missing token, foreign origin, unconfirmed flash and unsupported profiles",
+    "Mocked flash preflight skipped approved Daily, selected the correct reviewed install path, and stopped for unknown firmware",
+    "Mocked RAM load and return used both sides in order and retained the local side state"
+  ],
+  "limits": "No RAM image was loaded or persistent flash attempted through the console during this acceptance check."
+}

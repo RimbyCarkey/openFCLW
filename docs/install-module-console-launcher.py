@@ -16,13 +16,14 @@ def main():
     applications = data_home / "applications"
     applications.mkdir(parents=True, exist_ok=True)
     launcher = applications / "openfclw-module-console.desktop"
-    url = console.as_uri().replace("%", "%%")
+    server = console.with_name("module-console-server.py")
+    command = str(server).replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
     launcher.write_text(
         "[Desktop Entry]\n"
         "Type=Application\n"
         "Name=OpenFCLW Module Console\n"
         "Comment=Compare OpenFCLW firmware modules and build evidence\n"
-        f'Exec=xdg-open "{url}"\n'
+        f'Exec=python3 "{command}"\n'
         "Icon=applications-development\n"
         "Terminal=false\n"
         "Categories=Development;\n"

@@ -44,6 +44,16 @@ Catalog IDs identify a behavior revision independently of a firmware image hash.
 
 The presets are curated snapshots. Generated manifests and read-only case inspection are separate follow-ups. Before marking a unified firmware candidate qualified, rebuild with its exact dependencies and options, compare the image size and recovery boundaries, then run the same workload against the last qualified build.
 
-On Linux, run `python3 docs/install-module-console-launcher.py` once from this checkout to add **OpenFCLW Module Console** to the app drawer. The launcher opens this checkout in the default browser.
+## Bench console
 
-The [Daily offline rebuild audit](../evidence/m23-daily-offline-rebuild-dec04.json) records the exact options, revision pins, image hashes, capacity and verification scope. Dropdown selections let you compare variants. The offline Daily build is the fixed, hash-verified preset.
+Open **OpenFCLW Module Console** from the KDE app drawer. On a fresh checkout, register it with `python3 docs/install-module-console-launcher.py`. The launcher starts a loopback-only service. Opening the HTML file directly still shows the module catalog and comparison.
+
+- **Read case** queries the normal USB case console for firmware version, battery, voltage, lid, USB, contacts, and available current, temperature and charging status fields. The latter values are labeled as console values when the wire units or state are unclear.
+- **Identify installed firmware** reads both immutable applications in order using the pinned recovery interface and releases normal boot. It distinguishes Daily full-panel, reviewed Daily hybrid and Rev 45. Unknown applications remain unknown.
+- **Build** runs one of three fixed recipes. Daily full-panel must reproduce the approved hashes. Connected full-panel RAM retains the development identity and seeds the saved temple bonds temporarily. The openCFW brightness recipe is an offline build because its per-eye calibration has not been verified.
+- **Load RAM** uses the last built Connected RAM pair, verifies the installed Daily baseline, and works on each seated temple in turn. It does not change the phone profile. After testing, reseat both and use **Return to installed firmware** to collect readback and restore normal boot. The console tracks partial RAM loads locally so the return action can still run after an error.
+- **Flash Daily** requires the typed confirmation. It identifies both temples before writing, skips those already running the approved pair, and uses the pinned installer for a recognized Rev 45 or reviewed hybrid source. The installer checks each previous application, preserves hybrid journals, and verifies each written temple. An unidentified image stops the operation before a write.
+
+Source-dated build presets and revision histories are ordered oldest first. The recent bench activity shows timestamps in execution order and records the result and build hashes. Raw recovery logs and images stay under the firmware checkout's ignored `build/module-console` directory. The local PC paths default to the existing CachyOS recovery and dependency checkouts. Override them with `OPENFCLW_BENCH_REPO`, `OPENFCLW_BENCH_PYTHON`, `OPENFCLW_HACK_ASSETS`, `OPENFCLW_HYBRID_PAIR`, `OPENFCLW_REV45`, and the existing `FACECLAW_RECOVERY`, `FACECLAW_WEBFLASHER` and `FACECLAW_CASE_PORT` variables if the bench layout changes.
+
+The [Daily offline rebuild audit](../evidence/m23-daily-offline-rebuild-dec04.json) records the exact options, revision pins, image hashes, capacity and verification scope. Editing a comparison dropdown does not change the pinned bench recipes.

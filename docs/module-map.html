@@ -16,6 +16,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
 @media(max-width:840px){.workspace{grid-template-columns:1fr}.marker{font-size:clamp(8px,1.5vw,12px)}.row{grid-template-columns:23px minmax(100px,1fr) minmax(128px,1.2fr)}}
 @media(max-width:540px){.wrap{padding-top:23px}.heading{align-items:stretch;flex-direction:column;gap:13px}.preset{min-width:0}.plate-head,.plate-foot{padding:10px 9px;font-size:8px}.marker{padding:4px 3px;gap:2px;font-size:7px}.marker span{font-size:7px}.row{grid-template-columns:20px minmax(0,1fr);gap:4px 6px;padding-block:7px}.row select{grid-column:2}.compare-head{align-items:stretch;flex-direction:column;gap:10px}.compare-head form{min-width:0}.top{height:52px}.top small{font-size:9px}}
 .build-audit{margin-top:15px;padding:14px 18px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-size:12px}.build-audit summary{cursor:pointer;font-size:15px;font-weight:680}.build-audit p{line-height:1.5;color:var(--sub);margin:8px 0}.build-audit strong{color:var(--ink)}
+.bench{margin:0 0 16px;padding:15px 18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.bench h2{font-size:17px;margin:0 0 10px}.bench h3{font-size:13px;margin:13px 0 6px}.bench-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px}.bench-controls button{min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--plate);padding:5px 10px}.bench-controls button:disabled{cursor:default;opacity:.5}.bench-controls .write-action{border-color:#a16d47}.bench-case{display:flex;gap:7px 18px;flex-wrap:wrap;margin:10px 0;font:11px var(--mono)}.bench p,.bench-history{color:var(--sub);font-size:12px;line-height:1.5}.bench-history{padding-left:18px;margin:0;max-height:190px;overflow:auto;overflow-wrap:anywhere}.bench-history li{margin:3px 0}.bench-history code{font-size:10px}
 </style>
 </head>
 <body>
@@ -25,6 +26,30 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
     <div><h1>Module map</h1><p>Browse documented builds and plan a module combination.</p></div>
     <label class="preset"><span class="field-label">Starting build</span><select id="preset"></select></label>
   </div>
+  <section class="bench" aria-labelledby="bench-heading">
+    <h2 id="bench-heading">Bench controls</h2>
+    <p id="bench-status" role="status">Open from the app drawer to connect to the local bench.</p>
+    <div class="bench-controls" id="bench-controls" hidden>
+      <label><span class="field-label">Build profile</span>
+        <select id="bench-profile">
+          <option value="daily">Daily full-panel · verified</option>
+          <option value="ram">Connected full-panel RAM</option>
+          <option value="brightness">openCFW brightness · offline build</option>
+        </select>
+      </label>
+      <button type="button" data-job="build">Build</button>
+      <button type="button" data-job="case">Read case</button>
+      <button type="button" data-job="identify">Identify installed firmware</button>
+      <button type="button" data-job="ram-load">Load RAM</button>
+      <button type="button" data-job="ram-return">Return to installed firmware</button>
+      <button type="button" class="write-action" data-job="flash-daily">Flash Daily…</button>
+    </div>
+    <div class="bench-case" id="bench-case" hidden></div>
+    <div id="bench-activity" hidden>
+      <h3>Bench activity</h3>
+      <ol class="bench-history" id="bench-history"></ol>
+    </div>
+  </section>
   <div class="workspace">
     <section class="plate" aria-label="Exploded schematic">
       <div class="plate-head"><span>G2 · Exploded view</span><label class="frame-control"><span>Frame</span><select id="frame"><option value="a">G2 A · Crown Panto</option><option value="b">G2 B · Rectangular</option></select></label></div>
@@ -46,7 +71,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
   </div>
   <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title" hidden>
     <div class="roadmap-head"><h2 id="roadmap-title" tabindex="-1"></h2><span class="revision" id="chosen-revision"></span></div>
-    <div class="history"><p id="module-lineage"></p><h3>Version history</h3><ol id="history-list"></ol></div>
+    <div class="history"><p id="module-lineage"></p><h3>Version history · oldest first by source date</h3><ol id="history-list"></ol></div>
     <div class="work-board" id="work-board"></div>
   </section>
   <section class="comparison" aria-labelledby="comparison-heading">
@@ -72,10 +97,11 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
   </footer>
 </main>
 <script src="module-catalog.js"></script>
+<script src="module-console-ui.js" defer></script>
 <script>
 "use strict";
 const evidenceRoot = "../evidence/";
-const {builds}=moduleCatalog;
+const {builds,revisionTimes,buildTimes}=moduleCatalog;
 const sections = [
   {id:"ble",short:"BLE",side:"left",label:[16,72],line:[[134,72],[158,72],[286,117]]},
   {id:"touch",short:"Touch",side:"left",label:[16,148],line:[[134,148],[170,148],[220,109]]},
@@ -99,7 +125,7 @@ try {
   }
 } catch {}
 const setOption = (select,value,label) => select.add(new Option(label,value));
-Object.entries(builds).forEach(([id,b])=>{setOption($("preset"),id,b.name);setOption($("compare"),id,b.name)});
+Object.entries(builds).sort(([a],[b])=>Date.parse(buildTimes[a])-Date.parse(buildTimes[b])).forEach(([id,b])=>{setOption($("preset"),id,b.name);setOption($("compare"),id,b.name)});
 const parts = new Map();
 const number=i=>String(i+1).padStart(2,"0");
 sections.forEach((s,i)=>{
@@ -130,7 +156,7 @@ sections.forEach((s,i)=>{
   const select=document.createElement("select");
   select.id=id;
   select.setAttribute("aria-labelledby",label.id);
-  Object.entries(s.choices).forEach(([key,value])=>setOption(select,key,value.name));
+  Object.entries(s.choices).sort(([,a],[,b])=>Date.parse(revisionTimes[a.revision])-Date.parse(revisionTimes[b.revision])).forEach(([key,value])=>setOption(select,key,value.name));
   setOption(select,"",unknown.name);
   select.addEventListener("focus",()=>activate(s.id));
   select.addEventListener("change",()=>{current.choices[s.id]=select.value||null;activate(s.id)});
@@ -168,10 +194,10 @@ function renderRoadmap(section,option){
   const history=$("history-list");
   history.replaceChildren();
   if(!section.history?.length)addText(history,"li","Revision history has not been cataloged for this section.");
-  for(const revision of [...(section.history??[])].reverse()){
+  for(const revision of [...(section.history??[])].sort((a,b)=>Date.parse(revisionTimes[a.id])-Date.parse(revisionTimes[b.id]))){
     const item=addText(history,"li","",revision.id===option.revision?"current":"");
     addText(item,"strong",revision.title);
-    addText(item,"p",revision.id+" · "+revision.scope+" · "+revision.source,"revision");
+    addText(item,"p",new Intl.DateTimeFormat(undefined,{dateStyle:"medium"}).format(new Date(revisionTimes[revision.id]))+" · "+revision.id+" · "+revision.scope+" · "+revision.source,"revision");
     addText(item,"p",revision.note);
     if(revision.evidence)addText(item,"a","Evidence ↗").href=evidenceUrl(revision.evidence);
   }
