@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenFCLW Module Map</title>
+<style>
+:root{color-scheme:dark;--paper:#0c100e;--surface:#131915;--ink:#ecf1eb;--sub:#a1b0a5;--line:#2a3630;--green:#a1fa7d;--plate:#101713;--muted:#9cb1a1;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #a1fa7d;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
+header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{max-width:1536px;margin:auto;padding-inline:clamp(18px,4vw,62px)}.top{height:63px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em;font-size:18px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1d3421;color:#a1fa7d;font:700 18px var(--mono)}.top small{font:11px var(--mono);color:var(--sub);letter-spacing:.09em;text-transform:uppercase}.wrap{padding-block:34px 55px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.heading h1{font-weight:730;font-size:clamp(39px,5.3vw,74px);letter-spacing:-.075em;margin:0;line-height:.98}.heading p{margin:10px 0 0;color:var(--sub);font-size:14px}.preset{min-width:284px}.field-label{display:block;font:650 11px var(--mono);letter-spacing:.075em;text-transform:uppercase;margin-bottom:7px;color:var(--sub)}select{border:1px solid #3b4b41;border-radius:7px;background:var(--surface);width:100%;padding:8px 25px 8px 9px;min-height:38px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--plate);color:#f0f5ee;border:1px solid #303d34}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #29372e}.frame-control,.plate-foot{color:var(--muted)}.frame-control{display:flex;align-items:center;gap:8px}.frame-control select{width:auto;min-height:28px;padding:3px 8px;font:inherit;color:#e0eae0}.frame-control select:focus-visible{outline-offset:2px}.plate-foot{border-top:1px solid #29372e;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #4a6351;border-radius:5px;padding:6px 7px;background:#19251d;color:#e0eae0;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#a1b6a5}.marker:hover,.marker[aria-pressed=true]{background:#243c26;border-color:#75bc61;color:#dcffd5}.marker[aria-pressed=true] span{color:#a1fa7d}
+.controls,.comparison{background:var(--surface);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #263129}.row.active{background:#1c2f20;border-left-color:#a1fa7d}.row label{font-size:12px;font-weight:680}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#a1b5a6}
+.detail{border-top:1px solid var(--line);background:#171f18;padding:12px 16px 14px;min-height:105px}.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail strong{font-size:13px}.detail p{font-size:12px;line-height:1.48;margin:6px 0;color:#b6c4b7}.detail a{font-size:11px;text-underline-offset:3px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font:650 9px var(--mono);background:#2b3530;color:#c3cdc5;white-space:nowrap}.badge.hardware{background:#24422b;color:#bcf3aa}.badge.offline{background:#283645;color:#bdcfea}.badge.limited{background:#423323;color:#eac897}
+.comparison{margin-top:15px}.compare-head{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;padding:14px 18px}.compare-head small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.compare-head form{min-width:230px}.compare-head select{min-height:33px;font-size:12px;padding-block:4px}.table-scroll{overflow:auto}.comparison table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;min-width:590px}.comparison td,.comparison th{padding:9px 18px;border-top:1px solid #2a372d;vertical-align:top}.comparison thead{color:#aab9ab;font:650 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#1a231c}.comparison tbody th{font-weight:720;width:19%}.comparison tbody tr.changed td:last-child{color:#f0c77d}.comparison tbody td:nth-child(2),.comparison tbody td:nth-child(3){width:32%}.change{font:11px var(--mono);color:var(--sub)}footer{margin-top:15px;color:var(--sub);font-size:11px;display:flex;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}footer nav{display:flex;gap:12px;flex-wrap:wrap}footer a{text-underline-offset:3px}
+@media(max-width:1090px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}.heading h1{font-size:clamp(39px,6vw,64px)}}
+@media(max-width:840px){.workspace{grid-template-columns:1fr}.marker{font-size:clamp(8px,1.5vw,12px)}.row{grid-template-columns:23px minmax(100px,1fr) minmax(128px,1.2fr)}}
+@media(max-width:540px){.wrap{padding-top:23px}.heading{align-items:stretch;flex-direction:column;gap:13px}.preset{min-width:0}.plate-head,.plate-foot{padding:10px 9px;font-size:8px}.marker{padding:4px 3px;gap:2px;font-size:7px}.marker span{font-size:7px}.row{grid-template-columns:20px minmax(0,1fr);gap:4px 6px;padding-block:7px}.row select{grid-column:2}.compare-head{align-items:stretch;flex-direction:column;gap:10px}.compare-head form{min-width:0}.top{height:52px}.top small{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span> openFCLW</div><small>Firmware workspace</small></div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>Module map</h1><p>Browse documented builds and plan a module combination.</p></div>
+    <label class="preset"><span class="field-label">Starting build</span><select id="preset"></select></label>
+  </div>
+  <div class="workspace">
+    <section class="plate" aria-label="Exploded schematic">
+      <div class="plate-head"><span>G2 · Exploded view</span><label class="frame-control"><span>Frame</span><select id="frame"><option value="a">G2 A · Crown Panto</option><option value="b">G2 B · Rectangular</option></select></label></div>
+      <div class="drawing" id="drawing">
+        <canvas id="schematic" width="820" height="535" role="img" aria-label="Exploded glasses showing separated temples, circuit boards, optics and charging case. Callouts lead to the corresponding module selectors."></canvas>
+        <div id="markers"></div>
+      </div>
+      <div class="plate-foot"><span>Left / right from wearer perspective</span><span>Internal placement schematic</span></div>
+    </section>
+    <section class="controls" aria-labelledby="modules-heading">
+      <div class="control-head"><h2 id="modules-heading">Sub-modules</h2><small id="selection-state" aria-live="polite"></small></div>
+      <div id="rows" class="rows"></div>
+      <div class="detail" aria-live="polite">
+        <div class="detail-top"><strong id="detail-title"></strong><span class="badge" id="detail-status"></span></div>
+        <p id="detail-text"></p>
+        <a id="detail-source">View evidence ↗</a>
+      </div>
+    </section>
+  </div>
+  <section class="comparison" aria-labelledby="comparison-heading">
+    <div class="compare-head"><div><h2 id="comparison-heading">Build comparison</h2><small id="diff-count" aria-live="polite"></small></div>
+    <form><label><span class="field-label">Compare against</span><select id="compare"></select></label></form></div>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Section</th><th scope="col">My selection</th><th scope="col" id="compare-col"></th><th scope="col">Difference</th></tr></thead><tbody id="matrix"></tbody></table></div>
+  </section>
+  <footer>
+    <span>Local planning only. Selections are saved in browser storage when available.</span>
+    <nav aria-label="Drawing references">
+      <a id="frame-source" href="https://www.evenrealities.com/products/g2-a" target="_blank" rel="noreferrer">Frame A photos</a>
+      <a href="https://support.evenrealities.com/hc/en-us/articles/17842020567055-How-to-Take-Photos-of-Your-G2-Temples-for-Troubleshooting" target="_blank" rel="noreferrer">Temple photos</a>
+      <a href="https://www.evenrealities.com/products/g2-case" target="_blank" rel="noreferrer">Case photos</a>
+    </nav>
+  </footer>
+</main>
+<script>
+"use strict";
+const evidenceRoot = "../evidence/";
+const offline = "m23-opencfw-offline-fixtures-dec04.json";
+const daily = "m23-installed-hybrid-daily-capture.json";
+const nabu = "hardware-linux-okay-nabu-wake-039.json";
+const capri = "gx8002-hey-capri-recordings-replay.json";
+const variant = (name, status, note, evidence) => ({name,status,note,evidence});
+const sections = [
+  {id:"ble",name:"BLE & bonds",short:"BLE",side:"left",label:[16,72],line:[[134,72],[158,72],[286,117]],choices:{
+    persistent:variant("Persistent bonds","hardware","Two temple bond journals were preserved through the documented Daily upgrade.",daily),
+    ram:variant("RAM test identity","limited","Bench pairing configuration. Reboot persistence is outside this snapshot.",offline)}},
+  {id:"touch",name:"Touch & motion",short:"Touch",side:"left",label:[16,148],line:[[134,148],[170,148],[220,109]],choices:{
+    headup:variant("Touch + head-up wake","hardware","Connected input path with both touchpads and the standalone head-up classifier.","../RUNBOOK.md#2164-reject-false-head-up-wakes-and-rearm-on-suspend"),
+    motionOff:variant("Touch only","hardware","The Okay Nabu RAM recipe explicitly disabled head-up wake.",nabu)}},
+  {id:"render",name:"Display rendering",short:"Renderer",side:"left",label:[16,313],line:[[134,313],[150,313],[185,273]],choices:{
+    hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily),
+    straight:variant("Standalone frame path","offline","Default frame delivery in the documented fixture build. The scene cache was omitted.",offline)}},
+  {id:"power",name:"Case & battery",short:"Case",side:"left",label:[16,456],line:[[134,456],[191,456],[302,476]],choices:{
+    reply:variant("Bilateral case responder","hardware","Both temples reply to wired case polls. The BLE case battery query is a separate feature.",daily),
+    relay:variant("Responder + battery relay","offline","Right temple forwards a fresh case battery and charging sample on BLE queries.",offline)}},
+  {id:"wake",name:"Wake word",short:"Wake word",side:"right",label:[804,73],line:[[686,73],[654,73],[526,117]],choices:{
+    none:variant("Spoken wake inactive","hardware","The documented Daily application omitted the experimental spoken-wake runtime.",daily),
+    nabu:variant("Okay Nabu · Apollo510","limited","Hardware trial woke both displays and started voice input. The recording later encountered packet loss and a reconnect.",nabu),
+    capri:variant("Hey Capri v2 · GX8002B","offline","Native model compiled and replayed locally. Codec firmware integration and worn operation remain open.",capri)}},
+  {id:"audio",name:"Microphone audio",short:"Audio",side:"right",label:[804,158],line:[[686,158],[661,158],[614,120]],choices:{
+    none:variant("No live mic option","hardware","The documented Daily application omitted the standalone live GX8002 audio option.",daily),
+    mono:variant("GX8002 mono + LC3","offline","Right-temple mono capture was compiled into the December 4 RAM candidate. Physical mic trials are recorded separately.",offline),
+    trial:variant("GX8002 mono · wake trial","limited","The RAM wake trial enabled live microphone capture, then observed packet losses during spoken wake.",nabu)}},
+  {id:"light",name:"Auto-brightness",short:"Light sensor",side:"right",label:[804,265],line:[[686,265],[652,265],[620,244]],choices:{
+    daily:variant("Tuned Daily curve + ALS log","hardware","Right-temple sensor drives synchronized brightness. The documented Daily rehearsal recorded lux and the applied level.",daily),
+    nominal:variant("openCFW nominal curve","offline","35% minimum using the reference curve, mapped through openFCLW’s synchronized panel luminance driver.",offline),
+    off:variant("Auto-brightness disabled","hardware","The Okay Nabu RAM recipe explicitly disabled live auto-brightness.",nabu)}},
+  {id:"panel",name:"Lens panels",short:"Lens panels",side:"right",label:[804,408],line:[[686,408],[666,408],[593,399]],choices:{
+    black:variant("Startup black frame","hardware","Both panels receive a full black frame before the offset sweep. The hardware checks cleared the static bands.",null)}}
+];
+const builds = {
+  daily:{name:"Daily hybrid · 3c1f318",short:"Daily hybrid",scope:"Documented install",choices:{ble:"persistent",touch:"headup",render:"hybrid",power:"reply",wake:"none",audio:"none",light:"daily",panel:"black"}},
+  offline:{name:"Offline RAM · 9d8c636",short:"Offline RAM",scope:"Compiled RAM pair",choices:{ble:"ram",touch:"headup",render:"straight",power:"relay",wake:"none",audio:"mono",light:"nominal",panel:"black"}},
+  nabu:{name:"Okay Nabu · RAM 039",short:"RAM 039",scope:"Physical RAM trial",choices:{ble:"ram",touch:"motionOff",render:null,power:null,wake:"nabu",audio:"trial",light:"off",panel:"black"}}
+};
+const unknown = variant("Not documented","unknown","This snapshot does not identify a variant for this section.",null);
+const statuses = {hardware:"Hardware evidence",offline:"Offline evidence",limited:"Partial hardware evidence",unknown:"Unspecified"};
+const $ = id => document.getElementById(id);
+let current = {preset:"daily",compare:"offline",active:"render",frame:"a",choices:{...builds.daily.choices}};
+try {
+  const saved=JSON.parse(localStorage.getItem("openfclw-module-map-v1")||"null");
+  if(saved && Object.hasOwn(builds,saved.preset) && Object.hasOwn(builds,saved.compare) && sections.some(s=>s.id===saved.active)){
+    current={...current,...saved,frame:saved.frame==="b"?"b":"a",choices:Object.fromEntries(sections.map(s=>[s.id,
+      Object.hasOwn(s.choices,saved.choices?.[s.id])?saved.choices[s.id]:null]))};
+  }
+} catch {}
+const setOption = (select,value,label) => select.add(new Option(label,value));
+Object.entries(builds).forEach(([id,b])=>{setOption($("preset"),id,b.name);setOption($("compare"),id,b.name)});
+const parts = new Map();
+const number=i=>String(i+1).padStart(2,"0");
+sections.forEach((s,i)=>{
+  const marker=document.createElement("button");
+  marker.type="button";
+  marker.className="marker "+s.side;
+  marker.style.left=s.label[0]/8.2+"%";
+  marker.style.top=s.label[1]/5.35+"%";
+  marker.setAttribute("aria-label","Show "+s.name);
+  const index=document.createElement("span");
+  index.textContent=number(i);
+  marker.append(index,document.createTextNode(s.short));
+  marker.addEventListener("click",()=>activate(s.id));
+  $("markers").append(marker);
+  const row=document.createElement("div");
+  row.className="row";
+  const id="select-"+s.id;
+  const rowIndex=document.createElement("span");
+  rowIndex.className="row-number";
+  rowIndex.textContent=number(i);
+  const label=document.createElement("label");
+  label.htmlFor=id;label.textContent=s.name;
+  const select=document.createElement("select");
+  select.id=id;
+  Object.entries(s.choices).forEach(([key,value])=>setOption(select,key,value.name));
+  setOption(select,"",unknown.name);
+  select.addEventListener("focus",()=>activate(s.id));
+  select.addEventListener("change",()=>{current.choices[s.id]=select.value||null;activate(s.id)});
+  row.append(rowIndex,label,select);
+  $("rows").append(row);
+  parts.set(s.id,{marker,row,select});
+});
+function activate(id){current.active=id;render();save()}
+function save(){try{localStorage.setItem("openfclw-module-map-v1",JSON.stringify(current))}catch{}}
+$("preset").addEventListener("change",e=>{current.preset=e.target.value;current.choices={...builds[current.preset].choices};render();save()});
+$("compare").addEventListener("change",e=>{current.compare=e.target.value;render();save()});
+const getChoice=(s,key)=>s.choices[key]||unknown;
+$("frame").addEventListener("change",e=>{current.frame=e.target.value;render();save()});
+function render(){
+  $("frame").value=current.frame;
+  const frameName=current.frame==="a"?"A":"B";
+  $("frame-source").href="https://www.evenrealities.com/products/g2-"+current.frame;
+  $("frame-source").textContent="Frame "+frameName+" photos";
+  $("schematic").setAttribute("aria-label","Exploded G2 "+frameName+" schematic with temples, boards, lenses and charging case.");
+  $("preset").value=current.preset;
+  $("compare").value=current.compare;
+  const base=builds[current.preset], compare=builds[current.compare];
+  const custom=sections.some(s=>current.choices[s.id]!==base.choices[s.id]);
+  $("selection-state").textContent=custom?"Custom selection":base.scope;
+  $("compare-col").textContent=compare.short;
+  const focused=sections.find(s=>s.id===current.active);
+  const option=getChoice(focused,current.choices[focused.id]);
+  $("detail-title").textContent=option.name;
+  $("detail-status").textContent=statuses[option.status];
+  $("detail-status").className="badge "+option.status;
+  $("detail-text").textContent=option.note;
+  $("detail-source").hidden=!option.evidence;
+  if(option.evidence)$("detail-source").href=option.evidence.startsWith("../")?option.evidence:evidenceRoot+option.evidence;
+  const matrix=document.createDocumentFragment();
+  let different=0, uncertain=0;
+  for(const section of sections){
+    const {marker,row,select}=parts.get(section.id);
+    const active=current.active===section.id;
+    marker.setAttribute("aria-pressed",active);
+    row.classList.toggle("active",active);
+    select.value=current.choices[section.id]||"";
+    const left=current.choices[section.id], right=compare.choices[section.id];
+    const state=!left||!right?"Unspecified":left===right?"Same":"Different";
+    if(state==="Different")different++;
+    if(state==="Unspecified")uncertain++;
+    const tr=document.createElement("tr");
+    tr.classList.toggle("changed",state==="Different");
+    const th=document.createElement("th");
+    th.scope="row";th.textContent=section.name;
+    tr.append(th);
+    [getChoice(section,left).name,getChoice(section,right).name,state].forEach((content,i)=>{
+      const td=document.createElement("td");
+      if(i===2)td.className="change";
+      td.textContent=content;tr.append(td);
+    });
+    matrix.append(tr);
+  }
+  $("matrix").replaceChildren(matrix);
+  $("diff-count").textContent=different+" different"+(uncertain?" · "+uncertain+" unspecified":"");
+  draw();
+}
+const canvas=$("schematic"), ctx=canvas.getContext("2d"), W=820, H=535;
+function path(points){
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+}
+function line(points,color,width=1){
+  path(points);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+}
+function fillPath(d,fill,stroke,width=1){
+  const shape=new Path2D(d);
+  if(fill){ctx.fillStyle=fill;ctx.fill(shape)}
+  if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke(shape)}
+}
+function round(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.lineWidth=1;ctx.strokeStyle=stroke;ctx.stroke()}
+}
+function gradient(y1,y2,from,to){
+  const g=ctx.createLinearGradient(0,y1,0,y2);
+  g.addColorStop(0,from);g.addColorStop(1,to);return g;
+}
+function dot(x,y,r,fill){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+}
+function text(x,y,value,color="#90aa9e",size=10){
+  ctx.font=size+"px monospace";ctx.fillStyle=color;ctx.textAlign="center";ctx.fillText(value,x,y);
+}
+function temple(){
+  // The thin titanium arm joins a wide control pod behind the ear.
+  fillPath("M184 244 L180 236 C178 224 182 207 187 186 C195 151 207 123 228 103 L243 99 L242 108 C220 127 209 151 202 186 L193 227 L197 239 Z",
+    gradient(94,248,"#8d9b94","#364540"),"#88988e",1.1);
+  fillPath("M189 232 C187 217 194 185 202 162 C208 143 216 127 228 115 L232 106 C214 122 202 147 196 170 C190 191 183 223 184 236 Z","#34433b","#5b6b61",.65);
+  fillPath("M183 232 Q186 227 193 228 L206 232 Q210 236 208 243 L205 252 L184 249 Q179 243 183 232 Z",
+    gradient(227,255,"#65716b","#272f2c"),"#7f9085",1.15);
+  fillPath("M211 109 Q207 102 213 93 L237 63 Q245 54 255 58 L269 66 Q276 71 273 80 L246 115 Q239 124 231 120 Z",
+    gradient(57,121,"#53605a","#202a26"),"#8a9a90",1.15);
+  fillPath("M218 103 L243 70 Q247 66 252 68 L264 75 Q266 78 262 83 L240 111 Q236 115 230 112 Z",
+    gradient(68,115,"#323d37","#1d2622"),"#64776a",.8);
+  line([[222,92],[242,66],[250,61],[259,63]],"#adb7ad",1);
+  fillPath("M181 246 L191 247 L192 255 L181 252 Z","#9eaea1","#9cae9e",.75);
+}
+function board(){
+  // Internal components are located schematically with no claimed board layout.
+  fillPath("M269 145 Q264 141 268 135 L300 91 Q304 86 311 88 L327 95 Q332 99 328 105 L297 149 Q292 155 286 152 Z",
+    gradient(87,155,"#466e55","#213f32"),"#83a894",1.2);
+  fillPath("M274 135 L282 125 L291 130 L283 141 Z","#a6a270","#c6c08c",.7);
+  fillPath("M281 119 L293 103 L305 110 L293 126 Z","#151d19","#8f9e8d");
+  fillPath("M296 134 L307 119 L316 125 L304 140 Z","#202a23","#718675");
+  fillPath("M304 98 L310 91 L320 96 L315 104 Z","#a7ada0","#c9c9ab",.7);
+  for(let i=0;i<5;i++){
+    line([[286+i*4,133-i*6],[290+i*4,135-i*6],[295+i*4,129-i*6]],"#a7b87e",.8);
+    dot(280+i*3,142-i*5,1.35,"#cbbb7c");
+  }
+}
+function lensRims(){
+  const rounded=current.frame==="a";
+  const border=rounded?
+    "M169 254 Q179 249 196 246 Q208 243 222 233 Q239 220 267 220 L292 220 Q332 221 354 249 Q369 267 386 265 Q410 255 434 265 Q451 267 466 249 Q488 221 528 220 L553 220 Q581 220 598 233 Q612 243 624 246 Q641 249 651 254 Q655 258 654 265 Q654 274 647 276 L630 281 Q626 316 604 341 Q579 370 546 370 Q512 369 487 349 Q459 325 444 287 Q438 279 428 279 L392 279 Q382 279 376 287 Q361 325 333 349 Q308 369 274 370 Q241 370 216 341 Q194 316 190 281 L173 276 Q166 274 166 265 Q165 258 169 254 Z":"M166 263 Q165 255 174 249 Q194 236 241 234 C290 233 339 233 366 247 L387 262 Q410 256 433 262 L454 247 C481 233 530 233 579 234 Q626 236 646 249 Q655 255 654 263 L652 274 L634 279 L623 322 Q614 355 570 362 L514 362 Q469 360 453 330 L432 284 Q410 275 388 284 L367 330 Q351 360 306 362 L250 362 Q206 355 197 322 L186 279 L168 274 Z";
+  const lenses=rounded?[
+    "M200 270 Q206 251 228 239 Q244 231 268 230 L292 230 Q342 230 362 269 Q367 277 363 290 Q350 323 327 344 Q302 363 274 362 Q245 362 222 335 Q201 309 200 270 Z",
+    "M620 270 Q614 251 592 239 Q576 231 552 230 L528 230 Q478 230 458 269 Q453 277 457 290 Q470 323 493 344 Q518 363 546 362 Q575 362 598 335 Q619 309 620 270 Z"
+  ]:[
+    "M196 266 Q205 249 234 246 C276 243 330 244 354 252 Q373 258 373 274 Q365 310 352 333 Q339 350 305 353 L253 352 Q217 349 206 323 Z",
+    "M624 266 Q615 249 586 246 C544 243 490 244 466 252 Q447 258 447 274 Q455 310 468 333 Q481 350 515 353 L567 352 Q603 349 614 323 Z"
+  ];
+  for(const d of lenses)fillPath(d,gradient(243,357,"#254036","#14201c"),"#486254");
+  const rim=new Path2D(border);
+  for(const d of lenses)rim.addPath(new Path2D(d));
+  ctx.fillStyle=gradient(230,365,"#596760","#242e29");ctx.fill(rim,"evenodd");
+  ctx.lineWidth=1.25;ctx.strokeStyle="#8f9e93";ctx.stroke(rim);
+  round(172,255,23,12,4,gradient(254,267,"#b0b6ad","#777f78"),"#bac1b7");
+  round(625,255,23,12,4,gradient(254,267,"#b0b6ad","#777f78"),"#bac1b7");
+  // Adjustable clear nose pads sit below the bridge.
+  fillPath("M374 309 Q381 308 381 314 L377 329 Q375 334 371 330 L370 321 Z","#a6c0af60","#b8ccbf",.7);
+  fillPath("M446 309 Q439 308 439 314 L443 329 Q445 334 449 330 L450 321 Z","#a6c0af60","#b8ccbf",.7);
+}
+function waveguides(){
+  const optics=current.frame==="a"?[
+    "M194 385 Q208 373 230 374 L309 374 Q327 374 342 385 Q335 413 314 426 Q296 438 270 437 Q225 435 207 415 Q197 403 194 385 Z",
+    "M626 385 Q612 373 590 374 L511 374 Q493 374 478 385 Q485 413 506 426 Q524 438 550 437 Q595 435 613 415 Q623 403 626 385 Z"
+  ]:[
+    "M193 384 Q201 374 224 373 L321 373 Q344 375 343 390 L332 415 Q324 430 297 433 L237 432 Q207 427 201 412 Z",
+    "M627 384 Q619 374 596 373 L499 373 Q476 375 477 390 L488 415 Q496 430 523 433 L583 432 Q613 427 619 412 Z"
+  ];
+  for(const optic of optics)fillPath(optic,gradient(371,436,"#34554b","#1c2f2a"),"#87a99a",1.12);
+  line([[214,390],[238,381],[313,381]],"#769b8b");line([[606,390],[582,381],[507,381]],"#769b8b");
+  for(const x of [249,539]){
+    ctx.save();
+    ctx.shadowColor="#77ef54";ctx.shadowBlur=12;
+    round(x,392,35,18,3,"#204f29","#9cee78");
+    ctx.restore();
+    line([[x+8,399],[x+27,399]],"#b8ff9f",1.2);
+    line([[x+8,403],[x+20,403]],"#7de060",1.1);
+  }
+}
+function chargeCase(){
+  // Rounded wedge and ribbed lid from the closed case reference.
+  fillPath("M283 480 Q284 474 293 468 L336 447 Q342 443 353 444 L519 457 Q534 459 539 471 L551 499 Q554 510 543 514 L412 522 Q400 524 388 520 L293 507 Q282 505 282 495 Z",
+    gradient(446,523,"#58635c","#282e2a"),"#79877d",1.35);
+  fillPath("M283 479 L335 450 Q343 444 353 445 L526 458 Q533 461 534 465 L497 492 Q491 497 480 496 L290 489 Q282 487 283 479 Z",
+    gradient(444,500,"#666e68","#353f38"),"#9ca79e",1.2);
+  line([[290,491],[478,499],[492,498],[536,466]],"#161d19",1.3);
+  [[333,455,530,468],[325,459,525,471],[317,463,521,474],[310,467,515,477]].forEach(([x,y,x2,y2])=>{
+    line([[x,y],[x2,y2]],"#282f2a",1.4);
+    line([[x+1,y+.8],[x2-1,y2+.8]],"#788078",.75);
+  });
+  round(399,506,11,2,1,"#cbcdbf",null);
+}
+function arrow(s,rect){
+  const box=parts.get(s.id).marker.getBoundingClientRect();
+  const start=(s.side==="left"?box.right:box.left)-rect.left;
+  const points=[[start*W/rect.width,s.label[1]],...s.line.slice(1)];
+  const color=s.id===current.active?"#b2fc8e":"#8aa493";
+  line(points,color,s.id===current.active?1.6:1);
+  const [[x0,y0],[x,y]]=points.slice(-2), angle=Math.atan2(y-y0,x-x0);
+  const a=.53, size=7;
+  path([[x-size*Math.cos(angle-a),y-size*Math.sin(angle-a)],[x,y],[x-size*Math.cos(angle+a),y-size*Math.sin(angle+a)]]);
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  if(s.id===current.active){
+    ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);
+    ctx.lineWidth=1;ctx.strokeStyle="#abfc87";ctx.stroke();
+  }
+}
+function draw(){
+  const rect=$("drawing").getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  const field=ctx.createRadialGradient(410,253,27,410,253,436);
+  field.addColorStop(0,"#1d2d24");field.addColorStop(1,"#0e1511");
+  ctx.fillStyle=field;ctx.fillRect(0,0,W,H);
+  for(let x=12;x<W;x+=20)for(let y=12;y<H;y+=20)dot(x,y,.6,"#33483c");
+  ctx.setLineDash([5,5]);
+  line([[410,31],[410,517]],"#658176");
+  line([[193,240],[190,258]],"#627e6c");
+  line([[627,240],[630,258]],"#627e6c");
+  line([[254,93],[289,112]],"#627e6c");
+  line([[566,93],[531,112]],"#627e6c");
+  line([[220,337],[215,386]],"#627e6c");
+  line([[600,337],[605,386]],"#627e6c");
+  ctx.setLineDash([]);
+  text(218,43,"L TEMPLE");text(602,43,"R TEMPLE");
+  temple();board();
+  ctx.save();ctx.translate(W,0);ctx.scale(-1,1);temple();board();ctx.restore();
+  round(616,239,8,7,2,"#a3c3a0","#cbe5c4");
+  lensRims();waveguides();chargeCase();
+  text(410,440,"CHARGING CASE");
+  for(const s of sections)arrow(s,rect);
+}
+new ResizeObserver(draw).observe($("drawing"));
+render();
+</script>
+</body>
+</html>

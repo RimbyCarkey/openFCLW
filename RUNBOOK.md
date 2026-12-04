@@ -1662,6 +1662,41 @@ The local stock 2.3.0.24 and 2.3.2.14 codec payloads are byte-identical. Both ar
 
 **Follow-up after parity.** Train a detector for our own phrase. Compare both detectors under matched worn playback with held-out speakers, varied noise and ordinary conversation. Report missed triggers, false accepts per hour, wake-to-listening latency and standby draw. For our build, report model bytes, added firmware bytes and peak working RAM. Keep the stock size comparison open until the standalone stock model footprint can be measured separately from the full GX8002 image.
 
+### Verify stock GX8002 convolution weight precision
+
+Use the reconstructed command emitters from openCFW `v2.2.6.10` at `6ef58ebfabe35e8bcdb8009bdf503324093dc353` and the pinned NationalChip GRUS simulator at `0637b47c8fa0031f8f5651a903cd7d14716382fd`. The stock codec hash in openCFW's weight provenance matches the [Rev 45 audit](evidence/rev45-wake-word-source-audit.json). Replay only command records. The depthwise arithmetic control uses synthetic buffers.
+
+```bash
+out=$(mktemp -d)
+for file in kws_conv_commands.c kws_conv_commands.h; do
+  git -C "$opencfw" show "6ef58ebfabe35e8bcdb8009bdf503324093dc353:g2/src/codec/npu/$file" > "$out/$file"
+done
+git -C "$gxdnn" show 0637b47c8fa0031f8f5651a903cd7d14716382fd:grus/lib/libcmodel.a > "$out/libcmodel.a"
+cc -Wall -Wextra -Werror -O2 -I "$out" firmware/standalone/tests/gx8002-conv-precision.c \
+  "$out/kws_conv_commands.c" "$out/libcmodel.a" -lstdc++ -lm -Wl,--gc-sections -o "$out/conv-precision"
+"$out/conv-precision"
+```
+
+**Passed at host scope.** All five standard convolutions lowered to 210 matrix-multiply tiles selecting byte-weight decode. The simulator selected 90 bitmap loads. Clearing the stock storage-mode bit in each command disabled byte decode and bitmap loads on all 210 matched tiles. The vendor's byte decode applies FP16 scale and offset before FP16 arithmetic. All four depthwise convolutions lowered to 480 tiles whose kernel reads weights as 16-bit values. Every tile returned exact FP16 results with synthetic weights of 1.0 and 2.0. Those two FP16 representations share the same low byte and produce different outputs. [Host test receipt](evidence/gx8002-conv-precision.json) · [NationalChip quantization guide](https://document.nationalchip.com/en/software/lvp/%E9%9F%B3%E9%A2%91%E7%AE%97%E6%B3%95%E5%8F%8ANPU%E5%BC%80%E5%8F%91/NPU%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/NPU%E9%87%8F%E5%8C%96%E7%B2%BE%E5%BA%A6%E8%AF%95/)
+
+The stock-matched starting point for an independently trained phrase is native 8-bit weight storage for standard convolution and fully connected layers, with FP16 depthwise weights and FP16 arithmetic. The command stream is the compiled model program. The GX8002B accelerator and its firmware runtime execute it, and the audio frontend and keyword decoder handle its input and wake decision. These checks do not measure hardware standby draw or recognition accuracy.
+
+### Compile the existing Hey Capri v2 checkpoint for GRUS
+
+Host-only December 4, 2026. Use the local Wakesmith run `20261201-213058` and its TensorFlow streaming SavedModel. Export the six history tensors as explicit inputs and outputs and freeze the trained variables. Lower static splits and slices to Slice, remove the inference graph's control-only nodes, and omit TensorFlow 2-only attributes that carried default values. Split each time-axis depthwise kernel longer than 11 taps into shorter valid convolutions with appropriately offset inputs, then sum the results. The filter pieces preserve the original trained coefficients. The resulting float graph matched all 160 seeded feature chunks to within `2.24e-8` of the original SavedModel, with state carried between calls.
+
+Compile `stream-explicit-grus.pb` using `gxnpuc` 1.6.2 under CPython 3.7.12 and TensorFlow 1.15.5. Use GRUS, NPU32, C output, `COMPRESS: true`, and `CONV2D_COMPRESS: true`. Supply the saved model's three-frame input and six state input shapes. Select the score and six state outputs. The compiler's weight report lists five standard convolutions and the classifier's fully connected layer. The depthwise filters remain on the native FP16 path. The local experiment under `build/hey-capri-grus.P1bPq2/` retains `export-stream.py`, `lower.py`, `grus-ops.py`, `stream-grus.yaml`, and `simulate.c`. Keep the exported graph, generated C header, and checkpoint local.
+
+**Passed offline.** The compiler emitted 6,012 instruction bytes and 36,840 weight bytes, totaling 42,852 bytes. The comparable Rev 45 command and weight regions total 129,964 bytes. This build is 87,112 bytes smaller on that basis. The compiler reports 52,916 bytes when including its data allocation and 78,216 bytes when also including model input and output buffers. Those allocator totals use a broader basis than the stock commands-and-weights total. The pinned GRUS simulator completed all 160 streaming calls and replayed the six outputs as FP16 state for the next call. The maximum score difference from the original float SavedModel was `9.03e-5` on the synthetic feature set. The samples contained no wake phrases. Real wake accuracy, false accepts, physical runtime footprint, standby draw, and codec firmware integration remain open. [Offline compile receipt](evidence/gx8002-hey-capri-grus.json) · [NationalChip toolchain](https://github.com/NationalChip/gxDNN#npu-toolchain-and-api)
+
+### Replay held-out Hey Capri v2 recordings on the compiled GRUS model
+
+Use the compiled streaming model from the [native compile](#compile-the-existing-hey-capri-v2-checkpoint-for-grus) and the original Wakesmith `20261201-213058` `hey_capri_v2.tflite`. Use the two positive and four negative room clips listed in the private December 1 review's `HELDOUT.txt` files, plus all ten clips in the private comparison fixture directory. The fixture contains three positive and seven negative clips. Keep recordings and per-clip files local.
+
+Run the local helper `build/hey-capri-grus.P1bPq2/replay-recordings.py` with the Wakesmith data root, native simulator executable, and a fresh local results path. It resamples to 16 kHz mono, adds 1 second of leading silence and 0.5 seconds of trailing silence, and computes one shared TFLM feature stream at 10 ms steps. It resets both models for each clip, feeds three feature frames per call, and scores the same five-output moving average at cutoffs 0.88 and 0.90.
+
+**Passed offline.** Both models detected all five positives and triggered on none of the 11 negatives at both cutoffs. Both crossed 0.88 on the same 30 ms inference step for every positive. At 0.90 the native model crossed one step earlier on one clip and matched the other four. The highest negative peak was 0.648 for the original and 0.635 for GRUS. The original model reproduced all 14 peak scores from the December 1 comparison at recorded precision, then both models passed two additional fixture negatives. The sample is too small for a false-wakes-per-hour estimate and the replay does not test the glasses' live audio frontend or standby behavior. [Replay receipt](evidence/gx8002-hey-capri-recordings-replay.json)
+
 ### Run pretrained Okay Nabu on the standalone RAM pair
 
 Use the Apache-2.0 pretrained v2 Okay Nabu model, the pinned TensorFlow Lite Micro runtime and the TensorFlow audio frontend. `build-wake-runtime.sh` checks the source revisions and model hash. The right temple feeds 16 kHz mono PCM from the existing GX8002 path into the local detector only during the acknowledged display-suspend interval. A match sends the existing Even AI SID 7 wake event. The codec stays open briefly while Faceclaw resumes and starts ordinary LC3 audio capture. The standalone test only arms the new phrase.
