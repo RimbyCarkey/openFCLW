@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--paper:#0c100e;--surface:#131915;--ink:#ecf1eb;--sub:#a1b0a5;--line:#2a3630;--green:#a1fa7d;--plate:#101713;--muted:#9cb1a1;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-family:"Inter","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #a1fa7d;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
 header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{max-width:1536px;margin:auto;padding-inline:clamp(18px,4vw,62px)}.top{height:63px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em;font-size:18px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1d3421;color:#a1fa7d;font:700 18px var(--mono)}.top small{font:11px var(--mono);color:var(--sub);letter-spacing:.09em;text-transform:uppercase}.wrap{padding-block:34px 55px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.heading h1{font-weight:730;font-size:clamp(39px,5.3vw,74px);letter-spacing:-.075em;margin:0;line-height:.98}.heading p{margin:10px 0 0;color:var(--sub);font-size:14px}.preset{min-width:284px}.field-label{display:block;font:650 11px var(--mono);letter-spacing:.075em;text-transform:uppercase;margin-bottom:7px;color:var(--sub)}select{border:1px solid #3b4b41;border-radius:7px;background:var(--surface);width:100%;padding:8px 25px 8px 9px;min-height:38px}
-.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--plate);color:#f0f5ee;border:1px solid #303d34}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #29372e}.plate-head span:last-child,.plate-foot{color:var(--muted)}.plate-foot{border-top:1px solid #29372e;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #4a6351;border-radius:5px;padding:6px 7px;background:#19251d;color:#e0eae0;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#a1b6a5}.marker:hover,.marker[aria-pressed=true]{background:#243c26;border-color:#75bc61;color:#dcffd5}.marker[aria-pressed=true] span{color:#a1fa7d}
+.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--plate);color:#f0f5ee;border:1px solid #303d34}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #29372e}.frame-control,.plate-foot{color:var(--muted)}.frame-control{display:flex;align-items:center;gap:8px}.frame-control select{width:auto;min-height:28px;padding:3px 8px;font:inherit;color:#e0eae0}.frame-control select:focus-visible{outline-offset:2px}.plate-foot{border-top:1px solid #29372e;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #4a6351;border-radius:5px;padding:6px 7px;background:#19251d;color:#e0eae0;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#a1b6a5}.marker:hover,.marker[aria-pressed=true]{background:#243c26;border-color:#75bc61;color:#dcffd5}.marker[aria-pressed=true] span{color:#a1fa7d}
 .controls,.comparison{background:var(--surface);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #263129}.row.active{background:#1c2f20;border-left-color:#a1fa7d}.row label{font-size:12px;font-weight:680}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#a1b5a6}
 .detail{border-top:1px solid var(--line);background:#171f18;padding:12px 16px 14px;min-height:105px}.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail strong{font-size:13px}.detail p{font-size:12px;line-height:1.48;margin:6px 0;color:#b6c4b7}.detail a{font-size:11px;text-underline-offset:3px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font:650 9px var(--mono);background:#2b3530;color:#c3cdc5;white-space:nowrap}.badge.hardware{background:#24422b;color:#bcf3aa}.badge.offline{background:#283645;color:#bdcfea}.badge.limited{background:#423323;color:#eac897}
 .comparison{margin-top:15px}.compare-head{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;padding:14px 18px}.compare-head small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.compare-head form{min-width:230px}.compare-head select{min-height:33px;font-size:12px;padding-block:4px}.table-scroll{overflow:auto}.comparison table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;min-width:590px}.comparison td,.comparison th{padding:9px 18px;border-top:1px solid #2a372d;vertical-align:top}.comparison thead{color:#aab9ab;font:650 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#1a231c}.comparison tbody th{font-weight:720;width:19%}.comparison tbody tr.changed td:last-child{color:#f0c77d}.comparison tbody td:nth-child(2),.comparison tbody td:nth-child(3){width:32%}.change{font:11px var(--mono);color:var(--sub)}footer{margin-top:15px;color:var(--sub);font-size:11px;display:flex;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}footer nav{display:flex;gap:12px;flex-wrap:wrap}footer a{text-underline-offset:3px}
@@ -26,7 +26,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
   </div>
   <div class="workspace">
     <section class="plate" aria-label="Exploded schematic">
-      <div class="plate-head"><span>G2 · Exploded view</span><span>Frame B · Rectangular</span></div>
+      <div class="plate-head"><span>G2 · Exploded view</span><label class="frame-control"><span>Frame</span><select id="frame"><option value="a">G2 A · Crown Panto</option><option value="b">G2 B · Rectangular</option></select></label></div>
       <div class="drawing" id="drawing">
         <canvas id="schematic" width="820" height="535" role="img" aria-label="Exploded glasses showing separated temples, circuit boards, optics and charging case. Callouts lead to the corresponding module selectors."></canvas>
         <div id="markers"></div>
@@ -51,7 +51,7 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
   <footer>
     <span>Local planning only. Selections are saved in browser storage when available.</span>
     <nav aria-label="Drawing references">
-      <a href="https://www.evenrealities.com/products/g2-b" target="_blank" rel="noreferrer">Frame photos</a>
+      <a id="frame-source" href="https://www.evenrealities.com/products/g2-a" target="_blank" rel="noreferrer">Frame A photos</a>
       <a href="https://support.evenrealities.com/hc/en-us/articles/17842020567055-How-to-Take-Photos-of-Your-G2-Temples-for-Troubleshooting" target="_blank" rel="noreferrer">Temple photos</a>
       <a href="https://www.evenrealities.com/products/g2-case" target="_blank" rel="noreferrer">Case photos</a>
     </nav>
@@ -101,11 +101,11 @@ const builds = {
 const unknown = variant("Not documented","unknown","This snapshot does not identify a variant for this section.",null);
 const statuses = {hardware:"Hardware evidence",offline:"Offline evidence",limited:"Partial hardware evidence",unknown:"Unspecified"};
 const $ = id => document.getElementById(id);
-let current = {preset:"daily",compare:"offline",active:"render",choices:{...builds.daily.choices}};
+let current = {preset:"daily",compare:"offline",active:"render",frame:"a",choices:{...builds.daily.choices}};
 try {
   const saved=JSON.parse(localStorage.getItem("openfclw-module-map-v1")||"null");
   if(saved && Object.hasOwn(builds,saved.preset) && Object.hasOwn(builds,saved.compare) && sections.some(s=>s.id===saved.active)){
-    current={...current,...saved,choices:Object.fromEntries(sections.map(s=>[s.id,
+    current={...current,...saved,frame:saved.frame==="b"?"b":"a",choices:Object.fromEntries(sections.map(s=>[s.id,
       Object.hasOwn(s.choices,saved.choices?.[s.id])?saved.choices[s.id]:null]))};
   }
 } catch {}
@@ -148,7 +148,13 @@ function save(){try{localStorage.setItem("openfclw-module-map-v1",JSON.stringify
 $("preset").addEventListener("change",e=>{current.preset=e.target.value;current.choices={...builds[current.preset].choices};render();save()});
 $("compare").addEventListener("change",e=>{current.compare=e.target.value;render();save()});
 const getChoice=(s,key)=>s.choices[key]||unknown;
+$("frame").addEventListener("change",e=>{current.frame=e.target.value;render();save()});
 function render(){
+  $("frame").value=current.frame;
+  const frameName=current.frame==="a"?"A":"B";
+  $("frame-source").href="https://www.evenrealities.com/products/g2-"+current.frame;
+  $("frame-source").textContent="Frame "+frameName+" photos";
+  $("schematic").setAttribute("aria-label","Exploded G2 "+frameName+" schematic with temples, boards, lenses and charging case.");
   $("preset").value=current.preset;
   $("compare").value=current.compare;
   const base=builds[current.preset], compare=builds[current.compare];
@@ -247,8 +253,13 @@ function board(){
   }
 }
 function lensRims(){
-  const border="M166 263 Q165 255 174 249 Q194 236 241 234 C290 233 339 233 366 247 L387 262 Q410 256 433 262 L454 247 C481 233 530 233 579 234 Q626 236 646 249 Q655 255 654 263 L652 274 L634 279 L623 322 Q614 355 570 362 L514 362 Q469 360 453 330 L432 284 Q410 275 388 284 L367 330 Q351 360 306 362 L250 362 Q206 355 197 322 L186 279 L168 274 Z";
-  const lenses=[
+  const rounded=current.frame==="a";
+  const border=rounded?
+    "M169 254 Q179 249 196 246 Q208 243 222 233 Q239 220 267 220 L292 220 Q332 221 354 249 Q369 267 386 265 Q410 255 434 265 Q451 267 466 249 Q488 221 528 220 L553 220 Q581 220 598 233 Q612 243 624 246 Q641 249 651 254 Q655 258 654 265 Q654 274 647 276 L630 281 Q626 316 604 341 Q579 370 546 370 Q512 369 487 349 Q459 325 444 287 Q438 279 428 279 L392 279 Q382 279 376 287 Q361 325 333 349 Q308 369 274 370 Q241 370 216 341 Q194 316 190 281 L173 276 Q166 274 166 265 Q165 258 169 254 Z":"M166 263 Q165 255 174 249 Q194 236 241 234 C290 233 339 233 366 247 L387 262 Q410 256 433 262 L454 247 C481 233 530 233 579 234 Q626 236 646 249 Q655 255 654 263 L652 274 L634 279 L623 322 Q614 355 570 362 L514 362 Q469 360 453 330 L432 284 Q410 275 388 284 L367 330 Q351 360 306 362 L250 362 Q206 355 197 322 L186 279 L168 274 Z";
+  const lenses=rounded?[
+    "M200 270 Q206 251 228 239 Q244 231 268 230 L292 230 Q342 230 362 269 Q367 277 363 290 Q350 323 327 344 Q302 363 274 362 Q245 362 222 335 Q201 309 200 270 Z",
+    "M620 270 Q614 251 592 239 Q576 231 552 230 L528 230 Q478 230 458 269 Q453 277 457 290 Q470 323 493 344 Q518 363 546 362 Q575 362 598 335 Q619 309 620 270 Z"
+  ]:[
     "M196 266 Q205 249 234 246 C276 243 330 244 354 252 Q373 258 373 274 Q365 310 352 333 Q339 350 305 353 L253 352 Q217 349 206 323 Z",
     "M624 266 Q615 249 586 246 C544 243 490 244 466 252 Q447 258 447 274 Q455 310 468 333 Q481 350 515 353 L567 352 Q603 349 614 323 Z"
   ];
@@ -264,7 +275,10 @@ function lensRims(){
   fillPath("M446 309 Q439 308 439 314 L443 329 Q445 334 449 330 L450 321 Z","#a6c0af60","#b8ccbf",.7);
 }
 function waveguides(){
-  const optics=[
+  const optics=current.frame==="a"?[
+    "M194 385 Q208 373 230 374 L309 374 Q327 374 342 385 Q335 413 314 426 Q296 438 270 437 Q225 435 207 415 Q197 403 194 385 Z",
+    "M626 385 Q612 373 590 374 L511 374 Q493 374 478 385 Q485 413 506 426 Q524 438 550 437 Q595 435 613 415 Q623 403 626 385 Z"
+  ]:[
     "M193 384 Q201 374 224 373 L321 373 Q344 375 343 390 L332 415 Q324 430 297 433 L237 432 Q207 427 201 412 Z",
     "M627 384 Q619 374 596 373 L499 373 Q476 375 477 390 L488 415 Q496 430 523 433 L583 432 Q613 427 619 412 Z"
   ];
