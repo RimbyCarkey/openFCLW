@@ -1,0 +1,151 @@
+{
+  "scope": "Matched seated left-only Trial 114 RAM with case USB console open read-only versus closed after RAM release.",
+  "left_ram_sha256": "6f14d7d2798b615efd66f07cd139c9da12c92acabb38ac82205299bdd2af7597",
+  "console_open": {
+    "run": {
+      "workload": {
+        "identical_display_writes": 151,
+        "cfw_ack_notifications": 150,
+        "phy_tx_rx": [
+          2,
+          2
+        ],
+        "interval_ms": 15.0,
+        "latency": 1,
+        "supervision_timeout_s": 5.0,
+        "encrypted_before_first_display": true,
+        "wake_ack_seconds_from_connection": 27.901,
+        "renewals_after_wake_ms": [
+          21677.406,
+          66800.609,
+          111927.297
+        ],
+        "host_disconnects": 0,
+        "disconnect_reason": null,
+        "disconnect_seconds_from_connection": null,
+        "disconnect_seconds_from_wake": null,
+        "reference_crops_matching": 15,
+        "phone_completed_240s_hold": true,
+        "phone_requested_finite_hold_close": true
+      },
+      "clock": {
+        "ram_release_to_disconnect_s": null,
+        "ram_release_to_completed_hold_s": 268.746,
+        "ram_release_to_readback_start_s": 269.397
+      },
+      "timer_at_readback": {
+        "cordio_tick": 10661,
+        "lease_tick": 106,
+        "scene_clock_ms": 106610
+      },
+      "last_host_pmic_cordio_tick": 10661,
+      "ticks_after_last_host_pmic_sample": 0,
+      "last_hci_cordio_tick": 10527,
+      "ticks_after_last_hci_packet": 134,
+      "phone_handle_retained": false,
+      "controller_disconnect_events": 1,
+      "last_host_stage": "hci_read",
+      "last_host_stage_crystal_elapsed_s": 276.800568,
+      "last_pmic_vbus_hex": "0x0c",
+      "boot_fault_exception": 0,
+      "transport_error": 0,
+      "normal_release": true,
+      "any_flash_writes": false
+    },
+    "passive_serial": {
+      "capture": {
+        "bytes": 56,
+        "chunks": 1,
+        "listener_open_at_s": 0.023,
+        "first_byte_at_s": 0.024,
+        "last_byte_at_s": 0.024,
+        "listener_stop_requested_at_s": 269.234
+      },
+      "events": [
+        {
+          "event": "status_reply_missing",
+          "side": "L",
+          "counter": 1,
+          "after_ram_release_s": 0.024
+        }
+      ]
+    },
+    "serial_bytes_sent": 0
+  },
+  "console_closed": {
+    "workload": {
+      "identical_display_writes": 151,
+      "cfw_ack_notifications": 150,
+      "phy_tx_rx": [
+        2,
+        2
+      ],
+      "interval_ms": 15.0,
+      "latency": 1,
+      "supervision_timeout_s": 5.0,
+      "encrypted_before_first_display": true,
+      "wake_ack_seconds_from_connection": 28.291,
+      "renewals_after_wake_ms": [
+        21677.023,
+        66802.328,
+        111923.227
+      ],
+      "host_disconnects": 0,
+      "disconnect_reason": "0x08",
+      "disconnect_seconds_from_connection": 192.322,
+      "disconnect_seconds_from_wake": 164.031,
+      "reference_crops_matching": 15
+    },
+    "clock": {
+      "ram_release_to_disconnect_s": 193.086,
+      "ram_release_to_first_connection_s": 0.764,
+      "ram_release_to_readback_start_s": 224.655
+    },
+    "timer_at_readback": {
+      "cordio_tick": 7263,
+      "lease_tick": 72,
+      "scene_clock_ms": 72630
+    },
+    "last_host_pmic_cordio_tick": 7261,
+    "ticks_after_last_host_pmic_sample": 2,
+    "last_hci_cordio_tick": 7200,
+    "ticks_after_last_hci_packet": 63,
+    "phone_handle_retained": true,
+    "controller_disconnect_events": 0,
+    "last_host_stage": "ambient",
+    "last_host_stage_crystal_elapsed_s": 188.510986,
+    "last_pmic_vbus_hex": "0x21",
+    "boot_fault_exception": 0,
+    "transport_error": 0,
+    "normal_release": true,
+    "any_flash_writes": false
+  },
+  "case_parser": {
+    "normal_status_reply_type_hex": "0x13",
+    "recognized_left_reply_clears_failed_status_and_no_reply_counters": true,
+    "recognized_right_reply_clears_failed_status_and_no_reply_counters": true,
+    "recognized_battery_variant_handles": [
+      "charging state",
+      "charge completion",
+      "battery percent",
+      "voltage",
+      "current"
+    ],
+    "left_status_success_branch": "0x08001a4a",
+    "right_status_success_branch": "0x08001ac2",
+    "status_parser_branch": "0x08001f6e"
+  },
+  "cleanup": {
+    "both_on_installed_rev45": true,
+    "both_case_contacts_verified": true,
+    "q25_daily_foreground_verified": true,
+    "previous_q25_snoop_restored": true,
+    "only_temporary_left_bonds_removed": true,
+    "flash_writes": 0
+  },
+  "limits": [
+    "The console-open run did not reproduce, so the missing-reset log cannot resolve the cause of the timeout.",
+    "The console condition differed across one run per condition. The effect of opening the port is a candidate, without a proven mechanism.",
+    "The case parser links the status reply to the counter. The live accepted reply fields and the reset during a failing run remain unverified."
+  ]
+}
