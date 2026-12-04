@@ -340,6 +340,13 @@ with session:
                 words = struct.unpack('<18I', helper.read(symbols['physical_hci_read_trace'], 72))
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
+            if 'case_uart_report' in symbols:
+                address = symbols['case_uart_report']
+                header = ('marker', 'board', 'rx_count', 'error')
+                tail = ('replies', 'battery_mv', 'battery_percent', 'charge_complete',
+                        'tx_errors', 'current_ma')
+                results['case_uart'] = dict(zip(header, struct.unpack('<4I', helper.read(address, 16))))
+                results['case_uart'].update(zip(tail, struct.unpack('<5Ii', helper.read(address + 400, 24))))
             timer_fields = ('cordio_tick', 'lease_tick', 'scene_clock_ms')
             if all(field in symbols for field in timer_fields):
                 results['timer_progress'] = {

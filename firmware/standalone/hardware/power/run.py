@@ -16,14 +16,15 @@ from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'stereo'))
-from install import trial_140_identity, verify_trial_140
+from install import BOOT_SHA, REV45_SHA, trial_140_identity, verify_trial_140
 from observed_case import prepare, sha
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('output', type=Path)
 parser.add_argument('side', choices=['left', 'right'])
 parser.add_argument('--image-sha256', required=True)
-parser.add_argument('--probe', choices=['docked', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3'], default='docked')
+parser.add_argument('--probe', choices=['docked', 'case-uart', 'case-uart-reply', 'wake', 'system-wake', 'ambient', 'pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3'], default='docked')
+parser.add_argument('--rev45-image', type=Path, help='pinned installed application for the case UART probe')
 parser.add_argument('--ambient-tag', type=int, default=0x5333, help='tag compiled into the ambient image')
 parser.add_argument('--installed-image', type=Path, help='pinned Trial 140 image for the selected temple')
 parser.add_argument('--i2s-long-dma', action='store_true', help='expect 128 consecutive DMA blocks')
@@ -41,10 +42,20 @@ if bool(args.tone_file) != bool(args.tone_sink) or (args.tone_file and args.prob
 if not 1 <= args.ambient_tag <= 0xffff:
     parser.error('--ambient-tag must be an integer from 1 to 65535')
 audio_probe = args.probe in ('pdm', 'codec', 'codec-i2s', 'codec-i2s-dma', 'codec-i2s-lc3', 'lc3')
+case_uart_reply = args.probe == 'case-uart-reply'
+case_uart = args.probe == 'case-uart' or case_uart_reply
+if bool(args.rev45_image) != case_uart:
+    parser.error('--rev45-image is required for the case UART probe only')
 if bool(args.installed_image) != audio_probe:
     parser.error('--installed-image is required for microphone and LC3 probes only')
 if args.installed_image:
     installed_identity = trial_140_identity(args.side, args.installed_image)
+elif case_uart:
+    bootloader = Path('build/bootloader.bin').read_bytes()
+    application = recovery.application(args.rev45_image.read_bytes())
+    if sha(bootloader) != BOOT_SHA or sha(application) != REV45_SHA:
+        raise SystemExit('Pinned Rev 45 application or recovery bootloader hash mismatch')
+    installed_identity = (bootloader, application)
 out = args.output.resolve()
 audit = out / args.side
 audit.mkdir()
@@ -70,11 +81,11 @@ crc = zlib.crc32(padded)
 lines = (out / 'symbols.txt').read_text().splitlines()
 docked = args.probe == 'docked'
 ambient = args.probe == 'ambient'
-symbol = {'docked': 'charging_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report', 'codec': 'codec_report', 'codec-i2s': 'codec_report', 'codec-i2s-dma': 'codec_report', 'codec-i2s-lc3': 'codec_report', 'lc3': 'lc3_report'}.get(args.probe, 'wake_report')
+symbol = {'docked': 'charging_report', 'case-uart': 'case_uart_report', 'case-uart-reply': 'case_uart_report', 'ambient': 'ambient_report', 'pdm': 'pdm_report', 'codec': 'codec_report', 'codec-i2s': 'codec_report', 'codec-i2s-dma': 'codec_report', 'codec-i2s-lc3': 'codec_report', 'lc3': 'lc3_report'}.get(args.probe, 'wake_report')
 report_address = next(int(line.split()[0], 16) for line in lines if line.endswith(' ' + symbol))
 system_wake = args.probe == 'system-wake'
-complete = {'docked': 0x43484732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332, 'codec-i2s-dma': 0x47584332, 'codec-i2s-lc3': 0x47584332, 'lc3': 0x4c433332}[args.probe]
-report_size = {'docked': 64, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 492 if args.i2s_long_dma else 472, 'codec-i2s-lc3': 728 if args.i2s_long_dma else 696, 'lc3': 236}[args.probe]
+complete = {'docked': 0x43484732, 'case-uart': 0x504f4732, 'case-uart-reply': 0x504f4732, 'wake': 0x57534c32, 'system-wake': 0x53595734, 'ambient': 0x414c0000 | args.ambient_tag, 'pdm': 0x50444d32, 'codec': 0x47584332, 'codec-i2s': 0x47584332, 'codec-i2s-dma': 0x47584332, 'codec-i2s-lc3': 0x47584332, 'lc3': 0x4c433332}[args.probe]
+report_size = {'docked': 64, 'case-uart': 424, 'case-uart-reply': 424, 'wake': 56, 'system-wake': 128, 'ambient': 44, 'pdm': 920, 'codec': 56, 'codec-i2s': 1992, 'codec-i2s-dma': 492 if args.i2s_long_dma else 472, 'codec-i2s-lc3': 728 if args.i2s_long_dma else 696, 'lc3': 236}[args.probe]
 case = read_post_reset_case_telemetry(port, attempts=1)
 if case['case_version'] != '1.2.57' or not (case['left_present'] and case['right_present']):
     raise SystemExit('Case 1.2.57 and both seated temples are required')
@@ -85,10 +96,10 @@ with boot:
     try:
         if helper.read(recovery.UPDATE_FLAG, 4) != b'\xff' * 4:
             raise RuntimeError('Stock OTA pending')
-        if args.installed_image:
+        if args.installed_image or case_uart:
             verify_trial_140(helper, *installed_identity)
             boot.report[f'{args.probe}_installed_application_verified'] = True
-        if system_wake or audio_probe:
+        if system_wake or audio_probe or case_uart:
             previous_report = helper.read(report_address, report_size)
         elif struct.unpack('<I', helper.read(report_address, 4))[0] == complete:
             raise RuntimeError('A completed report is already present')
@@ -133,6 +144,25 @@ with readback:
             record.update(board=f'{context:08x}',
                           samples=[list(row) for row in struct.iter_unpack('4B', payload[16:])][:samples])
             readback.report['docked_charge'] = record
+        elif case_uart:
+            data = struct.unpack_from('<64H', payload, 16)[:samples]
+            ticks = struct.unpack_from('<64I', payload, 144)[:samples]
+            polls = 0
+            for index in range(len(data) - 6):
+                frame = data[index:index + 7]
+                if (frame[:4] == (0x13, 0, 0, 1) and max(frame) <= 255
+                        and (frame[4] & 0x7f) <= 100 and frame[5] in (1, 2)
+                        and frame[6] == ((0x7d + len(frame) + sum(frame[:-1])) & 0xff)
+                        and ticks[index + 6] - ticks[index] <= 8):
+                    polls += 1
+            replies, mv, percent, complete_charge, tx_errors, current = struct.unpack_from('<5Ii', payload, 400)
+            record.update(board=f'{context:08x}', fresh=payload != previous_report,
+                          valid_status_polls=polls, rx=list(zip(ticks, data)),
+                          replies=replies, battery_mv=mv, battery_percent=percent,
+                          charge_complete=complete_charge, current_ma=current, tx_errors=tx_errors)
+            readback.report['case_uart'] = record
+            print(f'{args.side}: received {samples} bytes, {polls} valid case polls, {replies} replies.',
+                  flush=True)
         elif ambient:
             original, active, restored, *raw = struct.unpack_from('<3I8H', payload, 16)
             raw = raw[:samples]
@@ -288,6 +318,10 @@ if decode_lc3 and magic == complete and error == 0:
 print(json.dumps(record), flush=True)
 if docked:
     passed = (magic, context & 0xffff, samples, error) == (complete, 0x0501, 12, 0)
+elif case_uart:
+    passed = (magic == complete and error == 0 and record['fresh']
+              and record['valid_status_polls'] > 0 and record['tx_errors'] == 0
+              and (record['replies'] > 0 if case_uart_reply else record['replies'] == 0))
 elif ambient:
     passed = (magic, context, samples, error) == (complete, 0x54493001, 8, 0)
 elif args.probe == 'lc3':

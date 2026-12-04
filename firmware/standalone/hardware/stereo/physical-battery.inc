@@ -64,3 +64,54 @@ bool physical_battery_sample(uint8_t *percentage, uint8_t *charging)
     physical_battery_report.charger = charger;
     return true;
 }
+
+#ifdef FACECLAW_CASE_UART_REPLY
+static bool read_case_battery_current(int *milliamps)
+{
+    /* nPM1300 single-shot VBAT+IBAT. Restore ADC enables after the sample. */
+    const uint16_t current_enable = 0x0524, current_status = 0x0510;
+    const uint8_t current_ready = 1u << 6;
+    uint8_t saved_config, saved_enable, status, event, msb, lsb;
+    if (!iom_read(PMIC_ADC_CONFIG, &saved_config) || !iom_read(current_enable, &saved_enable))
+        return false;
+    if (!iom_write(PMIC_ADC_CONFIG, saved_config & ~VBAT_BURST)) return false;
+    bool valid = false;
+    if (iom_write(current_enable, 1) && iom_write(PMIC_ADC_EVENT_CLEAR, current_ready)
+        && iom_write(PMIC_VBAT_TASK, 1)) {
+        for (unsigned i = 0; i < 150; ++i) {
+            if (!iom_read(PMIC_ADC_EVENT_SET, &event)) break;
+            if (!(event & current_ready)) continue;
+            valid = iom_read(current_status, &status) && !(status & 0x10u)
+                && iom_read(0x0518, &msb) && iom_read(PMIC_ADC_BURST_LSB, &lsb);
+            break;
+        }
+    }
+    bool restored_enable = iom_write(current_enable, saved_enable);
+    bool restored_config = iom_write(PMIC_ADC_CONFIG, saved_config);
+    if (!valid || !restored_enable || !restored_config) return false;
+
+    const uint8_t mode = (status >> 2) & 3u;
+    if (mode == 2) {
+        *milliamps = 0; /* VBUS powers the system in this mode. */
+        return true;
+    }
+    if (mode != 3 || !iom_read(0x0308, &event) || !iom_read(0x0309, &status)) return false;
+    const unsigned adc = ((unsigned)msb << 2) | ((lsb >> 4) & 3u);
+    const unsigned limit_ma = 4u * event + 2u * (status & 1u);
+    const unsigned measured = (adc * limit_ma * 125u + 51150u) / 102300u;
+    if (measured > 255) return false;
+    *milliamps = (int)measured;
+    return true;
+}
+
+bool physical_case_battery(unsigned *millivolts, uint8_t *percentage, uint8_t *complete,
+                           int *milliamps)
+{
+    uint8_t charging;
+    if (!physical_battery_sample(percentage, &charging) || !physical_battery_docked())
+        return false;
+    *millivolts = physical_battery_report.millivolts;
+    *complete = (physical_battery_report.charger & CHARGE_COMPLETE) != 0;
+    return read_case_battery_current(milliamps);
+}
+#endif

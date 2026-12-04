@@ -17,7 +17,7 @@ static void physical_ambient_reset_level(void);
 #endif
 volatile uint32_t physical_visible_checksum;
 
-#ifdef FACECLAW_PHYSICAL_BATTERY
+#if defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_CASE_UART_REPLY)
 #include "physical-battery.inc"
 #endif
 

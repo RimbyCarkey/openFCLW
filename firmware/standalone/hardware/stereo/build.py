@@ -64,6 +64,7 @@ parser.add_argument('--ambient-reference-curve', action='store_true',
 parser.add_argument('--ambient-indoor-curve', action='store_true',
                     help='Use the tuned standalone brightness curve with a 35%% minimum')
 parser.add_argument('--battery-report', action='store_true', help='Reply with live nPM1300 charging and a bench voltage-based battery estimate')
+parser.add_argument('--case-uart-reply', action='store_true', help='Run the left seated case UART responder in RAM')
 parser.add_argument('--power-status', action='store_true', help='Include read-only PMIC status in the live capture')
 parser.add_argument('--hci-read-trace', action='store_true', help='Record controller SPI ingress diagnostics in RAM')
 parser.add_argument('--ready-trace', action='store_true', help='Retain READY, GPIO IRQ and IOM6 receive history in RAM')
@@ -456,7 +457,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
                     'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
-                    'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace',
+                    'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace', 'case_uart_report',
                     'cordio_tick', 'lease_tick', 'scene_clock_ms',
                     'physical_audio_tx_trace', 'physical_audio_tx_entries',
                     'physical_audio_credit_skips',
@@ -552,6 +553,11 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DPHYSICAL_WEAR_REPORT')
     if args.live_log:
         flags.append(f'-DPHYSICAL_LOG_TRIAL={args.pair_index}')
+    if args.case_uart_reply and side == 'left':
+        if args.application_image:
+            parser.error('--case-uart-reply is limited to RAM images')
+        sources.append(root.parent / 'power' / 'case-uart.c')
+        flags.extend(['-DFACECLAW_CASE_UART_REPLY', '-DFACECLAW_CASE_UART_CONNECTED'])
     if args.power_status:
         flags.append('-DPHYSICAL_POWER_STATUS')
     if args.battery_report:

@@ -923,12 +923,20 @@ static bool poll_connected_touch_fallback(uint32_t *frame_id, bool connected)
 }
 #endif
 
+#ifdef FACECLAW_CASE_UART_CONNECTED
+void physical_case_uart_start(void);
+void physical_case_uart_poll(void);
+#endif
+
 void transport_run(void)
 {
     if (!display_start()) {
         transport_report.error = 1;
         return;
     }
+#ifdef FACECLAW_CASE_UART_CONNECTED
+    physical_case_uart_start();
+#endif
 #ifdef FACECLAW_TOUCH_GPIO
     if (!touch_start()) {
         transport_report.error = 16;
@@ -1040,6 +1048,9 @@ void transport_run(void)
     ++physical_local_wake_report[3];
 #endif
     for (uint32_t received = 0;;) {
+#ifdef FACECLAW_CASE_UART_CONNECTED
+        physical_case_uart_poll();
+#endif
 #if defined(FACECLAW_PHYSICAL_AUDIO_LIVE) && !defined(PHYSICAL_WAKE_WORD)
         if (!ble_audio_live_poll((uint16_t)transport_report.handle)) {
             transport_report.error = 18;

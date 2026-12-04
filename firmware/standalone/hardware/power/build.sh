@@ -5,8 +5,13 @@ mkdir -- "${1:?Specify a new output directory}"
 out=$(cd -- "$1" && pwd)
 kind=${2:-docked}
 source="$kind.c"
+extra_objects=()
 case "$kind" in
-    docked) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
+    docked|case-uart) defines=(-DFACECLAW_REV45_RAM_TEST) ;;
+    case-uart-reply)
+        source=case-uart.c
+        defines=(-DFACECLAW_REV45_RAM_TEST -DFACECLAW_CASE_UART_REPLY -DFACECLAW_PHYSICAL_BATTERY -DFACECLAW_PHYSICAL_TRANSPORT)
+        ;;
     ambient)
         tag=${3:-21299}
         [[ $tag =~ ^[1-9][0-9]{0,4}$ ]] && ((tag <= 65535)) || {
@@ -59,13 +64,20 @@ case "$kind" in
         source=wake.c
         defines=(-DFACECLAW_STIMER_WAKE_TEST -DFACECLAW_SYSTEM_DEEP_SLEEP_TEST)
         ;;
-    *) echo 'Unknown probe. Choose docked, ambient, codec, codec-i2s, codec-i2s-16, codec-i2s-untagged, codec-i2s-dma, codec-i2s-queued, codec-i2s-queued-long, codec-i2s-words, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
+    *) echo 'Unknown probe. Choose docked, case-uart, case-uart-reply, ambient, codec, codec-i2s, codec-i2s-16, codec-i2s-untagged, codec-i2s-dma, codec-i2s-queued, codec-i2s-queued-long, codec-i2s-words, pdm, pdm-rail, pdm-powered, pdm-right, wake, or system-wake.' >&2; exit 2 ;;
 esac
 flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
     -ffreestanding -fno-builtin "${defines[@]}" -Wall -Wextra -Werror -Oz)
+link_flags=()
+if [[ $kind == case-uart-reply ]]; then
+    flags+=(-ffunction-sections -fdata-sections -I"$source_dir/../..")
+    clang "${flags[@]}" -c "$source_dir/../stereo/display-physical.c" -o "$out/battery.o"
+    extra_objects+=("$out/battery.o")
+    link_flags+=(--gc-sections)
+fi
 clang "${flags[@]}" -c "$source_dir/../../startup.c" -o "$out/startup.o"
 clang "${flags[@]}" -c "$source_dir/$source" -o "$out/probe.o"
-ld.lld -T "$source_dir/../panel/itcm.ld" -o "$out/faceclaw.elf" "$out/startup.o" "$out/probe.o"
+ld.lld "${link_flags[@]}" -T "$source_dir/../panel/itcm.ld" -o "$out/faceclaw.elf" "$out/startup.o" "$out/probe.o" "${extra_objects[@]}"
 llvm-objcopy -O binary "$out/faceclaw.elf" "$out/faceclaw.bin"
 llvm-nm "$out/faceclaw.elf" > "$out/symbols.txt"
 shasum -a 256 "$out/faceclaw.bin"
