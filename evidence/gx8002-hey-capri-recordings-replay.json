@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-04",
+  "scope": "Offline replay through original Hey Capri v2 TFLite and same-checkpoint GRUS host simulation",
+  "compile_receipt": "gx8002-hey-capri-grus.json",
+  "original_tflite_sha256": "f59fa68b15aeecd9442b6a62c2e392767c0fefb8a627851856671c900ddb3cf2",
+  "compiled_header_sha256": "04f70bbcfe699fb5f836af2676c0c3ef444bf8b59e8f1a880dbe9f5e182e045c",
+  "comparison_columns": [
+    "original_tflite",
+    "compiled_grus"
+  ],
+  "scoring": {
+    "sample_rate_hz": 16000,
+    "feature_step_ms": 10,
+    "feature_frames_per_inference": 3,
+    "preroll_ms": 1000,
+    "postroll_ms": 500,
+    "score_average_frames": 5,
+    "state_reset_between_clips": true
+  },
+  "summary": {
+    "0.88": {
+      "room_positive": {
+        "clips": 2,
+        "triggers": [
+          2,
+          2
+        ]
+      },
+      "room_negative": {
+        "clips": 4,
+        "triggers": [
+          0,
+          0
+        ]
+      },
+      "fixture_positive": {
+        "clips": 3,
+        "triggers": [
+          3,
+          3
+        ]
+      },
+      "fixture_negative": {
+        "clips": 7,
+        "triggers": [
+          0,
+          0
+        ]
+      }
+    },
+    "0.9": {
+      "room_positive": {
+        "clips": 2,
+        "triggers": [
+          2,
+          2
+        ]
+      },
+      "room_negative": {
+        "clips": 4,
+        "triggers": [
+          0,
+          0
+        ]
+      },
+      "fixture_positive": {
+        "clips": 3,
+        "triggers": [
+          3,
+          3
+        ]
+      },
+      "fixture_negative": {
+        "clips": 7,
+        "triggers": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "matched_original_scores_from_previous_14_clip_replay": true,
+  "inference_windows_per_model": 2321,
+  "largest_negative_peak": [
+    0.6478431372549021,
+    0.634765625
+  ],
+  "smallest_positive_peak": [
+    0.9717647058823529,
+    0.9710937502000001
+  ],
+  "first_crossings_aligned_at_0_88": true,
+  "grus_first_crossings_one_window_earlier_at_0_90": 1,
+  "physical_device_used": false
+}
