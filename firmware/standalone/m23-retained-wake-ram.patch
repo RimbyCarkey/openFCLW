@@ -1,0 +1,112 @@
+--- a/firmware/standalone/ble-session.c
++++ b/firmware/standalone/ble-session.c
+@@ -759,7 +759,7 @@
+ #if defined(FACECLAW_HACK_LAB)
+     uint8_t body[23] = {8, 2, 0x10, magic};
+ #elif defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
+-    uint8_t body[23] = {8, 2, 0x10, magic};
++    uint8_t body[26] = {8, 2, 0x10, magic};
+ #elif defined(FACECLAW_SCENE_CACHE) || defined(FACECLAW_FULL_PANEL)
+     uint8_t body[17] = {8, 2, 0x10, magic};
+ #else
+@@ -822,6 +822,12 @@
+         body[length++] = 8;
+         body[length++] = 1;
+     }
++    /* Field 139 allows a cached split select to resume the display session. */
++    if (length + 3u <= sizeof(body) && peer_mtu >= 13u + length + 3u) {
++        body[length++] = 0xd8;
++        body[length++] = 8;
++        body[length++] = 1;
++    }
+ #endif
+     return reply_tpl(connection, sequence, 9, body, length);
+ }
+--- a/firmware/standalone/scene-session.c
++++ b/firmware/standalone/scene-session.c
+@@ -339,7 +339,7 @@
+         break;
+ #ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
+     case 38: {
+-        if (size != 10 || body[1] > 2) return SCENE_REJECTED;
++        if (size != 10 || body[1] > 3) return SCENE_REJECTED;
+         if (!full_cache_front || full_staged || scene.root != SCENE_NO_ROOT)
+             return SCENE_CACHE_MISS;
+         bool matches = true;
+--- a/firmware/standalone/transport.c
++++ b/firmware/standalone/transport.c
+@@ -1425,7 +1425,7 @@
+ #ifdef FACECLAW_COMPRESSED
+         if (valid_att(packet, length) && length >= 19 && packet[9] == 0x52
+             && u16(packet + 10) == BLE_WRITE_HANDLE && packet[18] == SID) {
+-#ifdef FACECLAW_APP_DISPLAY
++#if defined(FACECLAW_APP_DISPLAY) && !defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
+             if (app_suspended) {
+                 ++transport_report.rejected;
+                 continue;
+@@ -1442,8 +1442,24 @@
+                 continue;
+             }
+ #ifdef FACECLAW_APP_DISPLAY
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++            const bool retained_select = message.length == 10 && message.body[0] == 38 && message.body[1] == 3;
++            if (app_suspended && !retained_select) {
++                ++transport_report.rejected;
++                continue;
++            }
++#else
++            const bool retained_select = false;
++#endif
+             if (!control_state.framebuffer_active) {
+-                ++transport_report.rejected;
++                if (retained_select) {
++                    if (!acknowledge(message.stream, message.checksum, 0, message.lens, false)) {
++                        transport_report.error = 4;
++                        return;
++                    }
++                } else {
++                    ++transport_report.rejected;
++                }
+                 continue;
+             }
+             enum SceneResult scene_result = scene_session_record(message.body, message.length,
+@@ -1466,6 +1482,9 @@
+                 continue;
+             }
+ #endif
++            // Only a validated SELECT releases suspend. It stages the parked raster
++            // without lighting the panel; the phone still waits for both selects.
++            if (retained_select && scene_result == SCENE_ACCEPTED) app_suspended = false;
+             if (scene_result == SCENE_PRESENTED) {
+                 transport_report.rendered = 1;
+ #ifdef PHYSICAL_AWAKE_TOUCH
+--- a/firmware/standalone/tests/full-panel-wake-cache.c
++++ b/firmware/standalone/tests/full-panel-wake-cache.c
+@@ -71,6 +71,8 @@
+     const uint8_t combined[] = {38, 2, 1, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t bad_combined[] = {38, 2, 2, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t stale[] = {38, 1, 2, 0, 0, 0, 0, 0, 0, 0};
++    const uint8_t resume[] = {38, 3, 1, 0, 0, 0, 0, 0, 0, 0};
++    const uint8_t bad_resume[] = {38, 3, 2, 0, 0, 0, 0, 0, 0, 0};
+     const uint8_t present[] = {28};
+     uint32_t id = 0;
+     scene_session_reset();
+@@ -97,9 +99,16 @@
+     assert(RECORD(combined, 2073) == SCENE_ACCEPTED && transfers == presented);
+     assert(RECORD(blank, 2074) == SCENE_ACCEPTED);
+     assert(RECORD(present, 2075) == SCENE_PRESENTED);
+-    assert(RECORD(stale, 2076) == SCENE_CACHE_MISS);
++    assert(RECORD(bad_resume, 2076) == SCENE_CACHE_MISS && panel[0] == 0);
++    presented = transfers;
++    assert(RECORD(resume, 2077) == SCENE_ACCEPTED && transfers == presented);
++    assert(RECORD(present, 2078) == SCENE_PRESENTED);
++    assert(memcmp(panel, front, sizeof(front)) == 0);
++    assert(RECORD(blank, 2079) == SCENE_ACCEPTED);
++    assert(RECORD(present, 2080) == SCENE_PRESENTED);
++    assert(RECORD(bad_resume, 2081) == SCENE_CACHE_MISS && panel[0] == 0);
+     full_frame(&id, 5);
+     assert(panel[0] == 0x55 && panel[PACKED_BYTES - 1] == 0x55);
+     scene_session_reset();
+-    assert(RECORD(restore, 2080) == SCENE_CACHE_MISS);
++    assert(RECORD(resume, 2082) == SCENE_CACHE_MISS);
+ }
