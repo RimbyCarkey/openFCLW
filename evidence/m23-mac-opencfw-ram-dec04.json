@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-04",
+  "scope": "Physical Mac bench, Q25 wireless ADB, ITCM RAM only, openFCLW installed hybrid baseline",
+  "source": "9d8c6362a642cfc4296222a1dfaba198247c5e20",
+  "case_firmware": "1.2.57",
+  "setup": {
+    "existing_development_bonds_seeded_in_RAM": true,
+    "usb_reseat_cleared_short_bridge_responses": true,
+    "combined_optional_audio_tx_trace_exceeded_reserved_stack": true,
+    "temporary_RAM_disk_used_after_host_ENOSPC": true,
+    "ram_image_sha256": {
+      "left": "b9971985cf8020b64ca94a1685f85d4d80dccc9695d23df93118d91a7761bd1f",
+      "right": "55cef54763e7b6160f8ddb9605e889c49554e2e90f1aec6e049817a659ff87e7"
+    },
+    "installed_application_sha256_normalized_journal": {
+      "left": "e18459b673d7f2bb633f877a91e36cb1c5906da9097bd601c65a1986e269d6d5",
+      "right": "b4f2ae88daabfe1743e61735c9d1a90ca7a02caddaa7b5f30e104f37de5244bf"
+    }
+  },
+  "case_query": {
+    "connection_att_mtu": 220,
+    "all_recorded_case_replies_crc_valid": true,
+    "docked_responses": [
+      {
+        "in_case": true,
+        "battery_percent": 100,
+        "charging": true
+      },
+      {
+        "in_case": true
+      },
+      {
+        "in_case": true
+      }
+    ],
+    "undocked_responses": [
+      {}
+    ],
+    "uart_replies": {
+      "left": 109,
+      "right": 38
+    },
+    "uart_transmit_errors": {
+      "left": 0,
+      "right": 0
+    },
+    "temple_battery_percent_at_final_readback": {
+      "left": 99,
+      "right": 99
+    },
+    "live_poll_age_at_each_query_measured": false,
+    "regular_app_case_UI_verified": false
+  },
+  "right_mic": {
+    "dma_blocks_completed": 1903,
+    "short_blocks": 0,
+    "dma_completion_interval_crystal_ticks": [
+      1630,
+      1663
+    ],
+    "measured_interval_sum_seconds": 95.552,
+    "lc3_groups_submitted": 1903,
+    "codec_open_acks": 1,
+    "codec_close_acks": 1,
+    "q25_counters_before_helper_failed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "q25_median_arrival_gap_ms": 119.301,
+    "q25_max_arrival_gap_ms": 120.163,
+    "q25_target_groups_reached": false,
+    "delayed_capture_poll_and_bank_order_instrumented": false
+  },
+  "brightness": {
+    "fixed_scene_present_acked_both": true,
+    "wearer_fixed_scene": "Left appeared first, then right. Both disappeared soon afterward and the Faceclaw launcher appeared.",
+    "wearer_launcher_shade_light_shade": "Both remained visible with no obvious change in brightness.",
+    "right_als_samples": 329,
+    "right_als_centilux_range": [
+      0,
+      440
+    ],
+    "target_percent_by_side": {
+      "left": [
+        50,
+        50,
+        35,
+        50,
+        35,
+        50,
+        35,
+        50
+      ],
+      "right": [
+        50,
+        50,
+        35,
+        50,
+        35,
+        50,
+        35,
+        50
+      ]
+    },
+    "luminance_register_by_side": {
+      "left": [
+        2954,
+        2954,
+        2400,
+        2954,
+        2400,
+        2954,
+        2400,
+        2954
+      ],
+      "right": [
+        2954,
+        2954,
+        2400,
+        2954,
+        2400,
+        2954,
+        2400,
+        2954
+      ]
+    },
+    "ambient_faults": {
+      "left": 0,
+      "right": 0
+    },
+    "optical_match_verified": false
+  },
+  "cleanup": {
+    "both_case_routes_restored": true,
+    "both_released_to_verified_installed_openFCLW": true,
+    "faceclaw_foreground": true,
+    "firmware_flash_writes": false
+  }
+}
