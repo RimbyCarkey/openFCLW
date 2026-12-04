@@ -8,7 +8,8 @@ import struct
 from PIL import ImageFont
 
 FONT_SHA = '15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125'
-LABELS = ('Home', 'All Apps', 'System', 'Brightness', 'Battery', 'Connected', 'Back')
+LABELS = ('Home', 'All Apps', 'System', 'Brightness', 'Battery', 'Connected', 'Back',
+          'Return to Home', 'Focus app switcher', 'Voice input', 'Handwriting', 'Debug', 'Close window')
 # Twelve rows of twelve bits. A zero bit leaves the background unchanged.
 SYMBOLS = (
     (0, 0, 0x080, 0x100, 0x200, 0x7fe, 0x7fe, 0x200, 0x100, 0x080, 0, 0),
@@ -18,6 +19,7 @@ SYMBOLS = (
     (0, 0x008, 0x018, 0x038, 0x070, 0x0fe, 0x01c, 0x038, 0x030, 0x020, 0, 0),
     (0, 0x060, 0x264, 0x0f0, 0x198, 0x666, 0x666, 0x198, 0x0f0, 0x264, 0x060, 0),
     (0, 0, 0x070, 0x0d8, 0x18c, 0x386, 0x61c, 0x318, 0x1b0, 0x0e0, 0, 0),
+    (0, 0, 0x200, 0x100, 0x080, 0x040, 0x080, 0x100, 0x200, 0, 0, 0),
 )
 # kind, asset id, x, baseline (labels) or top (symbols).
 COMMON = ((1, 0, 26, 35), (0, 2, 52, 76), (1, 5, 26, 64),

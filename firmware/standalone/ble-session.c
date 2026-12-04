@@ -735,7 +735,7 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
     /* An empty settings group acknowledges the query without inventing a
      * battery measurement or advertising an unsupported firmware revision. */
 #if defined(FACECLAW_HACK_LAB)
-    uint8_t body[20] = {8, 2, 0x10, magic};
+    uint8_t body[23] = {8, 2, 0x10, magic};
 #elif defined(FACECLAW_SCENE_CACHE)
     uint8_t body[17] = {8, 2, 0x10, magic};
 #else
@@ -771,6 +771,9 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
 #endif
 #ifdef FACECLAW_HACK_LAB
     body[length++] = 0xb0;
+    body[length++] = 8;
+    body[length++] = 1;
+    body[length++] = 0xb8;
     body[length++] = 8;
     body[length++] = 1;
 #endif

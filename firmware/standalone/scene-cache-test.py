@@ -156,6 +156,32 @@ def run_hack(directory, assets):
             assert lens.record(bytes(invalid)) == 0 and lens.visible() == hack_reference(assets, page)
 
 
+def run_hybrid(directory, assets):
+    for side in ('left', 'right'):
+        lens = Lens(directory, f'hybrid-{side}', hack_assets=assets)
+        store = control(36, 1, 42)
+        select = control(32, 1, 42)
+        command = bytes((35, 2)) + struct.pack('<BBHHB', 0, 7, 64, 110, 10)
+        command += struct.pack('<BBHHB', 1, 7, 50, 98, 15)
+        assert lens.record(command) == 0
+        assert lens.record(store) == 1
+        for band in bands(4):
+            assert lens.record(band) == 1
+        invalid = command[:-1] + bytes((16,))
+        assert lens.record(invalid) == 0
+        assert lens.record(command) == 1
+        assert lens.record(b'\x1c') == 2
+        pixels = lens.visible()
+        colors = set(pixels)
+        assert 68 in colors and 170 in colors and 255 in colors and len(colors) > 3
+        assert pixels[:90 * WIDTH] == bytes((68,)) * (90 * WIDTH)
+        flat(lens, 7)
+        assert lens.record(select) == 1
+        assert lens.record(b'\x1c') == 2 and lens.visible() == pixels
+        assert lens.record(b'\x21\x01') == 1
+        assert lens.record(select) == 4
+
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
@@ -165,5 +191,7 @@ if __name__ == '__main__':
         run(Path(scratch))
         if args.hack_assets:
             run_hack(Path(scratch), args.hack_assets)
+            run_hybrid(Path(scratch), args.hack_assets)
             print('Both Hack pages match all reference pixels on both lenses; invalid items leave the front unchanged.')
+            print('A live-band base plus local labels stores and recalls exact raster pixels.')
     print('Two slots, exact bilateral replay, one-sided miss and reset verified through firmware C.')

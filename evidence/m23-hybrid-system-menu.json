@@ -1,0 +1,80 @@
+{
+  "scope": "Physical seated Q25 regular Faceclaw Lab Mode, both temples RAM-only",
+  "companion_commit": "db28ad20",
+  "host_kotlin": {
+    "passed": 518,
+    "failed": 0
+  },
+  "cache_capacity_per_eye_bytes": 8752,
+  "cache_projection_from_matched_wire_pixels_bytes": {
+    "left": 8314,
+    "right": 8313
+  },
+  "ram_image": {
+    "left": {
+      "sha256": "1e6966ecc845631758c9240cdb53903ebe714c1b8415a23a4a61b7c2f1bd2dad",
+      "bytes": 57644
+    },
+    "right": {
+      "sha256": "fc2d659d10bfc0f2cf18ea4b395900d9deddf37f500512feaefa2d7b5ae2d9a9",
+      "bytes": 60596
+    }
+  },
+  "measurements": {
+    "initial_frame": {
+      "stereo_writes": 76,
+      "stereo_att_value_bytes": 4099,
+      "first_att_write_to_bilateral_ack_ms": 1724,
+      "visible_sha256": {
+        "left": "aa49997049b9b04ea18e0a98bc092c027ccf68890359724c350ebc6923ab7829",
+        "right": "c161111cd5d4863f561b2662d0038110976164f55c3c3db0de7a65c246f87565"
+      }
+    },
+    "cold": {
+      "stereo_writes": 92,
+      "stereo_att_value_bytes": 4887,
+      "first_att_write_to_bilateral_ack_ms": 1746,
+      "visible_sha256": {
+        "left": "46a01897f151972d4b73252ef41a203c1ad02450c019db459b3cba66654c73d1",
+        "right": "5be8f3fffdb0ac23a3403e6bdde82b88c4114298fce3d83a12cc45c2d9b1125a"
+      }
+    },
+    "dismissed": {
+      "stereo_writes": 22,
+      "stereo_att_value_bytes": 658,
+      "first_att_write_to_bilateral_ack_ms": 469,
+      "visible_sha256": {
+        "left": "aa49997049b9b04ea18e0a98bc092c027ccf68890359724c350ebc6923ab7829",
+        "right": "c161111cd5d4863f561b2662d0038110976164f55c3c3db0de7a65c246f87565"
+      }
+    },
+    "warm": {
+      "stereo_writes": 4,
+      "stereo_att_value_bytes": 98,
+      "first_att_write_to_bilateral_ack_ms": 143,
+      "visible_sha256": {
+        "left": "46a01897f151972d4b73252ef41a203c1ad02450c019db459b3cba66654c73d1",
+        "right": "5be8f3fffdb0ac23a3403e6bdde82b88c4114298fce3d83a12cc45c2d9b1125a"
+      }
+    }
+  },
+  "readback": {
+    "left": {
+      "local_and_cached_panel_payload_signature": 3028908326,
+      "flat_presents": 2,
+      "cache_presents": 1,
+      "local_presents": 1,
+      "transport_error": 0,
+      "flash_writes": false
+    },
+    "right": {
+      "local_and_cached_panel_payload_signature": 3357501997,
+      "flat_presents": 2,
+      "cache_presents": 1,
+      "local_presents": 1,
+      "transport_error": 0,
+      "flash_writes": false
+    }
+  },
+  "confirmed": "Original Q25 app, profiles and snoop setting restored. Both temples resumed installed openFCLW."
+}

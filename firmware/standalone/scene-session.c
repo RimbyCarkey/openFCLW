@@ -9,7 +9,7 @@ bool display_present_scene_gain(uint32_t id, uint16_t gain);
 bool scene_draw_hack_lab(const uint8_t *body, size_t size, struct SceneSurface surface);
 extern volatile uint32_t physical_visible_checksum;
 volatile uint32_t hack_lab_report[6];
-static bool hack_staged;
+static bool hack_staged, hack_hybrid;
 #endif
 
 static struct {
@@ -33,16 +33,18 @@ volatile unsigned scene_next_row;
 #ifdef FACECLAW_SCENE_CACHE
 /* The physical layout has 14,288 bytes after staging and existing scene slots.
  * Keep the storage and metadata together here, outside control BSS and stack. */
+enum { CACHE_INVALID, CACHE_BANDS, CACHE_PIXELS };
 enum { CACHE_KEY_BYTES = 8, CACHE_HOME_BYTES = 5400, CACHE_GRID_BYTES = 8752 };
 struct CachedScene {
     uint8_t key[CACHE_KEY_BYTES];
     uint16_t used;
-    bool valid;
+    uint8_t format;
 };
 static struct {
     struct CachedScene entry[2];
     uint8_t home[CACHE_HOME_BYTES], grid[CACHE_GRID_BYTES];
-    uint8_t pending, selected; /* zero or the slot plus one */
+    uint8_t pending; /* 0 none, 1–2 bands, 3–4 finished pixels */
+    uint8_t selected; /* zero or the slot plus one */
 } cache __attribute__((section(".scene")));
 _Static_assert(sizeof(cache) <= 14288, "Physical scene cache exceeds available staging space");
 
@@ -53,8 +55,8 @@ static uint8_t *cache_bytes(unsigned slot)
 
 static void cache_append(const uint8_t *body, size_t size)
 {
-    if (!cache.pending) return;
-    unsigned slot = cache.pending - 1;
+    if (!cache.pending || cache.pending > 2) return;
+    unsigned slot = (cache.pending - 1) & 1u;
     struct CachedScene *entry = &cache.entry[slot];
     unsigned capacity = slot == 0 ? CACHE_HOME_BYTES : CACHE_GRID_BYTES;
     if ((entry->used && !body[9]) || entry->used + size + 2 > capacity) {
@@ -68,15 +70,70 @@ static void cache_append(const uint8_t *body, size_t size)
     entry->used += size + 2;
 }
 
-static enum SceneResult cache_control(const uint8_t *body, size_t size)
+#ifdef FACECLAW_HACK_LAB
+/* A nibble each for shade and short run length. Extended lengths take
+ * one extra byte for runs of 16–270 or three for runs of 271–65535.
+ * Warm selection only expands the raster. */
+static void cache_save_pixels(struct SceneSurface surface)
+{
+    unsigned slot = (cache.pending - 1) & 1u;
+    struct CachedScene *entry = &cache.entry[slot];
+    unsigned capacity = slot ? CACHE_GRID_BYTES : CACHE_HOME_BYTES;
+    uint8_t *data = cache_bytes(slot);
+    unsigned used = 0, size = surface.width * surface.height;
+    for (unsigned i = 0; i < size;) {
+        uint8_t pixel = surface.pixels[i];
+        unsigned count = 1;
+        while (i + count < size && count < 65535 && surface.pixels[i + count] == pixel) ++count;
+        unsigned bytes = count < 16 ? 1u : count < 271 ? 2u : 4u;
+        if (used + bytes > capacity) return;
+        unsigned nibble = count < 16 ? count - 1 : 15;
+        data[used++] = (nibble << 4) | (pixel / 17u);
+        if (bytes == 2) data[used++] = count - 16;
+        if (bytes == 4) {
+            unsigned length = count - 271;
+            data[used++] = 255;
+            data[used++] = length;
+            data[used++] = length >> 8;
+        }
+        i += count;
+    }
+    entry->used = used;
+    entry->format = CACHE_PIXELS;
+}
+
+static bool cache_restore_pixels(struct SceneSurface surface, const uint8_t *data, unsigned used)
+{
+    unsigned at = 0, size = surface.width * surface.height;
+    for (unsigned i = 0; i < used;) {
+        unsigned run = data[i++];
+        unsigned count = (run >> 4) + 1;
+        if (count == 16) {
+            if (i == used) return false;
+            unsigned extra = data[i++];
+            count += extra;
+            if (extra == 255) {
+                if (used - i < 2) return false;
+                count += data[i] | (unsigned)data[i + 1] << 8;
+                i += 2;
+            }
+        }
+        if (count > size - at) return false;
+        for (unsigned end = at + count; at < end; ++at) surface.pixels[at] = (run & 15u) * 17u;
+    }
+    return at == size;
+}
+#endif
+
+static enum SceneResult cache_control(const uint8_t *body, size_t size, bool right)
 {
     if (size < 2 || body[1] >= 2) return SCENE_REJECTED;
     unsigned slot = body[1];
     struct CachedScene *entry = &cache.entry[slot];
     if (body[0] == 33) {
         if (size != 2) return SCENE_REJECTED;
-        entry->valid = false;
-        if (cache.pending == slot + 1) cache.pending = 0;
+        entry->format = CACHE_INVALID;
+        if (((cache.pending - 1u) & 1u) == slot) cache.pending = 0;
         if (cache.selected == slot + 1) {
             cache.selected = 0;
             scene.staged = false;
@@ -87,18 +144,32 @@ static enum SceneResult cache_control(const uint8_t *body, size_t size)
     if (size != 2 + CACHE_KEY_BYTES || STAGED_ROW || scene.direct || scene.root != SCENE_NO_ROOT)
         return SCENE_REJECTED;
     cache.pending = 0;
-    if (body[0] == 31) {
+    if (body[0] == 31 || body[0] == 36) {
         for (unsigned i = 0; i < CACHE_KEY_BYTES; ++i) entry->key[i] = body[i + 2];
         entry->used = 0;
-        entry->valid = false;
-        cache.pending = slot + 1;
+        entry->format = CACHE_INVALID;
+        cache.pending = slot + (body[0] == 36 ? 3 : 1);
         return SCENE_ACCEPTED;
     }
-    if (!entry->valid) return SCENE_CACHE_MISS;
+    if (entry->format == CACHE_INVALID) return SCENE_CACHE_MISS;
     for (unsigned i = 0; i < CACHE_KEY_BYTES; ++i) {
         if (entry->key[i] != body[i + 2]) return SCENE_CACHE_MISS;
     }
     const uint8_t *data = cache_bytes(slot);
+#ifdef FACECLAW_HACK_LAB
+    if (entry->format == CACHE_PIXELS) {
+        if (!cache_restore_pixels(display_scene_surface(right), data, entry->used)) {
+            entry->format = CACHE_INVALID;
+            return SCENE_CACHE_MISS;
+        }
+        STAGED_ROW = 288;
+        cache.selected = slot + 1;
+        scene.staged = true;
+        return SCENE_ACCEPTED;
+    }
+#else
+    (void)right;
+#endif
     unsigned at = 0;
     while (at + 2 <= entry->used) {
         unsigned length = data[at] | (unsigned)data[at + 1] << 8;
@@ -107,7 +178,7 @@ static enum SceneResult cache_control(const uint8_t *body, size_t size)
         at += length;
     }
     if (STAGED_ROW != 288 || at != entry->used) {
-        entry->valid = false;
+        entry->format = CACHE_INVALID;
         STAGED_ROW = 0;
         return SCENE_CACHE_MISS;
     }
@@ -121,11 +192,11 @@ void scene_session_reset(void)
 {
     if (scene.live) scene_resources_reset();
 #ifdef FACECLAW_SCENE_CACHE
-    cache.entry[0].valid = cache.entry[1].valid = false;
+    cache.entry[0].format = cache.entry[1].format = CACHE_INVALID;
     cache.pending = cache.selected = 0;
 #endif
 #ifdef FACECLAW_HACK_LAB
-    hack_staged = false;
+    hack_staged = hack_hybrid = false;
 #endif
     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
     STAGED_ROW = 0;
@@ -195,19 +266,24 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
     case 32:
     case 33:
 #ifdef FACECLAW_HACK_LAB
+    case 36:
         if (body[0] == 32) hack_staged = false;
 #endif
-        return cache_control(body, size);
+        return cache_control(body, size, right);
 #endif
 #ifdef FACECLAW_HACK_LAB
-    case 34: {
+    case 34:
+    case 35: {
         struct SceneSurface validate = surface;
         validate.pixels = NULL;
-        if (STAGED_ROW || scene.root != SCENE_NO_ROOT || !scene_draw_hack_lab(body, size, validate))
+        bool hybrid = body[0] == 35;
+        if (STAGED_ROW != (hybrid ? 288u : 0u) || scene.direct ||
+                scene.root != SCENE_NO_ROOT || !scene_draw_hack_lab(body, size, validate))
             return SCENE_REJECTED;
-        display_scene_seed(false);
+        if (!hybrid) display_scene_seed(false);
         if (!scene_draw_hack_lab(body, size, surface)) return SCENE_REJECTED;
         hack_staged = true;
+        hack_hybrid = hybrid;
         scene.staged = scene.direct = true;
         break;
     }
@@ -265,11 +341,15 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
 #endif
         if (!refresh(now, frame_id, right, true)) return SCENE_OUTPUT_ERROR;
 #ifdef FACECLAW_HACK_LAB
+        if (hack_hybrid && cache.pending > 2) cache_save_pixels(surface);
         hack_lab_report[lab_source] = physical_visible_checksum;
         ++hack_lab_report[lab_source + 3];
-        hack_staged = false;
+        if (cache.pending && cache.pending <= 2 && !hack_hybrid)
+            cache.entry[cache.pending - 1].format = complete ? CACHE_BANDS : CACHE_INVALID;
+        hack_staged = hack_hybrid = false;
+#else
+        if (cache.pending) cache.entry[cache.pending - 1].format = complete ? CACHE_BANDS : CACHE_INVALID;
 #endif
-        if (cache.pending) cache.entry[cache.pending - 1].valid = complete;
         cache.pending = cache.selected = 0;
         return SCENE_PRESENTED;
 #else
