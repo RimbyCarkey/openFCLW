@@ -28,7 +28,7 @@ class AmbientTrace(audit['DisplayTrace']):
     def att(self, handle, att, toward_android):
         super().att(handle, att, toward_android)
         tpl = att[3:]
-        if not toward_android or att[0] != 0x1b or len(tpl) != 41 or tpl[6:8] != b'\x09\x01':
+        if not toward_android or len(tpl) != 41 or att[0] != 0x1b or tpl[6:8] != b'\x09\x01':
             return
         body = tpl[8:-2]
         if body[:12] != b'\x08\x03\x10\x00\xca\x06\x18AL\x01\x02\x8b':

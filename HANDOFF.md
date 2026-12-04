@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 3, 2026 after installing the bilateral case-responder application. Both temples are seated with openFCLW installed. The Q25 retains its original profiles and the separately scoped development bonds.
+Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid display build and the right ALS telemetry upgrade. Both temples are seated. The Q25 is running Daily with the saved development pair. The 6:00 a.m. local capture is armed; the wearer and full-day measurements are pending.
 
 ## Start here
 
@@ -10,6 +10,8 @@ Snapshot updated December 3, 2026 after installing the bilateral case-responder 
 - Use Blackwall as the primary emulator. g2emu is useful for live stock UI experiments. Its `2.3.2.14` recipe uses stock-specific hooks, and standalone and Faceclaw/44 need their own compatibility work. Do not count g2emu's failure to render /44 as evidence that the firmware cannot boot on the device.
 
 ## Next checkpoint
+
+- **M23 installed hybrid Daily build.** Both temples passed exact application readback and kept their bond journals. The Q25 Daily rehearsal showed a cold local render and a warm raster reopen with bilateral ACKs, and wrote both JSONL and the brightness/lux CSV. The exact one-shot Android alarm is armed for December 4 at 6:00 a.m. Edmonton time. Export the Daily journal and CSV after the wearer run and correlate per-eye ACK timing, link changes and real-use cache hit rates. [Installed test and schedule](RUNBOOK.md#prepare-the-installed-hybrid-build-for-a-daily-capture)
 
 - **M23 installed case responder.** Pair 130 at `f7df1f1` passed exact application readback and the combined seated run. Both original encrypted links held for 210.004 seconds of idle, acknowledged 12 alternating updates, and returned the exact Home checksums after shutdown and wake. The earlier case readback recorded 23 left and 21 right replies with zero transmit errors. Both temples remain on openFCLW and the Q25's previous profiles were restored. The installed link and frame results do not measure optical timing, dynamic memory or battery runtime. [Installed acceptance and resource limits](RUNBOOK.md#qualify-the-installed-bilateral-case-responder)
 

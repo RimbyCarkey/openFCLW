@@ -1,0 +1,94 @@
+{
+  "scope": "Physical USB openFCLW application upgrade and Q25 Daily scheduler rehearsal",
+  "firmware_source": "3c1f318fa4ca4ebc6514e4885ba525f197d71b5f",
+  "companion_source": "b422ef94b6a4aafd552cfd5b21e996cf1caaebc1",
+  "apk_sha256": "2431903404a4b7b82fcf7b0bdfc846582ee3e00fe430175ae719494f3b9ddd0e",
+  "application_payload_limit_bytes": 65408,
+  "immutable_application_write_bytes_per_upgrade": 65408,
+  "bond_journal_reserved_bytes": 128,
+  "exact_rtc_wakeup_verified": true,
+  "scheduled_local_time": "2026-12-04 06:00:00 America/Edmonton",
+  "prior_q25_prefs_backed_up": true,
+  "lab_profile_preserved_and_inactive": true,
+  "ram_als_capture": {
+    "right_temples": 1,
+    "samples": 2,
+    "temple_min_gap_ms": 5000,
+    "centilux_range": [
+      0,
+      0
+    ],
+    "applied_range": [
+      35,
+      35
+    ]
+  },
+  "daily_checks": {
+    "profile": "daily",
+    "rehearsal_started": true,
+    "alarm_late_ms": 24,
+    "brightness_lux_sample_written": true,
+    "brightness_csv_sample_written": true,
+    "lux_rehearsal": 0,
+    "applied_brightness_rehearsal": 35,
+    "renderers": {
+      "cold": {
+        "name": "hybrid-local",
+        "last_ack_from_app_schedule_ms": 1308,
+        "eyes": [
+          "left",
+          "right"
+        ]
+      },
+      "warm": {
+        "name": "warm-raster-cache",
+        "last_ack_from_app_schedule_ms": 136,
+        "eyes": [
+          "left",
+          "right"
+        ]
+      }
+    },
+    "journal_events": [
+      "brightness",
+      "capture_start",
+      "display_render_path",
+      "frame_ack",
+      "frame_finished",
+      "frame_lens_ack",
+      "scheduled_capture_started",
+      "session_snapshot"
+    ],
+    "daily_profile_reopened": true,
+    "both_saved_peers_rendered": true,
+    "scheduled_utc_ms": 1796385600000,
+    "app_logging_waiting_for_alarm": true
+  },
+  "temples": {
+    "left": {
+      "application_sha256": "e18459b673d7f2bb633f877a91e36cb1c5906da9097bd601c65a1986e269d6d5",
+      "application_payload_bytes": 58188,
+      "exact_readback": true,
+      "normal_boot_verified": true,
+      "bond_journal_preserved": true,
+      "transport_error": 0,
+      "static_sram_bytes": 572282,
+      "initial_stack_gap_bytes": 4228,
+      "minimum_reserved_stack_bytes": 3072,
+      "bytes_above_stack_reserve": 1156
+    },
+    "right": {
+      "application_sha256": "b4f2ae88daabfe1743e61735c9d1a90ca7a02caddaa7b5f30e104f37de5244bf",
+      "application_payload_bytes": 61472,
+      "exact_readback": true,
+      "normal_boot_verified": true,
+      "bond_journal_preserved": true,
+      "transport_error": 0,
+      "static_sram_bytes": 573166,
+      "initial_stack_gap_bytes": 3348,
+      "minimum_reserved_stack_bytes": 3072,
+      "bytes_above_stack_reserve": 276
+    }
+  },
+  "remaining": "Worn use, observed optical timing, battery draw and the actual full-day dataset remain pending."
+}
