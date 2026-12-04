@@ -3,7 +3,9 @@
 
 import argparse
 from datetime import datetime, timezone
+import errno
 import fcntl
+import hashlib
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -17,6 +19,7 @@ import sys
 import tempfile
 from threading import Lock, Thread
 from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
 
 from module_console_bench import BENCH, PROFILES, REPO, ROOT, read_json, write_json
 
@@ -24,6 +27,8 @@ ACTIONS = {"case": "Read case", "identify": "Identify installed firmware", "buil
            "ram-load": "Load RAM", "ram-return": "Return to installed firmware",
            "flash-daily": "Flash Daily"}
 PRIVATE = BENCH / "activity"
+DEFAULT_PORT = 37645
+LAUNCH_MARKER = hashlib.sha256(os.fsencode(ROOT)).hexdigest()
 PAGES = {"/docs/module-map.html", "/docs/module-catalog.js", "/docs/module-console-ui.js",
          "/RUNBOOK.md", "/HANDOFF.md"}
 
@@ -152,6 +157,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         url = urlsplit(self.path)
         page = unquote(url.path)
+        if page == "/api/launcher":
+            self.reply(200, {"console": LAUNCH_MARKER})
+            return
         if page == "/api/status":
             if not self.authorised():
                 self.reply(403, {"error": "Invalid console session."})
@@ -192,19 +200,39 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, {"error": str(err)})
 
 
+def open_console(url, enabled):
+    print(url, flush=True)
+    opener = shutil.which("xdg-open")
+    if enabled and opener:
+        subprocess.Popen([opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     args = parser.parse_args()
     os.umask(0o077)
     BENCH.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+        base = f"http://127.0.0.1:{args.port}"
+        try:
+            with urlopen(base + "/api/launcher", timeout=2) as reply:
+                existing = json.load(reply)
+        except (OSError, ValueError):
+            existing = {}
+        if existing != {"console": LAUNCH_MARKER}:
+            raise SystemExit(f"Port {args.port} belongs to another service.") from None
+        open_console(base + "/docs/module-map.html#bench-heading", not args.no_browser)
+        return
+    with server:
         server.bench = Bench()
-        url = f"http://127.0.0.1:{server.server_port}/docs/module-map.html"
-        print(url, flush=True)
-        opener = shutil.which("xdg-open")
-        if opener and not args.no_browser:
-            subprocess.Popen([opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        url = f"http://127.0.0.1:{server.server_port}/docs/module-map.html#bench-heading"
+        open_console(url, not args.no_browser)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

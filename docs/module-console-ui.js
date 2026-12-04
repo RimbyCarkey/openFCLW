@@ -4,6 +4,9 @@
   const token=document.querySelector('meta[name="openfclw-session"]')?.content;
   if(!token)return;
   const id=name=>document.getElementById(name);
+  const navigation=id("bench-nav");
+  navigation.href="#bench-heading";
+  navigation.textContent="Bench controls";
   const profile=id("bench-profile");
   const status=id("bench-status");
   const history=id("bench-history");

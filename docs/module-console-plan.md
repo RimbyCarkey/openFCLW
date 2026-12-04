@@ -46,7 +46,7 @@ The presets are curated snapshots. Generated manifests and read-only case inspec
 
 ## Bench console
 
-Open **OpenFCLW Module Console** from the KDE app drawer. On a fresh checkout, register it with `python3 docs/install-module-console-launcher.py`. The launcher starts a loopback-only service. Opening the HTML file directly still shows the module catalog and comparison.
+Open **OpenFCLW Module Console** from the KDE app drawer. On a fresh checkout, register it with `python3 docs/install-module-console-launcher.py`. The launcher starts a loopback-only service. The live console keeps a stable address at `http://127.0.0.1:37645/docs/module-map.html`. The catalog file has an Open live console link for when the launcher is running.
 
 - **Read case** queries the normal USB case console for firmware version, battery, voltage, lid, USB, contacts, and available current, temperature and charging status fields. The latter values are labeled as console values when the wire units or state are unclear.
 - **Identify installed firmware** reads both immutable applications in order using the pinned recovery interface and releases normal boot. It distinguishes Daily full-panel, reviewed Daily hybrid and Rev 45. Unknown applications remain unknown.
