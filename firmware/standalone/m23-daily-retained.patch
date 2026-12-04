@@ -1,0 +1,288 @@
+diff --git a/firmware/standalone/ble-session.c b/firmware/standalone/ble-session.c
+index 71f256f..a0bdad7 100644
+--- a/firmware/standalone/ble-session.c
++++ b/firmware/standalone/ble-session.c
+@@ -757,7 +757,9 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
+     /* An empty settings group acknowledges the query without inventing a
+      * battery measurement or advertising an unsupported firmware revision. */
+ #if defined(FACECLAW_HACK_LAB)
+-    uint8_t body[23] = {8, 2, 0x10, magic};
++    uint8_t body[32] = {8, 2, 0x10, magic};
++#elif defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
++    uint8_t body[26] = {8, 2, 0x10, magic};
+ #elif defined(FACECLAW_SCENE_CACHE) || defined(FACECLAW_FULL_PANEL)
+     uint8_t body[17] = {8, 2, 0x10, magic};
+ #else
+@@ -806,6 +808,20 @@ bool ble_reply_settings(uint16_t connection, uint8_t sequence, uint8_t magic)
+         body[length++] = 8;
+         body[length++] = 1;
+     }
++#endif
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++    /* Settings field 137 advertises retaining a full-panel frame while blanked. */
++    if (peer_mtu >= 13u + length + 3u) {
++        body[length++] = 0xc8;
++        body[length++] = 8;
++        body[length++] = 1;
++    }
++    /* Field 139 allows a cached split select to resume the display session. */
++    if (length + 3u <= sizeof(body) && peer_mtu >= 13u + length + 3u) {
++        body[length++] = 0xd8;
++        body[length++] = 8;
++        body[length++] = 1;
++    }
+ #endif
+     return reply_tpl(connection, sequence, 9, body, length);
+ }
+diff --git a/firmware/standalone/hardware/stereo/build.py b/firmware/standalone/hardware/stereo/build.py
+index 92c3c9b..94ef84c 100644
+--- a/firmware/standalone/hardware/stereo/build.py
++++ b/firmware/standalone/hardware/stereo/build.py
+@@ -48,6 +48,7 @@ parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime
+ parser.add_argument('--hack-lab-assets', type=Path, help='Generated Hack atlas for RAM-only label rendering')
+ parser.add_argument('--full-panel', action=argparse.BooleanOptionalAction,
+                     help='Use negotiated 640x480 frames for connected RAM trials (default); disable for legacy replays')
++parser.add_argument('--full-panel-wake-cache', action='store_true')
+ parser.add_argument('--scene-cache', action='store_true', help='Enable the two-slot scene cache')
+ parser.add_argument('--install-scene-cache', action='store_true',
+                     help='Explicitly qualify the persistent paired application with the scene cache')
+@@ -244,8 +245,10 @@ full_panel_trial = not (args.application_image or args.scene_cache or args.touch
+                         or args.touch_local_wake or (args.ambient_display and not args.ambient_live))
+ if args.full_panel is None:
+     args.full_panel = full_panel_trial
+-elif args.full_panel and not full_panel_trial:
+-    parser.error('--full-panel requires a connected RAM build without the legacy scene-cache experiment')
++elif args.full_panel and not (full_panel_trial or (args.application_image and args.persistent_bonds)):
++    parser.error('--full-panel requires a connected RAM or persistent development build')
++if args.full_panel_wake_cache and not args.full_panel:
++    parser.error('--full-panel-wake-cache requires a connected full-panel build')
+ if args.daily_als_telemetry and not (args.ambient_live and args.awake_touch):
+     parser.error('--daily-als-telemetry requires the connected ambient driver')
+ if args.panel_luminance_probe and (args.application_image or not (args.ambient_live
+@@ -514,7 +517,7 @@ def build(out, sources, flags, link_flags, source_flags):
+                     'physical_live_mic_open_trace', 'physical_live_mic_sent', 'bond_store_report', 'physical_reencrypted', 'ram_bond_repair_requests', 'physical_connection_event', 'physical_acl_event',
+                     'panel_report', 'cordio_crypto_observation', 'ble_startup_step', 'panel_wire_status', 'panel_drive_probe',
+                     'panel_initial_luminance', 'physical_ambient_luminance_readbacks',
+-                    'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
++                    'physical_cached_wake_report', 'panel_startup_black_report', 'physical_undock_trace', 'panel_timing_ticks',
+                     'physical_hci_read_trace', 'physical_ready_irq_trace', 'physical_ready_host_trace',
+                     'physical_controller_probe', 'physical_loop_trace', 'physical_idle_trace', 'case_uart_report',
+                     'cordio_tick', 'lease_tick', 'scene_clock_ms',
+@@ -625,6 +628,8 @@ for side, role in [('left', 76), ('right', 82)]:
+         flags.append('-DPHYSICAL_HCI_READ_TRACE')
+     if args.full_panel:
+         flags.append('-DFACECLAW_FULL_PANEL')
++    if args.full_panel_wake_cache:
++        flags.append('-DFACECLAW_FULL_PANEL_WAKE_CACHE')
+     if args.scene_cache:
+         flags.append('-DFACECLAW_SCENE_CACHE')
+     if args.daily_als_telemetry and side == 'right':
+diff --git a/firmware/standalone/hardware/stereo/display-physical.c b/firmware/standalone/hardware/stereo/display-physical.c
+index 21d6640..3d5e173 100644
+--- a/firmware/standalone/hardware/stereo/display-physical.c
++++ b/firmware/standalone/hardware/stereo/display-physical.c
+@@ -233,6 +233,19 @@ bool display_present_scene_gain(uint32_t id, uint16_t gain)
+     return true;
+ }
+
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++volatile uint32_t physical_cached_wake_report[4];
++
++bool display_cached_full_panel(bool blank, uint16_t gain)
++{
++    if (!front_packed) return false;
++    if (!show(blank ? NULL : front, blank ? 0 : gain, true)) return false;
++    ++physical_cached_wake_report[blank ? 0 : 1];
++    physical_cached_wake_report[blank ? 2 : 3] = panel_payload_signature;
++    return true;
++}
++#endif
++
+ #ifdef FACECLAW_FULL_PANEL
+ bool display_present_full_scene_gain(uint16_t gain)
+ {
+diff --git a/firmware/standalone/scene-session.c b/firmware/standalone/scene-session.c
+index b6b5f03..38bfc00 100644
+--- a/firmware/standalone/scene-session.c
++++ b/firmware/standalone/scene-session.c
+@@ -4,6 +4,12 @@
+ bool scene_draw_full_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
+ bool display_present_full_scene_gain(uint16_t gain);
+ static bool full_staged;
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++bool display_cached_full_panel(bool blank, uint16_t gain);
++enum { FULL_CACHE_NONE, FULL_CACHE_BLANK, FULL_CACHE_RESTORE };
++static uint8_t full_cache_action, full_cache_token[8];
++static bool full_cache_front, full_cache_dark, full_cache_applied;
++#endif
+ #endif
+
+ bool scene_draw_band(const uint8_t *payload, size_t length, volatile unsigned *next_row);
+@@ -207,6 +213,10 @@ void scene_session_reset(void)
+     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
+ #ifdef FACECLAW_FULL_PANEL
+     full_staged = false;
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++    full_cache_front = full_cache_dark = full_cache_applied = false;
++    full_cache_action = FULL_CACHE_NONE;
++#endif
+ #endif
+     STAGED_ROW = 0;
+     scene.root = SCENE_NO_ROOT;
+@@ -225,6 +235,10 @@ static bool refresh(uint32_t now, uint32_t *frame_id, bool right, bool present)
+         if (!scene_render_root(scene.root, display_scene_surface(right), &frame)) return false;
+     }
+     if (!display_present_scene_gain(++*frame_id, light.gain)) return false;
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++    full_cache_front = full_cache_dark = false;
++    full_cache_action = FULL_CACHE_NONE;
++#endif
+     scene.has_frame = true;
+     scene.last_refresh = now;
+     scene.phase = light.phase;
+@@ -241,6 +255,9 @@ static bool refresh(uint32_t now, uint32_t *frame_id, bool right, bool present)
+
+ bool scene_session_poll(uint32_t now, uint32_t *frame_id, bool right)
+ {
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++    if (full_cache_dark) return true;
++#endif
+     if (!scene.has_frame || now - scene.last_refresh < 40) return true;
+     struct SceneLight light = scene_light(&scene.fade, now);
+     if (light.phase && !scene.fade.waiting && scene.replay && !scene.staged &&
+@@ -254,6 +271,23 @@ bool scene_session_poll(uint32_t now, uint32_t *frame_id, bool right)
+     return true;
+ }
+
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++static enum SceneResult present_full_cache(uint32_t now, uint32_t *frame_id)
++{
++    if (full_cache_applied) return SCENE_ACCEPTED;
++    const struct SceneLight light = scene_light(&scene.fade, now);
++    bool blank = full_cache_action == FULL_CACHE_BLANK;
++    if (!display_cached_full_panel(blank, light.gain)) return SCENE_OUTPUT_ERROR;
++    full_cache_dark = blank;
++    full_cache_applied = true;
++    scene.gain = blank ? 0 : light.gain;
++    scene.phase = light.phase;
++    scene.last_refresh = now;
++    ++*frame_id;
++    return SCENE_PRESENTED;
++}
++#endif
++
+ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t now,
+                                       uint32_t *frame_id, bool right)
+ {
+@@ -302,7 +336,30 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
+         if (!scene_resource_record(body, size)) return SCENE_REJECTED;
+         scene.staged = true;
+         break;
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++    case 38: {
++        if (size != 10 || body[1] == 2 || body[1] > 3) return SCENE_REJECTED;
++        if (!full_cache_front || full_staged || scene.root != SCENE_NO_ROOT)
++            return SCENE_CACHE_MISS;
++        bool matches = true;
++        for (unsigned i = 0; i < sizeof(full_cache_token); ++i)
++            if (full_cache_token[i] != body[i + 2]) matches = false;
++        bool blank = body[1] == 0;
++        if ((blank && full_cache_dark && !matches) || (!blank && (!matches || !full_cache_dark)))
++            return SCENE_CACHE_MISS;
++        if (blank) {
++            for (unsigned i = 0; i < sizeof(full_cache_token); ++i)
++                full_cache_token[i] = body[i + 2];
++        }
++        full_cache_action = blank ? FULL_CACHE_BLANK : FULL_CACHE_RESTORE;
++        full_cache_applied = false;
++        break;
++    }
++#endif
+     case 26:
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++        full_cache_action = FULL_CACHE_NONE;
++#endif
+ #ifdef FACECLAW_FULL_PANEL
+         if (size >= 12 && body[7] == 0 && body[10] == FULL_PANEL_WIDTH / 4u) {
+             if (scene.root != SCENE_NO_ROOT || (body[9] && !full_staged)
+@@ -349,12 +406,20 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
+         break;
+     }
+     case 28:
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++        if (full_cache_action != FULL_CACHE_NONE)
++            return size == 1 ? present_full_cache(now, frame_id) : SCENE_REJECTED;
++#endif
+ #ifdef FACECLAW_FULL_PANEL
+         if (full_staged) {
+             if (size != 1 || STAGED_ROW != FULL_PANEL_HEIGHT) return SCENE_REJECTED;
+             if (!scene_allow_present(&scene.fade, now)) return SCENE_ACCEPTED;
+             const struct SceneLight light = scene_light(&scene.fade, now);
+             if (!display_present_full_scene_gain(light.gain)) return SCENE_OUTPUT_ERROR;
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++            full_cache_front = true;
++            full_cache_dark = false;
++#endif
+             ++*frame_id;
+             scene.origin = scene.last_refresh = now;
+             scene.phase = light.phase;
+diff --git a/firmware/standalone/transport.c b/firmware/standalone/transport.c
+index dc16dbb..f1f8517 100644
+--- a/firmware/standalone/transport.c
++++ b/firmware/standalone/transport.c
+@@ -1425,7 +1425,7 @@ void transport_run(void)
+ #ifdef FACECLAW_COMPRESSED
+         if (valid_att(packet, length) && length >= 19 && packet[9] == 0x52
+             && u16(packet + 10) == BLE_WRITE_HANDLE && packet[18] == SID) {
+-#ifdef FACECLAW_APP_DISPLAY
++#if defined(FACECLAW_APP_DISPLAY) && !defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
+             if (app_suspended) {
+                 ++transport_report.rejected;
+                 continue;
+@@ -1442,10 +1442,26 @@ void transport_run(void)
+                 continue;
+             }
+ #ifdef FACECLAW_APP_DISPLAY
+-            if (!control_state.framebuffer_active) {
++#ifdef FACECLAW_FULL_PANEL_WAKE_CACHE
++            const bool retained_select = message.length == 10 && message.body[0] == 38 && message.body[1] == 3;
++            if (app_suspended && !retained_select) {
+                 ++transport_report.rejected;
+                 continue;
+             }
++#else
++            const bool retained_select = false;
++#endif
++            if (!control_state.framebuffer_active) {
++                if (retained_select) {
++                    if (!acknowledge(message.stream, message.checksum, 0, message.lens, false)) {
++                        transport_report.error = 4;
++                        return;
++                    }
++                } else {
++                    ++transport_report.rejected;
++                }
++                continue;
++            }
+             enum SceneResult scene_result = scene_session_record(message.body, message.length,
+                 scene_clock_ms, &frame_id, ble_touch_source() == 1u);
+             if (scene_result == SCENE_OUTPUT_ERROR) {
+@@ -1456,7 +1472,7 @@ void transport_run(void)
+                 ++transport_report.rejected;
+                 continue;
+             }
+-#ifdef FACECLAW_SCENE_CACHE
++#if defined(FACECLAW_SCENE_CACHE) || defined(FACECLAW_FULL_PANEL_WAKE_CACHE)
+             if (scene_result == SCENE_CACHE_MISS) {
+                 /* A zero-size reply to SELECT is an expected miss, never a render ACK. */
+                 if (!acknowledge(message.stream, message.checksum, 0, message.lens, false)) {
+@@ -1466,6 +1482,9 @@ void transport_run(void)
+                 continue;
+             }
+ #endif
++            // Only a validated SELECT releases suspend. It stages the parked raster
++            // without lighting the panel; the phone still waits for both selects.
++            if (retained_select && scene_result == SCENE_ACCEPTED) app_suspended = false;
+             if (scene_result == SCENE_PRESENTED) {
+                 transport_report.rendered = 1;
+ #ifdef PHYSICAL_AWAKE_TOUCH

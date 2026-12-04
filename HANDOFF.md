@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after installing the qualified openFCLW hybrid
 
 ## Next checkpoint
 
+- **M23 installed full-panel Daily capture.** The Mac installed the retained split production candidate on both temples and the matching Q25 Daily APK. Exact byte readback and both bond journals passed. The wearer confirmed the launcher in both eyes after undock and wake. The observed installed wake used prelude recovery after the desired raster changed. The local Daily journal and brightness CSV are collecting on the installed build. [Installed build and verification](RUNBOOK.md#install-the-full-panel-retained-split-build-for-daily-capture)
+
 - **M23 missing right select ACK.** A one-shot RAM omission kept both lenses from getting PRESENT until Faceclaw reopened GATT, authenticated both temples and replayed the normal prelude on the original controller links. The recovery's final ACK took 7.156 s. The following requested cached wake took 213 ms with both select ACKs, two PRESENTs and no prelude. Startup black and both normal boots verified. [One-shot fault and recovery](RUNBOOK.md#recover-when-one-retained-cache-select-ack-is-missing)
 
 - **M23 natural framebuffer expiry.** The 105-second control retained its lease. A 260.549-second sleep without scheduled refreshes expired both leases on the worn Mac/Q25 RAM pair. Both rejected retained selection, then the original prelude, both lease reacquires, and a full-panel repaint restored both lenses in 942 ms. The same pair's short valid-lease control finished in 235 ms. [Natural expiry test](RUNBOOK.md#wake-after-the-framebuffer-lease-expires-naturally)

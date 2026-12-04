@@ -1,0 +1,81 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Installed pair 130 development application upgrade, Mac USB case, wireless ADB Q25 Daily",
+  "firmware_build_base": "8ed94bd5b704ef7c362c6930e162215735ec0d6c",
+  "app_build_base": "a6741cd59f974b1a2a90f8b3c8017b7f24e3165c",
+  "ack_loss_ram_commit": "d43859f",
+  "images_sha256": {
+    "left": "7e07533a9f7ae695f4c8979d9c9ed341165863a4fd49bc5d5fece163e7ff870b",
+    "right": "10e4341c0577e3c2feeaaf889934ed78228116b0a5933442ecdf87bc8429160a"
+  },
+  "previous_hybrid_images_sha256": {
+    "left": "e18459b673d7f2bb633f877a91e36cb1c5906da9097bd601c65a1986e269d6d5",
+    "right": "b4f2ae88daabfe1743e61735c9d1a90ca7a02caddaa7b5f30e104f37de5244bf"
+  },
+  "q25_daily_apk_sha256": "085deca30fc6796ad1f79a38457683930add79346a8b1efb40e0d2247000ceed",
+  "previous_q25_apk_sha256": "61e191d62988299096fc80d03eebcb4adb8a548b73b0353ad6e393841d4a3dc3",
+  "rev45_rollback_sha256": "a71f5d3c3012c59db429645df4f91dcf4d0d28d0818ccb5b479ff6adfcc9246c",
+  "recovery_writer_sha256": "f046754b6ecba4dd4e3c8e7f286e98a6f96f955882408732",
+  "immutable_bytes_written_per_temple": 65408,
+  "bond_journal_bytes_preserved_per_temple": 128,
+  "enabled": [
+    "640x480 full-panel display",
+    "split staging and cached resume",
+    "startup black",
+    "legacy prelude and full-raster fallback",
+    "bilateral case UART",
+    "right ALS telemetry",
+    "Daily journal"
+  ],
+  "host_checks": [
+    "full-panel band fixture under ASan and UBSan",
+    "retained split select and stale-token fixture under ASan and UBSan",
+    "verified application, recovery and journal address ranges",
+    "confirmed packaged Daily logger and absence of bench markers"
+  ],
+  "install_audit": {
+    "left": {
+      "success": true,
+      "exact_application_readback": true,
+      "bond_journal_preserved": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "continued": true,
+      "route_restored": true
+    },
+    "right": {
+      "success": true,
+      "exact_application_readback": true,
+      "bond_journal_preserved": true,
+      "bootloader_preserved": true,
+      "ota_flag_clear": true,
+      "continued": true,
+      "route_restored": true
+    }
+  },
+  "daily_verification": {
+    "scheduled_capture_started": true,
+    "bilateral_session_ready": true,
+    "retained_wake_negotiated": true,
+    "full_panel_negotiated": true,
+    "render_paths": [
+      "full-panel-cache-blank",
+      "full-panel-raster"
+    ],
+    "observed_wake_replayed_prelude": true,
+    "observed_wake_fallback_reason": "visible frame no longer matches the parked raster",
+    "journal_frame_ack_sides": [
+      "left",
+      "right"
+    ],
+    "journal_brightness_rows": 5,
+    "brightness_csv_new_samples": 5,
+    "journal_profile": "daily"
+  },
+  "observed_installed_fallback_final_app_ack_ms": 804,
+  "wearer_observation": "Launcher visible in both lenses after undock. Both lenses returned after normal sleep and wake.",
+  "limits": [
+    "Changed-band uploads and combined PRESENT remain bench variants.",
+    "The scheduled capture begins collecting data. Full battery runtime and repeated installed wake timing need Daily use."
+  ]
+}

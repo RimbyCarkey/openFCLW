@@ -1,0 +1,228 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionCore.kt
+@@ -273,6 +273,11 @@
+     internal var standaloneHackReference: ByteArray? = null
+     internal var standaloneHackCommand: ByteArray? = null
+     internal val standaloneCachedScenes = arrayOfNulls<StandaloneCachedScene>(2)
++    internal var standaloneWakeCacheCapable = false
++    internal var standaloneRetainedWakeCapable = false
++    internal var standaloneRetainedWakePending = false
++    internal var standaloneLastVisible: StandaloneCachedScene? = null
++    internal var standaloneParked: StandaloneCachedScene? = null
+     internal var standaloneFrameInFlight = false
+     internal var standaloneRecordingHold: Any? = null
+     internal var standaloneFrameSerial = 0
+@@ -2160,6 +2165,7 @@
+         if (isG1) return g1Resume()
+         var claimGeneration = 0
+         val sessionStart: Boolean
++        val retainedWake: Boolean
+         monitor.withLock {
+             if (!running || !sessionReady || chargingMode) {
+                 logLine("skip EvenHub resume; transport not ready")
+@@ -2174,11 +2180,18 @@
+             }
+             // The custom firmware's session start runs the prelude on the glasses, queued behind CLAIM.
+             sessionStart = customFirmwareDetected
+-            logLine(if (sessionStart) "resuming EvenHub with a session start"
+-                else "replaying session prelude for EvenHub resume")
+-        }
+-
+-        if (!sessionStart) {
++            retainedWake = !sessionStart && standaloneRetainedWakeCapable &&
++                standaloneDisplayLab && standaloneFullPanel && standaloneParked != null &&
++                lastShutdownAckMagic != 0 && leftConnected && rightConnected &&
++                faceclawWakePendingNonce < 0
++            logLine(when {
++                sessionStart -> "resuming EvenHub with a session start"
++                retainedWake -> "standalone retained wake attempting split select"
++                else -> "replaying session prelude for EvenHub resume"
++            })
++        }
++
++        if (!sessionStart && !retainedWake) {
+             // A custom double-tap wake has only a short unclaimed fail-open
+             // deadline. Let the worker put CLAIM on both arms before the direct
+             // prelude write begins.
+@@ -2207,6 +2220,7 @@
+             startupProbePending = false
+             audioCaptureActive = false
+             clearAllMessagesPreservingWakeLeaseLocked("EvenHub resume")
++            standaloneRetainedWakePending = retainedWake
+             if (standaloneDisplayLab && standaloneFullPanel) {
+                 val desired = desiredFingerprintSnapshot()
+                 if (isBlankedFingerprint(desired)) {
+@@ -2807,6 +2821,8 @@
+             monitor.withLock {
+                 sessionReady = true
+                 standaloneDisplayLab = false
++                standaloneWakeCacheCapable = false
++                standaloneRetainedWakeCapable = false
+                 standaloneFullPanel = false
+                 standaloneFullPanelProbePending = false
+                 standaloneCacheCapable = false
+@@ -3159,6 +3175,12 @@
+         sendPrelude(false)
+     }
+
++    internal fun createPreludeMessage(): OutboundMessage = messageBuilder.prelude().also { prelude ->
++        prelude.onTimeout = MessageCallback {
++            handleTransportFailure("prelude ack timeout")
++        }
++    }
++
+     internal fun sendPrelude(preserveWakeLeaseControls: Boolean) {
+         monitor.withLock {
+             if (preserveWakeLeaseControls) {
+@@ -3168,12 +3190,7 @@
+             }
+         }
+         val now = now()
+-        val prelude = messageBuilder.prelude()
+-        prelude.onAck = MessageCallback {
+-        }
+-        prelude.onTimeout = MessageCallback {
+-            handleTransportFailure("prelude ack timeout")
+-        }
++        val prelude = createPreludeMessage()
+         prelude.sentAtMs = now
+         writeMessage(prelude)
+
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -1329,6 +1329,8 @@
+             displayRevisions[1] = revision
+         }
+         val rightFullPanel = standaloneDisplayLab && supportsStandaloneFullPanel(message.ackPayload)
++        val rightWakeCache = rightFullPanel && supportsStandaloneWakeCache(message.ackPayload)
++        val rightRetainedWake = rightWakeCache && supportsStandaloneRetainedWake(message.ackPayload)
+         if ((rightFullPanel || (isG2 && displayRevisions[1] >= 45)) &&
+             leftConnected && !leftDisplayRevisionRequested &&
+             !rightAddress.equals(leftAddress, ignoreCase = true)) {
+@@ -1348,6 +1350,11 @@
+                 }
+                 if (rightFullPanel && supportsStandaloneFullPanel(probe.ackPayload)) {
+                     standaloneFullPanel = true
++                    standaloneWakeCacheCapable = rightWakeCache && supportsStandaloneWakeCache(probe.ackPayload)
++                    standaloneRetainedWakeCapable = standaloneWakeCacheCapable &&
++                        rightRetainedWake && supportsStandaloneRetainedWake(probe.ackPayload)
++                    if (standaloneRetainedWakeCapable) logLine("standalone retained wake confirmed on both temples")
++                    if (standaloneWakeCacheCapable) logLine("standalone full-panel wake cache confirmed on both temples")
+                     lastEnqueuedFingerprint = ""
+                     logLine("standalone full panel confirmed on both temples")
+                 }
+@@ -1677,6 +1684,11 @@
+  */
+ internal fun GlassesSessionCore.clearAllMessagesLocked(reason: String, keepResources: Boolean = false) {
+     standaloneFrameInFlight = false
++    if (!keepResources) {
++        standaloneRetainedWakePending = false
++        standaloneLastVisible = null
++        standaloneParked = null
++    }
+     brightnessSentVisible = null
+     brightnessSentLevel = -1
+     brightnessAlsStartedAt = -2000
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -16,6 +16,14 @@
+ /** Settings extension advertised by the optional 640×480 raster receiver. */
+ internal fun supportsStandaloneFullPanel(ack: ByteArray?): Boolean =
+     BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 136, 0) == 1
++
++/** Settings extension for a retained packed front buffer through blackout. */
++internal fun supportsStandaloneWakeCache(ack: ByteArray?): Boolean =
++    BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 137, 0) == 1
++
++/** Both temples must support resuming through a validating split SELECT. */
++internal fun supportsStandaloneRetainedWake(ack: ByteArray?): Boolean =
++    BleProtocol.readVarintFieldValue(BleProtocol.stripTrailingCrc(ack), 139, 0) == 1
+
+ /** Bounded validation profile. Use the normal compositor and Faceclaw draw wire format. */
+ internal fun GlassesSessionCore.enqueueStandaloneLabFrame(
+@@ -95,6 +103,16 @@
+     if (menuCommands != null) logLine("standalone hybrid System menu frame=$serial lookup=${if (hit < 0) "cold" else "warm"}")
+     var presented = 0
+     var renderPath = "warm-raster-cache"
++    val wakeCache = fullPanel && standaloneWakeCacheCapable
++    val visible = !isBlankedFingerprint(fingerprint)
++    val retainedWake = visible && standaloneRetainedWakePending
++    if (visible) standaloneRetainedWakePending = false
++    val parked = standaloneParked
++    val standby = if (visible) parked?.takeIf { it.matches(eyes, null) }
++                  else parked ?: standaloneLastVisible
++    if (wakeCache && visible && parked != null && standby == null) {
++        logLine("standalone wake cache: parked pixels differ from desired frame=$serial")
++    }
+
+     fun queue(body: ByteArray, index: Int, label: String): OutboundMessage {
+         val left = index == 1
+@@ -125,6 +143,16 @@
+                     host.recordG2Diagnostic("display_render_path", "frame_id" to frameId,
+                         "presentation_id" to serial, "renderer" to renderPath)
+                 if (installed != null) standaloneCachedScenes[empty] = installed
++                if (wakeCache) {
++                    when (renderPath) {
++                        "full-panel-cache-blank" -> standaloneParked = standby
++                        "full-panel-cache-restore" -> standaloneParked = null
++                        "full-panel-raster" -> {
++                            standaloneParked = null
++                            standaloneLastVisible = if (visible) StandaloneCachedScene(serial.toLong(), eyes) else null
++                        }
++                    }
++                }
+                 displayedFingerprint = fingerprint
+                 standaloneFrameInFlight = false
+                 finishFrame(frameId, "standalone frame acknowledged")
+@@ -166,6 +194,17 @@
+         presentAfterStaging(installed)
+     }
+
++    fun queueLegacyWakeFallback(reason: String) {
++        logLine("standalone retained wake falling back to prelude: $reason")
++        val prelude = createPreludeMessage()
++        prelude.onAck = MessageCallback {
++            // A miss can mean the framebuffer lease expired during sleep.
++            enqueueFaceclawFramebufferControlLocked(BleProtocol.FACECLAW_FB_OP_ACQUIRE, true)
++            queueFlat(null)
++        }
++        pendingMessages.addFirst(prelude)
++    }
++
+     for ((index, pixels) in eyes.withIndex()) {
+         val left = index == 1
+         val name = if (left) "left" else "right"
+@@ -179,6 +218,33 @@
+             hash = (hash xor ((pixel.toInt() and 15) * 17).toUInt()) * 0x01000193u
+         }
+         logLine("standalone expected $name ${hash.toString(16).padStart(8, '0')} frame=$serial")
++    }
++
++    if (retainedWake && (!wakeCache || standby == null)) {
++        queueLegacyWakeFallback("visible frame no longer matches the parked raster")
++        return
++    }
++    if (wakeCache && standby != null) {
++        val operation = if (retainedWake) 3 else if (visible) 1 else 0
++        renderPath = if (visible) "full-panel-cache-restore" else "full-panel-cache-blank"
++        var staged = 0
++        var miss = false
++        for (index in eyes.indices) {
++            val side = if (index == 1) "left" else "right"
++            val select = queue(cacheCommand(38, operation, standby.token), index, "standalone wake cache $side")
++            select.standaloneCacheSelect = true
++            select.onAck = MessageCallback {
++                logLine("standalone wake cache ${if (select.standaloneCacheMiss) "miss" else "hit"} $side operation=$operation frame=$serial")
++                miss = miss || select.standaloneCacheMiss
++                if (++staged == eyes.size) {
++                    if (miss) {
++                        if (retainedWake) queueLegacyWakeFallback("cache select rejected")
++                        else queueFlat(null)
++                    } else for (eye in eyes.indices) queuePresent(eye, null)
++                }
++            }
++        }
++        return
+     }
+
+     if (direct != null) {
