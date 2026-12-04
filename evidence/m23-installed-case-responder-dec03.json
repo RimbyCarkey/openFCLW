@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-03",
+  "scope": "Persistent hardware installation, profile diagnosis and seated workload",
+  "source_revision": "f7df1f1c86f23a45b114f5a1618459db8e3ab971",
+  "build": {
+    "pair_index": 130,
+    "application_image": true,
+    "persistent_bonds": true,
+    "addressed_case_responder": "default"
+  },
+  "case_version": "1.2.57",
+  "phone": {
+    "app_version": "0.9.1",
+    "app_build": 9018,
+    "apk_sha256": "73faef05580c16b67b2e83c73cf8ab7657e3412a9000330fbb0f5a67de68cf24"
+  },
+  "install": {
+    "order": [
+      "right",
+      "left"
+    ],
+    "temple_application_bytes_each": 65536,
+    "bond_journal_bytes_within_prefix": 128,
+    "case_written": false,
+    "rollback_image_verified": true,
+    "bootloader_preserved": true,
+    "ota_flag_clear": true,
+    "normal_boot_verified": true,
+    "temples": {
+      "left": {
+        "application_sha256": "3b413d92fbcabc36ee80e1baa5492306df4e3bbc5dc897acee181e6ddfa2d7fa",
+        "exact_bytes_verified": 65536,
+        "renode_version": "1.17.0",
+        "emulator_transport_entry": true,
+        "persisted_bond_commits": 1,
+        "case_uart_replies_before_post_pair_reboot": 41,
+        "case_uart_transmit_errors_before_post_pair_reboot": 0
+      },
+      "right": {
+        "application_sha256": "86021be0d2c601de20181e984dd11c96012fe88f6444db941dec163cd2122bed",
+        "exact_bytes_verified": 65536,
+        "renode_version": "1.17.0",
+        "emulator_transport_entry": true,
+        "persisted_bond_commits": 1,
+        "case_uart_replies_before_post_pair_reboot": 17,
+        "case_uart_transmit_errors_before_post_pair_reboot": 0
+      }
+    }
+  },
+  "profile_diagnosis": {
+    "initial_and_followup_failures": "Regular Faceclaw dialed both saved Daily peers after Lab preferences were written.",
+    "probe_controls": {
+      "temples_reached_each_mode": 2,
+      "address_modes": [
+        "typed random",
+        "untyped"
+      ],
+      "phy_masks": [
+        "1M",
+        "1M/2M"
+      ],
+      "att_mtu_each": 64,
+      "bond_state_unchanged": true
+    },
+    "correction": "Force-stop Faceclaw after the adapter restart, select and verify Lab again, and gate on the app logging the two development peer identities.",
+    "diagnosis_scope": "The corrected launch reached the development temples. The reason the earlier process selected Daily was not independently isolated."
+  },
+  "seated_workload": {
+    "initial_home": "bilateral PRESENT acknowledged",
+    "idle_seconds_required": 210,
+    "stereo_updates_required": 12,
+    "first_profile_corrected_attempt": {
+      "idle_seconds": 210.0,
+      "swipe_inputs_with_bilateral_ack": 12,
+      "sleep_wake_attempted": false,
+      "harness_stop_reason": "A duplicate launcher frame was counted on the first swipe, preventing the strict alternation gate from passing.",
+      "temples": {
+        "left": {
+          "matched_presents": 14,
+          "same_encrypted_link": true,
+          "first_to_post_idle_frame_seconds": 213.954,
+          "case_replies": 61,
+          "case_uart_tx_errors": 0,
+          "transport_errors": 0
+        },
+        "right": {
+          "matched_presents": 14,
+          "same_encrypted_link": true,
+          "first_to_post_idle_frame_seconds": 213.818,
+          "case_replies": 9,
+          "case_uart_tx_errors": 0,
+          "transport_errors": 0
+        }
+      }
+    },
+    "second_profile_corrected_attempt": {
+      "idle_seconds": 210.0,
+      "alternating_stereo_updates": 12,
+      "shutdown_acknowledged": true,
+      "wake_transition_acknowledged_on_both": true,
+      "exact_home_after_wake": "Scheduled before capture ended. Its acknowledgments were outside the capture window.",
+      "temples": {
+        "left": {
+          "same_encrypted_link": true,
+          "matched_presents": 16,
+          "case_replies": 23,
+          "case_uart_tx_errors": 0
+        },
+        "right": {
+          "same_encrypted_link": true,
+          "matched_presents": 16,
+          "case_replies": 21,
+          "case_uart_tx_errors": 0
+        }
+      }
+    },
+    "separate_sleep_wake_confirmation": {
+      "scope": "Separate seated run after the idle and alternating stereo checks",
+      "shutdown_ack_app_and_hci": true,
+      "exact_home_checksums_restored_bilaterally": true,
+      "q25_original_profiles_and_snoop_restored": true,
+      "temples": {
+        "left": {
+          "same_encrypted_link": true,
+          "matched_presents": 2,
+          "shutdown_to_home_ack_ms": 1338
+        },
+        "right": {
+          "same_encrypted_link": true,
+          "matched_presents": 2,
+          "shutdown_to_home_ack_ms": 1215
+        }
+      }
+    },
+    "same_run_exact_home_after_idle_and_updates_verified": false,
+    "combined_retry_notes": "A mirror gesture selected a different launcher view before sleep. A later case-console read stopped at 13 of 16 UART-register bytes. The separate wake run then authenticated both installed temples with their existing bonds.",
+    "optical_verification": "Unattended; no wearer observed the displays."
+  }
+}

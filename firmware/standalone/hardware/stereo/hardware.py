@@ -9,7 +9,7 @@ import zlib
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
-from fixture import manifest, read_bond_store_report
+from fixture import manifest, read_bond_store_report, read_case_uart_report
 from install import BOOT_SHA, REV45_SHA, trial_140_identity, verify_trial_140
 from observed_case import prepare, sha
 
@@ -341,12 +341,7 @@ with session:
                 results['hci_read_trace'] = dict(zip(names, words))
                 results['hci_read_trace']['valid'] = words[0] == 0x48434931
             if 'case_uart_report' in symbols:
-                address = symbols['case_uart_report']
-                header = ('marker', 'board', 'rx_count', 'error')
-                tail = ('replies', 'battery_mv', 'battery_percent', 'charge_complete',
-                        'tx_errors', 'current_ma')
-                results['case_uart'] = dict(zip(header, struct.unpack('<4I', helper.read(address, 16))))
-                results['case_uart'].update(zip(tail, struct.unpack('<5Ii', helper.read(address + 400, 24))))
+                results['case_uart'] = read_case_uart_report(helper, symbols['case_uart_report'])
             timer_fields = ('cordio_tick', 'lease_tick', 'scene_clock_ms')
             if all(field in symbols for field in timer_fields):
                 results['timer_progress'] = {

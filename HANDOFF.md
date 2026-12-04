@@ -1,6 +1,6 @@
 # Standalone Faceclaw handoff
 
-Snapshot updated December 3, 2026 after the longer mono comparison with Mac RAM pair 107. Both temples returned to installed Rev 45 and are seated. The Q25's original app and profile settings were restored and authenticated both temples in Daily Mode.
+Snapshot updated December 3, 2026 after installing the bilateral case-responder application. Both temples are seated with openFCLW installed. The Q25 retains its original profiles and the separately scoped development bonds.
 
 ## Start here
 
@@ -11,7 +11,7 @@ Snapshot updated December 3, 2026 after the longer mono comparison with Mac RAM 
 
 ## Next checkpoint
 
-- **M23 seated case reply enabled by default.** Both standalone application images build with addressed UART2 replies enabled. The bilateral RAM trial held both original encrypted links for 240 seconds with both temples seated and acknowledged a fresh frame on each link. The left replied 15 times and the right nine, with zero UART transmit errors. The archived left-only no-reply control still reproduces the timeout around 190 seconds. Both temples are on installed Rev 45. Persistent boot, the phone case-battery relay and broader charging-state coverage remain open. [Build and bilateral replay](RUNBOOK.md#enable-the-addressed-case-replies-in-standalone-application-images)
+- **M23 installed case responder.** Pair 130 at `f7df1f1` passed exact application readback, normal boot, 210 seconds of seated idle and 12 alternating stereo updates on the original encrypted links. The same installed pair separately passed shutdown and exact bilateral Home restoration on the original links. Case readback recorded 23 left and 21 right replies with zero transmit errors. Exact Home restoration at the end of the same continuous idle-and-update run is open. Both temples remain on openFCLW and the Q25's previous profiles were restored. [Installed acceptance and phone profile recovery](RUNBOOK.md#qualify-the-installed-bilateral-case-responder)
 
 - **M23 Rev 45 case battery relay.** The pinned Rev 45 image receives case battery and charging state over pogo UART, returns temple battery status, and forwards case information through a connected temple BLE session. Faceclaw's protocol notes identify the right temple as the sender in an earlier stock capture. The read-only USB console did not expose the raw pogo exchange during the Rev 45 lid cycle. Next qualify a passive UART2 capture, then compare the scoped RAM responder with the same console-closed Trial 114 control. [Reference and acceptance criteria](RUNBOOK.md#trace-the-rev-45-case-battery-relay)
 

@@ -10,7 +10,7 @@ import zlib
 from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 
-from fixture import manifest, read_bond_store_report
+from fixture import manifest, read_bond_store_report, read_case_uart_report
 from observed_case import REPO, prepare, sha
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -155,6 +155,8 @@ def main():
                 transport = struct.unpack('<7I', helper.read(symbols['transport_report'], 28))
                 session.report.update(boot_report=boot_report, transport_report=transport,
                                       mutable_bond_region=journal)
+                if 'case_uart_report' in symbols:
+                    session.report['case_uart'] = read_case_uart_report(helper, symbols['case_uart_report'])
                 if 'bond_store_report' in symbols:
                     session.report['bond_store'] = read_bond_store_report(helper, symbols['bond_store_report'])
                     paired, = struct.unpack('<I', helper.read(symbols['physical_bonds'], 4))

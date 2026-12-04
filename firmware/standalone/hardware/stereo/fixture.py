@@ -37,3 +37,12 @@ def workload_command():
 def read_bond_store_report(recovery, address):
     committed, failed, unchanged = struct.unpack('<3I', recovery.read(address, 12))
     return dict(committed=committed, failed=failed, unchanged=unchanged)
+
+
+def read_case_uart_report(recovery, address):
+    header = ('marker', 'board', 'rx_count', 'error')
+    tail = ('replies', 'battery_mv', 'battery_percent', 'charge_complete',
+            'tx_errors', 'current_ma')
+    report = dict(zip(header, struct.unpack('<4I', recovery.read(address, 16))))
+    report.update(zip(tail, struct.unpack('<5Ii', recovery.read(address + 400, 24))))
+    return report
