@@ -66,7 +66,7 @@ const moduleCatalog=(()=>{
   modules.ble.lineage = "One bond-store interface serves temporary RAM and persistent MRAM. The Mac seeded run is a bench configuration. Keep installed MRAM as the Daily baseline.";
   modules.ble.work = {
     done:[entry("Reconnect using replacement bonds","After forgetting and re-pairing, both installed temples rebooted and delivered a fresh stereo frame.","hardware-linux-q25-installed-bond-replacement-140.json")],
-    needs:[entry("Compare Daily reconnect and idle behavior","Use the Daily journal to separate seated and undocked transitions.",fullDaily)]
+    needs:[entry("Check reconnect after switching between RAM and installed Daily","Cycling Q25 Bluetooth recovered Home on both builds in a physical test. The first connection failure remains undiagnosed.","module-console-ram-live-dec04.json"),entry("Compare Daily reconnect and idle behavior","Use the Daily journal to separate seated and undocked transitions.",fullDaily)]
   };
 
   modules.touch.history = [

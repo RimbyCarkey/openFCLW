@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-04",
+  "scope": "CachyOS physical two-temple module-console RAM load and return with Q25 Daily",
+  "ram_source": "48c775db434d2a15d09df30fd3c419ca2087cf52",
+  "image_sha256": {
+    "left": "eabf66b0a76824af951b5f56e8f883707c6e9dba629fcb1a5e6767bd2b7bf85a",
+    "right": "05d9d52cf9768ea478833c3b4610410b4f7867beefc0799f07cea151df21304d"
+  },
+  "first_attempt": {
+    "phone_recovery": "Restart Faceclaw only",
+    "wearer": "Stuck on Connecting",
+    "temples": {
+      "left": {
+        "links": 0,
+        "encrypted_reconnects": 0,
+        "frame_acks": 0,
+        "present_acks": 0,
+        "new_bonds": 0,
+        "itcm_crc_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true
+      },
+      "right": {
+        "links": 1,
+        "encrypted_reconnects": 0,
+        "frame_acks": 0,
+        "present_acks": 0,
+        "new_bonds": 0,
+        "itcm_crc_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true
+      }
+    }
+  },
+  "installed_control": {
+    "initial_wearer_result": "Home missing",
+    "after_q25_bluetooth_cycle": "Both links and wearer-confirmed Home recovered"
+  },
+  "repeat": {
+    "phone_recovery": "Cycle Q25 Bluetooth after RAM boot and reopen Faceclaw without clearing bonds",
+    "wearer": "Clear Home on both lenses, reseated",
+    "q25_bilateral_frame_acks": true,
+    "temples": {
+      "left": {
+        "links": 2,
+        "encrypted_reconnects": 2,
+        "frame_acks": 64,
+        "present_acks": 4,
+        "new_bonds": 0,
+        "itcm_crc_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true
+      },
+      "right": {
+        "links": 2,
+        "encrypted_reconnects": 2,
+        "frame_acks": 64,
+        "present_acks": 4,
+        "new_bonds": 0,
+        "itcm_crc_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true
+      }
+    }
+  },
+  "final": {
+    "normal_daily_boot_both": true,
+    "case_firmware": "1.2.57",
+    "both_seated": true,
+    "fresh_q25_ack_both": true,
+    "flash_writes": false,
+    "ram_session_held": false
+  },
+  "brightness": {
+    "openCFW_pin": "6ef58ebfabe35e8bcdb8009bdf503324093dc353",
+    "calibration_records": [
+      "nvSysDt panel ratio",
+      "kvSetting per-eye reduction"
+    ],
+    "calibration_values_verified": false,
+    "candidate_loaded": false,
+    "outdoor_comparison_run": false
+  }
+}
