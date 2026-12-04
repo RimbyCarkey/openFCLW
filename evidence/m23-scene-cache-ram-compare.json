@@ -1,0 +1,112 @@
+{
+  "scope": "Physical seated Q25 Faceclaw Lab Mode, paired RAM builds, no persistent firmware writes",
+  "companion_commit": "583820a390aefa98c5893a39520620f24aa50811",
+  "installed_reference_receipt": "m23-installed-case-responder-dec03.json",
+  "state": "Previous APK and Lab and Daily profiles restored. Both firmware applications verified and released to normal openFCLW boot.",
+  "raster_cache": {
+    "home_capacity_bytes": 5400,
+    "grid_capacity_bytes": 8752,
+    "allocation_with_metadata_bytes": 14178,
+    "staging_gap_after_candidate_bytes": 110,
+    "right_control_bss_to_stack_pointer_bytes": 3284
+  },
+  "both_home_and_launcher_grid_hit": true,
+  "one_lens_invalidation": {
+    "right": "miss",
+    "left": "hit",
+    "recovery": "both eyes full-send exact Home"
+  },
+  "measurements": {
+    "uncached": {
+      "initial_frame": {
+        "att_writes": 76,
+        "att_value_bytes": 4099,
+        "first_write_to_last_ack_ms": 1717
+      },
+      "first_home_wake": {
+        "att_writes": 22,
+        "att_value_bytes": 652,
+        "first_write_to_last_ack_ms": 399
+      },
+      "grid": {
+        "att_writes": 147,
+        "att_value_bytes": 8365,
+        "first_write_to_last_ack_ms": 2819
+      },
+      "home_after_grid": {
+        "att_writes": 67,
+        "att_value_bytes": 3428,
+        "first_write_to_last_ack_ms": 1300
+      },
+      "second_home_wake": {
+        "att_writes": 22,
+        "att_value_bytes": 650,
+        "first_write_to_last_ack_ms": 434
+      }
+    },
+    "cached": {
+      "initial_frame": {
+        "att_writes": 78,
+        "att_value_bytes": 4149,
+        "first_write_to_last_ack_ms": 1851
+      },
+      "first_home_wake": {
+        "att_writes": 4,
+        "att_value_bytes": 98,
+        "first_write_to_last_ack_ms": 168
+      },
+      "grid": {
+        "att_writes": 149,
+        "att_value_bytes": 8413,
+        "first_write_to_last_ack_ms": 2853
+      },
+      "home_after_grid": {
+        "att_writes": 4,
+        "att_value_bytes": 96,
+        "first_write_to_last_ack_ms": 189
+      },
+      "second_home_wake": {
+        "att_writes": 70,
+        "att_value_bytes": 3522,
+        "first_write_to_last_ack_ms": 1360
+      },
+      "grid_reopened": {
+        "att_writes": 4,
+        "att_value_bytes": 96,
+        "first_write_to_last_ack_ms": 149
+      },
+      "home_after_grid_reopen": {
+        "att_writes": 4,
+        "att_value_bytes": 96,
+        "first_write_to_last_ack_ms": 135
+      }
+    }
+  },
+  "final_panel_readback": {
+    "uncached": {
+      "left": {
+        "panel_payload_signature": 3408615070,
+        "encrypted_reconnects": 1
+      },
+      "right": {
+        "panel_payload_signature": 3851804115,
+        "encrypted_reconnects": 1
+      }
+    },
+    "cached": {
+      "left": {
+        "panel_payload_signature": 3408615070,
+        "encrypted_reconnects": 1
+      },
+      "right": {
+        "panel_payload_signature": 3851804115,
+        "encrypted_reconnects": 1
+      }
+    }
+  },
+  "limits": [
+    "Timing is one seated comparison from first ATT write to last presentation ACK.",
+    "Framebuffer equality was reconstructed by replaying HCI records through the firmware scene renderer and corroborated by matching final panel payload signatures.",
+    "Two raster scenes were cached, including text and symbols as pixels. Independent font and symbol rendering remains open."
+  ]
+}

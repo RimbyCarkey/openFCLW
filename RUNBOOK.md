@@ -2775,6 +2775,23 @@ python3 firmware/standalone/display-candidate-audit.py "$installed_home_capture"
 
 The right temple has 11,012 bytes left in the application payload but only 316 bytes above the minimum stack reserve in its control-RAM window. Store a future atlas in read-only application space and qualify transient renderer stack use. The 14,288-byte staging gap is a linker result, so keep cache metadata in the measured budget. Current firmware rejects a bare PRESENT after the flat frame is no longer staged. The first RAM candidate must verify cache selection, exact pixels, and fallback on one-sided invalidation, reconnect, and pressure before comparing per-eye timing. The host audit does not establish device speed, optical skew, or power savings. [Candidate and wire receipt](evidence/m23-display-asset-candidates.json)
 
+### Verify two scene caches and bilateral fallback in Lab Mode
+
+Build two bond-seeded pair 130 RAM images with the same pinned Cordio and zlib inputs and the same physical flags. Enable `--scene-cache` on only the candidate. Read and verify the installed M23 firmware prefix and bootloader before each load using `hardware.py --installed-cache-baseline`. The temporary companion at local commit `583820a3` enables the cache only in Lab Mode with the private opt-in marker and the firmware settings capability. Load both temples using the case, render Home, sleep and wake, open All Apps and return Home. On the cached pair also reopen the exact grid and verify a hit. Before the final Home wake in the cached run, set the right-invalidation marker. Keep the previous APK and profiles backed up and restore them after readback. The images must remain RAM-only. Both installed temple applications stay in place.
+
+The RAM cache fits two independent raster scenes. The Home partition reserves 5,400 bytes and the secondary scene partition reserves 8,752 bytes. The allocation is 14,178 bytes including metadata and leaves 110 bytes in the staging gap. It does not move the control BSS or initial stack pointer. The companion fills the first two eligible exact stereo scenes. It stages both cache lookups before sending either PRESENT. A right miss with a left hit causes a full send to both eyes. A fresh connection forgets cache identities. The host harness exercises both slots, reset, a one-sided miss and an over-capacity frame that still renders through the full path.
+
+| Seated Q25 Lab Mode | Uncached | Cached RAM |
+| --- | --- | --- |
+| Warm Home wake | 22 writes, 652 ATT-value bytes, 399 ms | 4 writes, 98 bytes, 168 ms |
+| Return Home from All Apps | 67 writes, 3,428 bytes, 1,300 ms | 4 writes, 96 bytes, 189 ms |
+| All Apps | First open used 147 writes and 8,365 bytes | Warm reopen used 4 writes, 96 bytes, 149 ms |
+| Home wake after right-only invalidation | Normal second wake used 22 writes and 650 bytes | Bilateral fallback used 70 writes and 3,522 bytes |
+
+Timing is from the first display ATT write to the last PRESENT acknowledgment in one seated comparison. Replay the HCI records through the host firmware scene interpreter using `python3 firmware/standalone/scene-cache-wire-audit.py "$cache_trials"`. It matched both exact Home images before and after right invalidation. The physical panel payload signatures matched the uncached run on each temple. Both runs used saved development bonds and showed zero transport errors at readback. Both temples resumed installed openFCLW with no flash writes. The previous Q25 APK, profiles, and snoop setting were restored. No optical or power measurement was made. [Physical cache comparison](evidence/m23-scene-cache-ram-compare.json)
+
+**Follow-up after parity.** Cache Home and the second exact scene before attempting independent Hack glyph or symbol rendering. The current raster entries already reuse the pixels for text and symbols. For more grid states, measure a shared grid base plus focus overlay before adding storage. The fallback was more expensive in this capture than a warm uncached wake. Compare compression behavior after an exact cache hit and establish a bounded full-refresh latency across one-sided loss.
+
 ### Compare the Rev 45 Bluetooth behaviors offline
 
 Keep the existing Trial 114 image and its left-only replay for the second-central comparison. The [Trial 114 record](RUNBOOK.md#L2945-L2957) is from the later bench checkout. The local unmodified source baseline for this offline work is `c2014ce`. Builds with all three options off reproduced its two RAM binaries byte for byte in the local pair 042 recipe. Use a fresh trial identity if building a physical candidate.

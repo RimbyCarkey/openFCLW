@@ -24,9 +24,100 @@ volatile unsigned scene_next_row;
 #define STAGED_ROW scene.next_row
 #endif
 
+#ifdef FACECLAW_SCENE_CACHE
+/* The physical layout has 14,288 bytes after staging and existing scene slots.
+ * Keep the storage and metadata together here, outside control BSS and stack. */
+enum { CACHE_KEY_BYTES = 8, CACHE_HOME_BYTES = 5400, CACHE_GRID_BYTES = 8752 };
+struct CachedScene {
+    uint8_t key[CACHE_KEY_BYTES];
+    uint16_t used;
+    bool valid;
+};
+static struct {
+    struct CachedScene entry[2];
+    uint8_t home[CACHE_HOME_BYTES], grid[CACHE_GRID_BYTES];
+    uint8_t pending, selected; /* zero or the slot plus one */
+} cache __attribute__((section(".scene")));
+_Static_assert(sizeof(cache) <= 14288, "Physical scene cache exceeds available staging space");
+
+static uint8_t *cache_bytes(unsigned slot)
+{
+    return slot == 0 ? cache.home : cache.grid;
+}
+
+static void cache_append(const uint8_t *body, size_t size)
+{
+    if (!cache.pending) return;
+    unsigned slot = cache.pending - 1;
+    struct CachedScene *entry = &cache.entry[slot];
+    unsigned capacity = slot == 0 ? CACHE_HOME_BYTES : CACHE_GRID_BYTES;
+    if ((entry->used && !body[9]) || entry->used + size + 2 > capacity) {
+        cache.pending = 0;
+        return;
+    }
+    uint8_t *out = cache_bytes(slot) + entry->used;
+    out[0] = (uint8_t)size;
+    out[1] = (uint8_t)(size >> 8);
+    for (size_t i = 0; i < size; ++i) out[i + 2] = body[i];
+    entry->used += size + 2;
+}
+
+static enum SceneResult cache_control(const uint8_t *body, size_t size)
+{
+    if (size < 2 || body[1] >= 2) return SCENE_REJECTED;
+    unsigned slot = body[1];
+    struct CachedScene *entry = &cache.entry[slot];
+    if (body[0] == 33) {
+        if (size != 2) return SCENE_REJECTED;
+        entry->valid = false;
+        if (cache.pending == slot + 1) cache.pending = 0;
+        if (cache.selected == slot + 1) {
+            cache.selected = 0;
+            scene.staged = false;
+            STAGED_ROW = 0;
+        }
+        return SCENE_ACCEPTED;
+    }
+    if (size != 2 + CACHE_KEY_BYTES || STAGED_ROW || scene.direct || scene.root != SCENE_NO_ROOT)
+        return SCENE_REJECTED;
+    cache.pending = 0;
+    if (body[0] == 31) {
+        for (unsigned i = 0; i < CACHE_KEY_BYTES; ++i) entry->key[i] = body[i + 2];
+        entry->used = 0;
+        entry->valid = false;
+        cache.pending = slot + 1;
+        return SCENE_ACCEPTED;
+    }
+    if (!entry->valid) return SCENE_CACHE_MISS;
+    for (unsigned i = 0; i < CACHE_KEY_BYTES; ++i) {
+        if (entry->key[i] != body[i + 2]) return SCENE_CACHE_MISS;
+    }
+    const uint8_t *data = cache_bytes(slot);
+    unsigned at = 0;
+    while (at + 2 <= entry->used) {
+        unsigned length = data[at] | (unsigned)data[at + 1] << 8;
+        at += 2;
+        if (length > entry->used - at || !scene_draw_band(data + at, length, &STAGED_ROW)) break;
+        at += length;
+    }
+    if (STAGED_ROW != 288 || at != entry->used) {
+        entry->valid = false;
+        STAGED_ROW = 0;
+        return SCENE_CACHE_MISS;
+    }
+    cache.selected = slot + 1;
+    scene.staged = true;
+    return SCENE_ACCEPTED;
+}
+#endif
+
 void scene_session_reset(void)
 {
     if (scene.live) scene_resources_reset();
+#ifdef FACECLAW_SCENE_CACHE
+    cache.entry[0].valid = cache.entry[1].valid = false;
+    cache.pending = cache.selected = 0;
+#endif
     scene.live = scene.has_frame = scene.staged = scene.direct = scene.replay = false;
     STAGED_ROW = 0;
     scene.root = SCENE_NO_ROOT;
@@ -90,6 +181,12 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
     struct SceneFrame frame = {.elapsed = now - scene.origin, .fade = scene_light(&scene.fade, now).phase};
 
     switch (body[0]) {
+#ifdef FACECLAW_SCENE_CACHE
+    case 31:
+    case 32:
+    case 33:
+        return cache_control(body, size);
+#endif
     case 21:
     case 22:
         if (!scene_resource_record(body, size)) return SCENE_REJECTED;
@@ -98,6 +195,10 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
     case 26:
         if (!scene.direct && scene_draw_band(body, size, &STAGED_ROW)) {
             scene.staged = true;
+#ifdef FACECLAW_SCENE_CACHE
+            cache.selected = 0;
+            cache_append(body, size);
+#endif
             break;
         }
         if (STAGED_ROW || scene.root != SCENE_NO_ROOT) return SCENE_REJECTED;
@@ -129,7 +230,15 @@ enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t
         }
         if (!scene_allow_present(&scene.fade, now)) return SCENE_ACCEPTED;
         scene.origin = now;
+#ifdef FACECLAW_SCENE_CACHE
+        const bool complete = STAGED_ROW == 288;
+        if (!refresh(now, frame_id, right, true)) return SCENE_OUTPUT_ERROR;
+        if (cache.pending) cache.entry[cache.pending - 1].valid = complete;
+        cache.pending = cache.selected = 0;
+        return SCENE_PRESENTED;
+#else
         return refresh(now, frame_id, right, true) ? SCENE_PRESENTED : SCENE_OUTPUT_ERROR;
+#endif
     case 30:
         if (!scene_fade_request(&scene.fade, body, size, now)) return SCENE_REJECTED;
         break;

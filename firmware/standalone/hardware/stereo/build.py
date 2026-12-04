@@ -45,6 +45,7 @@ parser.add_argument('--audio-latency-zero', action='store_true',
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
+parser.add_argument('--scene-cache', action='store_true', help='Enable the experimental two-slot RAM scene cache')
 parser.add_argument('--ack-history', action='store_true', help='Include recent CFW successes in RAM trial ACKs')
 parser.add_argument('--hci-read-retry', action='store_true', help='Try bounded SPI header recovery in a RAM build')
 parser.add_argument('--fast-link-request', action='store_true', help='Request Rev 45 timing after the first accepted CFW record')
@@ -119,6 +120,8 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+if args.application_image and args.scene_cache:
+    parser.error('--scene-cache requires a RAM image')
 if args.application_image and (args.ack_history or args.hci_read_retry or args.fast_link_request):
     parser.error('Bluetooth parity experiments require a RAM build')
 if args.stack_watermark and args.application_image:
@@ -573,6 +576,8 @@ for side, role in [('left', 76), ('right', 82)]:
         flags.append('-DFACECLAW_PHYSICAL_BATTERY')
     if args.hci_read_trace:
         flags.append('-DPHYSICAL_HCI_READ_TRACE')
+    if args.scene_cache:
+        flags.append('-DFACECLAW_SCENE_CACHE')
     if args.ack_history:
         flags.append('-DFACECLAW_ACK_HISTORY')
     if args.hci_read_retry:

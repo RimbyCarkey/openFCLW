@@ -11,12 +11,14 @@ from g2patch import link, recovery
 
 from fixture import manifest, read_bond_store_report, read_case_uart_report
 from install import BOOT_SHA, REV45_SHA, trial_140_identity, verify_trial_140
-from observed_case import prepare, sha
+from observed_case import REPO, prepare, sha
 
 parser = argparse.ArgumentParser(description='Run a selected stereo RAM boot or readback')
 parser.add_argument('output', type=Path)
 installed = parser.add_mutually_exclusive_group()
 installed.add_argument('--installed-image', type=Path, help='Pinned Trial 140 image for the selected temple')
+installed.add_argument('--installed-cache-baseline', type=Path,
+                       help='Verified installed M23 pair directory for a scene-cache RAM trial')
 installed.add_argument('--rev45-image', type=Path, help='Pinned full Rev 45 application')
 args = parser.parse_args()
 out = args.output.resolve()
@@ -35,6 +37,17 @@ trial = manifest(out.parent)
 validate_installed = trial.get('audio_mtu_verified_boot', False)
 if validate_installed != bool(args.installed_image or args.rev45_image):
     parser.error('The verified audio RAM trial requires --installed-image or --rev45-image')
+if args.installed_cache_baseline:
+    if not trial.get('seed_ram_bonds') or trial.get('application_base') is not None:
+        parser.error('The installed cache baseline requires a bond-seeded RAM image')
+    receipt = json.loads((REPO / 'evidence/m23-installed-case-responder-dec03.json').read_text())
+    candidate = (args.installed_cache_baseline / side / 'faceclaw.bin').read_bytes()
+    bootloader = Path('build/bootloader.bin').read_bytes()
+    expected = receipt['install']['temples'][side]['application_sha256']
+    if sha(candidate) != expected or sha(bootloader) != BOOT_SHA:
+        raise RuntimeError('Unexpected installed M23 application or bootloader')
+    journal_size = receipt['install']['bond_journal_bytes_within_prefix']
+    installed_identity = (bootloader, candidate[:-journal_size])
 if args.rev45_image and trial.get('seed_ram_bonds'):
     parser.error('A Rev 45 boot requires fresh RAM bonds')
 if args.installed_image:
@@ -62,6 +75,12 @@ with session:
     try:
         if helper.read(recovery.UPDATE_FLAG, 4) != b"\xff" * 4:
             raise RuntimeError('A stock OTA is pending')
+        if args.installed_cache_baseline:
+            bootloader, immutable = installed_identity
+            if (helper.checksum(0x410000, len(bootloader)) != zlib.crc32(bootloader)
+                    or helper.checksum(recovery.APP_BASE, len(immutable)) != zlib.crc32(immutable)):
+                raise RuntimeError('Installed M23 firmware mismatch')
+            session.report['installed_identity_verified'] = True
         if phase == 'boot':
             if validate_installed:
                 verify_trial_140(helper, *installed_identity)

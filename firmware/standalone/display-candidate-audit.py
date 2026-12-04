@@ -51,6 +51,9 @@ class DisplayTrace(AckWireTrace):
         if (len(body) > 2048 or inflater.unconsumed_tail
                 or crc_hqx(body, 0xffff) != FLAT['word'](record, 3)):
             raise ValueError('Bad decoded display record')
+        self.record_body(side, link, message, body, fragments)
+
+    def record_body(self, side, link, message, body, fragments):
         if body.startswith(b'\x1a\x01\x00'):
             if body[9] == 0:
                 self.planes[link] = (bytearray(), 0, [])
@@ -98,9 +101,9 @@ def fnv1a(data):
     return f'{result:08x}'
 
 
-def wire_audit(trial):
+def read_capture(trial, observer=DisplayTrace):
     manifest = json.loads((trial / 'manifest.json').read_text())
-    trace = DisplayTrace({bytes.fromhex(addr.replace(':', ''))[::-1]: side
+    trace = observer({bytes.fromhex(addr.replace(':', ''))[::-1]: side
                           for side, addr in manifest['addresses'].items()})
     header = SNOOP['RECORD_HEADER']
     with (trial / 'seated-installed.btsnoop').open('rb') as capture:
@@ -110,13 +113,19 @@ def wire_audit(trial):
         while meta := capture.read(header.size):
             if len(meta) != header.size:
                 raise ValueError('Truncated BTSnoop header')
-            original, included, flags, _, _ = header.unpack(meta)
+            original, included, flags, _, timestamp = header.unpack(meta)
             packet = capture.read(included)
             if len(packet) != included:
                 raise ValueError('Truncated BTSnoop packet')
             if original != included:
                 continue
+            trace.unix_ms = (timestamp - SNOOP['BTSNOOP_UNIX_EPOCH_US']) // 1000
             trace.observe(packet, bool(flags & 1))
+    return trace
+
+
+def wire_audit(trial):
+    trace = read_capture(trial)
     work = [json.loads(line) for line in (trial / 'workload.jsonl').read_text().splitlines()]
     result = defaultdict(list)
     lens_frames = {side: iter(frames) for side, frames in trace.presents.items()}

@@ -1456,6 +1456,16 @@ void transport_run(void)
                 ++transport_report.rejected;
                 continue;
             }
+#ifdef FACECLAW_SCENE_CACHE
+            if (scene_result == SCENE_CACHE_MISS) {
+                /* A zero-size reply to SELECT is an expected miss, never a render ACK. */
+                if (!acknowledge(message.stream, message.checksum, 0, message.lens, false)) {
+                    transport_report.error = 4;
+                    return;
+                }
+                continue;
+            }
+#endif
             if (scene_result == SCENE_PRESENTED) {
                 transport_report.rendered = 1;
 #ifdef PHYSICAL_AWAKE_TOUCH

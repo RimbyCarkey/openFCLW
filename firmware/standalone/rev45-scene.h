@@ -41,7 +41,7 @@ bool scene_fade_request(struct SceneFade *fade, const uint8_t *record, size_t si
 struct SceneLight scene_light(const struct SceneFade *fade, uint32_t now);
 bool scene_allow_present(struct SceneFade *fade, uint32_t now);
 
-enum SceneResult { SCENE_REJECTED, SCENE_ACCEPTED, SCENE_PRESENTED, SCENE_OUTPUT_ERROR };
+enum SceneResult { SCENE_REJECTED, SCENE_ACCEPTED, SCENE_PRESENTED, SCENE_OUTPUT_ERROR, SCENE_CACHE_MISS };
 void scene_session_reset(void);
 bool scene_session_poll(uint32_t now, uint32_t *frame_id, bool right);
 enum SceneResult scene_session_record(const uint8_t *body, size_t size, uint32_t now,
