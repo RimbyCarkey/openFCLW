@@ -1,0 +1,25 @@
+{
+  "profile": "daily",
+  "rows": 21,
+  "bilateral_presentations": 2,
+  "lens_timing_rows": 4,
+  "link_transitions": {
+    "left": {
+      "connected": 2,
+      "disconnected": 1
+    },
+    "right": {
+      "connected": 2,
+      "disconnected": 1
+    }
+  },
+  "scope": "Live Android Daily export from the installed openFCLW pair before and after Q25 Bluetooth off/on",
+  "faceclaw_commit": "f7ce17016c5eb4474121e91c181adf11d4547846",
+  "q25_installed_apk_sha256": "545e92674d2ee9ce310ec723f3ac0dfa199f94a9382d5367088371c6f6bdf17f",
+  "openfclw_firmware_revision": "f7df1f1c86f23a45b114f5a1618459db8e3ab971",
+  "openfclw_left_installed": true,
+  "q25_preferences_restored": true,
+  "bench_opt_in_removed": true,
+  "additional_firmware_writes": false,
+  "phone_bond_changes": false
+}
