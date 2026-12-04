@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #a1fa7d;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
 header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{max-width:1536px;margin:auto;padding-inline:clamp(18px,4vw,62px)}.top{height:63px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em;font-size:18px}.brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#1d3421;color:#a1fa7d;font:700 18px var(--mono)}.top small{font:11px var(--mono);color:var(--sub);letter-spacing:.09em;text-transform:uppercase}.wrap{padding-block:34px 55px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.heading h1{font-weight:730;font-size:clamp(39px,5.3vw,74px);letter-spacing:-.075em;margin:0;line-height:.98}.heading p{margin:10px 0 0;color:var(--sub);font-size:14px}.preset{min-width:284px}.field-label{display:block;font:650 11px var(--mono);letter-spacing:.075em;text-transform:uppercase;margin-bottom:7px;color:var(--sub)}select{border:1px solid #3b4b41;border-radius:7px;background:var(--surface);width:100%;padding:8px 25px 8px 9px;min-height:38px}
 .workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(340px,1fr);align-items:start;gap:14px}.plate,.controls,.comparison{border-radius:13px;overflow:hidden}.plate{background:var(--plate);color:#f0f5ee;border:1px solid #303d34}.plate-head,.plate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px;font:11px var(--mono);letter-spacing:.055em;text-transform:uppercase}.plate-head{border-bottom:1px solid #29372e}.frame-control,.plate-foot{color:var(--muted)}.frame-control{display:flex;align-items:center;gap:8px}.frame-control select{width:auto;min-height:28px;padding:3px 8px;font:inherit;color:#e0eae0}.frame-control select:focus-visible{outline-offset:2px}.plate-foot{border-top:1px solid #29372e;font-size:10px}.drawing{position:relative;aspect-ratio:820/535}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.marker{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;border:1px solid #4a6351;border-radius:5px;padding:6px 7px;background:#19251d;color:#e0eae0;font:600 clamp(8px,1vw,11px) var(--mono);white-space:nowrap;z-index:1}.marker.right{transform:translate(-100%,-50%)}.marker span,.row-number{font:650 10px var(--mono);color:#a1b6a5}.marker:hover,.marker[aria-pressed=true]{background:#243c26;border-color:#75bc61;color:#dcffd5}.marker[aria-pressed=true] span{color:#a1fa7d}
-.controls,.comparison{background:var(--surface);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #263129}.row.active{background:#1c2f20;border-left-color:#a1fa7d}.row label{font-size:12px;font-weight:680}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#a1b5a6}
+.controls,.comparison{background:var(--surface);border:1px solid var(--line)}.control-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);gap:10px}.control-head h2,.compare-head h2{font-size:17px;letter-spacing:-.035em;margin:0}.control-head small{font:10px var(--mono);color:var(--sub);text-align:right}.rows{margin:3px 0}.row{display:grid;grid-template-columns:21px minmax(96px,.78fr) minmax(146px,1.2fr);gap:6px;align-items:center;padding:5px 13px 5px 11px;min-height:44px;border-left:3px solid transparent}.row+ .row{border-top:1px solid #263129}.row.active{background:#1c2f20;border-left-color:#a1fa7d}.module-heading{appearance:none;border:0;background:none;padding:2px 0;text-align:left;font-size:12px;font-weight:680}.module-heading:hover{text-decoration:underline;text-underline-offset:3px}.summary-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.summary-actions button{appearance:none;border:0;background:none;padding:0;color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:11px}.roadmap{margin-top:15px;border:1px solid var(--line);background:var(--surface);border-radius:13px}.roadmap-head,.history{padding:14px 18px}.roadmap-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}.roadmap-head h2{margin:0;font-size:17px;letter-spacing:-.035em}.history h3,.work-group h3{margin:0 0 9px;font-size:12px}.history ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin:0;padding:0}.history li{background:#161f18;border:1px solid var(--line);border-radius:8px;padding:11px 12px}.history li.current{border-color:#5a9762}.history p,.work-group p{color:var(--sub);font-size:12px;line-height:1.4;margin:5px 0 0}.history a{font-size:11px}.work-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}.work-group{padding:12px 18px}.work-group + .work-group{border-left:1px solid var(--line)}.work-group ul{list-style:none;margin:0;padding:0}.work-group li+li{margin-top:10px}.work-group strong,.history strong{font-size:12px}.revision{font:10px var(--mono);color:var(--sub)}@media(max-width:900px){.work-board{grid-template-columns:repeat(2,minmax(0,1fr))}.work-group:nth-child(n+3){border-top:1px solid var(--line)}.work-group:nth-child(odd){border-left:0}}@media(max-width:460px){.work-board{grid-template-columns:1fr}.work-group+.work-group{border-top:1px solid var(--line);border-left:0}}.row select{font-size:12px;min-height:31px;padding-block:4px}.row-number{color:#a1b5a6}
 .detail{border-top:1px solid var(--line);background:#171f18;padding:12px 16px 14px;min-height:105px}.detail-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail strong{font-size:13px}.detail p{font-size:12px;line-height:1.48;margin:6px 0;color:#b6c4b7}.detail a{font-size:11px;text-underline-offset:3px}.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font:650 9px var(--mono);background:#2b3530;color:#c3cdc5;white-space:nowrap}.badge.hardware{background:#24422b;color:#bcf3aa}.badge.offline{background:#283645;color:#bdcfea}.badge.limited{background:#423323;color:#eac897}
 .comparison{margin-top:15px}.compare-head{display:flex;align-items:flex-end;gap:16px;justify-content:space-between;padding:14px 18px}.compare-head small{display:block;color:var(--sub);font-size:12px;margin-top:4px}.compare-head form{min-width:230px}.compare-head select{min-height:33px;font-size:12px;padding-block:4px}.table-scroll{overflow:auto}.comparison table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;min-width:590px}.comparison td,.comparison th{padding:9px 18px;border-top:1px solid #2a372d;vertical-align:top}.comparison thead{color:#aab9ab;font:650 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;background:#1a231c}.comparison tbody th{font-weight:720;width:19%}.comparison tbody tr.changed td:last-child{color:#f0c77d}.comparison tbody td:nth-child(2),.comparison tbody td:nth-child(3){width:32%}.change{font:11px var(--mono);color:var(--sub)}footer{margin-top:15px;color:var(--sub);font-size:11px;display:flex;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}footer nav{display:flex;gap:12px;flex-wrap:wrap}footer a{text-underline-offset:3px}
 @media(max-width:1090px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}.heading h1{font-size:clamp(39px,6vw,64px)}}
@@ -39,10 +39,15 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
       <div class="detail" aria-live="polite">
         <div class="detail-top"><strong id="detail-title"></strong><span class="badge" id="detail-status"></span></div>
         <p id="detail-text"></p>
-        <a id="detail-source">View evidence ↗</a>
+        <div class="summary-actions"><a id="detail-source">View evidence ↗</a><button type="button" id="open-roadmap" aria-controls="roadmap" aria-expanded="false">History &amp; work list</button></div>
       </div>
     </section>
   </div>
+  <section class="roadmap" id="roadmap" aria-labelledby="roadmap-title" hidden>
+    <div class="roadmap-head"><h2 id="roadmap-title" tabindex="-1"></h2><span class="revision" id="chosen-revision"></span></div>
+    <div class="history"><h3>Version history</h3><ol id="history-list"></ol></div>
+    <div class="work-board" id="work-board"></div>
+  </section>
   <section class="comparison" aria-labelledby="comparison-heading">
     <div class="compare-head"><div><h2 id="comparison-heading">Build comparison</h2><small id="diff-count" aria-live="polite"></small></div>
     <form><label><span class="field-label">Compare against</span><select id="compare"></select></label></form></div>
@@ -57,50 +62,25 @@ header{background:var(--surface);border-bottom:1px solid var(--line)}.top,.wrap{
     </nav>
   </footer>
 </main>
+<script src="module-catalog.js"></script>
 <script>
 "use strict";
 const evidenceRoot = "../evidence/";
-const offline = "m23-opencfw-offline-fixtures-dec04.json";
-const daily = "m23-installed-hybrid-daily-capture.json";
-const nabu = "hardware-linux-okay-nabu-wake-039.json";
-const capri = "gx8002-hey-capri-recordings-replay.json";
-const variant = (name, status, note, evidence) => ({name,status,note,evidence});
+const {builds}=moduleCatalog;
 const sections = [
-  {id:"ble",name:"BLE & bonds",short:"BLE",side:"left",label:[16,72],line:[[134,72],[158,72],[286,117]],choices:{
-    persistent:variant("Persistent bonds","hardware","Two temple bond journals were preserved through the documented Daily upgrade.",daily),
-    ram:variant("RAM test identity","limited","Bench pairing configuration. Reboot persistence is outside this snapshot.",offline)}},
-  {id:"touch",name:"Touch & motion",short:"Touch",side:"left",label:[16,148],line:[[134,148],[170,148],[220,109]],choices:{
-    headup:variant("Touch + head-up wake","hardware","Connected input path with both touchpads and the standalone head-up classifier.","../RUNBOOK.md#2164-reject-false-head-up-wakes-and-rearm-on-suspend"),
-    motionOff:variant("Touch only","hardware","The Okay Nabu RAM recipe explicitly disabled head-up wake.",nabu)}},
-  {id:"render",name:"Display rendering",short:"Renderer",side:"left",label:[16,313],line:[[134,313],[150,313],[185,273]],choices:{
-    hybrid:variant("Hack + raster cache","hardware","Cold loads render fixed Hack labels locally. Warm reopens use the raster cache.",daily),
-    straight:variant("Standalone frame path","offline","Default frame delivery in the documented fixture build. The scene cache was omitted.",offline)}},
-  {id:"power",name:"Case & battery",short:"Case",side:"left",label:[16,456],line:[[134,456],[191,456],[302,476]],choices:{
-    reply:variant("Bilateral case responder","hardware","Both temples reply to wired case polls. The BLE case battery query is a separate feature.",daily),
-    relay:variant("Responder + battery relay","offline","Right temple forwards a fresh case battery and charging sample on BLE queries.",offline)}},
-  {id:"wake",name:"Wake word",short:"Wake word",side:"right",label:[804,73],line:[[686,73],[654,73],[526,117]],choices:{
-    none:variant("Spoken wake inactive","hardware","The documented Daily application omitted the experimental spoken-wake runtime.",daily),
-    nabu:variant("Okay Nabu · Apollo510","limited","Hardware trial woke both displays and started voice input. The recording later encountered packet loss and a reconnect.",nabu),
-    capri:variant("Hey Capri v2 · GX8002B","offline","Native model compiled and replayed locally. Codec firmware integration and worn operation remain open.",capri)}},
-  {id:"audio",name:"Microphone audio",short:"Audio",side:"right",label:[804,158],line:[[686,158],[661,158],[614,120]],choices:{
-    none:variant("No live mic option","hardware","The documented Daily application omitted the standalone live GX8002 audio option.",daily),
-    mono:variant("GX8002 mono + LC3","offline","Right-temple mono capture was compiled into the December 4 RAM candidate. Physical mic trials are recorded separately.",offline),
-    trial:variant("GX8002 mono · wake trial","limited","The RAM wake trial enabled live microphone capture, then observed packet losses during spoken wake.",nabu)}},
-  {id:"light",name:"Auto-brightness",short:"Light sensor",side:"right",label:[804,265],line:[[686,265],[652,265],[620,244]],choices:{
-    daily:variant("Tuned Daily curve + ALS log","hardware","Right-temple sensor drives synchronized brightness. The documented Daily rehearsal recorded lux and the applied level.",daily),
-    nominal:variant("openCFW nominal curve","offline","35% minimum using the reference curve, mapped through openFCLW’s synchronized panel luminance driver.",offline),
-    off:variant("Auto-brightness disabled","hardware","The Okay Nabu RAM recipe explicitly disabled live auto-brightness.",nabu)}},
-  {id:"panel",name:"Lens panels",short:"Lens panels",side:"right",label:[804,408],line:[[686,408],[666,408],[593,399]],choices:{
-    black:variant("Startup black frame","hardware","Both panels receive a full black frame before the offset sweep. The hardware checks cleared the static bands.",null)}}
-];
-const builds = {
-  daily:{name:"Daily hybrid · 3c1f318",short:"Daily hybrid",scope:"Documented install",choices:{ble:"persistent",touch:"headup",render:"hybrid",power:"reply",wake:"none",audio:"none",light:"daily",panel:"black"}},
-  offline:{name:"Offline RAM · 9d8c636",short:"Offline RAM",scope:"Compiled RAM pair",choices:{ble:"ram",touch:"headup",render:"straight",power:"relay",wake:"none",audio:"mono",light:"nominal",panel:"black"}},
-  nabu:{name:"Okay Nabu · RAM 039",short:"RAM 039",scope:"Physical RAM trial",choices:{ble:"ram",touch:"motionOff",render:null,power:null,wake:"nabu",audio:"trial",light:"off",panel:"black"}}
-};
-const unknown = variant("Not documented","unknown","This snapshot does not identify a variant for this section.",null);
+  {id:"ble",short:"BLE",side:"left",label:[16,72],line:[[134,72],[158,72],[286,117]]},
+  {id:"touch",short:"Touch",side:"left",label:[16,148],line:[[134,148],[170,148],[220,109]]},
+  {id:"render",short:"Renderer",side:"left",label:[16,313],line:[[134,313],[150,313],[185,273]]},
+  {id:"power",short:"Case",side:"left",label:[16,456],line:[[134,456],[191,456],[302,476]]},
+  {id:"wake",short:"Wake word",side:"right",label:[804,73],line:[[686,73],[654,73],[526,117]]},
+  {id:"audio",short:"Audio",side:"right",label:[804,158],line:[[686,158],[661,158],[614,120]]},
+  {id:"light",short:"Light sensor",side:"right",label:[804,265],line:[[686,265],[652,265],[620,244]]},
+  {id:"panel",short:"Lens panels",side:"right",label:[804,408],line:[[686,408],[666,408],[593,399]]}
+].map(section=>({...section,...moduleCatalog.modules[section.id]}));
+const unknown = {name:"Not documented",status:"unknown",note:"This snapshot does not identify a variant for this section."};
 const statuses = {hardware:"Hardware evidence",offline:"Offline evidence",limited:"Partial hardware evidence",unknown:"Unspecified"};
 const $ = id => document.getElementById(id);
+let roadmapOpen=false;
 let current = {preset:"daily",compare:"offline",active:"render",frame:"a",choices:{...builds.daily.choices}};
 try {
   const saved=JSON.parse(localStorage.getItem("openfclw-module-map-v1")||"null");
@@ -123,7 +103,7 @@ sections.forEach((s,i)=>{
   const index=document.createElement("span");
   index.textContent=number(i);
   marker.append(index,document.createTextNode(s.short));
-  marker.addEventListener("click",()=>activate(s.id));
+  marker.addEventListener("click",()=>showRoadmap(s.id));
   $("markers").append(marker);
   const row=document.createElement("div");
   row.className="row";
@@ -131,10 +111,16 @@ sections.forEach((s,i)=>{
   const rowIndex=document.createElement("span");
   rowIndex.className="row-number";
   rowIndex.textContent=number(i);
-  const label=document.createElement("label");
-  label.htmlFor=id;label.textContent=s.name;
+  const label=document.createElement("button");
+  label.type="button";
+  label.className="module-heading";
+  label.id="heading-"+s.id;
+  label.textContent=s.name;
+  label.setAttribute("aria-controls","roadmap");
+  label.addEventListener("click",()=>showRoadmap(s.id,true));
   const select=document.createElement("select");
   select.id=id;
+  select.setAttribute("aria-labelledby",label.id);
   Object.entries(s.choices).forEach(([key,value])=>setOption(select,key,value.name));
   setOption(select,"",unknown.name);
   select.addEventListener("focus",()=>activate(s.id));
@@ -144,10 +130,59 @@ sections.forEach((s,i)=>{
   parts.set(s.id,{marker,row,select});
 });
 function activate(id){current.active=id;render();save()}
+function showRoadmap(id, focus=false){
+  roadmapOpen=true;
+  activate(id);
+  if(focus)$("roadmap-title").focus();
+}
+$("open-roadmap").addEventListener("click",()=>showRoadmap(current.active,true));
 function save(){try{localStorage.setItem("openfclw-module-map-v1",JSON.stringify(current))}catch{}}
 $("preset").addEventListener("change",e=>{current.preset=e.target.value;current.choices={...builds[current.preset].choices};render();save()});
 $("compare").addEventListener("change",e=>{current.compare=e.target.value;render();save()});
 const getChoice=(s,key)=>s.choices[key]||unknown;
+const evidenceUrl=path=>path.startsWith("../")?path:evidenceRoot+path;
+const workLabels={done:"Done",needs:"Needs work",planned:"Planned improvements",possible:"Possible improvements"};
+function addText(parent,tag,value,className){
+  const el=document.createElement(tag);
+  el.textContent=value;
+  if(className)el.className=className;
+  parent.append(el);
+  return el;
+}
+function renderRoadmap(section,option){
+  $("roadmap").hidden=!roadmapOpen;
+  $("open-roadmap").setAttribute("aria-expanded",roadmapOpen);
+  if(!roadmapOpen)return;
+  $("roadmap-title").textContent=section.name;
+  $("chosen-revision").textContent=option.revision?"Selection · "+option.revision:"No revision pinned";
+  const history=$("history-list");
+  history.replaceChildren();
+  if(!section.history?.length)addText(history,"li","Revision history has not been cataloged for this section.");
+  for(const revision of [...(section.history??[])].reverse()){
+    const item=addText(history,"li","",revision.id===option.revision?"current":"");
+    addText(item,"strong",revision.title);
+    addText(item,"p",revision.id+" · "+revision.scope+" · "+revision.source,"revision");
+    addText(item,"p",revision.note);
+    if(revision.evidence)addText(item,"a","Evidence ↗").href=evidenceUrl(revision.evidence);
+  }
+  const board=$("work-board");
+  board.replaceChildren();
+  for(const [key,label] of Object.entries(workLabels)){
+    const group=addText(board,"section","","work-group");
+    addText(group,"h3",label);
+    const entries=section.work?.[key]??[];
+    if(!entries.length)addText(group,"p","No items cataloged.");
+    else {
+      const list=addText(group,"ul","");
+      for(const entry of entries){
+        const item=addText(list,"li","");
+        addText(item,"strong",entry.title);
+        addText(item,"p",entry.note+(entry.revision?" ("+entry.revision+")":""));
+      }
+    }
+  }
+}
+function comparisonName(option){return option.name+(option.revision?" · "+option.revision:"")}
 $("frame").addEventListener("change",e=>{current.frame=e.target.value;render();save()});
 function render(){
   $("frame").value=current.frame;
@@ -168,7 +203,8 @@ function render(){
   $("detail-status").className="badge "+option.status;
   $("detail-text").textContent=option.note;
   $("detail-source").hidden=!option.evidence;
-  if(option.evidence)$("detail-source").href=option.evidence.startsWith("../")?option.evidence:evidenceRoot+option.evidence;
+  if(option.evidence)$("detail-source").href=evidenceUrl(option.evidence);
+  renderRoadmap(focused,option);
   const matrix=document.createDocumentFragment();
   let different=0, uncertain=0;
   for(const section of sections){
@@ -186,7 +222,7 @@ function render(){
     const th=document.createElement("th");
     th.scope="row";th.textContent=section.name;
     tr.append(th);
-    [getChoice(section,left).name,getChoice(section,right).name,state].forEach((content,i)=>{
+    [comparisonName(getChoice(section,left)),comparisonName(getChoice(section,right)),state].forEach((content,i)=>{
       const td=document.createElement("td");
       if(i===2)td.className="change";
       td.textContent=content;tr.append(td);

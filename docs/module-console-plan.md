@@ -34,6 +34,10 @@ For each readable build, show its overall version, module revisions, and which r
 - Add write controls after the read-only view and RAM actions are dependable. Check target identity, compatibility, recovery support, and usable space including reserved regions and staging before offering a write. Insufficient space blocks the write.
 - Start incremental updates by building a new application image from the selected module revisions and deploying that verified image. Evaluate smaller transfers or in-place module replacement separately once the firmware and recovery path support them.
 
-## First usable slice
+## Current framework
 
-After syncing the two benches, use Case & Battery as the first catalog entry. Give it a module detail view, revision history, and build manifest entries, then add read-only case inspection. Compare the result with the existing receipt-backed views before connecting any write actions.
+Open [the module map](module-map.html) in a browser and select the Case & Battery heading or its callout. The detail panel shows the selected revision, its history and evidence, and all four work lists. The other modules still have their existing variant dropdowns and comparison rows.
+
+[The catalog](module-catalog.js) holds module choices, revision records, and the documented build presets. Case & Battery is the first module with revision pins. Its catalog IDs identify module revisions independently of application commits. To record a new revision, add an ID, source commit, verification scope, and receipt, then pin the applicable build preset. Preserve the previous revisions and leave unknown pins unspecified.
+
+The current build presets are curated snapshots. Reconcile the bench work before populating the remaining histories and generating manifests from builds. Read-only case inspection is the next device integration.
