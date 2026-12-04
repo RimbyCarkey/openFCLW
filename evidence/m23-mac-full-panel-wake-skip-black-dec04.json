@@ -1,0 +1,291 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Worn Mac and Q25 wireless ADB. Full-panel RAM-only candidate with app wake fix.",
+  "app_commit": "a6741cd59f974b1a2a90f8b3c8017b7f24e3165c",
+  "firmware_images_sha256": {
+    "left": "3b77d9800c5ed8fc840e42cb5d5d512c339b16434b4a733c97899d4dc7d2a26d",
+    "right": "619d6ed1769caaa511f1398270186479b683358c9740f60937c90cd504a04522"
+  },
+  "same_firmware_binaries_as_previous_worn_run": true,
+  "previous_worn_run": "m23-mac-worn-full-panel-wake-dec04.json",
+  "previous_worn_median_final_app_ack_ms": 1214,
+  "canonical_grayscale_crop_sha256": "baee8da0e56e3ab42b3f79bb8058bcffe9b819fee6bfaf67b72295690e3daebd",
+  "wake_anchor": "Q25 screen wake-lock acquisition after mirror double-tap",
+  "archived_worn_rev45": {
+    "wake_to_final_app_ack_ms": 229,
+    "app_ack_gap_ms": 80,
+    "shutdown_ack_to_wake_ms": 16385,
+    "per_lens_wake_to_app_ack_ms": {
+      "left": 149,
+      "right": 229
+    },
+    "wake_record_opcodes": [
+      34,
+      30,
+      26,
+      28
+    ],
+    "session_start_records": 1,
+    "graphics_draw_records": 1,
+    "graphics_logical_bytes": 7466,
+    "draw_and_present_att_writes": 2,
+    "draw_and_present_att_value_bytes": 141,
+    "private_att_writes": 4,
+    "private_att_value_bytes": 197,
+    "no_cache_selection_in_wire": true,
+    "restored_canonical_crop": true,
+    "fixture_apk_sha256": "5a65f759fd43b09987213f229d005f4e91da65660563895a2c96b1897b6eea81"
+  },
+  "same_session_unpatched_control": {
+    "cycles": [
+      {
+        "cycle": 1,
+        "wake_to_final_app_ack_ms": 1243,
+        "wake_to_final_hci_ack_ms": 1239,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 1242,
+          "left": 1243
+        },
+        "raw_hci_ack_gap_ms": 0,
+        "app_ack_gap_ms": 1,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": 638,
+        "sleep_input_to_final_black_app_ack_ms": 702,
+        "black_app_ack_to_wake_ms": 21199,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 16667,
+        "intermediate_black_presentations_by_side": {
+          "left": 1,
+          "right": 1
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 60,
+        "graphics_logical_bytes": 16396,
+        "draw_and_present_att_writes": 64,
+        "draw_and_present_att_value_bytes": 1678,
+        "wake_record_opcode_counts": {
+          "26": 60,
+          "28": 4
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 217
+      },
+      {
+        "cycle": 2,
+        "wake_to_final_app_ack_ms": 1307,
+        "wake_to_final_hci_ack_ms": 1302,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 1305,
+          "left": 1307
+        },
+        "raw_hci_ack_gap_ms": 28,
+        "app_ack_gap_ms": 2,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": 659,
+        "sleep_input_to_final_black_app_ack_ms": 735,
+        "black_app_ack_to_wake_ms": 21133,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 16661,
+        "intermediate_black_presentations_by_side": {
+          "left": 1,
+          "right": 1
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 60,
+        "graphics_logical_bytes": 16396,
+        "draw_and_present_att_writes": 64,
+        "draw_and_present_att_value_bytes": 1678,
+        "wake_record_opcode_counts": {
+          "26": 60,
+          "28": 4
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 160
+      },
+      {
+        "cycle": 3,
+        "wake_to_final_app_ack_ms": 1327,
+        "wake_to_final_hci_ack_ms": 1323,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 1326,
+          "left": 1327
+        },
+        "raw_hci_ack_gap_ms": 1,
+        "app_ack_gap_ms": 1,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": 605,
+        "sleep_input_to_final_black_app_ack_ms": 663,
+        "black_app_ack_to_wake_ms": 21221,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 16702,
+        "intermediate_black_presentations_by_side": {
+          "left": 1,
+          "right": 1
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 60,
+        "graphics_logical_bytes": 16396,
+        "draw_and_present_att_writes": 64,
+        "draw_and_present_att_value_bytes": 1678,
+        "wake_record_opcode_counts": {
+          "26": 60,
+          "28": 4
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 173
+      }
+    ],
+    "median_wake_to_final_app_ack_ms": 1307,
+    "median_clean_cycles_final_app_ack_ms": 1307,
+    "median_wake_to_final_hci_ack_ms": 1302,
+    "fixture_apk_sha256": "7f880a4c85d0c2ebb4b7ca15e4d80e788764d1ebc1ba3eb9677d2935e366965e"
+  },
+  "control_context": "The first disposable APK lacked the resume fix. It was retained as a control. The corrected APK was checked for the new bytecode marker and verified by installed package hash.",
+  "resume_wait_marker_confirmed_in_each_corrected_wake": true,
+  "fixed_full_panel_ram": {
+    "cycles": [
+      {
+        "cycle": 1,
+        "wake_to_final_app_ack_ms": 657,
+        "wake_to_final_hci_ack_ms": 653,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 656,
+          "left": 657
+        },
+        "raw_hci_ack_gap_ms": 0,
+        "app_ack_gap_ms": 1,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": null,
+        "sleep_input_to_final_black_app_ack_ms": 714,
+        "black_app_ack_to_wake_ms": 21184,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 16666,
+        "intermediate_black_presentations_by_side": {
+          "left": 0,
+          "right": 0
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 30,
+        "graphics_logical_bytes": 15916,
+        "draw_and_present_att_writes": 32,
+        "draw_and_present_att_value_bytes": 912,
+        "wake_record_opcode_counts": {
+          "26": 30,
+          "28": 2
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 170
+      },
+      {
+        "cycle": 2,
+        "wake_to_final_app_ack_ms": 698,
+        "wake_to_final_hci_ack_ms": 694,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 697,
+          "left": 698
+        },
+        "raw_hci_ack_gap_ms": 1,
+        "app_ack_gap_ms": 1,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": null,
+        "sleep_input_to_final_black_app_ack_ms": 692,
+        "black_app_ack_to_wake_ms": 21279,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 16731,
+        "intermediate_black_presentations_by_side": {
+          "left": 0,
+          "right": 0
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 30,
+        "graphics_logical_bytes": 15916,
+        "draw_and_present_att_writes": 32,
+        "draw_and_present_att_value_bytes": 912,
+        "wake_record_opcode_counts": {
+          "26": 30,
+          "28": 2
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 176
+      },
+      {
+        "cycle": 3,
+        "wake_to_final_app_ack_ms": 739,
+        "wake_to_final_hci_ack_ms": 735,
+        "per_lens_wake_to_app_ack_ms": {
+          "right": 707,
+          "left": 739
+        },
+        "raw_hci_ack_gap_ms": 31,
+        "app_ack_gap_ms": 32,
+        "pre_black_link_changes": 0,
+        "wake_to_final_intermediate_black_hci_ack_ms": null,
+        "sleep_input_to_final_black_app_ack_ms": 629,
+        "black_app_ack_to_wake_ms": 16754,
+        "shutdown_ack_seen": true,
+        "resume_requested_seen": true,
+        "shutdown_ack_to_wake_ms": 1854,
+        "intermediate_black_presentations_by_side": {
+          "left": 0,
+          "right": 0
+        },
+        "restored_frame_band_records": 30,
+        "display_band_records": 30,
+        "graphics_logical_bytes": 15916,
+        "draw_and_present_att_writes": 32,
+        "draw_and_present_att_value_bytes": 912,
+        "wake_record_opcode_counts": {
+          "26": 30,
+          "28": 2
+        },
+        "wake_input_shell_clock_to_app_wake_ms": 180
+      }
+    ],
+    "median_wake_to_final_app_ack_ms": 698,
+    "median_clean_cycles_final_app_ack_ms": 698,
+    "median_wake_to_final_hci_ack_ms": 694,
+    "fixture_apk_sha256": "9dec15add9779b24697a4deff1037f9fc853b52251cd3f83d97a9421bc8146bb"
+  },
+  "raw_hci_link_changes_from_first_scored_sleep_through_final_wake": 0,
+  "physical_observation": "Both lenses went dark and showed the restored grayscale pattern. The wearer confirmed both temples reseated.",
+  "restoration": {
+    "temples": {
+      "left": {
+        "startup_black_rows": 480,
+        "startup_black_signature": "84eb77cd",
+        "last_present_rows": 480,
+        "installed_hybrid_verified": true,
+        "case_route_restored": true,
+        "normal_boot_released": true,
+        "present_acks": 21,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      },
+      "right": {
+        "startup_black_rows": 480,
+        "startup_black_signature": "84eb77cd",
+        "last_present_rows": 480,
+        "installed_hybrid_verified": true,
+        "case_route_restored": true,
+        "normal_boot_released": true,
+        "present_acks": 21,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      }
+    },
+    "flash_writes": false,
+    "original_q25_apk_prefs_daily_pair_and_snoop_verified": true
+  },
+  "hold_matched_corrected_summary": {
+    "cycles": [
+      1,
+      2
+    ],
+    "shutdown_ack_to_wake_range_ms": [
+      16666,
+      16731
+    ],
+    "median_wake_to_final_app_ack_ms": 677.5,
+    "archived_rev45_wake_to_final_app_ack_ms": 229
+  }
+}
