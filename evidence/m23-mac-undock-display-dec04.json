@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-04",
+  "scope": "Mac physical RAM-only, Faceclaw Daily on Q25 over wireless ADB",
+  "firmware_source": "9d8c6362a642cfc4296222a1dfaba198247c5e20",
+  "ram_image_sha256": {
+    "left": "b9971985cf8020b64ca94a1685f85d4d80dccc9695d23df93118d91a7761bd1f",
+    "right": "55cef54763e7b6160f8ddb9605e889c49554e2e90f1aec6e049817a659ff87e7"
+  },
+  "ram_brightness": {
+    "uses_panel_luminance": true,
+    "uses_opt_in_opencfw_curve": true,
+    "installed_daily_uses_tuned_curve": true,
+    "optical_brightness_retested": false
+  },
+  "phone": {
+    "app_version": "0.9.1",
+    "version_code": 9018,
+    "apk_sha256": "61e191d62988299096fc80d03eebcb4adb8a548b73b0353ad6e393841d4a3dc3"
+  },
+  "reference": "All timings relative to Faceclaw charging exit, from the Q25 wall clock",
+  "undock_cue_ms": -15058,
+  "wearer_confirmation_marker_ms": 12065,
+  "physical_vbus_edge_timestamped": false,
+  "docked_baseline": {
+    "pause_ms": -35189,
+    "case_percent": 100,
+    "case_charging": true,
+    "case_docked": true
+  },
+  "charging_exit": {
+    "battery_poll_still_charging_ms": -4959,
+    "first_on_head_ms": -1157,
+    "off_head_ms": -722,
+    "next_on_head_ms": 0,
+    "trigger": "wear transition OFF_HEAD to ON_HEAD",
+    "first_noncharging_reply_ms": 3456
+  },
+  "reconnect": {
+    "attempt_ms": 2005,
+    "gatt_client_open_ms": {
+      "right": 2037,
+      "left": 2039
+    },
+    "both_app_auth_ms": 3269,
+    "original_encrypted_hci_links_retained_through_both_acks": true
+  },
+  "first_frame": {
+    "frame_id": 180,
+    "presentation_id": 28,
+    "renderer": "full-raster",
+    "hci_present_acks_ms": {
+      "right": 3907,
+      "left": 4163
+    },
+    "app_frame_lens_acks_ms": {
+      "right": 3915,
+      "left": 4171
+    },
+    "inter_eye_gap_ms": 256,
+    "wearer": "Launcher visible in both lenses, then both reseated"
+  },
+  "cleanup": {
+    "case_firmware": "1.2.57",
+    "readback": {
+      "right": {
+        "continued_to_installed": true,
+        "route_restored": true,
+        "case_replies": 37,
+        "present_acks": 4,
+        "transport_error": 0
+      },
+      "left": {
+        "continued_to_installed": true,
+        "route_restored": true,
+        "case_replies": 35,
+        "present_acks": 5,
+        "transport_error": 0
+      }
+    },
+    "flash_writes": false,
+    "original_phone_logging_mode_restored": true
+  }
+}

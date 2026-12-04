@@ -3408,3 +3408,21 @@ December 4, 2026. Use the integrated RAM build above at `9d8c636`. On the Mac, a
 - **Both panels applied the same brightness levels.** The initial Faceclaw screen was blank. The direct fixture then sent the first grayscale scene from the Trial 114 replay to both temples using the correct per-eye headers. Both PRESENTs were acknowledged. The wearer saw the left image first, then the right, then saw the launcher after both test images disappeared. During the launcher shade/light/shade check, both lenses stayed visible with no obvious brightness difference across the steps. The right sensor logged 329 samples over 0.00–4.40 lux. Both temples retained the same eight brightness commits with no ambient faults, alternating between 35% and 50% with register readbacks of 2,400 and 2,954. The register changes verify actuation. Visible brightness matching still needs a controlled light range.
 
 Both final readbacks verified the installed hybrid baseline, released normal boot and restored the case routes. No flash writes, profile changes, or new bonds were required. Faceclaw was foreground on the Q25 after cleanup. [Mac bench receipt](evidence/m23-mac-opencfw-ram-dec04.json)
+
+### Trace Faceclaw from charging exit to the first stereo frame
+
+December 4, 2026. Reuse the exact Mac RAM pair from the [DMA, case and brightness check](#check-live-dma-case-battery-and-brightness-on-the-mac), with installed hybrid identity checks on both temples and the existing saved bonds. The RAM pair uses the opt-in OpenCFW curve and panel luminance control. The installed hybrid Daily build uses its tuned curve. This trial measures frame delivery. It does not requalify the installed brightness curve.
+
+Keep Faceclaw in Daily on the wireless Q25. Capture app logcat, the Daily journal, and full HCI locally. Wait for both app authentications, a charging battery reply and the app's charging pause before cueing undock. Timestamp the cue on the Q25 and ask the wearer to confirm undock and the launcher. Pull the HCI capture as a file through ADB. Direct root output on this setup produced a misframed stream. Align journal and packet times on the Q25 wall clock. Match the two initial PRESENT notifications to the same Daily frame. Restore the prior HCI setting after seated readback.
+
+**Charging exit gated the first frame in this run.** Faceclaw established charging mode and received a docked case reply with 100% and charging. The next charging-mode battery poll still reported charging. The initial `ON_HEAD` report left that state active. An `OFF_HEAD → ON_HEAD` transition 1.157 seconds after the initial report triggered `charging ended`. The first noncharging battery reply came after that exit, during startup. The undock cue and confirmation bound the wearer action. A case VBUS edge was not timestamped.
+
+| Marker after charging exit | Elapsed |
+| --- | ---: |
+| Faceclaw starts reconnect | 2.005 s |
+| GATT connected callbacks, right / left | 2.037 / 2.039 s |
+| Both Faceclaw authentication ACKs | 3.269 s |
+| First full-raster frame ACK on HCI, right / left | 3.907 / 4.163 s |
+| Same per-eye frame ACK in the Daily journal, right / left | 3.915 / 4.171 s |
+
+The app closed and reopened both GATT clients. HCI retained the two original encrypted controller links through the first frame. The wearer confirmed the launcher in both lenses. The 256 ms per-eye ACK gap measures protocol completion. Both readbacks restored the installed hybrid and case routes, logged zero transport errors and made zero flash writes. Faceclaw reopened and the Q25 logging mode was restored. [Undock trace receipt](evidence/m23-mac-undock-display-dec04.json)
