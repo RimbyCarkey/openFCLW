@@ -3454,3 +3454,20 @@ The first attempt delivered six scored frames before the wearer reported that th
 The app resolves ACKs in queue order, which can reduce its reported lens gap when the left raw acknowledgment arrives first. Compare the two builds using the app ACK rows and use the raw HCI rows to examine the RAM timing separately. The reference APK and its 210-second worn hold differ from the live retry. Rev 45 sends retained/delta commands. The full-panel RAM path uploads each eye's full raster on updates. Its median time was already 584.5 ms by the first PRESENT write, so the next timing comparison should isolate band encoding, transfer, and ordered staging before assessing panel timing. This run did not instrument optical skew.
 
 Readback captured 480 rows, the same final panel signature and zero transport errors on both temples. The case released both to the verified installed hybrid without flash writes. The Q25 original APK hash, preference files, Daily pair opt-in and snoop mode verified after restore. Keep APKs, backups and raw captures local. [Per-frame timing and readback receipt](evidence/m23-mac-full-panel-frame-timing-dec04.json)
+
+### Profile full-panel band staging before PRESENT
+
+December 4, 2026. Repeat the [same worn fixture and 12 markers](#time-staged-full-panel-stereo-against-the-archived-rev-45-run) with the same full-panel RAM image hashes and app source `6000d5c5`. Apply the [profiling overlay](firmware/standalone/android-m23-staging-profile.patch) to the disposable app checkout in addition to the exact-frame fixture. Build revision 4 and verify the signer before installing. Leave the trial timeout disabled and keep both temples undocked during the measurement. Stream `adb -s "$q25" logcat -v epoch FaceclawComm:I FaceclawBle:I '*:S'` to a local file before the first marker and capture full HCI in parallel. The first worn repeat had all 12 paired HCI scenes and a 526 ms median to first PRESENT, but Android's retained log lost early app markers. The second repeat used the continuous stream and supplied the complete profile.
+
+Use the `stage-profile frame` line for compositor and lazy band RLE time, the per-band lines for transport encoding, Android GATT calls and observed ACK-window stalls, and the staging callback as a cross-check against HCI. In HCI, join the band write start, write end and ACK by link, side and message ID. Verify one write and one notification per scored record and the canonical crop at both PRESENTs. Each frame used 30 band records, each fitting in one ATT write with 874 template bytes total. All 24 per-eye crops matched.
+
+| Phase of the complete repeat | Min / median / max (ms) |
+| --- | ---: |
+| Fixture marker to bands ready | 14 / 47 / 50 |
+| Bands ready to first band write at HCI | 5 / 5 / 7 |
+| First to last band write at HCI | 430 / 467.5 / 543 |
+| Last band write to final band ACK at HCI | 20 / 30 / 38 |
+| Final band ACK to first PRESENT at HCI | 10 / 15.5 / 18 |
+| Fixture marker to first PRESENT at HCI | 502 / 561 / 644 |
+
+Band RLE was 6 ms at the median, within the 47 ms preparation phase. The separate app send timeline measured 237.5 ms in serialized GATT write calls including their Android callbacks, 194.5 ms from observed ACK-window block to send start, and 15 ms in transport encoding across the 30 bands. These measurements describe work within the band transfer span. Raw ACKs overlap sending. The app timings should be read alongside the HCI phases. The ACK window delayed a median of seven bands. Across the 12 frames, 85 of 120 bands over the 512-byte logical-message threshold were delayed, versus 8 of 240 at or below it. All of these fit in one ATT write after compression. To reduce the measured 468 ms band span, compare a smaller set of staged writes against this baseline before changing the final ACK barrier. The test measured host/controller traffic and protocol ACKs. It did not directly measure RF airtime or optical timing. [Per-frame profile and restoration](evidence/m23-mac-full-panel-staging-profile-dec04.json)

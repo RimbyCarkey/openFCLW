@@ -1,0 +1,425 @@
+{
+  "date_local": "2026-12-04",
+  "scope": "Mac USB case, Q25 wireless ADB, worn dual-temple RAM-only full-panel profile.",
+  "previous_receipt": "m23-mac-full-panel-frame-timing-dec04.json",
+  "previous_marker_to_first_present_median_ms": 584.5,
+  "app_commit": "6000d5c592cec97d42c3adfdc0b41bebc898823b",
+  "profile_overlay": "firmware/standalone/android-m23-staging-profile.patch",
+  "profile_apk_sha256": "b2243cd52ab1002e904c6fe866ec3cec1e31043852ea1798ad5372077d1bda63",
+  "ram_image_sha256": {
+    "left": "3b77d9800c5ed8fc840e42cb5d5d512c339b16434b4a733c97899d4dc7d2a26d",
+    "right": "619d6ed1769caaa511f1398270186479b683358c9740f60937c90cd504a04522"
+  },
+  "att_mtu": {
+    "left": 64,
+    "right": 64
+  },
+  "same_encrypted_link_generation_per_eye_during_scored_run": true,
+  "fixture_settings": {
+    "display_timeout": "never",
+    "suspend_evenhub_when_display_off": false
+  },
+  "wearer_confirmed_baseline_in_both_lenses": true,
+  "canonical_crops_verified": 24,
+  "first_repeat": {
+    "paired_hci_updates": 12,
+    "marker_to_first_present_ms": {
+      "min": 475,
+      "median": 526,
+      "max": 598
+    },
+    "full_app_profile_available": false,
+    "reason": "Android rotated early app markers out of the retained log. Scored profile uses a continuous live log on the repeat."
+  },
+  "complete_repeat": {
+    "stats": {
+      "bands": {
+        "min": 30,
+        "median": 30.0,
+        "max": 30
+      },
+      "att_writes": {
+        "min": 30,
+        "median": 30.0,
+        "max": 30
+      },
+      "template_bytes": {
+        "min": 874,
+        "median": 874.0,
+        "max": 874
+      },
+      "marker_to_first_present_ms": {
+        "min": 502,
+        "median": 561.0,
+        "max": 644
+      },
+      "marker_to_bands_ready_ms": {
+        "min": 14,
+        "median": 47.0,
+        "max": 50
+      },
+      "compose_eye_rasters_ms": {
+        "min": 0,
+        "median": 2.0,
+        "max": 3
+      },
+      "band_rle_encoding_ms": {
+        "min": 4,
+        "median": 6.0,
+        "max": 7
+      },
+      "ready_to_first_band_hci_ms": {
+        "min": 5,
+        "median": 5.0,
+        "max": 7
+      },
+      "hci_first_to_last_band_write_ms": {
+        "min": 430,
+        "median": 467.5,
+        "max": 543
+      },
+      "last_band_write_to_last_band_ack_ms": {
+        "min": 20,
+        "median": 30.0,
+        "max": 38
+      },
+      "last_band_ack_to_first_present_ms": {
+        "min": 10,
+        "median": 15.5,
+        "max": 18
+      },
+      "ack_barrier_callback_to_first_present_ms": {
+        "min": 4,
+        "median": 9.0,
+        "max": 10
+      },
+      "hci_band_last_write_to_own_ack_median_ms": {
+        "min": 39.0,
+        "median": 46.25,
+        "max": 50.5
+      },
+      "app_band_send_span_ms": {
+        "min": 438,
+        "median": 475.5,
+        "max": 550
+      },
+      "app_transport_encode_sum_ms": {
+        "min": 10,
+        "median": 15.0,
+        "max": 19
+      },
+      "app_gatt_call_sum_ms": {
+        "min": 208,
+        "median": 237.5,
+        "max": 244
+      },
+      "app_ack_window_wait_sum_ms": {
+        "min": 157,
+        "median": 194.5,
+        "max": 277
+      },
+      "bands_delayed_by_ack_window": {
+        "min": 5,
+        "median": 7.0,
+        "max": 11
+      }
+    },
+    "updates": [
+      {
+        "sequence": 1,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 548,
+        "marker_to_bands_ready_ms": 47,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 449,
+        "last_band_write_to_last_band_ack_ms": 31,
+        "last_band_ack_to_first_present_ms": 16,
+        "ack_barrier_callback_to_first_present_ms": 9,
+        "hci_band_last_write_to_own_ack_median_ms": 44.0,
+        "app_band_send_span_ms": 456,
+        "app_transport_encode_sum_ms": 16,
+        "app_gatt_call_sum_ms": 244,
+        "app_ack_window_wait_sum_ms": 167,
+        "bands_delayed_by_ack_window": 9
+      },
+      {
+        "sequence": 2,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 583,
+        "marker_to_bands_ready_ms": 45,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 486,
+        "last_band_write_to_last_band_ack_ms": 30,
+        "last_band_ack_to_first_present_ms": 17,
+        "ack_barrier_callback_to_first_present_ms": 10,
+        "hci_band_last_write_to_own_ack_median_ms": 45.0,
+        "app_band_send_span_ms": 492,
+        "app_transport_encode_sum_ms": 12,
+        "app_gatt_call_sum_ms": 208,
+        "app_ack_window_wait_sum_ms": 246,
+        "bands_delayed_by_ack_window": 7
+      },
+      {
+        "sequence": 3,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 554,
+        "marker_to_bands_ready_ms": 49,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 6,
+        "hci_first_to_last_band_write_ms": 463,
+        "last_band_write_to_last_band_ack_ms": 23,
+        "last_band_ack_to_first_present_ms": 13,
+        "ack_barrier_callback_to_first_present_ms": 6,
+        "hci_band_last_write_to_own_ack_median_ms": 47.0,
+        "app_band_send_span_ms": 471,
+        "app_transport_encode_sum_ms": 15,
+        "app_gatt_call_sum_ms": 239,
+        "app_ack_window_wait_sum_ms": 195,
+        "bands_delayed_by_ack_window": 7
+      },
+      {
+        "sequence": 4,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 539,
+        "marker_to_bands_ready_ms": 49,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 6,
+        "hci_first_to_last_band_write_ms": 450,
+        "last_band_write_to_last_band_ack_ms": 20,
+        "last_band_ack_to_first_present_ms": 14,
+        "ack_barrier_callback_to_first_present_ms": 8,
+        "hci_band_last_write_to_own_ack_median_ms": 39.0,
+        "app_band_send_span_ms": 458,
+        "app_transport_encode_sum_ms": 17,
+        "app_gatt_call_sum_ms": 239,
+        "app_ack_window_wait_sum_ms": 172,
+        "bands_delayed_by_ack_window": 7
+      },
+      {
+        "sequence": 5,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 644,
+        "marker_to_bands_ready_ms": 50,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 543,
+        "last_band_write_to_last_band_ack_ms": 31,
+        "last_band_ack_to_first_present_ms": 15,
+        "ack_barrier_callback_to_first_present_ms": 8,
+        "hci_band_last_write_to_own_ack_median_ms": 50.0,
+        "app_band_send_span_ms": 550,
+        "app_transport_encode_sum_ms": 10,
+        "app_gatt_call_sum_ms": 243,
+        "app_ack_window_wait_sum_ms": 277,
+        "bands_delayed_by_ack_window": 11
+      },
+      {
+        "sequence": 6,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 573,
+        "marker_to_bands_ready_ms": 48,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 472,
+        "last_band_write_to_last_band_ack_ms": 30,
+        "last_band_ack_to_first_present_ms": 18,
+        "ack_barrier_callback_to_first_present_ms": 10,
+        "hci_band_last_write_to_own_ack_median_ms": 46.5,
+        "app_band_send_span_ms": 482,
+        "app_transport_encode_sum_ms": 15,
+        "app_gatt_call_sum_ms": 242,
+        "app_ack_window_wait_sum_ms": 194,
+        "bands_delayed_by_ack_window": 7
+      },
+      {
+        "sequence": 7,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 568,
+        "marker_to_bands_ready_ms": 14,
+        "compose_eye_rasters_ms": 1,
+        "band_rle_encoding_ms": 5,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 505,
+        "last_band_write_to_last_band_ack_ms": 29,
+        "last_band_ack_to_first_present_ms": 15,
+        "ack_barrier_callback_to_first_present_ms": 9,
+        "hci_band_last_write_to_own_ack_median_ms": 50.5,
+        "app_band_send_span_ms": 511,
+        "app_transport_encode_sum_ms": 14,
+        "app_gatt_call_sum_ms": 236,
+        "app_ack_window_wait_sum_ms": 241,
+        "bands_delayed_by_ack_window": 10
+      },
+      {
+        "sequence": 8,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 604,
+        "marker_to_bands_ready_ms": 44,
+        "compose_eye_rasters_ms": 1,
+        "band_rle_encoding_ms": 7,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 500,
+        "last_band_write_to_last_band_ack_ms": 38,
+        "last_band_ack_to_first_present_ms": 17,
+        "ack_barrier_callback_to_first_present_ms": 10,
+        "hci_band_last_write_to_own_ack_median_ms": 47.5,
+        "app_band_send_span_ms": 507,
+        "app_transport_encode_sum_ms": 18,
+        "app_gatt_call_sum_ms": 220,
+        "app_ack_window_wait_sum_ms": 250,
+        "bands_delayed_by_ack_window": 8
+      },
+      {
+        "sequence": 9,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 547,
+        "marker_to_bands_ready_ms": 47,
+        "compose_eye_rasters_ms": 3,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 6,
+        "hci_first_to_last_band_write_ms": 452,
+        "last_band_write_to_last_band_ack_ms": 32,
+        "last_band_ack_to_first_present_ms": 10,
+        "ack_barrier_callback_to_first_present_ms": 4,
+        "hci_band_last_write_to_own_ack_median_ms": 48.0,
+        "app_band_send_span_ms": 461,
+        "app_transport_encode_sum_ms": 15,
+        "app_gatt_call_sum_ms": 242,
+        "app_ack_window_wait_sum_ms": 174,
+        "bands_delayed_by_ack_window": 8
+      },
+      {
+        "sequence": 10,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 502,
+        "marker_to_bands_ready_ms": 14,
+        "compose_eye_rasters_ms": 0,
+        "band_rle_encoding_ms": 4,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 430,
+        "last_band_write_to_last_band_ack_ms": 36,
+        "last_band_ack_to_first_present_ms": 17,
+        "ack_barrier_callback_to_first_present_ms": 9,
+        "hci_band_last_write_to_own_ack_median_ms": 43.5,
+        "app_band_send_span_ms": 438,
+        "app_transport_encode_sum_ms": 19,
+        "app_gatt_call_sum_ms": 236,
+        "app_ack_window_wait_sum_ms": 157,
+        "bands_delayed_by_ack_window": 5
+      },
+      {
+        "sequence": 11,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 573,
+        "marker_to_bands_ready_ms": 47,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 7,
+        "hci_first_to_last_band_write_ms": 473,
+        "last_band_write_to_last_band_ack_ms": 30,
+        "last_band_ack_to_first_present_ms": 16,
+        "ack_barrier_callback_to_first_present_ms": 10,
+        "hci_band_last_write_to_own_ack_median_ms": 46.0,
+        "app_band_send_span_ms": 480,
+        "app_transport_encode_sum_ms": 11,
+        "app_gatt_call_sum_ms": 220,
+        "app_ack_window_wait_sum_ms": 230,
+        "bands_delayed_by_ack_window": 7
+      },
+      {
+        "sequence": 12,
+        "bands": 30,
+        "att_writes": 30,
+        "template_bytes": 874,
+        "marker_to_first_present_ms": 522,
+        "marker_to_bands_ready_ms": 46,
+        "compose_eye_rasters_ms": 2,
+        "band_rle_encoding_ms": 6,
+        "ready_to_first_band_hci_ms": 5,
+        "hci_first_to_last_band_write_ms": 439,
+        "last_band_write_to_last_band_ack_ms": 22,
+        "last_band_ack_to_first_present_ms": 10,
+        "ack_barrier_callback_to_first_present_ms": 7,
+        "hci_band_last_write_to_own_ack_median_ms": 45.5,
+        "app_band_send_span_ms": 447,
+        "app_transport_encode_sum_ms": 16,
+        "app_gatt_call_sum_ms": 224,
+        "app_ack_window_wait_sum_ms": 185,
+        "bands_delayed_by_ack_window": 7
+      }
+    ]
+  },
+  "ack_window_by_uncompressed_band_bytes": [
+    {
+      "range": "over 512 bytes",
+      "count": 120,
+      "observed_wait_count": 85
+    },
+    {
+      "range": "512 bytes or less",
+      "count": 240,
+      "observed_wait_count": 8
+    }
+  ],
+  "interpretation": [
+    "The HCI phase endpoints form a per-frame timeline. Separate phase medians need not sum to the median total.",
+    "RLE encoding is part of preparation. The Android GATT call and ACK-window figures describe activity within band staging.",
+    "The writer wait starts at the first blocked check and includes wakeup or scheduling delay before that band writes.",
+    "HCI shows writes and acknowledgments at the phone controller boundary. RF airtime and panel optical timing were not measured."
+  ],
+  "cleanup": {
+    "temples": {
+      "left": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "total_present_acks_including_baseline": 25,
+        "last_present_rows": 480,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      },
+      "right": {
+        "installed_hybrid_verified": true,
+        "normal_boot_released": true,
+        "case_route_restored": true,
+        "total_present_acks_including_baseline": 25,
+        "last_present_rows": 480,
+        "final_visible_signature": "42ba005d",
+        "transport_error": 0
+      }
+    },
+    "flash_writes": false,
+    "q25_original_apk_and_prefs_restored": true,
+    "q25_daily_pair_marker_and_snoop_mode_verified": true
+  }
+}

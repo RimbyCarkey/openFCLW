@@ -1,0 +1,104 @@
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/OutboundMessage.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/OutboundMessage.kt
+@@ -48,6 +48,7 @@
+     @JvmField var imageMessageCount = 0
+     @JvmField var sentAtMs = 0L
+     @JvmField var writeStartedAtMs = 0L
++    internal var profileAckBlockedAtMs = 0L
+     @JvmField var ackDeadlineAtMs = 0L
+     @JvmField var ackPayload = ByteArray(0)
+     @JvmField var onSent: MessageCallback? = null
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/GlassesSessionSend.kt
+@@ -214,6 +214,10 @@
+                 val head = pendingMessages.firstOrNull()
+                 val headFits = windowHasRoom || (!benchmarkActive && head != null
+                         && CfwMessageWindow.admitsSmallMessage(inFlightMessages, head))
++                if (standaloneFullPanel && !headFits && head != null &&
++                        head.label?.startsWith("standalone band ") == true && head.profileAckBlockedAtMs == 0L) {
++                    head.profileAckBlockedAtMs = now
++                }
+                 val frameToEnqueue = desiredFingerprintSnapshot() != lastEnqueuedFingerprint
+                 // A frame ready to send right now: don't inject a fresh
+                 // heartbeat in front of it (the image's own ack resets the
+@@ -443,6 +447,7 @@
+         ioDropUnsupported(message)
+         return true
+     }
++    val profileBand = standaloneFullPanel && message.label?.startsWith("standalone band ") == true
+     val now = now()
+     message.writeStartedAtMs = now
+     message.sentAtMs = now
+@@ -461,6 +466,7 @@
+         }
+     }
+
++    val encodeStart = if (profileBand) now() else 0L
+     val writeAddress = if (message.isLeftArmMessage) leftAddress else rightAddress
+     val frames: List<ByteArray>
+     if (prewrittenMessage != null && prewrittenMessage !== message) {
+@@ -489,6 +495,7 @@
+             nextTransportSeq++
+         )
+     }
++    val writeStart = if (profileBand) now() else 0L
+     // Before the write: an ACK can arrive while it is still returning.
+     screenRecorder?.messageWriting(now(), message, frames)
+     val result = link.writeFrames(
+@@ -498,6 +505,10 @@
+         if (isIo || isG1) GattWriteMode.WITHOUT_RESPONSE else ConnectionOptions.WRITE_MODE,
+         ConnectionOptions.WRITE_TIMEOUT_MS
+     )
++    if (profileBand) logLine("stage-profile band side=${if (message.isLeftArmMessage) "left" else "right"}" +
++        " id=${message.magic} encode_ms=${writeStart - encodeStart} gatt_ms=${now() - writeStart}" +
++        " started_ms=$now packets=${frames.size} ok=$result" +
++        " window_wait_ms=${if (message.profileAckBlockedAtMs == 0L) 0L else now - message.profileAckBlockedAtMs}")
+     screenRecorder?.messageWritten(now(), message, result)
+
+     monitor.withLock {
+--- a/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
++++ b/native/kotlin/shared/src/commonMain/kotlin/com/faceclaw/app/g2protocol/session/StandaloneDisplayLab.kt
+@@ -22,6 +22,7 @@
+     packed: ByteArray, width: Int, height: Int, scene: ShellScene, fingerprint: String, frameId: Int,
+ ) {
+     if (standaloneFrameInFlight || packed.isEmpty() || width < 576 || height < 288) return
++    val profileStart = now()
+     val stride = (width + 1) / 2
+     val benchmarkFrame = frameId == standaloneLabFrameId && standaloneLabSourceMs != 0L
+     val fullPanel = standaloneFullPanel && !benchmarkFrame && width >= 640 && height >= 480
+@@ -57,6 +58,7 @@
+         pixels
+     }
+
++    val profilePixels = now()
+     if (standaloneFrameSerial == 0 && eyes.all { eye -> eye.all { it == 0.toByte() } }) return
+
+     val bands by lazy { eyes.map { pixels ->
+@@ -136,6 +138,7 @@
+         // The private ACK window completes in send order. Its last staging ACK
+         // means both back buffers are ready, including any replayed bands.
+         pendingMessages.last().onAck = MessageCallback {
++            if (fullPanel) logLine("stage-profile barrier frame=$serial mono_ms=${now()}")
+             for (index in eyes.indices) queuePresent(index, installed)
+         }
+     }
+@@ -148,7 +151,10 @@
+         }
+         // Two scanlines always fit a record, even with a different shade per pixel.
+         val messageBudget = if (fullPanel) rasterHeight + eyes.size else 96
+-        if (bands.sumOf { it.size + 1 } > messageBudget) {
++        val encodeStart = now()
++        val bandCount = bands.sumOf { it.size }
++        val encodeEnd = now()
++        if (bandCount + eyes.size > messageBudget) {
+             standaloneFrameInFlight = false
+             finishFrame(frameId, "discarded: standalone lab frame exceeds the message budget")
+             logLine("standalone lab frame exceeds message budget")
+@@ -163,5 +169,7 @@
+             for (band in bands[index]) queue(band, index, "standalone band $name")
+             if (menuCommands != null) queue(menuCommands[index], index, "standalone hybrid labels $name")
+         }
++        if (fullPanel) logLine("stage-profile frame=$serial start_ms=$profileStart pixels_ms=$profilePixels" +
++            " encode_start_ms=$encodeStart encode_end_ms=$encodeEnd ready_ms=${now()} bands=$bandCount")
+         presentAfterStaging(installed)
+     }
