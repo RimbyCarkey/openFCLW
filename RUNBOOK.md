@@ -4348,3 +4348,16 @@ matched all four equivalent settings reads in four archived openFCLW
 captures. Test Python 3.11 or newer with the existing bench Bleak
 dependency. No Bluetooth adapter or hardware was opened during
 qualification. Live execution after discharge remains open.
+
+December 5, 2026. With both temples still out after more than ten hours
+undocked, the CachyOS bench tested the saved Daily left address first and
+the right second, 30 seconds per side. The installed manifest matched both
+saved addresses and the Q25 Bluetooth adapter was already off. Neither
+side produced the expected advertisement, so the tool opened no GATT
+connection and sent no application query. The right did not supply a
+positive control for the installed application. An additional ten-second
+scan without the payload filter saw 26 distinct BLE addresses, zero
+callbacks at either saved address, and zero Even manufacturer callbacks.
+This confirms the scanner received nearby traffic. Neither Apollo's
+current execution was established. The case and glasses were left
+untouched. The scan summaries remain local.
