@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-04",
+  "scope": "physical case SRAM, both temples seated",
+  "case_version": "1.2.57",
+  "flash_written": false,
+  "temple_ram_application_loaded": false,
+  "diagnostic_case_sram_sha256": "7deeb41e6bf8cc1dd080a478d4bad46c9f408f67328ad368448437a59d4a9f05",
+  "comparison": "First 32 waveform GPIO writes per side, observed at the case MCU",
+  "sampled_sequence_matches": true,
+  "left_initial_route_closed_before_arming": true,
+  "temple_side_reset_observed": false,
+  "temples": {
+    "right": {
+      "route": 1,
+      "case_waveform_completed": true,
+      "receive_phase": 5,
+      "samples": {
+        "PA3": {
+          "low": 0,
+          "high": 1
+        },
+        "PB9": {
+          "low": 15,
+          "high": 16
+        }
+      },
+      "sampled_gpio_pad_and_latch_matched": true,
+      "uart_beacon_bytes": 21,
+      "uart_errors": 0,
+      "temple_normal_boot_released": true,
+      "case_application_restored": true
+    },
+    "left": {
+      "route": 0,
+      "case_waveform_completed": true,
+      "receive_phase": 4,
+      "samples": {
+        "PA3": {
+          "low": 0,
+          "high": 1
+        },
+        "PB9": {
+          "low": 15,
+          "high": 16
+        }
+      },
+      "sampled_gpio_pad_and_latch_matched": true,
+      "uart_beacon_bytes": 0,
+      "uart_errors": 0,
+      "temple_normal_boot_released": false,
+      "case_application_restored": true
+    }
+  }
+}

@@ -3876,3 +3876,26 @@ or the 45-second undocked scan. The wearer reported no tone or display
 response to five simultaneous taps on both pads. No new pairing started
 and both saved bonds were preserved. Both contacts were present after
 reseating and Q25 Bluetooth was on. No firmware was flashed.
+
+### Compare the case reset waveform with the left beacon timeout
+
+Use the pinned B200 1.2.57 recovery bridge with an SRAM-only diagnostic
+wrapper around its relocated reset waveform. Have the wrapper call the
+original GPIO write, then record the mask, requested level, GPIO input,
+and output latch for up to 32 writes at case SRAM `0x20011600`. In the
+reset-and-receive function, record the selected route, whether the reset
+routine returned, the received beacon byte count, and any UART errors.
+Read the trace through the case ROM loader before restoring the normal
+case application. Use the right route first as a positive control. Release
+the right HOLD normally. Do not select a temple RAM image.
+
+December 4, 2026. The right route completed the waveform and received its
+21-byte beacon. A left attempt stopped before arming with case status 3.
+On retry the confirmed left route completed the reset routine. The two
+routes matched on all 32 sampled writes and readings at the case MCU.
+The left receiver logged zero bytes and zero UART errors before timing
+out. Both runs restored the normal case application with no flash writes.
+This confirms the case generates the pulse on its own GPIOs. An electrical
+measurement at the left pogo interface or an independent left boot marker
+is still required to show whether the reset reached the temple.
+[Case reset comparison](evidence/m23-case-reset-waveform-comparison-dec04.json)
