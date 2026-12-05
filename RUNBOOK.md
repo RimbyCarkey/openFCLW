@@ -3983,6 +3983,41 @@ groups arms by the serial learned from manufacturer data. The phone
 capture is consistent with saved rows and does not establish why
 matching failed. Pairing and app settings were left in place.
 
+### Trace DEB0 to the left pogo route offline
+
+The saved B200 1.2.57 application matches the read-back case image
+(SHA-256 `773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677`).
+In the console handler, `DEB0` reaches the branch at `0x08000b2e`
+and posts event flag `0x100`. The case task handles the flag at
+`0x08006fcc`, logs the dual-temple reset, and calls `0x08009a9c`
+with both routes enabled. For the left side, the dispatcher sets the
+YHM2510 route through `0x0800be90`, runs the shared PA3/PB9 GPIO
+waveform at `0x0800b678`, and restores the route. The command path
+drives the case-side waveform without sending a temple PMIC register
+write over UART2.
+
+The retained waveform trace measured case MCU pin and latch state.
+It gives no direct measurement at the left pogo contacts, the Apollo
+reset input, the nPM1300 SHPHLD input, or the temple's system rails.
+The right route previously produced a valid recovery beacon. The
+left route produced no bytes during the 45-second comparison.
+Neither result identifies the downstream reset circuit. The reach
+of DEB0 to the left PMIC and a complete left power cycle remain open.
+[Waveform receipt](evidence/m23-case-reset-waveform-comparison-dec04.json) ·
+[Nordic SHPHLD reset behavior](https://docs.nordicsemi.com/r/bundle/ps_npm1300/page/chapters/core_components/reset/doc/frontpage.html)
+
+After the undocked hold, a checksum-valid application status or
+version reply qualifies the left pogo data path for further review of
+Even's wired stock application update. A fresh patched-loader HELO
+followed by its challenge-matched OKAY instead qualifies the separate
+bootloader recovery path. Verify the installed bootloader and read
+the update flag and application identity before considering an
+official application restore. This check establishes neither an
+Ambiq ROM/SBL handshake nor a complete factory restore. No hardware
+was accessed during this trace.
+[Wired stock application scope](https://github.com/AM-Guru/evenRealities-webflasher/blob/main/README.md) ·
+[Patched loader recovery](https://github.com/drdaeman/g2-bootloader-patch/tree/42e27e9c999a340e8b7af406b83a52dc56fcf926#main-application-recovery)
+
 ### Verify the installed case application against the stock image
 
 December 4, 2026. With both temples out, acquire the bench lock and
