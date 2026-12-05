@@ -42,6 +42,8 @@ parser.add_argument('--audio-credit-limit', type=int, choices=range(1, 5),
                     help='Skip new mic groups while right-link ACL packets awaiting credits reach this limit')
 parser.add_argument('--audio-latency-zero', action='store_true',
                     help='Request 15 ms interval and zero peripheral latency when the right mic starts')
+parser.add_argument('--right-ble-recovery-key', type=Path,
+                    help='Build a right-only ITCM recovery trial with a raw 64-byte P-256 public key')
 parser.add_argument('--pair-index', type=int, default=5)
 parser.add_argument('--live-log', action='store_true', help='Broadcast RAM-only diagnostic samples while connected')
 parser.add_argument('--run-ticks', type=int, default=340, help='Firmware runtime cutoff in lease ticks')
@@ -132,6 +134,14 @@ parser.add_argument('--touch-wait-rx', action='store_true', help='Wait for each 
 parser.add_argument('--touch-low-reread', action='store_true', help='Read one extra touch report if GPIO27 stays low')
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
+recovery_key = None
+if args.right_ble_recovery_key:
+    if args.application_image or args.persistent_bonds or args.seed_ram_bonds:
+        parser.error('BLE recovery staging is allowed only in a volatile ITCM trial')
+    recovery_key = args.right_ble_recovery_key.read_bytes()
+    if len(recovery_key) != 64:
+        parser.error('Expected the raw P-256 public point as 64-byte X || Y')
+
 if args.hack_lab_assets and not args.scene_cache:
     parser.error('--hack-lab-assets requires --scene-cache')
 if args.install_scene_cache != (args.application_image and args.scene_cache):
@@ -302,6 +312,8 @@ try:
     trial = identity(args.pair_index)
 except ValueError as error:
     parser.error(str(error))
+if recovery_key is not None:
+    trial["addresses"]["right"] = trial["addresses"]["right"].replace("C2:", "C3:", 1)
 display_calibration = None
 if args.factory_display_calibration:
     if (args.application_image or not args.ambient_live or not args.ambient_reference_curve
@@ -558,7 +570,7 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
                     'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows',
                     'physical_connected_wake_fallback_report', 'physical_wake_word_report',
-                    'physical_board_adc_report'):
+                    'physical_board_adc_report', 'physical_recovery_ble_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -586,6 +598,14 @@ for side, role in [('left', 76), ('right', 82)]:
         f'-DPHYSICAL_ADDRESS_LOW={address}',
         f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
     ]
+    if recovery_key is not None and side == 'right':
+        recovery = root.parent / 'recovery-ble'
+        sources.extend([recovery / 'recovery-ble.c', recovery / 'sha256.c'])
+        out.mkdir(parents=True, exist_ok=True)
+        encoded = ', '.join(f'0x{byte:02x}' for byte in recovery_key)
+        (out / 'recovery-public-key.inc').write_text(f'static const uint8_t recovery_public_key[] = {{{encoded}}};\n')
+        flags.extend(['-DFACECLAW_BLE_RAM_RECOVERY', '-I' + str(recovery), '-I' + str(out)])
+        trial['right_ble_recovery_key_sha256'] = hashlib.sha256(recovery_key).hexdigest()
     if display_calibration:
         inputs = display_calibration[side]
         offset = inputs['canvas_x'] | inputs['canvas_y'] << 8

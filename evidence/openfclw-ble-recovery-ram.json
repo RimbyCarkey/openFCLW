@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-05",
+  "right_itcm_bytes": 9360,
+  "right_itcm_sha256": "da487c1d5d3cdd1860adddf95449caea6c42b6271f3da7fc2ab40162b75255ba",
+  "right_itcm_has_nor_littlefs_or_mspi_symbols": false,
+  "emulator": {
+    "scope": "Renode Cortex-M55, HCI ingress and controller replies modeled",
+    "image_bytes": 46692,
+    "att_replies": 813,
+    "signed_images_verified": 1,
+    "rejected_tampered_and_wrong_side": 2,
+    "interrupted_disconnect_and_timeout": 2,
+    "premature_commit_and_bad_offset_rejected": true,
+    "ram_transfer_cleared": true,
+    "full_mram_unchanged": true
+  },
+  "seated_right_ram": {
+    "scope": "right-only BLE RAM recovery",
+    "package_bytes": 588,
+    "partial_bytes_before_disconnect": 12,
+    "interrupted_transfer_cleared": true,
+    "signed_transfer_verified": true,
+    "persistent_commit": false,
+    "image_bytes": 512,
+    "retained_report": [
+      2,
+      0,
+      1,
+      0,
+      1,
+      512
+    ],
+    "right_recovery_beacon_bytes": 21,
+    "right_installed_boot_released": true,
+    "case_restored": true,
+    "left_route_selected": false,
+    "flash_writes": false
+  }
+}

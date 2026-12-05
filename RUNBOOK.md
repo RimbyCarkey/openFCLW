@@ -4449,3 +4449,31 @@ a fresh frame remain open. [Physical RAM receipt](evidence/openfclw-fresh-board-
 on the same pair across docked and undocked boots. Record raw-code spread,
 voltage and time to the first advertisement before adjusting the detection
 window.
+
+### Verify signed BLE recovery transfers in RAM
+
+December 5, 2026. Build the separate right-temple ITCM image with a local
+P-256 public key using the [BLE recovery bench guide](firmware/standalone/hardware/recovery-ble/README.md).
+Renode verified a signed 46,692-byte image and checked 813 ATT replies.
+Tampering, a signed image for the other side, a premature finish and an
+incorrect offset were rejected. The disconnect and idle timeout erased
+partial transfers. The full emulated MRAM range remained unchanged.
+
+On the seated right temple, the first PC trial acknowledged a partial
+write but the BlueZ D-Bus connection closed during disconnect. Case
+readback showed one interrupted transfer and zero bytes retained. The
+retry allowed a fresh D-Bus connection and required that it read the
+interrupted state. It confirmed the 12-byte partial transfer was gone,
+then sent a fresh 588-byte package and verified its signed 512-byte
+test image. The retained report read `2, 0, 1, 0, 1, 512`. The payload
+contains a vector table prefix and a Thumb self-loop. The linked ITCM
+recovery image contains no NOR, littlefs or MSPI routines. The right
+recovery beacon and installed boot release passed. The case returned
+to 1.2.57. No flash writes or left-route operations were issued.
+
+**Follow-up after parity.** Measure BLE staging throughput for a full
+application-sized image before considering persistent installation.
+Compare 15-byte data chunks with negotiated larger chunks and count
+retries on the same bench. Application activation and rollback still
+require their own verification.
+[Receipt](evidence/openfclw-ble-recovery-ram.json)

@@ -241,7 +241,12 @@ source = replace(source, '    case 28:\n', '    case 28:\n        last_present_r
 save('scene-session.c', source)
 
 source = (fw / 'ble-session.c').read_text()
-source = replace(source, 'static const uint8_t read_address[] = {1, 9, 0x10, 0};', '''static const uint8_t set_address[] = {1, 5, 0x20, 6, PHYSICAL_ADDRESS_LOW, 0x4b, 0x33, 0x43, 0x46, 0xc2};''')
+source = replace(source, 'static const uint8_t read_address[] = {1, 9, 0x10, 0};', '''#ifdef FACECLAW_BLE_RAM_RECOVERY
+#define PHYSICAL_ADDRESS_HIGH 0xc3
+#else
+#define PHYSICAL_ADDRESS_HIGH 0xc2
+#endif
+static const uint8_t set_address[] = {1, 5, 0x20, 6, PHYSICAL_ADDRESS_LOW, 0x4b, 0x33, 0x43, 0x46, PHYSICAL_ADDRESS_HIGH};''')
 source = replace(source, '15, 0xa0, 0, 0xa0, 0, 0, 0, 0,', '15, 0xa0, 0, 0xa0, 0, 0, 1, 0,')
 source = replace(source, '{read_address, sizeof(read_address)}', '{set_address, sizeof(set_address)}')
 source = replace(source, '''        if (length != 13 || packet[0] != 4 || packet[1] != 0x0e || packet[2] != 10
@@ -254,7 +259,7 @@ source = replace(source, '    uint8_t serial[14];\n} board_identity __attribute_
 source = source.replace("sizeof(board_identity.serial)", "14u")
 source = replace(source, 'static bool restore_privacy;', 'static bool restore_privacy, resolving_configured;')
 source = replace(source, '    ble_startup_step = COMMAND_COUNT;\n    return transport_send(adv_enable, sizeof(adv_enable));',
-                 """    if (!resolving_configured && cordio_bond_load()
+                 """    if (!ble_diagnostic_only && !resolving_configured && cordio_bond_load()
         && cordio_bond_privacy_commands(add_resolving_entry, enable_resolution)) {
         resolving_configured = restore_privacy = true;
         ble_startup_step = COMMAND_COUNT - 2;

@@ -216,9 +216,11 @@ static bool accept_connection(const uint8_t *packet, size_t length)
     ++physical_links;
 #endif
 #if defined(FACECLAW_CORDIO_SESSION) && !defined(FACECLAW_ACCESSORY_PAIRING_FIXTURE)
+#ifndef FACECLAW_BLE_RAM_RECOVERY
     const bool enhanced = packet[3] == 0x0a;
     cordio_session_connected(handle, packet[8], packet + 9,
                              enhanced ? packet + 15 : NULL, enhanced ? packet + 21 : NULL);
+#endif
 #endif
     return true;
 }
@@ -928,8 +930,65 @@ void physical_case_uart_start(void);
 void physical_case_uart_poll(void);
 #endif
 
+#ifdef FACECLAW_BLE_RAM_RECOVERY
+#include "recovery-ble.h"
+static void recovery_run(void)
+{
+    for (;;) {
+        recovery_ble_poll(lease_tick);
+        if (lease_tick >= 180u) {
+            recovery_ble_disconnect();
+            /* Disable advertisements or terminate the active connection on expiry. */
+            static const uint8_t stop[] = {1, 0x0a, 0x20, 1, 0};
+            const uint16_t handle = (uint16_t)transport_report.handle;
+            const uint8_t disconnect[] = {1, 6, 4, 3, handle, handle >> 8, 0x13};
+            (void)(handle ? transport_send(disconnect, sizeof(disconnect)) : transport_send(stop, sizeof(stop)));
+            return;
+        }
+        if (!(READY & RADIO_PIN) && !h4_used) continue;
+        uint8_t packet[MAX_PACKET];
+        size_t length = read_packet(packet);
+        if (!length) continue;
+        if (!transport_report.ready) {
+            if (length < 2 || packet[0] != 4 || (packet[1] != 0x0e && packet[1] != 0xff)) continue;
+            if (!ble_startup_receive(packet, length)) {
+                transport_report.error = 5;
+                return;
+            }
+            transport_report.ready = ble_is_ready();
+            continue;
+        }
+        if (length >= 8 && accept_connection(packet, length)) continue;
+        const uint16_t handle = (uint16_t)transport_report.handle;
+        if (!handle) continue;
+        if (length == 7 && packet[0] == 4 && packet[1] == 5 && packet[2] == 4 &&
+            packet[3] == 0 && u16(packet + 4) == handle) {
+            recovery_ble_disconnect();
+            transport_report.handle = 0;
+            phone_acl.size = phone_acl.target = 0;
+            transport_report.ready = 0;
+            if (!ble_restart_advertising()) {
+                transport_report.error = 7;
+                return;
+            }
+        } else if (packet[0] == 2) {
+            const size_t assembled = reassemble_acl(&phone_acl, handle, packet, length);
+            if (valid_att(phone_acl.bytes, assembled) &&
+                !recovery_ble_att(handle, phone_acl.bytes + 9, assembled - 9)) {
+                /* A lost send can accompany a central disconnect; clear pending bytes. */
+                recovery_ble_disconnect();
+            }
+        }
+    }
+}
+#endif
+
 void transport_run(void)
 {
+#ifdef FACECLAW_BLE_RAM_RECOVERY
+    ble_diagnostic_only = true;
+    goto start_radio;
+#endif
     if (!display_start()) {
         transport_report.error = 1;
 #ifdef FACECLAW_FRESH_BOARD_ADC
@@ -1045,6 +1104,10 @@ start_radio:
 
 #ifdef FACECLAW_FRESH_BOARD_ADC
     if (ble_diagnostic_only) {
+#ifdef FACECLAW_BLE_RAM_RECOVERY
+        recovery_run();
+        return;
+#endif
         /* Only advance controller startup. Never accept an app session or panel work. */
         while (!transport_report.ready) {
             if (!(READY & RADIO_PIN) && !h4_used) continue;

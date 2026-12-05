@@ -122,10 +122,16 @@ static bool prepare_identity(const uint8_t *address)
     if (role != 'L' && role != 'R') return false;
 #ifdef FACECLAW_FRESH_BOARD_ADC
     if (ble_diagnostic_only) {
+#ifdef FACECLAW_BLE_RAM_RECOVERY
+        const uint8_t diagnostic[] = {
+            19, 2, 1, 6, 15, 9, 'o', 'p', 'e', 'n', 'F', 'C', 'L', 'W', ' ', role, ' ', 'O', 'T', 'A',
+        };
+#else
         const uint8_t diagnostic[] = {
             20, 2, 1, 6, 16, 9, 'o', 'p', 'e', 'n', 'F', 'C', 'L', 'W',
             ' ', role, ' ', 'b', 'o', 'a', 'r', 'd',
         };
+#endif
         for (size_t i = 0; i < sizeof(diagnostic); ++i) adv_data[4 + i] = diagnostic[i];
         adv_data[0] = 1;
         adv_data[1] = 8;
@@ -236,7 +242,9 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
         /* ADV_SCAN_IND: scannable, nonconnectable, and no saved-pair identity. */
         uint8_t parameters[sizeof(adv_parameters)];
         for (size_t i = 0; i < sizeof(parameters); ++i) parameters[i] = adv_parameters[i];
+#ifndef FACECLAW_BLE_RAM_RECOVERY
         parameters[8] = 2;
+#endif
         return transport_send(parameters, sizeof(parameters));
     }
 #endif
