@@ -4095,3 +4095,25 @@ one-second buckets and a seated interval on each side. The burst
 signature did not reproduce. The right accepted normal boot release
 and the case route restored in both runs. No flash writes occurred.
 Left reset status and the left power rails were outside this measurement.
+
+### Measure right GPIO2 with weak pull-up and pull-down
+
+December 4, 2026. Build the retained listener in
+[`bias` mode](firmware/standalone/hardware/peer-listener/README.md) and
+boot only the right temple from ITCM (template SHA-256
+`a2101d218f1491d58e94afeb6b2a8a7f7fe35df505a2b5ae3a282946c213488c`).
+Capture both VBUS states while the wearer undocks and reseats without
+touching either pad. GPIO2 is an input with its output driver disabled.
+Each cycle samples no pull, 50 kΩ up, and 50 kΩ down. Qualify each mode
+by pad register readback and allow about 1 ms settling before taking
+eight GPIO samples. Restore the pad at the end of each cycle.
+
+The retained 49.996-second run reported zero configuration or sample
+failures. With right VBUS present, high counts were 8/880 without a
+pull, 880/880 with pull-up, and 0/880 with pull-down. With right VBUS
+absent those counts were 0/720, 720/720, and 0/720. The right receiver
+followed both weak pulls. This shows it had no opposing drive strong
+enough to hold a valid logic state in the sampled windows. It cannot
+locate a frame connection break or distinguish one from high impedance
+at the left TX. Right installed boot and case route restoration passed.
+No firmware was written.

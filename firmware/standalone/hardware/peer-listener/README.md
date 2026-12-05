@@ -31,3 +31,17 @@ the installed right application and saves the raw words in
 the normal watchdog feed active until readback. No flash write is
 required. The probe itself emits no UART0 frames, and a quiet capture
 does not establish the left temple's boot state.
+
+For a GPIO-level check, pass `bias` after the output directory to
+`build.sh`. Use the resulting image with the same two-phase runner.
+This variant samples
+GPIO2 as an input with its output driver disabled. In each cycle it
+reads eight samples each with no pull, a 50 kΩ pull-up, and a 50 kΩ
+pull-down, allowing settling time and verifying the pin configuration
+by readback. It restores the previous pad configuration after each
+cycle. The report separates high samples by the right temple's VBUS
+state. Divide each high count by eight times that state's cycle count.
+A level that follows the pulls shows little opposing drive at the
+right receiver. It cannot distinguish a high-impedance left output
+from an open path. A level that resists both pulls can be actively
+driven or held by a board-level bias or fault.

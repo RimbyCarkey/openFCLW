@@ -15,10 +15,13 @@ from observed_case import prepare, sha
 
 WORD_CAPACITY = 128
 WINDOW_SECONDS = 180
-FORMAT = struct.Struct("<11I" + "II" * WORD_CAPACITY + "I" * WINDOW_SECONDS)
+FORMAT = struct.Struct("<21I" + "II" * WORD_CAPACITY + "I" * WINDOW_SECONDS)
 FIELDS = ("challenge", "stage", "elapsed_ticks", "received", "errors",
           "pmic_reads", "pmic_failures", "docked_samples", "undocked_samples",
-          "first_undock_tick", "first_redock_tick")
+          "first_undock_tick", "first_redock_tick", "bias_mode", "bias_failures",
+          "bias_docked_cycles", "bias_undocked_cycles",
+          "docked_no_pull_high", "docked_pull_up_high", "docked_pull_down_high",
+          "undocked_no_pull_high", "undocked_pull_up_high", "undocked_pull_down_high")
 
 
 def run(args):
