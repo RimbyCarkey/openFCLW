@@ -16,6 +16,8 @@
 #define WINDOW_TICKS (WINDOW_SECONDS * TICKS_PER_SECOND)
 #define WORD_CAPACITY 128u
 #define BIAS_SAMPLES 8u
+#define GPIO_READ0 REG(0x40010404u)
+#define PEER_INPUT (1u << 2)
 
 volatile const uint32_t peer_challenge __attribute__((used)) = 0;
 
@@ -28,6 +30,7 @@ volatile struct {
     uint32_t pmic_reads, pmic_failures, docked_samples, undocked_samples;
     uint32_t first_undock_tick, first_redock_tick;
     uint32_t bias_mode, bias_failures, bias_cycles[2], bias_high[2][3];
+    uint32_t pull_samples[2], pull_high[2], pull_words[2], pull_errors[2];
     struct PeerWord words[WORD_CAPACITY];
     /* Low 16 bits count RX words. Upper bytes count docked and undocked samples. */
     uint32_t timeline[WINDOW_SECONDS];
@@ -41,9 +44,7 @@ static bool enable_power(uint32_t modules)
     return false;
 }
 
-#ifdef PEER_PAD_BIAS
-#define GPIO_READ0 REG(0x40010404u)
-#define PEER_INPUT (1u << 2)
+#if defined(PEER_PAD_BIAS) || defined(PEER_UART_PULL)
 
 static void set_peer_pad(uint32_t config)
 {
@@ -52,6 +53,9 @@ static void set_peer_pad(uint32_t config)
     PADKEY = 0;
 }
 
+#endif
+
+#ifdef PEER_PAD_BIAS
 static bool wait_ticks(uint32_t ticks)
 {
     const uint32_t initial = TIMER_COUNT;
@@ -97,12 +101,19 @@ void rev45_ram_test(void)
     peer_report.bias_mode = 1;
     if (TIMER_CONFIG != 0x103u || !enable_power(IOM0_POWER)) return;
 #else
+#ifdef PEER_UART_PULL
+    peer_report.bias_mode = 2;
+#endif
     if (TIMER_CONFIG != 0x103u || !enable_power(UART0_POWER | IOM0_POWER)) return;
 #endif
 
     PADKEY = 0x73;
 #ifndef PEER_PAD_BIAS
+#ifdef PEER_UART_PULL
+    GPIO_PIN(2) = (GPIO_PIN(2) & ~0x0800e33fu) | 0x14u;
+#else
     GPIO_PIN(2) = (GPIO_PIN(2) & ~0x31fu) | 0x14u;
+#endif
 #endif
     GPIO_PIN(22) = GPIO_PIN(23) = 0x4200u;
     PADKEY = 0;
@@ -124,16 +135,50 @@ void rev45_ram_test(void)
 
     const uint32_t start = TIMER_COUNT;
     uint32_t last_sample = start - TICKS_PER_SECOND;
+#ifdef PEER_UART_PULL
+    const uint32_t no_pull = GPIO_PIN(2);
+    uint32_t pull_second = UINT32_MAX;
+    uint32_t last_raw_sample = start;
+#endif
     peer_report.stage = 2;
     for (;;) {
         const uint32_t now = TIMER_COUNT;
         const uint32_t elapsed = now - start;
         if (peer_report.stage == 2) {
             peer_report.elapsed_ticks = elapsed;
+#ifdef PEER_UART_PULL
+            const uint32_t second = elapsed / TICKS_PER_SECOND;
+            const unsigned pull_up = second & 1u;
+            if (second != pull_second && elapsed < WINDOW_TICKS) {
+                pull_second = second;
+                const uint32_t config = no_pull | (pull_up ? (6u << 13) : 0);
+                set_peer_pad(config);
+                if (GPIO_PIN(2) != config) ++peer_report.bias_failures;
+            }
+            /* Ignore the first two milliseconds of each epoch, including
+               a possible break that the bias change itself produced. */
+            const bool settled = elapsed % TICKS_PER_SECOND >= 66u;
+            if (!settled) {
+                if (!(UART(0x18) & RX_EMPTY)) (void)UART(0);
+                UART(4) = 0;
+            } else if (now - last_raw_sample >= TICKS_PER_SECOND / 500u) {
+                last_raw_sample = now;
+                ++peer_report.pull_samples[pull_up];
+                peer_report.pull_high[pull_up] += !!(GPIO_READ0 & PEER_INPUT);
+            }
+#endif
             if (elapsed >= WINDOW_TICKS) peer_report.stage = 3;
 #ifndef PEER_PAD_BIAS
+#ifdef PEER_UART_PULL
+            else if (settled && !(UART(0x18) & RX_EMPTY)) {
+#else
             else if (!(UART(0x18) & RX_EMPTY)) {
+#endif
                 const uint32_t value = UART(0);
+#ifdef PEER_UART_PULL
+                ++peer_report.pull_words[pull_up];
+                if (value > 255u) ++peer_report.pull_errors[pull_up];
+#endif
                 const uint32_t index = peer_report.received++ % WORD_CAPACITY;
                 peer_report.words[index].tick = elapsed;
                 peer_report.words[index].value = value;

@@ -9,7 +9,8 @@ flags=(--target=arm-none-eabi -mcpu=cortex-m55 -mthumb -mfloat-abi=soft
 case ${2:-listen} in
     listen) ;;
     bias) flags+=(-DPEER_PAD_BIAS) ;;
-    *) echo 'Choose listen or bias.' >&2; exit 2 ;;
+    pull-uart) flags+=(-DPEER_UART_PULL) ;;
+    *) echo 'Choose listen, bias, or pull-uart.'  >&2; exit 2 ;;
 esac
 clang "${flags[@]}" -c "$source_dir/../../startup.c" -o "$out/startup.o"
 clang "${flags[@]}" -Wno-unused-function -c "$source_dir/probe.c" -o "$out/probe.o"

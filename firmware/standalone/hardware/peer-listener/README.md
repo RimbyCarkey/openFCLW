@@ -45,3 +45,12 @@ A level that follows the pulls shows little opposing drive at the
 right receiver. It cannot distinguish a high-impedance left output
 from an open path. A level that resists both pulls can be actively
 driven or held by a board-level bias or fault.
+
+Use `pull-uart` to keep UART0 receiving while alternating between no
+pull on even seconds and a 50 kΩ pull-up on odd seconds. The pad
+output stays disabled. The recorder discards transition artifacts
+during the first two milliseconds of each epoch and counts raw high
+samples, received words, and error words separately for each mode.
+Use the VBUS timeline to compare stationary windows. A quiet run
+under both modes cannot establish that the pull-up suppresses a burst
+seen on a different run.

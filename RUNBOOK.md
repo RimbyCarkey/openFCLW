@@ -4117,3 +4117,30 @@ enough to hold a valid logic state in the sampled windows. It cannot
 locate a frame connection break or distinguish one from high impedance
 at the left TX. Right installed boot and case route restoration passed.
 No firmware was written.
+
+### Compare live UART0 receive with and without a weak pull-up
+
+December 4, 2026. Build the retained right recorder in
+[`pull-uart` mode](firmware/standalone/hardware/peer-listener/README.md)
+(template SHA-256
+`e484d4727b6d729fc5836ae05ad958e3f7198199237309ed0f694f8c02ef87c0`).
+Keep the left installed and leave the glasses stationary undocked.
+Capture both alternating modes with UART0 receiving. The retained
+77.452-second run covered 19 fully undocked no-pull epochs and 20
+fully undocked pull-up epochs. Both modes logged zero UART words or
+errors. The raw pin read high on all 19,703 no-pull samples and all
+19,429 pull-up samples. Pad readback passed. Earlier no-pull GPIO-mode
+samples were mostly low, so the two configurations and runs cannot
+be combined into one idle-level result. The prior bursts did not
+reproduce, and suppression by the pull-up remains unverified.
+Right installed boot and case route restoration passed. No flash writes.
+
+The case's `DEA3 cur` is the case CW2217 battery fuel-gauge
+measurement (register `0x0e`), not a direct left rail measurement.
+Four retained left-only case samples and four right-only samples from
+the earlier isolated lift check both had median 36.5 and range 35–40
+in that field. They cannot identify pogo current or periodic left
+power interruption. The per-temple charger current printed by the
+case parser comes from each temple's UART status reply, which was
+absent on the left. No verified per-side current monitor or inline
+pogo fixture was available. The left pogo rail current was not measured.
