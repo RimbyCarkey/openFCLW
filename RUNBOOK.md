@@ -3852,3 +3852,19 @@ installed boot were verified afterward. This physically qualifies the right
 ID gate and startup path. The left loader and bilateral optical acceptance
 remain open.
 [Isolated controls](evidence/m23-indoor-right-panel-loader-control-dec04.json)
+
+The follow-up on installed Daily did not confirm a normal wake. Both temples
+were undocked, the wearer reported no Faceclaw connection, and the Q25 did
+not log a fresh bilateral frame. An independent 12-second PC LE scan did
+not observe either saved Daily address. This is a bounded scan during the
+failed session. After the owner flipped the USB cable, the PC detected the
+case adapter again and case 1.2.57 reported both contacts seated. No boot
+selection or flash was attempted during this follow-up.
+
+Even documents five quick taps on both touchpads as a restart. The
+published touch-controller source counts the taps and pulses a dedicated
+output. The controller GPIO configuration names this the host-reset line.
+That controller is separate from the Apollo510 application and bootloader.
+[Even controls](https://support.evenrealities.com/hc/en-us/articles/13754911116047-How-to-Control) ·
+[Touch gesture code](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/touch/gesture-machine/gesture.c) ·
+[Touch GPIO configuration](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/touch/cycfg/cycfg.c)
