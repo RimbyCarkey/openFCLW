@@ -4050,3 +4050,22 @@ under an active framebuffer lease. The standalone disconnected
 peer-sleep ACK handler is absent from the installed Daily left image.
 Passive silence with the left in this state cannot establish whether it
 is executing or whether the physical UART0 line works.
+
+### Retain the right UART0 log across undock and reseat
+
+December 4, 2026. Run the [retained UART0 recorder](firmware/standalone/hardware/peer-listener/README.md)
+with the left on installed Daily and the right on the temporary ITCM
+recorder (template SHA-256
+`928ebea78482092730e0092172fda3acc768870675a017482ae18889e6441ccc`).
+Cue the owner to undock, double-tap the left pad twice about three
+seconds apart, and reseat. Verify the right report challenge after
+reseat and restore the right installed boot.
+
+Readback recovered 46.366 seconds of logging with 89 undocked and
+97 docked PMIC samples and no PMIC read failures. The right receiver
+recorded 57 words, all `0x500` (zero payload with UART framing and
+break flags). No valid UART0 words or packets were received. The
+measurements do not tie these events to either gesture or verify left
+execution. The right's application prefix and bootloader checks passed
+on both legs, and normal boot release and case route restore passed.
+No flash writes occurred.
