@@ -3952,3 +3952,33 @@ right lift, and right reseat. This replaces the earlier sequence as the
 valid side-mapping check. The case still logged normal UART reply
 failures on both sides. There was no reset command or flash operation.
 Left reboot remains unverified.
+
+### Bracket the left boot announcement with right controls
+
+With both temples seated, run the pinned SRAM-only case diagnostic from
+the [waveform comparison](#compare-the-case-reset-waveform-with-the-left-beacon-timeout)
+three times in order: right, left, right. Use a separate output directory
+per trial. Count UART bytes and error flags after the case reset
+waveform. A valid 21-byte `HELO` followed by the challenge-dependent
+`OKAY` proves the selected temple's recovery boot code ran. Release
+HOLD using CONTINUE. No temple image is selected or loaded.
+
+December 4, 2026. Both right controls returned a valid `HELO` and
+`OKAY` and accepted CONTINUE. The left route completed the sampled
+waveform and returned zero UART bytes with zero logged UART errors.
+The case returned to 1.2.57 after all three legs. No flash was written.
+The left temple's actual reset and recovery boot execution are still
+unverified. A boot announcement can also be absent if the bootloader
+runs but its UART startup or the return path fails.
+
+The owner could see both entries in Faceclaw and reported they would
+not match. Capture read-only Q25 `BluetoothLeScanner` logcat while the
+owner undocks and revisits the same screen. Compare incoming local
+names and visible address suffixes with the installed Daily manifest,
+and check for the Even manufacturer field. The repeat logged scanner
+callbacks from surrounding devices but none matching either expected
+temple or the Even field. The local Faceclaw source at `da6c1662`,
+`app/g2/pairing-candidates.ts`, can list Android bonded entries and
+groups arms by the serial learned from manufacturer data. The phone
+capture is consistent with saved rows and does not establish why
+matching failed. Pairing and app settings were left in place.
