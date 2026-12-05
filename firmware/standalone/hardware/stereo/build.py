@@ -66,6 +66,8 @@ ambient.add_argument('--ambient-live', action='store_true',
                      help='Apply UART-synchronized auto-brightness to live standalone frames')
 ambient.add_argument('--no-ambient-live', action='store_true',
                      help='Disable default live auto-brightness for isolated diagnostics')
+parser.add_argument('--factory-display-calibration', type=Path,
+                    help='Use a verified bilateral USB-case calibration receipt in a RAM brightness trial')
 parser.add_argument('--ambient-reference-curve', action='store_true',
                     help='Use the OpenCFW nominal curve instead of the monitor thresholds')
 parser.add_argument('--ambient-indoor-curve', action='store_true',
@@ -300,6 +302,33 @@ try:
     trial = identity(args.pair_index)
 except ValueError as error:
     parser.error(str(error))
+display_calibration = None
+if args.factory_display_calibration:
+    if (args.application_image or not args.ambient_live or not args.ambient_reference_curve
+            or args.panel_luminance_probe):
+        parser.error('--factory-display-calibration requires a reference or indoor live curve in RAM')
+    try:
+        receipt = json.loads(args.factory_display_calibration.read_text())
+        display_calibration = {}
+        for side in ('left', 'right'):
+            record = receipt['temples'][side]
+            values = record['factory']
+            fields = {
+                'canvas_x': (values['canvas_x'], 2, 22),
+                'canvas_y': (values['canvas_y'], 2, 18),
+                'max_luminance': (record['panel_maximum_luminance'], 2400, 7100),
+            }
+            if side == 'right':
+                fields['lux_base'] = (values['lux_base'], 1, 0x7fffffff)
+            if (record['side'] != side or not record['fresh'] or not record['normal_boot_released']
+                    or not record['installed_application_preserved']
+                    or any(type(value) is not int or not lower <= value <= upper
+                           for value, lower, upper in fields.values())):
+                raise ValueError(f'{side} report did not pass calibration validation')
+            display_calibration[side] = {name: bounds[0] for name, bounds in fields.items()}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(f'Invalid factory display calibration receipt: {error}')
+    trial['factory_display_calibration'] = display_calibration
 zlib = args.zlib_source.resolve()
 cordio = args.cordio_archive.resolve()
 if subprocess.check_output(['git', '-C', zlib, 'rev-parse', 'HEAD'], text=True).strip() != transport.compressed.REVISION:
@@ -556,6 +585,13 @@ for side, role in [('left', 76), ('right', 82)]:
         f'-DPHYSICAL_ADDRESS_LOW={address}',
         f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
     ]
+    if display_calibration:
+        inputs = display_calibration[side]
+        offset = inputs['canvas_x'] | inputs['canvas_y'] << 8
+        flags += [f'-DPHYSICAL_PANEL_OFFSET={offset}',
+                  f'-DPHYSICAL_PANEL_MAX_LUMINANCE={inputs["max_luminance"]}']
+        if side == 'right':
+            flags.append(f'-DAMBIENT_REFERENCE_LUX_BASE={inputs["lux_base"]}u')
     if args.stack_watermark:
         flags.append('-DFACECLAW_STACK_WATERMARK')
     if not args.persistent_bonds:

@@ -3,6 +3,7 @@ import argparse
 from contextlib import contextmanager, ExitStack
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -87,14 +88,19 @@ def run(args, port):
     if sha(image) != args.sha256:
         raise RuntimeError("Probe image hash mismatch")
     recovery.check_boot_vectors(ADDRESS, image)
-    report = struct.Struct("<12I" if args.calibration else "<4I")
-    expected_marker = 0x4e4f5232 + (args.side == "right") if args.calibration else 0x4e4f5231
+    report = struct.Struct("<76I" if args.calibration else "<4I")
+    expected_marker = 0x4e4f5242 + (args.side == "right") if args.calibration else 0x4e4f5231
     symbols = (args.build / "symbols.txt").read_text().splitlines()
     addresses = {line.split()[-1]: int(line.split()[0], 16) for line in symbols
-                 if line.split()[-1] in ("nor_report", "nor_challenge")}
+                 if line.split()[-1] in ("nor_report", "nor_challenge", "physical_imu_report")}
     report_address = addresses["nor_report"]
     if not 0x2007c000 <= report_address <= 0x2007cc00 - report.size:
         raise RuntimeError("Report outside the probe RAM")
+    imu_address = addresses.get("physical_imu_report")
+    imu_report_size = 10 * 4 + 8 * 8
+    if args.live_imu and (imu_address is None
+                          or not 0x2007c000 <= imu_address <= 0x2007cc00 - imu_report_size):
+        raise RuntimeError("IMU report outside the probe RAM or missing")
     nonce_offset = addresses["nor_challenge"] - ADDRESS
     if not 8 <= nonce_offset <= len(image) - 4 or image[nonce_offset:nonce_offset + 4] != bytes(4):
         raise RuntimeError("Probe challenge placeholder differs from the verified template")
@@ -140,6 +146,8 @@ def run(args, port):
                 helper = recovery.Recovery(recovery.Client(readback.exchange), programs)
                 try:
                     result = report.unpack(helper.read(report_address, report.size))
+                    if args.live_imu:
+                        live_imu = helper.read(imu_address, imu_report_size)
                     immutable_preserved = helper.checksum(recovery.APP_BASE, APP_CHECK_BYTES) == baseline
                 finally:
                     readback.continue_boot()
@@ -155,23 +163,57 @@ def run(args, port):
         "board_identity_verified": board == SUPPORTED_BOARD[args.side],
         "installed_reference_verified": expected_crc is not None, "normal_boot_released": True,
     }
+    verified = marker == expected_marker and ids == [EXPECTED_ID] * 2 and fresh and immutable_preserved
     calibration_ok = not args.calibration
     if args.calibration:
         calibration_ok = True
-        for name, values in (("factory", result[4:8]), ("settings", result[8:12])):
-            address, valid, invalid, value = values
-            trusted = valid == 1 and invalid == 0
-            record[name] = {"address": f"{address:08x}", "valid_count": valid,
-                            "invalid_count": invalid, "value": value if trusted else None}
-            calibration_ok = calibration_ok and trusted
-        if (calibration_ok and marker == expected_marker and ids == [EXPECTED_ID] * 2
-                and fresh and immutable_preserved):
-            record["panel_maximum_luminance"] = panel_maximum(record["factory"]["value"],
-                                                              record["settings"]["value"])
+        for ordinal, name in enumerate(("factory", "settings", "als_scale", "imu_calibration")):
+            if args.side == "left" and ordinal >= 2:
+                break
+            start = 4 + ordinal * 18
+            address, valid, invalid, *values = result[start:start + 18]
+            trusted = verified and valid == 1 and invalid == 0
+            decoded = {"address": f"{address:08x}", "valid_count": valid, "invalid_count": invalid}
+            record[name] = decoded
+            if ordinal < 2:
+                calibration_ok &= trusted
+            if not trusted:
+                continue
+            if name == "factory":
+                decoded.update(panel_selector=values[0], canvas_x=values[1] & 0xff,
+                               canvas_y=values[1] >> 8)
+                if args.side == "right":
+                    decoded["lux_base"] = values[2]
+            elif name == "settings":
+                decoded["panel_reduction"] = values[0]
+            elif name == "als_scale":
+                decoded["scale_q10"] = values[0]
+            else:
+                coefficients = struct.unpack("<15f", struct.pack("<15I", *values))
+                matrix = coefficients[6:]
+                rows = [matrix[i:i + 3] for i in (0, 3, 6)]
+                decoded["all_finite"] = all(map(math.isfinite, coefficients))
+                decoded["mounting_matrix_plausible"] = decoded["all_finite"] and (
+                    all(0.8 <= sum(x * x for x in row) <= 1.2 for row in rows)
+                    and all(abs(sum(x * y for x, y in zip(rows[i], rows[j]))) < 0.2
+                            for i, j in ((0, 1), (0, 2), (1, 2))))
+        if calibration_ok:
+            record["panel_maximum_luminance"] = panel_maximum(record["factory"]["panel_selector"],
+                                                              record["settings"]["panel_reduction"])
+    imu_ok = True
+    if args.live_imu:
+        imu_marker, stage, identity, _, reads, errors, count, _, _, restored = struct.unpack_from("<10I", live_imu)
+        vectors = [sample[1:] for sample in struct.iter_unpack("<Hhhh", live_imu[40:])][:count]
+        magnitudes = [round(math.sqrt(sum(axis * axis for axis in vector))) for vector in vectors]
+        imu_ok = (verified and imu_marker == 0x494d5531 and stage == 4 and identity == 0x81
+                  and reads == count == 8 and errors == 0 and restored == 1
+                  and all(2000 <= norm <= 18000 for norm in magnitudes))
+        record["live_imu"] = {"passed": imu_ok, "who_am_i": f"{identity:02x}", "reads": reads,
+                              "errors": errors, "vectors": vectors, "settings_restored": restored == 1}
     (args.output / "result.json").write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps(record), flush=True)
     if (marker != expected_marker or ids != [EXPECTED_ID] * 2
-            or not fresh or not immutable_preserved or not calibration_ok):
+            or not fresh or not immutable_preserved or not calibration_ok or not imu_ok):
         raise SystemExit("Requested NOR result did not pass validation")
 
 
@@ -179,6 +221,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("side", choices=("left", "right"))
     parser.add_argument("--calibration", action="store_true")
+    parser.add_argument("--live-imu", action="store_true", help="require live right IOM4 samples and restore")
     parser.add_argument("--reset-before-readback", action="store_true",
                         help="reset both seated temples to reopen a case route before RAM readback")
     parser.add_argument("--build", type=Path, required=True)
@@ -189,6 +232,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--bench-lock", type=Path, required=True)
     args = parser.parse_args()
+    if args.live_imu and (not args.calibration or args.side != "right"):
+        parser.error("--live-imu requires right --calibration")
     if bool(args.installed_image) != bool(args.installed_sha256):
         parser.error("--installed-image and --installed-sha256 must be used together")
     os.umask(0o077)

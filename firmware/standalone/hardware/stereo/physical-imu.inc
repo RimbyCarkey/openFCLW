@@ -83,6 +83,18 @@ static bool imu_start(void)
     return true;
 }
 
+static bool imu_restore(void)
+{
+    const uint8_t power = physical_imu_report.original_power;
+    const uint8_t config = physical_imu_report.original_config;
+    uint8_t read_power, read_config;
+    return imu_write(IMU_POWER_MODE, power & ~3u)
+        && imu_write(IMU_ACCEL_CONFIG, config) && imu_write(IMU_POWER_MODE, power)
+        && imu_read(IMU_POWER_MODE, &read_power, 1) && read_power == power
+        && imu_read(IMU_ACCEL_CONFIG, &read_config, 1) && read_config == config;
+}
+
+#ifndef OPENFCLW_DOCKED_IMU_PROBE
 #ifdef PHYSICAL_IMU_HEAD_UP
 #include "physical-head-up.inc"
 #endif
@@ -98,15 +110,8 @@ static void imu_poll(uint16_t connection)
     const uint32_t interval = 1000u;
 #endif
     if (!connection) {
-        if (started && physical_imu_report.stage >= 3) {
-            const uint8_t power = physical_imu_report.original_power;
-            const uint8_t config = physical_imu_report.original_config;
-            uint8_t read_power, read_config;
-            physical_imu_report.restored = imu_write(IMU_POWER_MODE, power & ~3u)
-                && imu_write(IMU_ACCEL_CONFIG, config) && imu_write(IMU_POWER_MODE, power)
-                && imu_read(IMU_POWER_MODE, &read_power, 1) && read_power == power
-                && imu_read(IMU_ACCEL_CONFIG, &read_config, 1) && read_config == config;
-        }
+        if (started && physical_imu_report.stage >= 3)
+            physical_imu_report.restored = imu_restore();
         started = false;
 #ifdef PHYSICAL_IMU_HEAD_UP
         imu_worn = false;
@@ -139,3 +144,4 @@ static void imu_poll(uint16_t connection)
     physical_imu_report.samples[i].y = axes[1];
     physical_imu_report.samples[i].z = axes[2];
 }
+#endif

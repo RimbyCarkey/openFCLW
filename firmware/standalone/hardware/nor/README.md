@@ -3,7 +3,10 @@
 This temporary ITCM application uses the Apollo510 pads for the MX25U25643G.
 It identifies the chip twice with RDID (9Fh). Calibration builds then use
 READ4B (13h) only in the factory and sysenv partitions. The report contains
-the factory panel-ratio selector and the selected eye’s settings reduction.
+the factory panel-ratio selector, saved X/Y display offset, and the selected
+eye's saved reduction. The right report also includes the factory light sensor
+multiplier, the learned light scale when present, and the validation result
+for the stored IMU calibration.
 FlashDB headers and matching payloads stay in scratch RAM and are never
 returned to the host. The probe restores the pad configuration when done.
 
@@ -50,3 +53,15 @@ Each successful report includes that temple's calculated panel luminance
 ceiling. Use the two reports as per-device inputs when building a calibrated
 brightness candidate. Other board IDs, case firmware, and recovery bootloaders
 need their own validation. This reader does not install a recovery bootloader.
+
+For the docked right IMU check, build with `right-imu` and add `--live-imu`
+to the right-side run. It checks the ICM-45608 identity, samples acceleration
+eight times through IOM4, and verifies restoration of the original sensor
+settings. This measures the stationary sensor path. A worn movement test is
+needed to verify the wake classifier.
+
+For a compatible pair with a verified bilateral receipt, the stereo builder
+can use the saved offsets, right light-sensor multiplier, and per-eye
+luminance ceilings in a RAM build with
+`--ambient-live --ambient-indoor-curve --factory-display-calibration PATH`. The learned user scale and IMU coefficients are diagnostic
+only in this build.

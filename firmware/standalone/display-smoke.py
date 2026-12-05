@@ -126,7 +126,8 @@ def main():
                         help="model each eye retaining dim edge rows after an otherwise clean PIO transfer")
     args = parser.parse_args()
     if args.model_stale_edge_rows is not None and (
-            args.panel not in panel_fixture.HARDWARE_PIO or not 1 <= args.model_stale_edge_rows <= 96):
+            args.panel not in panel_fixture.HARDWARE_PIO or args.panel == "hardware-pio-unknown-id"
+            or not 1 <= args.model_stale_edge_rows <= 96):
         parser.error("--model-stale-edge-rows requires a hardware PIO profile and a count from 1 to 96")
     frames = args.ring_frames
     if frames is not None and not 1 <= frames <= 4096:
@@ -229,7 +230,7 @@ quit
     receipt = dict(blackwall_commit=BLACKWALL_COMMIT, renode=RENODE_VERSION,
                    image_sha256=hashlib.sha256(flat.read_bytes()).hexdigest(), static_ram_bytes=ram)
     if args.panel:
-        if args.panel in panel_fixture.HARDWARE_PIO:
+        if args.panel in panel_fixture.HARDWARE_PIO and args.panel != "hardware-pio-unknown-id":
             captures = panel_check.validate_hardware_pio(
                 records, destination, offset_sweep=args.panel != "hardware-pio",
                 startup_black=args.panel == "hardware-pio-startup")

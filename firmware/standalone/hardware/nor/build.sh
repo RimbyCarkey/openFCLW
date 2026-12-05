@@ -9,7 +9,8 @@ case ${2:-id} in
     id) ;;
     left) flags+=(-DOPENFCLW_NOR_CALIBRATION -DOPENFCLW_NOR_RIGHT=0) ;;
     right) flags+=(-DOPENFCLW_NOR_CALIBRATION -DOPENFCLW_NOR_RIGHT=1) ;;
-    *) echo 'Choose id, left or right.' >&2; exit 2 ;;
+    right-imu) flags+=(-DOPENFCLW_NOR_CALIBRATION -DOPENFCLW_NOR_RIGHT=1 -DOPENFCLW_NOR_IMU) ;;
+    *) echo 'Choose id, left, right or right-imu.' >&2; exit 2 ;;
 esac
 clang "${flags[@]}" -c "$source_dir/../../startup.c" -o "$out/startup.o"
 clang "${flags[@]}" -c "$source_dir/identify.c" -o "$out/probe.o"

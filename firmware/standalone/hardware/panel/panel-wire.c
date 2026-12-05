@@ -17,6 +17,9 @@
 #define Y_ROWS ((PANEL_HEIGHT - HEIGHT) / 2u)
 #define DMA_DONE (1u << 6)
 #define WAIT_LIMIT 6000000u
+#ifndef PHYSICAL_PANEL_OFFSET
+#define PHYSICAL_PANEL_OFFSET 0x0a0cu
+#endif
 extern volatile uint32_t panel_wire_status[4];
 extern volatile uint32_t panel_payload_signature;
 #if defined(FACECLAW_PANEL_STARTUP_BLACK)
@@ -107,8 +110,10 @@ static const unsigned trial_luminance = 333u;
 static bool init_jbd4010(void)
 {
     uint32_t reply;
-    if (!pio_read(0x9f, false, 4, &reply) ||
-        (reply & 0xffff00u) == 0 || (reply & 0xffff00u) == 0xffff00u) return false;
+    if (!pio_read(0x9f, false, 4, &reply)) return false;
+    /* The qualified G2 reply is 7a 80 20 7b in wire order. The reference
+     * extracts its chip code from the two middle bytes. */
+    if ((reply & 0x00ffff00u) != 0x00208000u) return false;
 
     if (!pio_write(0x66, 0, 0)) return false;
     if (!panel_wait(1)) return false;
@@ -144,7 +149,7 @@ static bool init_jbd4010(void)
         if (!panel_wait(1)) return false;
     }
 #endif
-    if (!pio_write(0xc0, 2, 0x0a0c) || !pio_write(0x36, 2, ((trial_luminance & 0xffu) << 8) | (trial_luminance >> 8)) || !pio_write(0x46, 1, 0)
+    if (!pio_write(0xc0, 2, PHYSICAL_PANEL_OFFSET) || !pio_write(0x36, 2, ((trial_luminance & 0xffu) << 8) | (trial_luminance >> 8)) || !pio_write(0x46, 1, 0)
         || !pio_write(0x31, 1, 4) || !pio_write(0xa3, 0, 0)
         || !pio_write(0x97, 0, 0)) return false;
     if (!panel_wait(1)) return false;

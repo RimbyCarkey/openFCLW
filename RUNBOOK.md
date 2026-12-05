@@ -3740,3 +3740,51 @@ reset reopened the route and preserved the report. The repeat recipe uses
 retained report from a prior run cannot qualify. Use these values for this
 pair and measure each new pair with its own reader. No NOR or application
 flash writes were issued. [Bench receipt](evidence/m23-nor-display-calibration-dec04.json)
+
+### Qualify the panel ID gate and read the IMU in RAM
+
+The physical JBD4010 wire driver now checks the two middle bytes of its
+four-byte ID reply before configuration. Run the production wire path with
+the two Blackwall fixtures. The unknown reply must cause zero panel
+configuration writes and zero frames. The supported reply must preserve
+the 480-row startup black and all three frame checks.
+
+```bash
+python firmware/standalone/display-smoke.py --panel hardware-pio-unknown-id \
+  --output build/panel-id-unknown
+python firmware/standalone/display-smoke.py --panel hardware-pio-startup \
+  --output build/panel-id-known
+```
+
+Read the left and right factory records with the
+[USB-case runner](firmware/standalone/hardware/nor/README.md). Build `left` for
+the left temple and `right-imu` for the right. Use `--calibration` for both and
+`--live-imu` for the right. Leave both temples seated. Require the verified
+installed prefix and normal boot release on both sides. The docked IMU check
+requires ICM-45608 identity `0x81`, eight plausible accelerometer samples,
+zero IOM4 errors, and exact readback of the original sensor settings.
+
+December 4, 2026 results. Both emulator checks passed. The unknown reply
+produced no writes or frames. The supported reply preserved the startup black
+and completed three frames. The physical right temple passed the stationary
+IMU check. Its stored `nvSCaldAG` record passed both CRC checks and a basic
+mounting-matrix plausibility check. The head-up classifier remains on the
+previously qualified orientation. This run did not exercise worn wake.
+
+| Temple | Factory X/Y | Factory selector | Saved reduction | Luminance ceiling |
+| --- | --- | ---: | ---: | ---: |
+| Left | 2, 3 | 13 | 0 | 6,590 |
+| Right | 2, 9 | 15 | 0 | 7,100 |
+
+The right light sensor's `lux_base` was **62,845**, with a saved Q10 multiplier
+of **1,024**. Both application checksums and normal boot releases passed.
+No flash writes or phone changes were made.
+[Calibration and IMU receipt](evidence/m23-g2-factory-display-and-imu-dec04.json)
+
+Build the next live brightness candidate with the same connected RAM inputs
+as the prior Daily test. Add
+`--ambient-live --ambient-indoor-curve --factory-display-calibration evidence/m23-g2-factory-display-and-imu-dec04.json`.
+The manifest must reproduce the values in the table and use the measured right
+lux multiplier. Keep the 2,400 low-light baseline and the existing drive
+current behavior. The candidate needs a worn bilateral edge-marker check and
+a matched daylight brightness comparison against installed Daily.

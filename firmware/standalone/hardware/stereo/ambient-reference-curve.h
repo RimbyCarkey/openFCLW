@@ -3,9 +3,11 @@
 
 #include <stdint.h>
 
-enum { AMBIENT_REFERENCE_LUX_BASE = 78953 };
+#ifndef AMBIENT_REFERENCE_LUX_BASE
+#define AMBIENT_REFERENCE_LUX_BASE 78953u
+#endif
 
-/* OpenCFW's documented default lux_base and nominal display curve.
+/* OpenCFW's nominal display curve and fallback lux_base.
  * Compare in the numerator's units to avoid a 64-bit division on Apollo510. */
 static inline uint8_t ambient_reference_percent(uint32_t centilux)
 {

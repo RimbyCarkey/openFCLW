@@ -14,6 +14,10 @@
 #define GPIO_SET(bank) REG(0x4001043cu + 4u * (bank))
 #define GPIO_CLEAR(bank) REG(0x40010458u + 4u * (bank))
 
+#ifdef OPENFCLW_NOR_IMU
+#include "docked-imu.inc"
+#endif
+
 enum {
     CHIP_SELECT = 49, DATA_OUT = 95, DATA_IN = 96, WRITE_PROTECT = 97,
     HOLD = 98, CLOCK = 103,
@@ -29,6 +33,8 @@ volatile struct {
 #ifdef OPENFCLW_NOR_CALIBRATION
     struct calibration factory;
     struct calibration settings;
+    struct calibration als_scale;
+    struct calibration imu_calibration;
 #endif
 } nor_report;
 
@@ -110,8 +116,12 @@ void rev45_ram_test(void)
     nor_report.identity[1] = read_identity();
 #ifdef OPENFCLW_NOR_CALIBRATION
     if (nor_report.identity[0] == 0xc22539u && nor_report.identity[1] == 0xc22539u) {
-        nor_report.factory = scan(read_nor, true, OPENFCLW_NOR_RIGHT);
-        nor_report.settings = scan(read_nor, false, OPENFCLW_NOR_RIGHT);
+        scan(read_nor, FACTORY_DISPLAY, OPENFCLW_NOR_RIGHT, &nor_report.factory);
+        scan(read_nor, SAVED_DISPLAY, OPENFCLW_NOR_RIGHT, &nor_report.settings);
+        if (OPENFCLW_NOR_RIGHT) {
+            scan(read_nor, ALS_SCALE, true, &nor_report.als_scale);
+            scan(read_nor, IMU_CALIBRATION, true, &nor_report.imu_calibration);
+        }
     }
 #endif
 
@@ -121,10 +131,13 @@ void rev45_ram_test(void)
     drive(DATA_OUT, output[1] & (1u << (DATA_OUT % 32u)));
     drive(CHIP_SELECT, output[0] & (1u << (CHIP_SELECT % 32u)));
     PADKEY = 0;
+#ifdef OPENFCLW_NOR_IMU
+    docked_imu_check();
+#endif
     nor_report.challenge = nor_challenge;
     __asm volatile("dsb" ::: "memory");
 #ifdef OPENFCLW_NOR_CALIBRATION
-    nor_report.marker = 0x4e4f5232u + OPENFCLW_NOR_RIGHT;
+    nor_report.marker = 0x4e4f5242u + OPENFCLW_NOR_RIGHT;
 #else
     nor_report.marker = 0x4e4f5231u;
 #endif

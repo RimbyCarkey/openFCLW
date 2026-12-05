@@ -43,7 +43,7 @@ def expected_pio(profile):
         return [(0, 0x30081, payload) for payload in writes], reads
 
     reads = [(0x9f, 0, 0x40441, "00000000" if profile == "bad-id" else "12345678")]
-    if profile == "bad-id":
+    if profile in ("bad-id", "hardware-pio-unknown-id"):
         return [], reads
     reads += [(0x05, 0, 0x10441, "5a"),
               (0x35, 0, 0x10441, "00" if profile == "bad-init" else "01")]

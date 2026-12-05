@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-04",
+  "scope": "physical RAM calibration and stationary IMU check",
+  "bench": "CachyOS",
+  "flash_written": false,
+  "phone_changed": false,
+  "temples": {
+    "left": {
+      "scope": "physical RAM",
+      "side": "left",
+      "image_sha256": "af0e7f82390de06d17a8fb237af175aa3901d0df9d5d96ebca73f39780e75287",
+      "marker": "4e4f5242",
+      "jedec": [
+        "c22539",
+        "c22539"
+      ],
+      "fresh": true,
+      "installed_application_preserved": true,
+      "case_reset_before_readback": true,
+      "board_identity_verified": false,
+      "installed_reference_verified": true,
+      "normal_boot_released": true,
+      "factory": {
+        "address": "01ff8e3c",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "panel_selector": 13,
+        "canvas_x": 2,
+        "canvas_y": 3
+      },
+      "settings": {
+        "address": "01fc4c6a",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "panel_reduction": 0
+      },
+      "panel_maximum_luminance": 6590
+    },
+    "right": {
+      "scope": "physical RAM",
+      "side": "right",
+      "image_sha256": "e8e1f9298b4401fb4e0574ef6ad41ef6d86050e7cba586d8f18a5d89e576e633",
+      "marker": "4e4f5243",
+      "jedec": [
+        "c22539",
+        "c22539"
+      ],
+      "fresh": true,
+      "installed_application_preserved": true,
+      "case_reset_before_readback": true,
+      "board_identity_verified": false,
+      "installed_reference_verified": true,
+      "normal_boot_released": true,
+      "factory": {
+        "address": "01ff9166",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "panel_selector": 15,
+        "canvas_x": 2,
+        "canvas_y": 9,
+        "lux_base": 62845
+      },
+      "settings": {
+        "address": "01fc4ee9",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "panel_reduction": 0
+      },
+      "als_scale": {
+        "address": "01fc0217",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "scale_q10": 1024
+      },
+      "imu_calibration": {
+        "address": "01ff9010",
+        "valid_count": 1,
+        "invalid_count": 0,
+        "all_finite": true,
+        "mounting_matrix_plausible": true
+      },
+      "panel_maximum_luminance": 7100,
+      "live_imu": {
+        "passed": true,
+        "who_am_i": "81",
+        "reads": 8,
+        "errors": 0,
+        "settings_restored": true,
+        "stationary_mean_xyz": [
+          463.62,
+          759.62,
+          1886.12
+        ]
+      }
+    }
+  },
+  "panel_id_emulator": {
+    "unknown": {
+      "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+      "renode": "1.17.0",
+      "configured_panel": false
+    },
+    "known": {
+      "blackwall_commit": "0f6c94fbbb7681b48faecfa8566e692f874e8dd4",
+      "renode": "1.17.0",
+      "startup_black_rows": 480
+    }
+  },
+  "wearer_head_up_test": false,
+  "daylight_brightness_test": false,
+  "brightness_candidate_offline": {
+    "image_sha256": {
+      "left": "a1fe2e4930f55a074eff5c8e682fe2da0c53fb17378cb3c5282bf2ba440cffa2",
+      "right": "3a030a4958b94b2208852edd31a3568a64e28303481348e048f7b8e81ac72369"
+    },
+    "image_bytes": {
+      "left": 51828,
+      "right": 55112
+    },
+    "factory_display_calibration": {
+      "left": {
+        "canvas_x": 2,
+        "canvas_y": 3,
+        "max_luminance": 6590
+      },
+      "right": {
+        "canvas_x": 2,
+        "canvas_y": 9,
+        "max_luminance": 7100,
+        "lux_base": 62845
+      }
+    },
+    "indoor_curve": true,
+    "loaded_on_hardware": false
+  }
+}

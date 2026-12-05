@@ -5,6 +5,7 @@ MODES = {
     "hardware-pio": 0,
     "hardware-pio-sweep": 0,
     "hardware-pio-startup": 0,
+    "hardware-pio-unknown-id": 0,
     "stalled": 0,
     "hongshi": 6,
     "unknown": 0xff,
@@ -15,7 +16,7 @@ MODES = {
 }
 
 
-HARDWARE_PIO = ("hardware-pio", "hardware-pio-sweep", "hardware-pio-startup")
+HARDWARE_PIO = ("hardware-pio", "hardware-pio-sweep", "hardware-pio-startup", "hardware-pio-unknown-id")
 
 def substitute(source, original, replacement):
     if source.count(original) != 1:
@@ -59,6 +60,8 @@ def model_source(source, profile):
 
 
 def board_source(source, profile):
+    if profile in HARDWARE_PIO and profile != "hardware-pio-unknown-id":
+        return substitute(source, 'diagnosticRxHex: "12345678"', 'diagnosticRxHex: "7a80207b"')
     if profile == "stalled":
         return substitute(source, "completeDma: true", "completeDma: false")
     if profile == "bad-id":
