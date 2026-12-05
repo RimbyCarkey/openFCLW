@@ -4002,3 +4002,23 @@ B200 1.2.57 booted normally and reported both temples out again.
 No firmware was written. The inactive OTA bank and per-case identity
 areas were outside this comparison. It did not exercise the pogo
 electrical paths. The raw image remains local.
+
+### Retry both recovery reads after cleaning the case pogo pins
+
+December 4, 2026. After the owner cleaned the case's exposed pogo pins,
+keep both temples seated with the lid open. Use the pinned `observed-00`
+SRAM case bridge and read-only temple helpers. Read the update flag and
+compare the CRC32 of the first 65,408 installed application bytes against
+the Daily image. Release any completed HOLD and verify that the normal
+case application returns.
+
+The right control verified the installed prefix and released normal boot.
+The left route closed with case status 6 before HOLD. The 13 bytes read
+by the host were the case's status frame, not a temple boot beacon.
+Cleaning did not recover the left read. The case returned to application
+1.2.57 and no flash write was performed.
+
+An unloaded DC-voltage comparison at the two exposed contacts on each
+side is pending meter availability. It can detect a steady voltage
+asymmetry. It does not qualify the reset waveform, the UART return
+path, or behavior under a seated temple's load.
