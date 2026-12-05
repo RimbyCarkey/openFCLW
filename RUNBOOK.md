@@ -3707,3 +3707,25 @@ Build both bonded application images using the [installed hybrid recipe](#prepar
 With both temples seated, install each with [the journal-preserving upgrade command](#prepare-the-installed-hybrid-build-for-a-daily-capture). Check the byte-for-byte application readback and journal CRC before moving to the other temple. Keep the prior hybrid images for an in-place downgrade and the pinned Rev 45 rollback available. Install the matching signed APK in place and retain the existing Daily pair marker. Start a fresh local Daily journal and brightness capture using the existing one-shot capture start. With the glasses undocked, check bilateral authentication, negotiated full panel and retained wake, both lens frame ACK rows, and a new right-temple brightness sample in the JSONL and CSV.
 
 December 4, 2026 results. Both 65,408-byte application prefixes passed exact readback. Both bond journals, recovery bootloaders and clear OTA flags survived. The signed Q25 APK installed in place. The Daily journal recorded both lens ACKs, full-panel rendering, and five new right-temple lux and brightness samples. The brightness CSV also received five new samples. The wearer saw the launcher in both eyes after undock and after a normal sleep and wake. The wake selected the retained path, found that the desired launcher raster had changed, and replayed the prelude before repainting. Final stereo ACK was 804 ms for that installed wake. The Daily journal was left recording. [Installed images and capture verification](evidence/m23-installed-full-panel-retained-dec04.json)
+
+### Check right-temple startup and prepare a short battery capture
+
+With both contacts seated at the owner's direction, the extended-listen
+case diagnostic targeted only the right route. It received 21 clean HELO
+bytes beginning at 268 ms, validated the HOLD reply, and accepted CONTINUE.
+The case returned to 1.2.57. This proves the right recovery bootloader ran.
+
+The pinned charger probe ran from right ITCM. Its retained report contained
+the start marker and zero samples. The retained board word differed from
+the mode-5 value required by that probe, so it stopped before reading the
+charger. The standard bridge stalled before readback and restored the case
+on interruption. The extended-listen bridge recovered the report and
+released installed boot. In the 22-second console capture, the normal case
+reported repeated right status timeouts. Active right charging and normal
+application startup remain unverified. No flash writes were made.
+
+For a short contact after the undocked hold, use the
+[quick right-temple capture](firmware/standalone/hardware/power/README.md#quick-right-temple-battery-capture).
+The offline test accepted an injected right battery report and rejected case
+percentage and left reports. The bench capture had no successful right
+battery reply to replay. [Receipt](evidence/m23-right-case-startup-battery-dec04.json)

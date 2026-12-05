@@ -29,3 +29,21 @@ python3 "$bench/run.py" "$out" right --probe wake --image-sha256 <SHA-256>
 ```
 
 Use a fresh output directory. Let the case settle before repeating with `left`. The [validated receipt](../../../../evidence/hardware-stimer-normal-sleep.json) records the accepted timer and the per-temple wake counts.
+
+## Quick right-temple battery capture
+
+Start with the case plugged in and the right temple off its contacts. Run the
+tool with Python and pyserial, using the case device path if it differs from
+the default.
+
+```bash
+python firmware/standalone/hardware/power/read-right-battery.py
+```
+
+Wait for **Ready**, seat the right temple once, and lift it when prompted.
+The capture ends at the first fresh right-temple battery report or three
+seconds after the case detects contact. The tool uses the normal case
+console and only sends the read-only `DEA3` query. A case battery percentage,
+left response, or right contact indication alone yields no right battery
+reading. The offline fixture covered fragmented replies, immediate exit,
+missing replies, and an already-seated temple. Live battery readback is open.
