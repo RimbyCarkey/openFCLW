@@ -4029,3 +4029,24 @@ seated. The left route again returned case status 6 before HOLD,
 with no temple boot beacon or application read. Case firmware 1.2.57
 returned normally. No firmware was written. The pressure test did not
 distinguish a left electrical path fault from missing temple startup.
+
+### Listen for the left temple through the right UART0 receiver
+
+December 4, 2026. With both temples seated, the right recovery
+bootloader ran a 292-byte volatile listener using the pinned SRAM case
+bridge. The listener configured only UART0 RX on GPIO2 with the
+standalone driver's line settings. It restored the prior pad, UART,
+and power settings on return. No data was driven on the peer link.
+Ten fresh nonce-checked reports covered ten windows of 24 million
+poll iterations each. Across about 46 seconds including host exchanges,
+the right reported zero incoming UART words and zero RX errors.
+The left pad was inaccessible in the dock, so there was no deliberate
+touch stimulus during the capture. The right accepted CONTINUE, the
+case route restored, and case 1.2.57 returned normally. No flash writes.
+
+The installed Daily left has no unconditional UART0 ping reply. The
+ambient PREPARE reply depends on a live connection and a rendered frame
+under an active framebuffer lease. The standalone disconnected
+peer-sleep ACK handler is absent from the installed Daily left image.
+Passive silence with the left in this state cannot establish whether it
+is executing or whether the physical UART0 line works.
