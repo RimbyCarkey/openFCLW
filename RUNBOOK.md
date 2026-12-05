@@ -3899,3 +3899,46 @@ This confirms the case generates the pulse on its own GPIOs. An electrical
 measurement at the left pogo interface or an independent left boot marker
 is still required to show whether the reset reached the temple.
 [Case reset comparison](evidence/m23-case-reset-waveform-comparison-dec04.json)
+
+### Check for an application reply after the normal case reset
+
+Leave the lid open with both temples seated and the case connected over
+USB. Use the normal B200 console at 1,000,000 baud and the bench lock.
+Query `DEA3`, send one `DEB0`, and wait for the case's reset dispatch
+message. Close the console, wait 6.5 seconds, reopen it, and collect
+`DEA3` and ordinary case log output for at least 28 seconds. Look for
+a fresh per-side temple reply. A case reset dispatch, a seated flag, and
+a temple reply measure different stages. Even an ordinary reply only
+confirms application execution at the time of the reply. A startup-only
+marker or a temple-side reset witness is required to verify a reboot.
+
+December 4, 2026. Normal case firmware confirmed `reset gls L & R,
+reason: cmd`. Both seated flags remained set. After reopening the
+console, polls reached failure count nine on each side and produced
+two `No reply` lines per side. The right-hand recovery beacon from the
+previous test is a separate positive control for the recovery route.
+The ordinary application-reply test yielded no positive control, so
+left reboot status remains unknown. No bridge or temple image was
+loaded, no pairing was changed, and no flash operation ran.
+
+The pinned openCFW case source at `6ef58ebfabe35e8bcdb8009bdf503324093dc353`
+shows separate left and right ADC sensing paths in
+`application_policy_service_update_candidate.c` and trimmed averaging
+in `application_policy_sensor_lowers_candidate.c`. In normal sensing,
+the case switches each side's electrical probe state and compares the
+ADC reading to code 620, using a second probe state when the first
+reading is at or below the threshold. The result updates the flags
+reported by `DEA3` as `GLS_L` and `GLS_R`. Separately, a temple's
+`0x13` UART reply can confirm its charging state.
+
+With the lid open and no reset command in the seat-check capture, the
+owner reported lifting and reseating first the left temple and then
+only the right, about five seconds per lift. The left lift changed
+`GLS_L/GLS_R` from `1/1` to `0/0` and back. The right lift changed
+the flags from `1/1` to `0/1` and back. The case also logged the
+respective both-out and left-out transitions. Both flags returned to
+`1/1` after the final reseat and neither side gave a normal status
+reply. These two movements did not establish a one-to-one mapping
+from a physical lift to a case flag on this setup. Case sensing,
+mechanical coupling at the contacts, and side naming were not
+independently isolated. Both raw console captures stay local.
