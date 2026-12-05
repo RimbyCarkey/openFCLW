@@ -4308,3 +4308,35 @@ For a short contact after the undocked hold, use the
 The offline test accepted an injected right battery report and rejected case
 percentage and left reports. The bench capture had no successful right
 battery reply to replay. [Receipt](evidence/m23-right-case-startup-battery-dec04.json)
+
+### Check for a left Apollo application reply without the case
+
+After the undocked hold, keep both temples out of the case. On Linux,
+use the existing BLE bench Python environment and the private manifest
+for the installed Daily firmware. Keep the Q25 from competing for the
+glasses connection during this check. Run the left check first, then run
+the right with `--side right` as a control if needed.
+
+```bash
+python firmware/standalone/hardware/stereo/boot-witness.py /path/to/installed-daily/manifest.json
+```
+
+The check looks for the exact saved address and the openFCLW manufacturer
+payload for that temple. After discovery it opens only the selected BLE
+link, subscribes to the standard notify characteristic, and sends one
+ordinary SID 0x09 settings read with a fresh sequence and token. The
+probe makes no pairing request and sends no settings changes. If the OS
+requests pairing, leave it unconfirmed. The witness requires a valid
+checksum and the same sequence and token in the response on that link.
+The installed Apollo application generates this response, so acceptance
+proves execution through the BLE application handler. An advertisement
+alone establishes radio activity. No reply leaves Apollo execution
+unverified because the radio, BLE link, or application may be silent.
+
+Offline qualification used mock discovery and GATT callbacks to check
+identity matching, mismatched tokens and CRCs, truncated replies, and
+the advertisement-only and silent outcomes. An independent replay
+matched all four equivalent settings reads in four archived openFCLW
+captures. Test Python 3.11 or newer with the existing bench Bleak
+dependency. No Bluetooth adapter or hardware was opened during
+qualification. Live execution after discharge remains open.
