@@ -15,6 +15,9 @@ uint16_t ble_peer_att_mtu(void);
 extern bool ble_notifications_enabled;
 
 bool ble_is_ready(void);
+#ifdef FACECLAW_FRESH_BOARD_ADC
+extern bool ble_diagnostic_only;
+#endif
 bool ble_startup_receive(const uint8_t *packet, size_t length);
 bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length);
 #ifdef FACECLAW_LIVE_HCI

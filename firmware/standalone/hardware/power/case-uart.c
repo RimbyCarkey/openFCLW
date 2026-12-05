@@ -20,6 +20,9 @@ enum {
 #ifdef FACECLAW_CASE_UART_REPLY
 #include "../../case-battery-telemetry.h"
 bool display_start(void);
+#ifdef FACECLAW_FRESH_BOARD_ADC
+uint32_t physical_board_value(void);
+#endif
 bool physical_case_battery(unsigned *millivolts, uint8_t *percentage, uint8_t *complete,
                            int *milliamps);
 #endif
@@ -106,7 +109,11 @@ struct case_battery_reading physical_case_battery_reading(void)
 void physical_case_uart_start(void)
 {
     case_uart_report.marker = STARTED;
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    case_uart_report.board = physical_board_value();
+#else
     case_uart_report.board = REG(0x2007763c);
+#endif
     if ((case_uart_report.board & 0xffffu) != 0x0501u) {
         case_uart_report.error = 1;
         return;

@@ -45,7 +45,7 @@ volatile uint32_t physical_live_mic_sent;
 #define ATT_MTU ATT_DEFAULT_MTU
 #define EVENT_MASK_LOW 0u
 #endif
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU) || defined(FACECLAW_FULL_PANEL)
 #define RESPONSE_LIMIT ATT_MTU
 static uint16_t peer_mtu = ATT_DEFAULT_MTU;
 #ifdef FACECLAW_ACK_HISTORY
@@ -97,6 +97,9 @@ static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 17 | ADVERTISING_REPOR
 static const uint8_t event_mask[] = {1, 0x01, 0x0c, 8, EVENT_MASK_LOW, 0, 0, 0, 0, 0, 0, 0x20};
 static const uint8_t le_event_mask[] = {1, 0x01, 0x20, 8, 1 | ADVERTISING_REPORT_MASK, 0, 0, 0, 0, 0, 0, 0};
 #endif
+#ifdef FACECLAW_FRESH_BOARD_ADC
+bool ble_diagnostic_only;
+#endif
 static const uint8_t adv_parameters[] = {
     1, 0x06, 0x20, 15, 0xa0, 0, 0xa0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0,
 };
@@ -117,6 +120,24 @@ static bool prepare_identity(const uint8_t *address)
 #endif
     const uint8_t role = board_identity.role;
     if (role != 'L' && role != 'R') return false;
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    if (ble_diagnostic_only) {
+        const uint8_t diagnostic[] = {
+            20, 2, 1, 6, 16, 9, 'o', 'p', 'e', 'n', 'F', 'C', 'L', 'W',
+            ' ', role, ' ', 'b', 'o', 'a', 'r', 'd',
+        };
+        for (size_t i = 0; i < sizeof(diagnostic); ++i) adv_data[4 + i] = diagnostic[i];
+        adv_data[0] = 1;
+        adv_data[1] = 8;
+        adv_data[2] = 0x20;
+        adv_data[3] = 32;
+        scan_response[0] = 1;
+        scan_response[1] = 9;
+        scan_response[2] = 0x20;
+        scan_response[3] = 32;
+        return true;
+    }
+#endif
     const uint8_t prefix[] = {1, 8, 0x20, 32, 28, 2, 1, 6, 24, 0xff, 'E', 'R'};
     const uint8_t name[] = {1, 9, 0x20, 32, 20, 19, 9,
                             'E', 'v', 'e', 'n', ' ', 'G', '2', '_', '0', '_', role, '_'};
@@ -192,7 +213,11 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
             || packet[3] == 0 || packet[4] != 9 || packet[5] != 0x10 || packet[6] != 0
             || !prepare_identity(packet + 7)) return false;
 #ifdef FACECLAW_CORDIO_BOND_FIXTURE
-        restore_privacy = cordio_bond_load() && cordio_bond_privacy_commands(add_resolving_entry, enable_resolution);
+        restore_privacy =
+#ifdef FACECLAW_FRESH_BOARD_ADC
+            !ble_diagnostic_only &&
+#endif
+            cordio_bond_load() && cordio_bond_privacy_commands(add_resolving_entry, enable_resolution);
 #endif
     }
 #endif
@@ -206,6 +231,15 @@ bool ble_startup_receive(const uint8_t *packet, size_t length)
     if (!restore_privacy && step < COMMAND_COUNT && commands[step].bytes == add_resolving_entry) step += 2;
 #endif
     ble_startup_step = (uint32_t)(step + 1);
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    if (step < COMMAND_COUNT && ble_diagnostic_only && commands[step].bytes == adv_parameters) {
+        /* ADV_SCAN_IND: scannable, nonconnectable, and no saved-pair identity. */
+        uint8_t parameters[sizeof(adv_parameters)];
+        for (size_t i = 0; i < sizeof(parameters); ++i) parameters[i] = adv_parameters[i];
+        parameters[8] = 2;
+        return transport_send(parameters, sizeof(parameters));
+    }
+#endif
     return step == COMMAND_COUNT || transport_send(commands[step].bytes, commands[step].length);
 }
 
@@ -248,7 +282,7 @@ bool ble_att_receive(uint16_t connection, const uint8_t *att, size_t length)
     case 0x02: /* Exchange MTU */
         if (length == 3 && first >= ATT_DEFAULT_MTU) {
             static const uint8_t mtu[] = {3, ATT_MTU, 0};
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU) || defined(FACECLAW_FULL_PANEL)
             peer_mtu = first < ATT_MTU ? first : ATT_MTU;
 #ifdef FACECLAW_PHYSICAL_AUDIO_MTU
             physical_audio_mtu_report[0] = first;
@@ -342,7 +376,7 @@ uint8_t ble_touch_source(void)
 
 bool ble_restart_advertising(void)
 {
-#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU)
+#if defined(FACECLAW_BATTERY_FIXTURE) || defined(FACECLAW_PHYSICAL_BATTERY) || defined(FACECLAW_INPUT_FIXTURE) || defined(PHYSICAL_AWAKE_TOUCH) || defined(FACECLAW_PHYSICAL_AUDIO_MTU) || defined(FACECLAW_FULL_PANEL)
     peer_mtu = ATT_DEFAULT_MTU;
 #endif
     ble_notifications_enabled = false;

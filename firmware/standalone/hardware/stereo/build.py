@@ -557,7 +557,8 @@ def build(out, sources, flags, link_flags, source_flags):
                     'physical_local_panel_power_report', 'physical_touch_sleep_report',
                     'physical_peer_sleep_report', 'physical_peer_sleep_events',
                     'physical_system_sleep_report', 'physical_ambient_display_report', 'physical_ambient_sync_report', 'physical_imu_report', 'physical_connected_sleep_report', 'physical_peer_touch_overflows',
-                    'physical_connected_wake_fallback_report', 'physical_wake_word_report'):
+                    'physical_connected_wake_fallback_report', 'physical_wake_word_report',
+                    'physical_board_adc_report'):
             symbols[name] = int(address, 16)
     (out / 'symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
     print(flat, flat.stat().st_size, {k: hex(v) for k, v in symbols.items()})
@@ -572,7 +573,7 @@ for side, role in [('left', 76), ('right', 82)]:
         *(fw / (name + '.c') for name in (
             'transport', 'ble-session', 'ble-pairing-probe', 'session-controls',
             'cfw-record', 'flat-scene', 'rev45-scene', 'scene-session')),
-        root / 'display-physical.c',
+        root / 'display-physical.c', root / 'board-adc.c',
         root.parent / 'panel' / 'panel-wire.c',
         *(zlib / name for name in transport.compressed.SOURCES),
     ]
@@ -580,7 +581,7 @@ for side, role in [('left', 76), ('right', 82)]:
         '-I' + str(fw), '-I' + str(root), '-I' + str(zlib),
         '-DNO_GZIP', '-DZ_SOLO', '-DFACECLAW_TRANSPORT_SMOKE', '-DFACECLAW_COLD_START',
         '-DFACECLAW_LIVE_HCI', '-DFACECLAW_PAIR_DISCOVERY', '-DFACECLAW_PAIRING_PROBE',
-        '-DFACECLAW_PHYSICAL_TRANSPORT',
+        '-DFACECLAW_PHYSICAL_TRANSPORT', '-DFACECLAW_FRESH_BOARD_ADC',
         '-DFACECLAW_COMPRESSED', '-DFACECLAW_APP_DISPLAY', f'-DPHYSICAL_ROLE={role}',
         f'-DPHYSICAL_ADDRESS_LOW={address}',
         f'-DPHYSICAL_RUN_TICKS={args.run_ticks}',
@@ -599,7 +600,6 @@ for side, role in [('left', 76), ('right', 82)]:
     if args.seed_ram_bonds:
         flags.append(f'-DFACECLAW_RAM_BOND_SEED={BOND_START}')
     if args.audio_mtu_check:
-        flags.append('-DFACECLAW_VERIFIED_RAM_BOARD')
         if side == 'right':
             flags.append('-DFACECLAW_PHYSICAL_AUDIO_MTU')
     if args.audio_replay and side == 'right':

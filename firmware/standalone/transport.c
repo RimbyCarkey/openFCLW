@@ -932,7 +932,12 @@ void transport_run(void)
 {
     if (!display_start()) {
         transport_report.error = 1;
+#ifdef FACECLAW_FRESH_BOARD_ADC
+        ble_diagnostic_only = true;
+        goto start_radio;
+#else
         return;
+#endif
     }
 #ifdef FACECLAW_CASE_UART_CONNECTED
     physical_case_uart_start();
@@ -948,6 +953,9 @@ void transport_run(void)
         transport_report.error = 17;
         return;
     }
+#endif
+#ifdef FACECLAW_FRESH_BOARD_ADC
+start_radio:
 #endif
     POWER_ENABLE |= IOM6_POWER;
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
@@ -999,12 +1007,19 @@ void transport_run(void)
     MMIO(0x40010444) = 1u << 29;
 #ifdef FACECLAW_LIVE_HCI
 #ifdef FACECLAW_CORDIO_PAIRING
-    if (!cordio_pairing_init()) {
+    if (
+#ifdef FACECLAW_FRESH_BOARD_ADC
+        !ble_diagnostic_only &&
+#endif
+        !cordio_pairing_init()) {
         transport_report.error = 12;
         return;
     }
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
-    cordio_crypto_init();
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    if (!ble_diagnostic_only)
+#endif
+        cordio_crypto_init();
 #endif
 #ifdef FACECLAW_PHYSICAL_TRANSPORT
     MMIO(0xe000e014) = 2499999;
@@ -1028,6 +1043,23 @@ void transport_run(void)
     transport_report.ready = 1;
 #endif
 
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    if (ble_diagnostic_only) {
+        /* Only advance controller startup. Never accept an app session or panel work. */
+        while (!transport_report.ready) {
+            if (!(READY & RADIO_PIN) && !h4_used) continue;
+            uint8_t packet[MAX_PACKET];
+            const size_t length = read_packet(packet);
+            if (length < 2 || packet[0] != 4 || (packet[1] != 0x0e && packet[1] != 0xff)) continue;
+            if (!ble_startup_receive(packet, length)) {
+                transport_report.error = 5;
+                return;
+            }
+            transport_report.ready = ble_is_ready();
+        }
+        for (;;) __asm volatile("wfe" ::: "memory");
+    }
+#endif
 #ifdef PHYSICAL_TOUCH_LOCAL_DISPLAY
     if (!show_touch_local_pattern()) {
         transport_report.error = 9;

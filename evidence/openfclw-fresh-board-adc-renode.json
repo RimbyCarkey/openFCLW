@@ -1,0 +1,89 @@
+{
+  "scope": "Renode Cortex-M55 with modeled ADC and HCI",
+  "stale_sram_word": "0x200497dc",
+  "profiles": [
+    {
+      "profile": "isolated ITCM",
+      "image_sha256": {
+        "left": "9873af513686948178b1ba177c9afb00707f6cc5aa64a6588a0d9e73cb4bc047",
+        "right": "44b2edc62c4cb34dea8702deeb8d9cb02bdb1af5b99174eb5d4d81892f4d934d"
+      }
+    },
+    {
+      "profile": "ITCM with case UART",
+      "image_sha256": {
+        "left": "b8dd26f27a3974667c441eca8b6234cf707ff1cdbb7c2eadc1fd0c217bb58cfd",
+        "right": "276da0e9f98d1a9ebc044a47503bcd3d518a9719565d67ae29cb70a40f5e2683"
+      }
+    },
+    {
+      "profile": "application with persistent bonds",
+      "image_sha256": {
+        "left": "d60b3c7a47454d9598235c58d068ba879ac8c065d5854a2900e455b09c4ac5f1",
+        "right": "bab7d3de480b3159a2108e5c8db0e33b1abc381eee9fc3b9f8044de5b0eb6c6b"
+      }
+    }
+  ],
+  "scenarios_passed_by_each_profile": [
+    {
+      "side": "left",
+      "adc_status": 5,
+      "raw": 572,
+      "millivolts": 166,
+      "board": "0x00a60501",
+      "hci_ready": true,
+      "advertising_type": 0,
+      "panel_init_entered": true
+    },
+    {
+      "side": "left",
+      "adc_status": 4,
+      "raw": 1200,
+      "millivolts": 348,
+      "board": "0x00000000",
+      "hci_ready": true,
+      "advertising_type": 2,
+      "panel_init_entered": false
+    },
+    {
+      "side": "left",
+      "adc_status": 3,
+      "raw": null,
+      "millivolts": 0,
+      "board": "0x00000000",
+      "hci_ready": true,
+      "advertising_type": 2,
+      "panel_init_entered": false
+    },
+    {
+      "side": "right",
+      "adc_status": 5,
+      "raw": 575,
+      "millivolts": 167,
+      "board": "0x00a70501",
+      "hci_ready": true,
+      "advertising_type": 0,
+      "panel_init_entered": true
+    },
+    {
+      "side": "right",
+      "adc_status": 4,
+      "raw": 1200,
+      "millivolts": 348,
+      "board": "0x00000000",
+      "hci_ready": true,
+      "advertising_type": 2,
+      "panel_init_entered": false
+    },
+    {
+      "side": "right",
+      "adc_status": 3,
+      "raw": null,
+      "millivolts": 0,
+      "board": "0x00000000",
+      "hci_ready": true,
+      "advertising_type": 2,
+      "panel_init_entered": false
+    }
+  ]
+}

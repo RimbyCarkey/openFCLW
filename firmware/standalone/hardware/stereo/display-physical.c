@@ -28,10 +28,19 @@ volatile uint32_t physical_visible_checksum;
 #include "physical-battery.inc"
 #endif
 
+#ifdef FACECLAW_FRESH_BOARD_ADC
+bool physical_board_detect(void);
+uint32_t physical_board_value(void);
+#endif
+
 bool display_start(void)
 {
+#ifdef FACECLAW_FRESH_BOARD_ADC
+    const bool identified = physical_board_detect();
+    panel_report.board = physical_board_value();
+    if (!identified) return false;
+#else
     panel_report.board = REG(0x2007763c);
-#ifndef FACECLAW_VERIFIED_RAM_BOARD
     if ((panel_report.board & 0xffffu) != 0x0501u) return false;
 #endif
     PADKEY = 0x73;

@@ -4393,3 +4393,59 @@ temple received a RAM application or a flash write. The owner confirmed
 both temples were out afterward. This proves right recovery execution.
 Left Apollo startup and both installed applications remain unverified.
 Raw captures remain local.
+
+### Detect the temple board from a fresh ADC sample
+
+Rev 45's application samples GPIO16 on Apollo510 GPADC channel 3 and writes
+its board classification to SRAM. Both standalone images now sample that
+channel at startup using Rev 45's HFRC and repeating ADC timer sequence.
+They keep the result in their own BSS for display resumes and the case UART. Three slot-3 conversions must fall in the supported range
+of 101–249 mV. Failure leaves the panel, touch, and peer transport inactive.
+The BLE controller can still advertise a nonconnectable `openFCLW L board`
+or `openFCLW R board` diagnostic name without the Faceclaw pairing record.
+The retained ADC report records power timeout (1), ADC busy (2), conversion
+timeout (3), unsupported voltage (4), success (5), or unexpected slot (6),
+followed by raw code, millivolts, and the assembled board value.
+
+Build the isolated RAM pair and run the Cortex-M55 check with the Renode
+version pinned in [TOOLCHAIN.md](TOOLCHAIN.md). Use a fresh output directory.
+
+```bash
+bench=firmware/standalone/hardware/stereo
+python3 "$bench/build.py" --output "$images" --zlib-source "$zlib" \
+  --cordio-archive "$cordio" --pair-index 129 --no-ambient-live --no-forced-disconnect
+python3 "$bench/board-adc-check.py" --renode "$renode" --images "$images"
+```
+
+Each of the three build profiles passes the six scenarios with
+`0x2007763c` seeded to `0x200497dc`. The tested profiles are isolated ITCM,
+ITCM with case UART, and the application images with persistent bonds. A valid sample enters normal panel initialization
+and emits normal BLE advertising commands. An unsupported sample and a
+missing conversion both produce the diagnostic advertisement without panel
+initialization. The PMIC, ADC input and controller replies are modeled. The
+test does not measure physical voltage or verify an over-the-air advertisement.
+[Emulator receipt](evidence/openfclw-fresh-board-adc-renode.json)
+
+**Right-only RAM bench, December 5, 2026.** The initial single-scan
+implementation timed out on the physical ADC. The right still reached
+controller-ready in diagnostic mode. Three ordinary case bridge readbacks
+ended before HOLD. The pinned timed receiver recovered the RAM counters,
+verified the right recovery beacon and released the installed boot.
+
+Repeat the isolated RAM recipe with the Rev 45 timer sequence, using the
+right route only. Check the resident bootloader and immutable application
+CRC, clear update flag, and ITCM upload CRC before release. Run a 15-second
+PC scan without pairing. Use the [timed case receiver](#bracket-the-left-boot-announcement-with-right-controls)
+to read `physical_board_adc_report`, `transport_report`, and
+`ble_startup_step` and then release the installed boot. The final seated run
+reported ADC code 563 (163 mV), board `0x00a30501`, controller-ready, 17 HCI
+events, and no transport error. The PC did not decode the trial advertisement
+during the seated scan. The right returned a 21-byte HELO with zero UART
+errors and accepted CONTINUE. The case returned to 1.2.57. The left route
+was never selected and neither temple was flashed. Undocked reception and
+a fresh frame remain open. [Physical RAM receipt](evidence/openfclw-fresh-board-adc-right-ram.json)
+
+**Follow-up after parity.** Compare the standalone and Rev 45 ADC readings
+on the same pair across docked and undocked boots. Record raw-code spread,
+voltage and time to the first advertisement before adjusting the detection
+window.
