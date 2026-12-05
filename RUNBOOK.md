@@ -4053,6 +4053,43 @@ was accessed during this trace.
 [Wired stock application scope](https://github.com/AM-Guru/evenRealities-webflasher/blob/main/README.md) ·
 [Patched loader recovery](https://github.com/drdaeman/g2-bootloader-patch/tree/42e27e9c999a340e8b7af406b83a52dc56fcf926#main-application-recovery)
 
+### Compare the left and right pogo return paths offline
+
+OpenCFW revision `a134413b1d6d39482dfb6cf16a9d4f8b6ea4ab63` uses
+one reset routine and one case USART3 receive profile for both temples.
+The reset selects YHM2510 register 3 and route 3 for the left, or
+register 4 and route 5 for the right. The shared route mode is `0xc1`.
+The archived successful NOR sessions and later left-only captures
+matched the expected selected route and restored the original register
+image. The bridge changes PB9 from the reset waveform output to the
+USART3 input. The case-side reset trace and readback prove the GPIO
+calls and route settings reached the case controller. They leave the
+electrical signal at the pogo contacts unmeasured.
+
+In the right–left–right capture, both right controls received the
+21-byte HELO at 269 ms and the left returned zero bytes or UART error
+flags in 45 seconds. A later left-only receive run logged zero bytes
+and errors in 90 seconds. A separate 92.718-second weak-pull capture
+logged PB9 high throughout, including with the left lifted and with
+weak pull-down. Therefore the high level cannot identify an active
+left TX driver. Three left application status requests each recorded
+seven transmitted bytes at the case and no return. That counts case
+transmission without proving delivery at the temple.
+
+OpenCFW's application `box_uart_mgr` handles pogo status messages.
+The pinned patched bootloader emits HELO separately, before it
+requires a host challenge response. Its hook can skip the worker if
+the UART2 runtime state differs from the expected state, if UART2
+fails to wake, or if worker creation fails. Those conditions were
+not read on the failing left. The available evidence narrows the
+failure to the left electrical reset or UART route, or to temple
+startup or UART2 initialization before emission. An independent
+temple-side boot witness would distinguish those branches from a
+missing return signal. No hardware was accessed for this comparison.
+[OpenCFW reset dispatcher](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/a134413b1d6d39482dfb6cf16a9d4f8b6ea4ab63/g2/src/case/startup/application_policy_no_reply_reset_candidate.c) ·
+[OpenCFW receive profile](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/a134413b1d6d39482dfb6cf16a9d4f8b6ea4ab63/g2/src/case/startup/application_boot_sensor_probe_reconfigure_candidate.c) ·
+[Patched UART2 worker](https://github.com/drdaeman/g2-bootloader-patch/blob/42e27e9c999a340e8b7af406b83a52dc56fcf926/src/bootloader.c)
+
 ### Verify the installed case application against the stock image
 
 December 4, 2026. With both temples out, acquire the bench lock and
