@@ -3982,3 +3982,23 @@ temple or the Even field. The local Faceclaw source at `da6c1662`,
 groups arms by the serial learned from manufacturer data. The phone
 capture is consistent with saved rows and does not establish why
 matching failed. Pairing and app settings were left in place.
+
+### Verify the installed case application against the stock image
+
+December 4, 2026. With both temples out, acquire the bench lock and
+verify normal B200 1.2.57 telemetry. Use the pinned recovery tool's
+`g2patch.case_rom` to enter the STM32 ROM loader and verify its identity.
+Read 55,752 bytes beginning at `0x08000000` in blocks of at most 256
+bytes. Reset the case into its installed application even if readback
+fails. Require the startup banner and fresh absent flags for both
+temples.
+
+The complete active application matched
+`public/firmware-updates/g2/2.2.6.10/firmware_box.raw.bin` in WebFlasher
+commit `2fcdb888facfe9c56672cbe2a3da741b44033c44`, with zero differing
+bytes and SHA-256
+`773b6d4cfdaf0a5a74a557e3babe8222a0ae813436b76a7437c1096d2c60d677`.
+B200 1.2.57 booted normally and reported both temples out again.
+No firmware was written. The inactive OTA bank and per-case identity
+areas were outside this comparison. It did not exercise the pogo
+electrical paths. The raw image remains local.
