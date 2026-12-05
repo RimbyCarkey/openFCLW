@@ -3942,3 +3942,13 @@ reply. These two movements did not establish a one-to-one mapping
 from a physical lift to a case flag on this setup. Case sensing,
 mechanical coupling at the contacts, and side naming were not
 independently isolated. Both raw console captures stay local.
+
+The owner clarified that the first lift instructions had been
+misunderstood. In the corrected repeat, sides were identified from the
+wearer's perspective and the opposite temple was held against its
+contacts. With the lid open, the observed `GLS_L/GLS_R` sequence was
+`1/1 → 0/1 → 1/1 → 1/0 → 1/1`, in order for left lift, left reseat,
+right lift, and right reseat. This replaces the earlier sequence as the
+valid side-mapping check. The case still logged normal UART reply
+failures on both sides. There was no reset command or flash operation.
+Left reboot remains unverified.
