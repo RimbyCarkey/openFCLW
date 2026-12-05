@@ -4371,3 +4371,25 @@ header timeouts per side followed by a no-reply line for each. Neither
 temple returned a battery status. The final seating flags confirmed
 both temples were out. Battery level and installed application
 execution remain unverified. The raw console capture stays local.
+
+### Check for a recovery beacon after the undocked hold
+
+December 5, 2026. Both temples were seated only for the recovery
+comparison. The case confirmed contact before running the pinned short
+SRAM bridge (SHA-256
+`7deeb41e6bf8cc1dd080a478d4bad46c9f408f67328ad368448437a59d4a9f05`).
+The left produced no host-visible bytes in the ten-second wait for
+HELO. The retained trace had all 32 sampled reset GPIO writes with
+matching pad and latch states. It was still in receive phase when
+interrupted, so its final UART byte and error counters were unavailable.
+
+The first right attempt ended before UART arming. The retry used the
+previously verified timed-listen case SRAM image (SHA-256
+`5985700f365ab5e712176728512f2dd8f6a790b6c1092a7594ce3284c555687c`).
+The right returned a valid 21-byte HELO, with the first byte at
+268 ms and the full beacon by 269 ms. HOLD authenticated and CONTINUE
+released the installed boot. Every leg restored case 1.2.57. Neither
+temple received a RAM application or a flash write. The owner confirmed
+both temples were out afterward. This proves right recovery execution.
+Left Apollo startup and both installed applications remain unverified.
+Raw captures remain local.
