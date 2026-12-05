@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-04",
+  "scope": "Right recovery boot and read-only charging probe through the USB case",
+  "flash_written": false,
+  "seating_for_active_checks": "Both seated at owner's direction; right route only",
+  "case_version_restored": "1.2.57",
+  "case_sram_probe_sha256": "5985700f365ab5e712176728512f2dd8f6a790b6c1092a7594ce3284c555687c",
+  "right_recovery": {
+    "first_uart_byte_ms": 268,
+    "uart_bytes": 21,
+    "uart_errors": 0,
+    "hold_verified": true,
+    "installed_boot_released": true
+  },
+  "right_itcm_pmic_probe": {
+    "sha256": "e87f1f2e48bc939a5fd23582e5917d8967710c2d2c90959b2e78ea9d828fd85c",
+    "start_marker": "43484731",
+    "observed_board_context": "200497dc",
+    "required_board_context_low_word": "0501",
+    "charger_samples": 0,
+    "installed_boot_released_after_readback": true
+  },
+  "normal_right_uart_status_reply_observed": false,
+  "charging_verified": false,
+  "installed_application_execution_verified": false,
+  "short_battery_capture": "Offline fixtures passed. Physical success still needs a fresh right battery reply."
+}

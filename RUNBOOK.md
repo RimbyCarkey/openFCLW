@@ -4179,3 +4179,25 @@ automatic reset interval. The similar
 [upstream HELO report](https://github.com/drdaeman/g2-bootloader-patch/issues/1)
 used an earlier bootloader. This pair had previously verified
 [the NOR deferral revision](https://github.com/drdaeman/g2-bootloader-patch/commit/42e27e9c999a340e8b7af406b83a52dc56fcf926).
+
+### Check right-temple startup and prepare a short battery capture
+
+With both contacts seated at the owner's direction, the extended-listen
+case diagnostic targeted only the right route. It received 21 clean HELO
+bytes beginning at 268 ms, validated the HOLD reply, and accepted CONTINUE.
+The case returned to 1.2.57. This proves the right recovery bootloader ran.
+
+The pinned charger probe ran from right ITCM. Its retained report contained
+the start marker and zero samples. The retained board word differed from
+the mode-5 value required by that probe, so it stopped before reading the
+charger. The standard bridge stalled before readback and restored the case
+on interruption. The extended-listen bridge recovered the report and
+released installed boot. In the 22-second console capture, the normal case
+reported repeated right status timeouts. Active right charging and normal
+application startup remain unverified. No flash writes were made.
+
+For a short contact after the undocked hold, use the
+[quick right-temple capture](firmware/standalone/hardware/power/README.md#quick-right-temple-battery-capture).
+The offline test accepted an injected right battery report and rejected case
+percentage and left reports. The bench capture had no successful right
+battery reply to replay. [Receipt](evidence/m23-right-case-startup-battery-dec04.json)
