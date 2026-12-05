@@ -3741,6 +3741,41 @@ retained report from a prior run cannot qualify. Use these values for this
 pair and measure each new pair with its own reader. No NOR or application
 flash writes were issued. [Bench receipt](evidence/m23-nor-display-calibration-dec04.json)
 
+### Compare the saved left and right NOR pin and power state
+
+Offline comparison of the final December 4 calibration artifacts
+(`nor-new-left-dec04` and `nor-new-right-dec04`). The local ELF and binary
+artifacts matched the recorded probe hashes. Both NOR routines used the
+same pin set and save/restore sequence. They read the Flash ID and records,
+then restored six pad configurations and the CS, clock, and data-out
+latches. The code restores pad mux before output latches, so the report
+cannot rule out a brief electrical transition. There is no measured
+post-probe pin or rail snapshot. The left probe made no direct temple
+PMIC or power-control writes. The shared recovery loader can kick the
+PMIC watchdog without changing its mode, target, or rail settings.
+
+The right-only build also enabled IOM4 and the GPIO129 IMU rail, read two
+extra calibration records, and checked the IMU. Its restore check
+verified the sensor power/configuration registers. The code leaves host
+IOM4 and the rail enabled through the end of the RAM probe. This is a
+right-only difference, with no trace tying it to recovery UART2.
+
+The boot and readback of each side used identical case UART register
+values. All four retained bridge records had the same initial YHM2510
+register image and matched it byte for byte on restore. The selected
+register image differed by the expected side. Both final readbacks
+received the recovery handshake after the intervening case reset and
+proved report freshness. Both accepted CONTINUE and preserved the
+65,408-byte installed application prefix. That confirms the left
+recovery path was responsive after its NOR probe. The later fault
+capture matched all 32 sampled PA3/PB9 GPIO tuples on the case MCU,
+but the left returned zero UART bytes and the right returned 21.
+The recordings do not establish whether the same signal reached the
+temples or whether either temple rail was interrupted. No hardware was
+accessed for this comparison.
+[Calibration receipt](evidence/m23-g2-factory-display-and-imu-dec04.json) ·
+[Case waveform receipt](evidence/m23-case-reset-waveform-comparison-dec04.json)
+
 ### Qualify the panel ID gate and read the IMU in RAM
 
 The physical JBD4010 wire driver now checks the two middle bytes of its
