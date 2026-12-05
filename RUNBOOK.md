@@ -4144,3 +4144,38 @@ power interruption. The per-temple charger current printed by the
 case parser comes from each temple's UART status reply, which was
 absent on the left. No verified per-side current monitor or inline
 pogo fixture was available. The left pogo rail current was not measured.
+
+### Charge with the lid closed and check for a delayed left boot beacon
+
+December 4, 2026. Leave both temples seated in the plugged-in case
+with its lid closed for 30 elapsed minutes. Reopen the lid and use the
+same pinned reset waveform, read-only route, and case GPIO trace as
+the earlier right–left–right comparison. The new case SRAM image
+(SHA-256 `5985700f365ab5e712176728512f2dd8f6a790b6c1092a7594ce3284c555687c`)
+uses TIM2 to listen up to 45 seconds after the waveform, records the
+first clean byte and UART error flags, and checks complete HELO
+framing before returning it to the host. It services the case
+watchdog between received bytes. Offline tests passed early and late
+valid beacons, an intervening UART error and bad checksum, and a
+silent route through the deadline.
+
+Both right controls received 21 clean bytes and a valid HELO at
+269 ms, completed HOLD, and accepted CONTINUE. The left completed the
+same 32 sampled case GPIO writes, reached 45,000 ms with eight
+watchdog feeds, and returned zero bytes and zero UART errors. It
+never reached HOLD. The case restored 1.2.57 after each leg. A separate
+75-second PC LE scan covered the owner's 30-second undock, heard
+nearby devices, and saw neither saved Daily temple address. Q25
+Bluetooth was already off and stayed off. Both seats were verified
+afterward. Nothing was flashed. Charging duration alone does not
+establish left cell charging, and its reset remains unverified.
+
+The stock case's 180-second no-reply policy starts counting after
+more than seven failed polls and has state guards that can suppress
+a reset request. See the pinned openCFW
+[policy source](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/case/startup/application_policy_no_reply_candidate.c).
+The post-charge capture measured forced reset and receive, not the
+automatic reset interval. The similar
+[upstream HELO report](https://github.com/drdaeman/g2-bootloader-patch/issues/1)
+used an earlier bootloader. This pair had previously verified
+[the NOR deferral revision](https://github.com/drdaeman/g2-bootloader-patch/commit/42e27e9c999a340e8b7af406b83a52dc56fcf926).
