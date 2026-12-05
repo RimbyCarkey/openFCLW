@@ -1,0 +1,187 @@
+{
+  "scope": "Visible automatic CSV rows, offline per-sample target replay",
+  "date": "2026-12-04",
+  "timezone": "America/Edmonton",
+  "archive_sha256": "86a6dbf5c2cb69815b3aca55f34797867beb31da7a7e6c515084f9deb6ed809b",
+  "all": {
+    "rows": 660,
+    "installed_committed_100": 106,
+    "installed_target_100": 102,
+    "candidate_target_100": 68,
+    "installed_model_matches_archived_target": 652,
+    "candidate_target_change": {
+      "same": 435,
+      "lower": 217,
+      "higher": 8
+    },
+    "candidate_panel_code_below_installed_committed": {
+      "left": 31,
+      "right": 31
+    },
+    "candidate_panel_code_vs_installed_committed_median_delta": {
+      "left": 0.0,
+      "right": 0.0
+    }
+  },
+  "at_or_above_10_lux": {
+    "rows": 112,
+    "installed_committed_100": 106,
+    "installed_target_100": 102,
+    "candidate_target_100": 68,
+    "installed_model_matches_archived_target": 112,
+    "candidate_target_change": {
+      "same": 68,
+      "lower": 44
+    },
+    "candidate_panel_code_below_installed_committed": {
+      "left": 0,
+      "right": 0
+    },
+    "candidate_panel_code_vs_installed_committed_median_delta": {
+      "left": 1790.0,
+      "right": 2300.0
+    }
+  },
+  "below_2_lux": {
+    "rows": 399,
+    "installed_committed_100": 0,
+    "installed_target_100": 0,
+    "candidate_target_100": 0,
+    "installed_model_matches_archived_target": 399,
+    "candidate_target_change": {
+      "same": 345,
+      "lower": 54
+    },
+    "candidate_panel_code_below_installed_committed": {
+      "left": 31,
+      "right": 31
+    },
+    "candidate_panel_code_vs_installed_committed_median_delta": {
+      "left": 0,
+      "right": 0
+    }
+  },
+  "from_2_to_5_lux": {
+    "rows": 127,
+    "installed_committed_100": 0,
+    "installed_target_100": 0,
+    "candidate_target_100": 0,
+    "installed_model_matches_archived_target": 119,
+    "candidate_target_change": {
+      "lower": 105,
+      "higher": 8,
+      "same": 14
+    },
+    "candidate_panel_code_below_installed_committed": {
+      "left": 0,
+      "right": 0
+    },
+    "candidate_panel_code_vs_installed_committed_median_delta": {
+      "left": 357,
+      "right": 521
+    }
+  },
+  "from_10_to_16_lux": {
+    "rows": 45,
+    "installed_committed_100": 39,
+    "installed_target_100": 35,
+    "candidate_target_100": 1,
+    "installed_model_matches_archived_target": 45,
+    "candidate_target_change": {
+      "lower": 44,
+      "same": 1
+    },
+    "candidate_panel_code_below_installed_committed": {
+      "left": 0,
+      "right": 0
+    },
+    "candidate_panel_code_vs_installed_committed_median_delta": {
+      "left": 1468,
+      "right": 1938
+    }
+  },
+  "peak_row_fields": [
+    "sensor_lux",
+    "installed_committed_percent",
+    "archived_target_percent",
+    "installed_model_target_percent",
+    "candidate_target_percent",
+    "installed_code",
+    "candidate_left_code",
+    "candidate_right_code"
+  ],
+  "peak_row": [
+    160.0,
+    100,
+    100,
+    100,
+    100,
+    4800,
+    6590,
+    7100
+  ],
+  "first_100_percent_centilux": {
+    "installed": 1267,
+    "candidate_left": 1592,
+    "candidate_right": 1592
+  },
+  "example_targets": {
+    "2": [
+      55,
+      50,
+      3367,
+      3485
+    ],
+    "3": [
+      68,
+      60,
+      4012,
+      4208
+    ],
+    "5": [
+      70,
+      70,
+      4656,
+      4931
+    ],
+    "10": [
+      91,
+      80,
+      5301,
+      5654
+    ],
+    "12": [
+      97,
+      90,
+      5945,
+      6377
+    ],
+    "15": [
+      100,
+      97,
+      6397,
+      6883
+    ],
+    "16": [
+      100,
+      100,
+      6590,
+      7100
+    ],
+    "160": [
+      100,
+      100,
+      6590,
+      7100
+    ]
+  },
+  "notes": [
+    "Standalone app ac3bd5bf stores centilux divided by 100 in lux_approx.",
+    "Candidates are instantaneous targets, with no interpolation through unlogged samples, hysteresis, or commit/optical simulation.",
+    "Both builds configure current code 0. Luminance register values are not optical measurements."
+  ],
+  "brightness_image_sha256": {
+    "left": "a1fe2e4930f55a074eff5c8e682fe2da0c53fb17378cb3c5282bf2ba440cffa2",
+    "right": "3a030a4958b94b2208852edd31a3568a64e28303481348e048f7b8e81ac72369"
+  }
+}

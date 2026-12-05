@@ -11,7 +11,7 @@ Snapshot updated December 4, 2026 after the Mac installed the full-panel retaine
 
 ## Next checkpoint
 
-- **M23 per-temple display calibration and IMU.** The USB-case reader verified both panel ceilings and canvas offsets plus the right ALS multiplier. The right ICM-45608 passed a stationary RAM check with eight successful reads and sensor settings restored. The new panel ID gate passed positive and negative Blackwall checks. The calibrated brightness pair built offline. Worn alignment, daylight, and another pair remain open. [Procedure and results](RUNBOOK.md#qualify-the-panel-id-gate-and-read-the-imu-in-ram) · [Broader hardware audit](firmware/standalone/hardware/preflight-audit.md)
+- **M23 per-temple display calibration and IMU.** The USB-case reader verified both panel ceilings and canvas offsets plus the right ALS multiplier. The right ICM-45608 passed a stationary RAM check with eight successful reads and sensor settings restored. The new panel ID gate passed positive and negative Blackwall checks. The calibrated brightness pair built offline. The archived replay predicts higher peak panel codes, with no code decrease in the 112 bright samples. Worn alignment, daylight, and another pair remain open. [Procedure and results](RUNBOOK.md#qualify-the-panel-id-gate-and-read-the-imu-in-ram) · [Broader hardware audit](firmware/standalone/hardware/preflight-audit.md)
 
 - **Shared bench history.** The Mac display and wake work and the CachyOS GX8002 precision, Hey Capri replay, and module-console work are recorded on one `main`. The [module catalog](docs/module-map.html) links to the installed Daily and earlier configurations. Use the bench name, firmware and companion revisions, and the receipt scope to identify a run across benches.
 

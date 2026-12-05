@@ -3788,3 +3788,27 @@ The manifest must reproduce the values in the table and use the measured right
 lux multiplier. Keep the 2,400 low-light baseline and the existing drive
 current behavior. The candidate needs a worn bilateral edge-marker check and
 a matched daylight brightness comparison against installed Daily.
+
+### Replay archived Daily light samples against factory-calibrated brightness
+
+Use the local Q25 Daily CSV and the manifest from the calibrated indoor RAM
+build above. The replay compiles the firmware's curve and luminance functions
+for the host. The standalone companion records sensor centilux divided by 100
+in `lux_approx`. The column `als_raw` contains rounded decilux on this capture
+path. The replay checks the two columns agree.
+
+```bash
+python firmware/standalone/replay-daily-brightness.py /path/to/brightness-lux.csv \
+  /path/to/calibrated/manifest.json --date 2026-12-04 --timezone America/Edmonton
+```
+
+The installed curve reproduced 652 of 660 archived instantaneous targets and
+all 112 targets at or above 10 sensor lux. At that bright end, the candidate
+predicted a panel code at least as high as the installed committed level on
+both eyes in all 112 samples. At the recorded 160-lux peak it predicted
+6,590 left and 7,100 right, up from 4,800 each. The factory multiplier moves
+the 100% target from 12.67 to 15.92 sensor lux. In the 2–5 lux interval the
+median register increases were 357 left and 521 right. The replay is an
+offline per-sample comparison. Commit timing, optical output, and whether
+the peak coincided with the user's outdoor report remain unverified.
+[Replay receipt](evidence/m23-calibrated-brightness-archive-replay-dec04.json)
