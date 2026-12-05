@@ -4361,3 +4361,13 @@ callbacks at either saved address, and zero Even manufacturer callbacks.
 This confirms the scanner received nearby traffic. Neither Apollo's
 current execution was established. The case and glasses were left
 untouched. The scan summaries remain local.
+
+December 5, 2026. A separate short case-console capture after the BLE
+check used only the normal read-only `DEA3` telemetry query. Both
+temples were seated briefly, with a lift cue after ten seconds of
+detected contact. The case reported `0/0 → 1/1 → 0/0`. The owner saw
+an orange LED on insertion and removal. The case recorded eight receive
+header timeouts per side followed by a no-reply line for each. Neither
+temple returned a battery status. The final seating flags confirmed
+both temples were out. Battery level and installed application
+execution remain unverified. The raw console capture stays local.
