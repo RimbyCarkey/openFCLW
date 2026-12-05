@@ -12,7 +12,9 @@
 #define TIMER_CONFIG REG(0x40008800u)
 #define TIMER_COUNT REG(0x40008804u)
 #define TICKS_PER_SECOND 32768u
-#define WINDOW_TICKS (120u * TICKS_PER_SECOND)
+#define WINDOW_SECONDS 180u
+#define WINDOW_TICKS (WINDOW_SECONDS * TICKS_PER_SECOND)
+#define WORD_CAPACITY 128u
 
 volatile const uint32_t peer_challenge __attribute__((used)) = 0;
 
@@ -23,7 +25,10 @@ struct PeerWord {
 volatile struct {
     uint32_t challenge, stage, elapsed_ticks, received, errors;
     uint32_t pmic_reads, pmic_failures, docked_samples, undocked_samples;
-    struct PeerWord words[64];
+    uint32_t first_undock_tick, first_redock_tick;
+    struct PeerWord words[WORD_CAPACITY];
+    /* Low 16 bits count RX words. Upper bytes count docked and undocked samples. */
+    uint32_t timeline[WINDOW_SECONDS];
 } peer_report;
 
 static bool enable_power(uint32_t modules)
@@ -69,9 +74,11 @@ void rev45_ram_test(void)
             if (elapsed >= WINDOW_TICKS) peer_report.stage = 3;
             else if (!(UART(0x18) & RX_EMPTY)) {
                 const uint32_t value = UART(0);
-                const uint32_t index = peer_report.received++ % 64u;
+                const uint32_t index = peer_report.received++ % WORD_CAPACITY;
                 peer_report.words[index].tick = elapsed;
                 peer_report.words[index].value = value;
+                volatile uint32_t *bucket = &peer_report.timeline[elapsed / TICKS_PER_SECOND];
+                if ((*bucket & 0xffffu) != 0xffffu) ++*bucket;
                 if (value > 255u) {
                     ++peer_report.errors;
                     UART(4) = 0;
@@ -86,8 +93,17 @@ void rev45_ram_test(void)
             if (!iom_read(0x0207u, &vbus)) ++peer_report.pmic_failures;
             else {
                 ++peer_report.pmic_reads;
-                if (vbus & 1u) ++peer_report.docked_samples;
-                else ++peer_report.undocked_samples;
+                if (vbus & 1u) {
+                    ++peer_report.docked_samples;
+                    peer_report.timeline[elapsed / TICKS_PER_SECOND] += 1u << 16;
+                    if (peer_report.undocked_samples && !peer_report.first_redock_tick)
+                        peer_report.first_redock_tick = elapsed;
+                } else {
+                    if (!peer_report.undocked_samples)
+                        peer_report.first_undock_tick = elapsed;
+                    ++peer_report.undocked_samples;
+                    peer_report.timeline[elapsed / TICKS_PER_SECOND] += 1u << 24;
+                }
             }
         }
     }

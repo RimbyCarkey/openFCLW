@@ -4069,3 +4069,29 @@ measurements do not tie these events to either gesture or verify left
 execution. The right's application prefix and bootloader checks passed
 on both legs, and normal boot release and case route restore passed.
 No flash writes occurred.
+
+### Check whether right UART0 breaks recur while stationary
+
+December 4, 2026. The original 57 words were all `0x500`. The Ambiq
+UART data register defines bit 8 as a missing stop bit and bit 10 as
+RX held low longer than a word. The capture had three bursts starting
+at 8.361, 25.905, and 26.271 seconds, with a median inter-word gap of
+16.663 ms. Neither the count divided by run time nor the within-burst
+spacing measures the left temple's reset cadence.
+
+A stationary dock/undock comparison captured 431 flagged words and
+zero clean words over 119.259 seconds. The 192-word ring retained two
+bursts at 49.703–52.319 and 101.539–102.087 seconds with the same
+16.663 ms median within-burst spacing. The oldest 239 words rolled out
+of the ring. The first VBUS changes were startup transients, so this
+capture could not place the missing bursts relative to handling.
+
+Repeat without pad input using the retained recorder with the complete
+per-second timeline (template SHA-256
+`307496701e7fda7c56c1b534882c301e66a7d40a5981ebd454341f7a02665197`).
+The 79.447-second readback had zero UART words, zero errors, and no
+PMIC sample failures. It contained 39 contiguous fully undocked
+one-second buckets and a seated interval on each side. The burst
+signature did not reproduce. The right accepted normal boot release
+and the case route restored in both runs. No flash writes occurred.
+Left reset status and the left power rails were outside this measurement.

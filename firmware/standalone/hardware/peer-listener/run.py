@@ -13,9 +13,12 @@ from g2_case_pogo_flasher import read_post_reset_case_telemetry
 from g2patch import link, recovery
 from observed_case import prepare, sha
 
-FORMAT = struct.Struct("<9I" + "II" * 64)
+WORD_CAPACITY = 128
+WINDOW_SECONDS = 180
+FORMAT = struct.Struct("<11I" + "II" * WORD_CAPACITY + "I" * WINDOW_SECONDS)
 FIELDS = ("challenge", "stage", "elapsed_ticks", "received", "errors",
-          "pmic_reads", "pmic_failures", "docked_samples", "undocked_samples")
+          "pmic_reads", "pmic_failures", "docked_samples", "undocked_samples",
+          "first_undock_tick", "first_redock_tick")
 
 
 def run(args):
@@ -87,12 +90,16 @@ def run(args):
     if result["challenge"] != nonce:
         raise RuntimeError("Readback challenge mismatch")
     result["seconds"] = round(result["elapsed_ticks"] / 32768, 3)
-    first = max(0, result["received"] - 64)
-    result["words"] = [{"tick": values[9 + 2 * (index % 64)],
-                        "value": values[10 + 2 * (index % 64)]}
+    first = max(0, result["received"] - WORD_CAPACITY)
+    result["words"] = [{"tick": values[len(FIELDS) + 2 * (index % WORD_CAPACITY)],
+                        "value": values[len(FIELDS) + 1 + 2 * (index % WORD_CAPACITY)]}
                        for index in range(first, result["received"])]
+    timeline = values[len(FIELDS) + 2 * WORD_CAPACITY:]
+    result["timeline"] = [{"second": second, "words": value & 0xffff,
+                           "docked": (value >> 16) & 0xff, "undocked": value >> 24}
+                          for second, value in enumerate(timeline) if value]
     (args.output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
-    print({key: value for key, value in result.items() if key not in ("challenge", "words")}, flush=True)
+    print({key: value for key, value in result.items() if key not in ("challenge", "words", "timeline")}, flush=True)
 
 
 def main():
