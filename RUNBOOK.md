@@ -4309,6 +4309,14 @@ The offline test accepted an injected right battery report and rejected case
 percentage and left reports. The bench capture had no successful right
 battery reply to replay. [Receipt](evidence/m23-right-case-startup-battery-dec04.json)
 
+December 5, 2026. After more than ten hours undocked, the short right
+battery tool initially saw no right contact. The brief repeat logged
+seating flags left/right `0/0 → 0/1 → 0/0`, and the case reported
+right seating confirmed. No right battery status frame arrived in the
+three-second window. The owner confirmed the right was lifted again.
+Charge level and the amount discharged remain unmeasured. The tool
+issued only the case telemetry query. The raw serial capture stays local.
+
 ### Check for a left Apollo application reply without the case
 
 After the undocked hold, keep both temples out of the case. On Linux,
