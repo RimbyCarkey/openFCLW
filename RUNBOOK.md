@@ -3812,3 +3812,25 @@ median register increases were 357 left and 521 right. The replay is an
 offline per-sample comparison. Commit timing, optical output, and whether
 the peak coincided with the user's outdoor report remain unverified.
 [Replay receipt](evidence/m23-calibrated-brightness-archive-replay-dec04.json)
+
+### Attempt the indoor calibrated alignment check
+
+Apply the [optical fixture](firmware/standalone/m23-indoor-optical-fixture.patch)
+to `firmware/standalone/hardware/panel/panel-wire.c` in a disposable copy of
+the calibrated indoor RAM source. The panel packer substitutes one grayscale
+ramp, an outline and four out-of-legacy-crop markers on nonblack scenes.
+It preserves startup black, sleeping frames and production gain handling.
+The expected packed-plane signature is `cd0eb29d` on both sides. Use the
+usual installed Daily identity and saved RAM bonds. The physical score needs
+both panel IDs accepted, all four markers visible in both lenses, clean bars,
+and matched brightness response during a shade and room-light transition.
+
+December 4, 2026. The test stopped at the left bootloader beacon. The case
+reported both contacts and completed its bridge arming stage. The left did
+not answer after reseating, contact cleaning, the normal reset, and a
+confirmed case USB restart. The right read-only control reached HOLD,
+verified the installed application checksum, and released normal boot.
+The case returned to 1.2.57 with both contacts detected. No RAM candidate
+was loaded. Treat the left recovery route as the blocker before retrying
+physical alignment or brightness.
+[Loader preflight receipt](evidence/m23-indoor-calibration-loader-block-dec04.json)

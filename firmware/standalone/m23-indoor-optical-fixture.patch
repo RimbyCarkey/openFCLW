@@ -1,0 +1,27 @@
+--- a/firmware/standalone/hardware/panel/panel-wire.c
++++ b/firmware/standalone/hardware/panel/panel-wire.c
+@@ -361,3 +361,24 @@
++    /* Indoor bench fixture on presented nonblack frames. Preserve sleep and
++     * startup black, and leave panel mode and brightness settings untouched. */
++    bool visible = false;
++    for (unsigned i = 0; l8 && i < PANEL_HEIGHT * PANEL_STRIDE; ++i) {
++        if (transfer[i]) { visible = true; break; }
++    }
++    if (visible) {
++        for (unsigned y = 0; y < PANEL_HEIGHT; ++y) {
++            for (unsigned x = 0; x < PANEL_STRIDE; ++x) {
++                const bool corner_x = (x >= 25 && x < 37) || (x >= 283 && x < 295);
++                const bool corner_y = (y >= 70 && y < 94) || (y >= 386 && y < 410);
++                const bool outline = x >= 51 && x <= 268 && y >= 120 && y <= 359 &&
++                    (x <= 52 || x >= 267 || y <= 123 || y >= 356);
++                unsigned level = (corner_x && corner_y) || outline ? 15 : 0;
++                if (y >= 198 && y < 282 && x >= 70 && x < 250 && (x - 70) % 30 < 23)
++                    level = 1 + 2 * ((x - 70) / 30);
++                transfer[y * PANEL_STRIDE + x] = (uint8_t)(level * 17);
++            }
++        }
++    }
++
+     uint32_t signature = 2166136261u;
+     for (unsigned i = 0; i < sizeof(transfer); ++i) signature = (signature ^ transfer[i]) * 16777619u;
+     panel_payload_signature = signature;

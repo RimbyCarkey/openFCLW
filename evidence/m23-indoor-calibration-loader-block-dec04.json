@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04",
+  "scope": "physical preflight and read-only right control",
+  "source_commit": "86fbb04b069ecfe681454399ebd77a4deee3e77f",
+  "ram_images_sha256": {
+    "left": "4d144ac3f49ba8e49cb826e8c760d2cf881810d551a9378fb51fd5af9746c30e",
+    "right": "eb5f93cadfcbdaa11a0ecfcee0f91ee7b041d43f7243f7fff76e1ad48e5c3f30"
+  },
+  "expected_nonblack_pattern_signature": "cd0eb29d",
+  "left_failed_before_hold": 11,
+  "left_attempt_conditions": [
+    "initial",
+    "normal case reset",
+    "reseated",
+    "contacts cleaned",
+    "right route verified",
+    "case USB restart confirmed"
+  ],
+  "left_bootloader_beacon_received": false,
+  "right_installed_prefix_checksum_verified": true,
+  "right_normal_boot_released": true,
+  "case_version": "1.2.57",
+  "both_contacts_detected_after_attempts": true,
+  "ram_image_loaded": false,
+  "flash_written": false,
+  "phone_changed": false,
+  "indoor_alignment_scored": false,
+  "indoor_brightness_scored": false
+}
