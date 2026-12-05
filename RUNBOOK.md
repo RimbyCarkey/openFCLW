@@ -3868,3 +3868,11 @@ That controller is separate from the Apollo510 application and bootloader.
 [Even controls](https://support.evenrealities.com/hc/en-us/articles/13754911116047-How-to-Control) ·
 [Touch gesture code](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/touch/gesture-machine/gesture.c) ·
 [Touch GPIO configuration](https://github.com/kalanihelekunihi/evenRealities-openCFW/blob/6ef58ebfabe35e8bcdb8009bdf503324093dc353/g2/src/touch/cycfg/cycfg.c)
+
+After another normal case restart, the Q25 still listed both Daily bond
+entries as public, matching the standalone advertising configuration.
+The PC did not observe either saved address in the 25-second docked scan
+or the 45-second undocked scan. The wearer reported no tone or display
+response to five simultaneous taps on both pads. No new pairing started
+and both saved bonds were preserved. Both contacts were present after
+reseating and Q25 Bluetooth was on. No firmware was flashed.
