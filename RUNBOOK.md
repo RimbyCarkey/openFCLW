@@ -4022,3 +4022,10 @@ An unloaded DC-voltage comparison at the two exposed contacts on each
 side is pending meter availability. It can detect a steady voltage
 asymmetry. It does not qualify the reset waveform, the UART return
 path, or behavior under a seated temple's load.
+
+The owner then held the left temple gently against its pogo contacts
+during a single read-only retry. Preflight reported both temples
+seated. The left route again returned case status 6 before HOLD,
+with no temple boot beacon or application read. Case firmware 1.2.57
+returned normally. No firmware was written. The pressure test did not
+distinguish a left electrical path fault from missing temple startup.
