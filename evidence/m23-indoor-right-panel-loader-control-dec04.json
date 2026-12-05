@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-04",
+  "bench": "CachyOS",
+  "firmware_source": "8ad9da6",
+  "left_control": {
+    "q25_bluetooth_enabled": false,
+    "case_version": "1.2.57",
+    "bridge_armed": true,
+    "bridge_restoration_status": 6,
+    "bootloader_beacon_received": false,
+    "hold_reached": false
+  },
+  "right_control": {
+    "scope": "right temple physical RAM, docked",
+    "image_sha256": "4c1b6e2d8d85e60ecab33d68caa5bace6c482f6447bcd0b2372ab1b8119aa4c7",
+    "fresh": true,
+    "panel_id_reply": "7b20807a",
+    "panel_started": true,
+    "startup_black_rows": 480,
+    "startup_black_signature": "84eb77cd",
+    "frames": 1,
+    "power_settings_restored": true,
+    "installed_application_preserved": true,
+    "normal_boot_released": true
+  },
+  "right_final_canvas_offset": {
+    "x": 2,
+    "y": 9
+  },
+  "q25_bluetooth_restored": true,
+  "faceclaw_reopened": true,
+  "q25_bilateral_reconnect_verified": false,
+  "firmware_flash_written": false,
+  "indoor_optical_test_scored": false
+}

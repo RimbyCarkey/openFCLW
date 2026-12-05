@@ -3834,3 +3834,21 @@ The case returned to 1.2.57 with both contacts detected. No RAM candidate
 was loaded. Treat the left recovery route as the blocker before retrying
 physical alignment or brightness.
 [Loader preflight receipt](evidence/m23-indoor-calibration-loader-block-dec04.json)
+
+With Q25 Bluetooth off and Faceclaw closed, the same left read-only control
+still stopped before HOLD. The bridge armed and returned a valid case
+restoration reply with status 6 where the temple beacon was expected.
+Bluetooth was re-enabled and Faceclaw reopened. A seated bilateral phone
+reconnect was not observed.
+
+The independent right control used the [panel probe builder](firmware/standalone/hardware/panel/build-edge-probe.sh)
+with the `prime` profile in a disposable copy, final offset (2, 9), and one
+test frame before power cleanup. The runner verified the installed right
+application and recovery bootloader before loading, checked the ITCM CRC,
+and checked a new nonce on readback after a normal case reset. It accepted
+panel ID `7b20807a`, transferred all 480 startup-black rows with signature
+`84eb77cd`, and rendered one test frame. Panel power settings and normal
+installed boot were verified afterward. This physically qualifies the right
+ID gate and startup path. The left loader and bilateral optical acceptance
+remain open.
+[Isolated controls](evidence/m23-indoor-right-panel-loader-control-dec04.json)
