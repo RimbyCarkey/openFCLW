@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-06",
+  "scope": "physical right-temple persistent MRAM scan-fix delta",
+  "candidate_sha256": "0397c0a5b2458998f516f835652505858bea9a961307310627d41be979dbe652",
+  "backup": {
+    "base": "0x410000",
+    "end_exclusive": "0x7df180",
+    "bytes": 3993984,
+    "sha256": "afca14184ed0c0fd1440939ee8039d63b8a411cda3a053feadb678560b8ccc69",
+    "verified_against_temple_crc": true
+  },
+  "verified_write_ranges": [
+    {
+      "address": "0x7df0c0",
+      "bytes": 192
+    },
+    {
+      "address": "0x5b27f0",
+      "bytes": 16
+    }
+  ],
+  "application_crc32": "3d9b78a8",
+  "postwrite_backup_range_crc32": "c8e88b9d",
+  "ota_flag_clear": true,
+  "restored_case_version": "1.2.57",
+  "case_route_restored": true,
+  "case_flash_writes": false,
+  "left_targeted": false,
+  "nor_access": false,
+  "first_backup_attempt": {
+    "address": "0x400000",
+    "result": "relay timeout before backup data or any write",
+    "normal_case_route_restored": true
+  },
+  "faceclaw_version_code": 9018,
+  "checks": [
+    {
+      "phase": "launch",
+      "right_authenticated": true,
+      "present_ack_ids": [
+        113,
+        117
+      ],
+      "worn_lens": "dark",
+      "wear_enable_ack_timeout": true
+    },
+    {
+      "phase": "Faceclaw restart",
+      "right_authenticated": true,
+      "present_ack_ids": [
+        113,
+        118
+      ],
+      "worn_lens": "dark",
+      "wear_enable_ack_timeout": true
+    }
+  ],
+  "physical_present_handoff_and_scan_state": "unobserved"
+}

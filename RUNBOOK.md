@@ -4546,3 +4546,32 @@ acknowledges PRESENT with a dark panel in the previous hardware
 test. Use this working RAM image as the optical control for a
 right-only Rev 45 trace of held PRESENT, nonblack framebuffer handoff,
 panel scan enable, and frame commit.
+
+## Verify the right Rev 45 scan delta and optical result
+
+**December 6, 2026.** Right-only installation and BLE reconnect passed.
+Optical Home failed at launch and after a Faceclaw process restart.
+The right authenticated and acknowledged fresh PRESENTs in both
+sessions. Both wear-enable requests still timed out. There was no
+hardware trace of the display hook's handoff or JBD scan state, so
+the optical failure remains open.
+
+The right loader pinned the installed Rev 45 application, recovery
+bootloader, case bridge, and Blackwall candidate. A raw MRAM read
+starting at `0x400000` timed out before writing. The subsequent
+right-only session saved and CRC-verified the 3,993,984-byte range
+`[0x410000, 0x7df180)`, including the bootloader, complete installed
+application, and alignment bytes around the overlay. It programmed
+and read back the 192-byte overlay block before the 16-byte branch
+block, then matched the post-write CRC across the entire backed-up
+range and confirmed the OTA flag was clear. The case returned to
+1.2.57. There was no left recovery command, case firmware write, or
+NOR access. The candidate remained installed on the right.
+
+The local bench runner at
+`outputs/rev45-right-scan-hardware/apply-scan.py` checks the
+image without hardware by default. The bench archive retains the
+original binary, patched candidate, backup, and transport logs.
+Next distinguish a held PRESENT from a handed-off frame by capturing
+the real display hook result, display-on guard, and scan/commit
+commands on the right. [Receipt](evidence/right-rev45-scan-fix-hardware.json)
