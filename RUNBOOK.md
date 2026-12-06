@@ -4510,3 +4510,39 @@ a development temple, compare the recovered slot and immutable baseline
 hash at the ready, trial and confirmation write boundaries. Measure
 first-frame time and confirmation latency against the current
 single-slot build before choosing a watchdog timeout.
+
+## Verify right Home in RAM after a Faceclaw restart
+
+**Passed December 6, 2026.** The 46,836-byte standalone control booted
+in ITCM on the right through the pinned right-only case route. The
+wearer confirmed visible Home at launch and after a fresh Faceclaw
+process. A same-process reconnect also acknowledged a fresh frame.
+The restarted process took 8,115 ms from its connection attempt to
+the next PRESENT ACK. The test left the RAM build running. Rev 45
+right-only remained installed. The left received no recovery command.
+
+Use the archived right image and build manifest from the previous
+visible Home run. The source pin is `46f2053`, with full-panel output,
+panel crystal delays, fresh board-ID detection, and development
+bonds seeded in RAM. Pairing data and the compiled binary belong in
+the private bench archive. Use [the physical bench guide](firmware/standalone/hardware/README.md)
+for the local dependencies. The CachyOS workspace replay command
+below runs from the pinned recovery-tool checkout. Omit `--load`
+to read only case telemetry. Choose a fresh output directory for a
+load.
+
+```bash
+"$bench_python" "$workspace/outputs/right-home-recheck/boot-control.py" \
+  --port "$case_port" --load "$trial_output"
+```
+
+Select the archived right-only Lab pairing in Faceclaw 9018, confirm
+right Home visually, restart Faceclaw, and verify a new PRESENT ACK
+and visible Home. Keep the Daily and stereo Lab pairings intact.
+[Receipt](evidence/right-home-ram-recheck.json)
+
+**Follow-up after parity.** The right-only Rev 45 application still
+acknowledges PRESENT with a dark panel in the previous hardware
+test. Use this working RAM image as the optical control for a
+right-only Rev 45 trace of held PRESENT, nonblack framebuffer handoff,
+panel scan enable, and frame commit.

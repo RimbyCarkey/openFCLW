@@ -11,6 +11,8 @@ Snapshot updated December 4, 2026 after the Mac installed the full-panel retaine
 
 ## Next checkpoint
 
+- **Right-only Home in RAM.** On December 6, the wearer confirmed Home on the right at launch and after restarting Faceclaw. The Q25 acknowledged a distinct fresh render after reconnect. The stand-alone control remains in RAM over the installed Rev 45. Persistent right-only Home and the Rev 45 panel-wake trace remain open. [Procedure and receipt](RUNBOOK.md#verify-right-home-in-ram-after-a-faceclaw-restart)
+
 - **Persistent BLE OTA.** The opt-in receiver publishes signed ITCM images to the spare MRAM slot after a separate install command. The supervisor validates and tries a candidate once, then rolls back if the next boot follows an unconfirmed trial. Renode preserved the confirmed image across eight sampled installation cuts and recovered to the expected slot after torn trial and confirmation writes. Neither temple was touched. A physical layout migration and a real power-loss test remain open. [Procedure and evidence](RUNBOOK.md#test-persistent-ble-ota-power-loss-and-rollback-in-renode)
 
 - **BLE recovery staging.** A separate right-only ITCM build verified a signed 46,692-byte image in Renode and rejected tampered and wrong-side packages. Disconnect and idle timeout discarded incomplete transfers and emulated MRAM stayed unchanged. The physical right cleared a 12-byte partial transfer and verified a fresh signed 512-byte image. The tested binary omitted NOR code and the right returned to its installed boot. Persistent application replacement on hardware remains open. [Procedure and evidence](RUNBOOK.md#verify-signed-ble-recovery-transfers-in-ram)

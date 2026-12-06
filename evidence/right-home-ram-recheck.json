@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-06",
+  "scope": "physical right-temple ITCM RAM through the verified USB case",
+  "source_commit": "46f2053ed13290f81a3a4945998371c719dee05f",
+  "right_ram_image_sha256": "bdd72ada9bc22ad519ee1daef740568a63c9b0c257bcd78913a79de104fcaec4",
+  "right_ram_image_bytes": 46836,
+  "installed_right_rev45_sha256": "9ca09aaef5db499f99545979636190300b9165888da082f12df634431ee4138c",
+  "faceclaw_version_code": 9018,
+  "right_lab_only": true,
+  "daily_and_stereo_preferences_verified_unchanged": true,
+  "left_temple_targeted": false,
+  "persistent_firmware_writes": false,
+  "case_normal_route_restored": true,
+  "checks": [
+    {"phase": "launch", "present_id": 113, "host_render_log": true, "wearer_confirmed": true},
+    {"phase": "same-process reconnect", "present_id": 127, "host_render_log": true, "connect_attempt_to_ack_ms": 8130},
+    {"phase": "Faceclaw process restart", "present_id": 113, "host_render_log": true, "connect_attempt_to_ack_ms": 8115, "wearer_confirmed": true}
+  ]
+}
