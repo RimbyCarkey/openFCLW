@@ -2,17 +2,23 @@
 #include "sha256.h"
 #include "uECC.h"
 #include "recovery-public-key.inc"
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+#include "slots.h"
+#endif
 
 enum {
     HEADER_BYTES = 12, SIGNATURE_BYTES = 64, IMAGE_LIMIT = 65536,
     SERVICE = 0x40, CHARACTERISTIC = 0x41, VALUE = 0x42, IDLE_TICKS = 12,
 };
-enum RecoveryStatus { IDLE, RECEIVING, VERIFIED, REJECTED, INTERRUPTED };
+enum RecoveryStatus { IDLE, RECEIVING, VERIFIED, REJECTED, INTERRUPTED, INSTALLED };
 
 /* Recovery boots never initialize the panel. Use its qualified SRAM region. */
 static uint8_t staging[HEADER_BYTES + IMAGE_LIMIT + SIGNATURE_BYTES]
     __attribute__((section(".display"), aligned(16)));
 static uint32_t total, activity, now;
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+static bool verified_for_install;
+#endif
 volatile struct {
     uint32_t state, received, verified, rejected, interrupted, last_image_bytes;
 } physical_recovery_ble_report;
@@ -29,6 +35,9 @@ static void clear_transfer(enum RecoveryStatus state)
     physical_recovery_ble_report.received = 0;
     physical_recovery_ble_report.state = state;
     total = 0;
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+    verified_for_install = false;
+#endif
 }
 
 void recovery_ble_disconnect(void)
@@ -67,6 +76,9 @@ static bool command(const uint8_t *data, size_t length)
     }
     case 3: {
         if (length != 1 || !total || physical_recovery_ble_report.received != total) return false;
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+        if (verified_for_install) return false;
+#endif
         const uint32_t image_bytes = total - HEADER_BYTES - SIGNATURE_BYTES;
         uint8_t digest[32];
         recovery_sha256(staging, HEADER_BYTES + image_bytes, digest);
@@ -79,13 +91,30 @@ static bool command(const uint8_t *data, size_t length)
         }
         physical_recovery_ble_report.last_image_bytes = image_bytes;
         ++physical_recovery_ble_report.verified;
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+        verified_for_install = true;
+        activity = now;
+        physical_recovery_ble_report.state = VERIFIED;
+#else
         clear_transfer(VERIFIED);
+#endif
         return true;
     }
     case 4:
         if (length != 1) return false;
         recovery_ble_disconnect();
         return true;
+#ifdef FACECLAW_BLE_PERSISTENT_OTA
+    case 5: /* Deliberate installation after a separate signature check. */
+        if (length != 1 || !verified_for_install) return false;
+        if (!ota_install_verified(staging + HEADER_BYTES, total - HEADER_BYTES - SIGNATURE_BYTES)) {
+            clear_transfer(REJECTED);
+            ++physical_recovery_ble_report.rejected;
+            return false;
+        }
+        clear_transfer(INSTALLED);
+        return true;
+#endif
     default:
         return false;
     }

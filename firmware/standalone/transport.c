@@ -28,6 +28,9 @@
 #ifdef FACECLAW_CORDIO_CRYPTO_PROBE
 #include "cordio-crypto.h"
 #endif
+#ifdef FACECLAW_MANAGED_OTA_APP
+#include "slots.h"
+#endif
 #ifdef FACECLAW_CORDIO_SESSION
 #include "cordio-session.h"
 #endif
@@ -1590,6 +1593,9 @@ start_radio:
                 return;
             }
             ++transport_report.acknowledged;
+#ifdef FACECLAW_MANAGED_OTA_APP
+            if (scene_result == SCENE_PRESENTED) (void)ota_confirm_running();
+#endif
             continue;
         }
 #endif

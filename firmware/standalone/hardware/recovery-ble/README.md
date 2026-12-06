@@ -66,5 +66,6 @@ received bytes, verified packages, rejected packages, interrupted
 transfers and last verified image size. For the bench fixture, the
 expected report after the client completes is `2, 0, 1, 0, 1, image_size`.
 
-Persistent update, rollback and use when the application cannot bring up
-BLE remain separate work.
+The separate [persistent OTA profile](persistent/README.md) uses the same
+signed package in a provisioned two-slot MRAM layout. That profile has
+only been exercised in Renode. Either mode requires BLE controller startup.

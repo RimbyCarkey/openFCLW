@@ -4477,3 +4477,36 @@ Compare 15-byte data chunks with negotiated larger chunks and count
 retries on the same bench. Application activation and rollback still
 require their own verification.
 [Receipt](evidence/openfclw-ble-recovery-ram.json)
+
+### Test persistent BLE OTA power loss and rollback in Renode
+
+December 5, 2026. Build the signed receiver, managed ITCM candidate and
+fixed-entry supervisor using the [persistent layout guide](firmware/standalone/hardware/recovery-ble/persistent/README.md).
+The Renode fixture provisioned a confirmed baseline in one MRAM slot and
+installed a signed 48,404-byte update over modeled BLE to the other. The
+explicit install issued 196 modeled ROM program calls. Verification
+alone and an attempted install without the supervisor layout wrote
+nothing. The live slot was byte-for-byte unchanged.
+
+Fresh machines booted the confirmed slot from all eight sampled torn
+installation writes. A completed install booted the candidate once.
+Reboot before confirmation restored the previous slot, including after
+a partial trial marker. A cut before any trial-marker bytes were written
+left the candidate eligible. An eight-byte confirmation prefix fell
+back, while the complete 16-byte marker kept the candidate. A corrupted
+image was rejected. A subsequent update used the opposite slot and
+rolled back to the newer confirmed image when the trial was unconfirmed.
+
+The supervisor and OTA receiver use internal MRAM only, and the linked
+artifacts contain no linked NOR-reading or littlefs routines. Controller
+events and the ROM programming operation were modeled. The emulator
+invoked confirmation after verifying the handoff to the real candidate
+image. It did not exercise the physical first-frame path or supply
+actual power-loss data. Both temples were left alone.
+[Receipt](evidence/openfclw-persistent-ota-power-cut.json)
+
+**Follow-up after parity.** If the new layout is later provisioned on
+a development temple, compare the recovered slot and immutable baseline
+hash at the ready, trial and confirmation write boundaries. Measure
+first-frame time and confirmation latency against the current
+single-slot build before choosing a watchdog timeout.

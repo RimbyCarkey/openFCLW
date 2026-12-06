@@ -1,0 +1,50 @@
+{
+  "scope": "Renode Cortex-M55, HCI events and Apollo MRAM ROM programming modeled",
+  "image_bytes": 48404,
+  "program_calls": 196,
+  "unprovisioned_install_wrote_nothing": true,
+  "verification_without_install_wrote_nothing": true,
+  "confirmed_slot_unchanged_during_install": true,
+  "selected_partial_install_snapshots": 8,
+  "application_entry_after_verified_install": "new",
+  "next_boot_without_confirmation": "old",
+  "power_cut_during_trial_marker": {
+    "0_bytes": "candidate eligible",
+    "8_bytes": "old",
+    "16_bytes": "old"
+  },
+  "power_cut_during_confirmation": {
+    "8_bytes": "old",
+    "16_bytes": "new"
+  },
+  "successful_confirmation_followed_by_reboot": "new",
+  "damaged_candidate": "old",
+  "subsequent_install_and_rollback_used_opposite_slots": true,
+  "artifacts": {
+    "supervisor": {
+      "size": 3928,
+      "sha256": "cea7268c0b15bd66addd61b42fd7b4972cd0193d4a3ab664480e8a20e9939f0a"
+    },
+    "persistent_receiver": {
+      "size": 10664,
+      "sha256": "cefc1ff2692f2f4df9aa66def8ce6fb21ff8d4d71f580b7b24009a84e6b205f3"
+    },
+    "managed_candidate": {
+      "size": 48404,
+      "sha256": "1e83b87ee4f67feecbbccfbf09b6307fce108dba235465848744e31174016c99"
+    }
+  },
+  "hardware_touched": false,
+  "linked_nor_or_littlefs_routines_found": false,
+  "ram_only_regression": {
+    "scope": "Renode Cortex-M55, HCI ingress and controller replies modeled",
+    "image_bytes": 46692,
+    "att_replies": 813,
+    "signed_images_verified": 1,
+    "rejected_tampered_and_wrong_side": 2,
+    "interrupted_disconnect_and_timeout": 2,
+    "premature_commit_and_bad_offset_rejected": true,
+    "ram_transfer_cleared": true,
+    "full_mram_unchanged": true
+  }
+}

@@ -10,7 +10,7 @@ import sys
 
 CHARACTERISTIC = "73746964-0429-49a0-9305-20ee2f520011"
 NAME = "openFCLW R OTA"
-IDLE, RECEIVING, VERIFIED, REJECTED, INTERRUPTED = range(5)
+IDLE, RECEIVING, VERIFIED, REJECTED, INTERRUPTED, INSTALLED = range(6)
 
 
 def make_key(private_path, public_path):
@@ -45,7 +45,7 @@ def command(op, number=0, payload=b""):
     return bytes([op]) + (struct.pack("<I", number) if op in (1, 2) else b"") + payload
 
 
-async def exercise(address, bundle, seconds=30):
+async def exercise(address, bundle, seconds=30, install=False):
     from bleak import BleakClient, BleakScanner
     from bleak.exc import BleakDBusError
 
@@ -103,11 +103,16 @@ async def exercise(address, bundle, seconds=30):
         if await status(link) != (RECEIVING, len(bundle)):
             raise RuntimeError("Incomplete package")
         await write(link, command(3))
-        if await status(link) != (VERIFIED, 0):
-            raise RuntimeError("Image was not verified")
+        state, retained = await status(link)
+        if state != VERIFIED or retained != (len(bundle) if install else 0):
+            raise RuntimeError("The verification result does not match the selected mode")
+        if install:
+            await write(link, command(5))
+            if await status(link) != (INSTALLED, 0):
+                raise RuntimeError("The image was not staged for trial boot")
     return {"scope": "right-only BLE RAM recovery", "package_bytes": len(bundle),
             "partial_bytes_before_disconnect": 12, "interrupted_transfer_cleared": True,
-            "signed_transfer_verified": True, "persistent_commit": False}
+            "signed_transfer_verified": True, "persistent_commit": install}
 
 
 def main():
@@ -123,13 +128,14 @@ def main():
     test = sub.add_parser("test")
     test.add_argument("address")
     test.add_argument("package", type=Path)
+    test.add_argument("--install", action="store_true", help="Expect publication in a provisioned persistent OTA layout")
     args = parser.parse_args()
     if args.action == "keygen":
         make_key(args.private, args.public)
     elif args.action == "pack":
         args.output.write_bytes(package(args.image.read_bytes(), args.key))
     else:
-        print(json.dumps(asyncio.run(exercise(args.address, args.package.read_bytes()))))
+        print(json.dumps(asyncio.run(exercise(args.address, args.package.read_bytes(), install=args.install))))
 
 
 if __name__ == "__main__":

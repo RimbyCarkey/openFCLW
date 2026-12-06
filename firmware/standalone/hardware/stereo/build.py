@@ -42,6 +42,10 @@ parser.add_argument('--audio-credit-limit', type=int, choices=range(1, 5),
                     help='Skip new mic groups while right-link ACL packets awaiting credits reach this limit')
 parser.add_argument('--audio-latency-zero', action='store_true',
                     help='Request 15 ms interval and zero peripheral latency when the right mic starts')
+parser.add_argument('--right-persistent-ota', action='store_true',
+                    help='Enable MRAM installation using the provisioned OTA slot supervisor')
+parser.add_argument('--right-managed-ota-app', action='store_true',
+                    help='Build a right ITCM application that confirms an OTA boot after presenting a frame')
 parser.add_argument('--right-ble-recovery-key', type=Path,
                     help='Build a right-only ITCM recovery trial with a raw 64-byte P-256 public key')
 parser.add_argument('--pair-index', type=int, default=5)
@@ -135,6 +139,11 @@ parser.add_argument('--touch-low-reread', action='store_true', help='Read one ex
 parser.add_argument('--no-forced-disconnect', action='store_true', help='Disable the deliberate post-bond right disconnect')
 args = parser.parse_args()
 recovery_key = None
+if args.right_persistent_ota and not args.right_ble_recovery_key:
+    parser.error('--right-persistent-ota requires a recovery signing key')
+if args.right_managed_ota_app and (args.right_ble_recovery_key or args.application_image or
+                                  args.persistent_bonds or args.seed_ram_bonds or args.audio_live):
+    parser.error('The managed OTA application uses the standard ITCM layout and volatile bonds')
 if args.right_ble_recovery_key:
     if args.application_image or args.persistent_bonds or args.seed_ram_bonds:
         parser.error('BLE recovery staging is allowed only in a volatile ITCM trial')
@@ -606,6 +615,18 @@ for side, role in [('left', 76), ('right', 82)]:
         (out / 'recovery-public-key.inc').write_text(f'static const uint8_t recovery_public_key[] = {{{encoded}}};\n')
         flags.extend(['-DFACECLAW_BLE_RAM_RECOVERY', '-I' + str(recovery), '-I' + str(out)])
         trial['right_ble_recovery_key_sha256'] = hashlib.sha256(recovery_key).hexdigest()
+    if side == 'right' and (args.right_persistent_ota or args.right_managed_ota_app):
+        recovery = root.parent / 'recovery-ble'
+        persistent = recovery / 'persistent'
+        sources.extend([persistent / 'slots.c', persistent / 'mram.c'])
+        flags.append('-I' + str(persistent))
+        if args.right_persistent_ota:
+            flags.append('-DFACECLAW_BLE_PERSISTENT_OTA')
+            trial['right_persistent_ota'] = True
+        else:
+            sources.append(recovery / 'sha256.c')
+            flags.append('-DFACECLAW_MANAGED_OTA_APP')
+            trial['right_managed_ota_app'] = True
     if display_calibration:
         inputs = display_calibration[side]
         offset = inputs['canvas_x'] | inputs['canvas_y'] << 8
