@@ -16,6 +16,10 @@ Milestone 18 passed at emulator scope. **21 · Physical standalone bring-up** pa
 
 The Mac bench runner chained two RAM-only trials and verified normal boot after readback. Both trials reproduced a first-frame ACK timeout while docked. Later frames reached both temples. The integrated panel driver cleared the edge static in both lenses during a local RAM stereo test. Android running in the emulator then bonded both physical temples and completed the first prelude. The app still timed out before accepting the first stereo frame. [Panel validation](RUNBOOK.md#2138-integrate-startup-black-into-the-standalone-stereo-driver) · [Bluetooth trace](RUNBOOK.md#2140-pair-the-physical-temples-one-at-a-time-in-emulated-android) · [Known issues](BUGS.md)
 
+## Help diagnose
+
+Start with the [G2 diagnosis brief](docs/public-diagnostics.md) for the silent left temple, the dark right lens, and the evidence that would narrow each fault.
+
 ## Start here
 
 | If you want to… | Open… |
