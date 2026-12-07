@@ -4575,3 +4575,43 @@ original binary, patched candidate, backup, and transport logs.
 Next distinguish a held PRESENT from a handed-off frame by capturing
 the real display hook result, display-on guard, and scan/commit
 commands on the right. [Receipt](evidence/right-rev45-scan-fix-hardware.json)
+
+## Observe the stock case's automatic left-temple reset
+
+Use the stock 1.2.57 console at 1,000,000 baud and issue only the read-only
+`DEA3` telemetry query. Establish both seating flags before a left-only
+lift and reseat with the right kept seated. Record the raw console through
+both timeout windows. Measure the elapsed time from the final stable reseat.
+
+December 6, 2026. The right remained seated and continued returning charging
+telemetry. After the final left reseat the case ran its automatic left reset
+routine and logged the later error LED. The left never returned a charging
+report. The case log establishes that its firmware requested reset. The
+voltage on the left contacts and reset delivery to the Apollo were unmeasured.
+[Receipt](evidence/left-stock-case-retry-and-reset.json)
+
+## Verify right-only Rev 45 wear routing
+
+December 6, 2026. The right-only overlay dispatches the authenticated,
+right-role wear-enable request to the original local settings worker. The
+offline replay verified both message ID lengths and a queued settings reply.
+Blackwall matched 165,888 Home-region pixels on scan-enabled launch. The
+reconnect lane acknowledged and handed off a fresh frame without an
+observed matching panel transfer. In the explicit sleep lane both PRESENTs
+were acknowledged and held.
+
+Build against the exact previously verified Rev 45 right scan candidate from
+the private bench archive. The builder checks its SHA-256 before generating
+the application image.
+
+```sh
+python3 firmware/rev45-right-wear/build.py /path/to/rev45-right-scan-candidate.bin /path/to/new-candidate.bin
+```
+
+The physical check used the right-only route and a CRC-verified backup of
+the resident bootloader and application. Only the 144-byte overlay block
+and 16-byte hook block were written. Both verified on readback and matched
+the expected CRC of the full backed-up range. Faceclaw Lab received a fresh
+right wear ACK and PRESENT ACKs at launch and after process restart. The
+wearer saw darkness both times. Physical display handoff and panel scan/commit
+remain open. [Receipt](evidence/right-rev45-wear-routing-hardware.json)

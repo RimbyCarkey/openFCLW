@@ -11,9 +11,11 @@ Snapshot updated December 4, 2026 after the Mac installed the full-panel retaine
 
 ## Next checkpoint
 
-- **Right-only Rev 45 scan delta.** The right bootloader and complete application were backed up before writing 208 bytes. Readback and reconnect passed, and the wearer saw a dark lens on both checks. The scan delta remains installed. Next capture physical display handoff and JBD scan/commit status. [Procedure and receipt](RUNBOOK.md#verify-the-right-rev-45-scan-delta-and-optical-result)
+- **Right-only Rev 45 wear routing.** The verified 160-byte right application delta restored the wear-enable ACK at launch and after a Faceclaw restart. Home stayed dark in both wearer checks. The right-only display acceptance gate remains open. [Procedure and receipt](RUNBOOK.md#verify-right-only-rev-45-wear-routing)
 
-- **Right-only Home in RAM.** On December 6, the wearer confirmed Home on the right at launch and after restarting Faceclaw. The Q25 acknowledged a distinct fresh render after reconnect. The stand-alone control remains in RAM over the installed Rev 45. Persistent right-only Home and the Rev 45 panel-wake trace remain open. [Procedure and receipt](RUNBOOK.md#verify-right-home-in-ram-after-a-faceclaw-restart)
+- **Left stock-case retry.** A left-only lift and reseat kept the right contact present. The case later logged an automatic left reset and an error LED without a left charging reply. Reset delivery to the Apollo remains unknown. [Procedure and receipt](RUNBOOK.md#observe-the-stock-cases-automatic-left-temple-reset)
+
+- **Right-only Home in RAM.** The wearer previously confirmed visible Home at launch and after restarting Faceclaw with the standalone RAM control. That remains the optical reference for Rev 45. [Procedure and receipt](RUNBOOK.md#verify-right-home-in-ram-after-a-faceclaw-restart)
 
 - **Persistent BLE OTA.** The opt-in receiver publishes signed ITCM images to the spare MRAM slot after a separate install command. The supervisor validates and tries a candidate once, then rolls back if the next boot follows an unconfirmed trial. Renode preserved the confirmed image across eight sampled installation cuts and recovered to the expected slot after torn trial and confirmation writes. Neither temple was touched. A physical layout migration and a real power-loss test remain open. [Procedure and evidence](RUNBOOK.md#test-persistent-ble-ota-power-loss-and-rollback-in-renode)
 

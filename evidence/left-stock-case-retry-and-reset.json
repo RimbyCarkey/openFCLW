@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-06",
+  "scope": "stock case console telemetry, wearer lifted only the left temple",
+  "case_firmware": "1.2.57",
+  "contact_bounce_during_lift": true,
+  "right_presence_stayed_seated": true,
+  "seconds_logged_after_final_reseat": 227.1,
+  "case_logged_left_reset_after_reseat_seconds": 189.0,
+  "case_logged_left_error_led_after_reseat_seconds": 221.5,
+  "case_reported_reset_timeout_seconds": 180,
+  "case_reported_error_led_timeout_seconds": 210,
+  "left_charging_reply_observed": false,
+  "right_charging_reply_observed": true,
+  "left_apollo_reset_delivery_verified": false,
+  "host_reset_or_firmware_write": false
+}

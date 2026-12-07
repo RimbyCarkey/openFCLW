@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-06",
+  "scope": "physical right-only Rev 45 wear-routing delta and offline panel controls",
+  "candidate_sha256": "bae51093f949befcf4baa3dff21aa45a2a11534247673c7dbaea00a112291d0c",
+  "backup": {
+    "base": "0x410000",
+    "bytes": 3994112,
+    "sha256": "93f3cccba24c27e6fb1a5edf9490d52ee5e3c101c443f8d6ef8afb9151de40c6",
+    "crc_verified": true
+  },
+  "write_ranges": [
+    {
+      "address": "0x7df170",
+      "bytes": 144
+    },
+    {
+      "address": "0x4cf620",
+      "bytes": 16
+    }
+  ],
+  "application_crc32": "8b1fb8ee",
+  "postwrite_backup_range_crc32": "a65beec3",
+  "case_route_restored": true,
+  "case_version": "1.2.57",
+  "boot_released": true,
+  "ota_flag_clear": true,
+  "nor_access": false,
+  "left_targeted": false,
+  "faceclaw_version_code": 9018,
+  "checks": [
+    {
+      "phase": "launch",
+      "right_wear_enable_ack": 104,
+      "right_present_ack_ids": [
+        113,
+        118
+      ],
+      "wearer_saw_home": false
+    },
+    {
+      "phase": "Faceclaw restart",
+      "right_wear_enable_ack": 116,
+      "right_present_ack_ids": [
+        113,
+        118
+      ],
+      "wearer_saw_home": false
+    }
+  ],
+  "emulator": {
+    "home_pixels_compared": 165888,
+    "visible_launch_exact": true,
+    "reconnect_exact_transfer_observed": false,
+    "held_presents_acknowledged": 2
+  }
+}
